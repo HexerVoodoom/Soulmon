@@ -1,7 +1,6 @@
 import { isDesktopStore } from '../../utils/desktopStore';
 import { elementShopVisible } from '../../utils/elementExclusive';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Icon } from '../ui/Icon';
 import { MiniGlass } from '../ui/MiniGlass';
 import { PixelIcon } from '../ui/PixelIcon';
 import { STATUS_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
@@ -20,8 +19,8 @@ import { tx } from '../../utils/i18n';
  *
  * Mesmo molde do cadeado por missão: o item APARECE sempre; sem assinatura vigente
  * fica escurecido e diz o porquê (nunca some em silêncio); com ela, "Resgatar" é
- * de graça — sem preço, sem moeda. Resgatou, é posse: daí em diante a linha vira
- * "Equipar" e continua assim para sempre, assinatura ativa ou não.
+ * de graça — sem preço, sem moeda. Resgatou, é posse para sempre: sai daqui (D-55)
+ * e é equipado em Configurações › Home.
  *
  * Sem contagem regressiva, sem "só até", sem preço riscado: o que a pessoa vê é o
  * que o conjunto é e o que fazer para tê-lo.
@@ -39,8 +38,8 @@ const mainBtn: CSSProperties = { flex: 1, minWidth: 0, alignSelf: 'stretch', dis
 export function SubscriptionShelf({ language, kind, ownership, actions }: {
   language: Language;
   kind: 'bg' | 'furniture';
-  ownership: Pick<ShopOwnership, 'ownedBackgrounds' | 'equippedBackground' | 'ownedFurniture' | 'equippedDecor' | 'missionProgress' | 'missionClaimed' | 'subscriptionActive' | 'petElement'>;
-  actions: Pick<ShopActions, 'onEquip' | 'onEquipFurniture' | 'onClaimSubscription'>;
+  ownership: Pick<ShopOwnership, 'ownedBackgrounds' | 'ownedFurniture' | 'missionProgress' | 'missionClaimed' | 'subscriptionActive' | 'petElement'>;
+  actions: Pick<ShopActions, 'onClaimSubscription'>;
 }) {
   const isPt = language === 'pt-BR';
   const items = SUBSCRIPTION_ITEMS.filter(i => i.kind === kind
@@ -51,10 +50,11 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
   const [said, setSaid] = useState('');
   /** 8.2 - a miniatura abre a pre-visualizacao (a mesma dos cenarios da loja). */
   const [preview, setPreview] = useState<ShopItem | null>(null);
-  if (items.length === 0) return null;
+  // D-55: o já resgatado sai do Mercado; a seção fica enquanto houver o aviso do resgate.
+  const shown = items.filter(i => !(kind === 'bg' ? ownership.ownedBackgrounds : ownership.ownedFurniture).includes(i.id));
+  if (shown.length === 0 && !said) return null;
 
   const active = ownership.subscriptionActive === true;
-  const ownedList = kind === 'bg' ? ownership.ownedBackgrounds : ownership.ownedFurniture;
 
   const claim = (item: ShopItem) => {
     const ok = actions.onClaimSubscription?.(item.id) === true;
@@ -64,13 +64,12 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
       : (tx('Não deu para resgatar agora.', 'Could not claim it right now.')));
   };
 
-  const art = (item: ShopItem, equipped: boolean, locked: boolean) => {
-    const ring: CSSProperties = equipped ? { boxShadow: '0 0 0 2px var(--sm2-primary-ink)' } : {};
+  const art = (item: ShopItem, locked: boolean) => {
     const veil = locked && <span aria-hidden="true" className="sm2-shop-veil" />;
     if (item.kind === 'bg') {
       const bg = PET_BACKGROUNDS[item.id];
       return (
-        <MiniGlass size={GLASS_ITEM} style={{ width: GLASS_BG_W, height: GLASS_BG_H, ...ring }}>
+        <MiniGlass size={GLASS_ITEM} style={{ width: GLASS_BG_W, height: GLASS_BG_H}}>
           <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: bg && `${bg.css} center bottom / cover no-repeat`, backgroundColor: bg?.baseColor }} />
           {veil}
         </MiniGlass>
@@ -78,7 +77,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
     }
     const png = DECOR_ART[item.id];
     return (
-      <MiniGlass size={GLASS_ITEM} style={ring}>
+      <MiniGlass size={GLASS_ITEM}>
         {png
           ? <img src={png} alt="" className="sm2-shop-art" style={{ transform: 'translate(-50%, -50%) scale(0.5)' }} />
           : <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1 }}>{item.icon}</span>}
@@ -101,45 +100,14 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
 
   return (
     <section data-subscription-shelf={kind} aria-label={tx('Conjunto da assinatura', 'Subscription set')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {items.map(item => {
+      {shown.map(item => {
         const name = isPt ? item.namePt : item.nameEn;
-        const owned = ownedList.includes(item.id);
         const unlocked = isShopItemUnlocked(item, ownership.missionProgress, active, ownership.missionClaimed);
-        const equipped = owned && (item.slot ? ownership.equippedDecor[item.slot] === item.id : ownership.equippedBackground === item.id);
-
-        if (owned) {
-          const toggle = () => {
-            if (item.slot) actions.onEquipFurniture(equipped ? null : item.id, item.slot);
-            else actions.onEquip(equipped ? null : item.id);
-          };
-          return (
-            <div key={item.id} style={{ ...row, border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)' }}>
-              {thumb(item, art(item, equipped, false))}
-              <button
-                type="button" data-subscription-item={item.id} data-state="owned" aria-pressed={equipped}
-                aria-label={`${name} — ${equipped ? (tx('Equipado', 'Equipped')) : (tx('Equipar', 'Equip'))}`}
-                onClick={toggle}
-                style={mainBtn}
-              >
-              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ ...sm2Text, fontWeight: 500, overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflowWrap: 'anywhere' }} title={name}>{name}</span>
-                {equipped && (
-                  <span style={{ ...shopTagStyle, alignSelf: 'flex-start', color: 'var(--sm2-primary-ink)' }}>
-                    <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                    {tx('Equipado', 'Equipped')}
-                  </span>
-                )}
-              </span>
-              {!equipped && <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{tx('Equipar', 'Equip')}</span>}
-              </button>
-            </div>
-          );
-        }
 
         if (unlocked) {
           return (
             <div key={item.id} style={{ ...row, border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)' }}>
-              {thumb(item, art(item, false, false))}
+              {thumb(item, art(item, false))}
               <button
                 type="button" data-subscription-item={item.id} data-state="claimable"
                 aria-label={`${name} — ${tx('Resgatar', 'Claim')}`}
@@ -163,7 +131,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
             aria-label={`${name} — ${tx('bloqueado', 'locked')}: ${why}`}
             style={{ ...row, border: '1px dashed var(--sm2-muted)', backgroundColor: 'transparent' }}
           >
-            {art(item, false, true)}
+            {art(item, true)}
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ ...sm2Text, fontWeight: 500, color: 'var(--sm2-muted)', overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflowWrap: 'anywhere' }} title={name}>{name}</span>
               <span style={sm2Hint}>{why}</span>

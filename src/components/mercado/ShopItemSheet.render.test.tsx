@@ -61,14 +61,6 @@ describe('I5 — a folha do item', () => {
     expect(document.body.querySelector('[data-item-banner]')).toBeNull();
   });
 
-  it('item possuído: o botão da folha é Equipar e equipa', () => {
-    const onEquip = vi.fn();
-    abrir({ stall: 'background', ownedBackgrounds: ['bg-room', painted.id], onEquip });
-    fireEvent.click(screen.getByRole('button', { name: `${painted.nameEn} — Equip` }));
-    fireEvent.click(screen.getByRole('button', { name: 'Equip' }));
-    expect(onEquip).toHaveBeenCalledWith(painted.id);
-  });
-
   it('cenário: a miniatura abre o LIGHTBOX (✕ no topo ESQUERDO, fecha ao tocar fora); Equipar continua no botão', () => {
     abrir({ stall: 'background' });
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${painted.nameEn} — `) }));

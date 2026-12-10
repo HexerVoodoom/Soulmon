@@ -84,35 +84,18 @@ describe('compra', () => {
     expect(modal.querySelector('[data-how-to-earn-way="torneio"]')!.textContent).toMatch(/3 Honor per win and 1 per match/);
   }, 60_000);
 
-  it('item já possuído não compra de novo: vira Equipar e chama onEquip', () => {
-    const onBuy = vi.fn(() => true);
-    const onEquip = vi.fn();
-    abrir({ stall: 'background', ownedBackgrounds: ['bg-room', bitsBg.id], onBuy, onEquip });
-    fireEvent.click(screen.getByRole('button', { name: `${bitsBg.nameEn} — Equip` }));
-    fireEvent.click(screen.getByRole('button', { name: 'Equip' }));
-    expect(onBuy).not.toHaveBeenCalled();
-    expect(onEquip).toHaveBeenCalledWith(bitsBg.id);
-  });
-
-  it('H7: item que a pessoa JÁ TEM (ex.: o sofá ganho) mora em "Já são seus" e não se repete na lista; sem seção "For sale" (REGISTRO §122)', () => {
+  it('D-55: o que a pessoa JÁ TEM (ex.: o sofá ganho) não aparece no Mercado', () => {
     const { container } = abrir({ stall: 'decoracao', ownedFurniture: ['furn-sofa'] });
-    const owned = container.querySelector('[data-shop-owned]') as HTMLElement;
-    expect(owned.querySelector('[data-shop-item="furn-sofa"]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-shop-item="furn-sofa"]')).toHaveLength(1);
-    expect(container.querySelector('[data-shop-for-sale]')).toBeNull();
-    // Sem nada na posse, não há seção nem título de "Já são seus".
-    const vazio = abrir({ stall: 'itens' });
-    expect(vazio.container.querySelector('[data-shop-owned]')).toBeNull();
+    expect(container.querySelector('[data-shop-item="furn-sofa"]')).toBeNull();
+    expect(container.querySelector('[data-shop-owned]')).toBeNull();
   });
 
-  it('equipado = anel por fora do vidro + tag na coluna de texto; nome com até 2 linhas e title (QA L11-04); nenhuma opacidade', () => {
+  it('nome com até 2 linhas e title (QA L11-04); nenhuma opacidade', () => {
     const { container } = abrir({ stall: 'background' });
-    const card = screen.getByRole('button', { name: 'Bedroom — Equipped' });
-    const glass = card.querySelector('[data-mini-glass]') as HTMLElement;
-    expect(glass.style.boxShadow).toContain('var(--sm2-primary-ink)');
-    const name = Array.from(card.querySelectorAll('span')).find(s => s.textContent === 'Bedroom') as HTMLElement;
+    const card = screen.getByRole('button', { name: `${bitsBg.nameEn} — ${bitsBg.price} Bits` });
+    const name = Array.from(card.querySelectorAll('span')).find(s => s.textContent === bitsBg.nameEn) as HTMLElement;
     expect(name.style.whiteSpace).not.toBe('nowrap');
-    expect(name.getAttribute('title')).toBe('Bedroom');
+    expect(name.getAttribute('title')).toBe(bitsBg.nameEn);
     const fraca = Array.from(container.querySelectorAll<HTMLElement>('[style*="opacity"]'))
       .filter(el => !el.closest('svg') && el.style.opacity !== '' && Number(el.style.opacity) < 1);
     expect(fraca).toEqual([]);
@@ -455,26 +438,5 @@ describe('Conquistas — filtro por categoria, sem coluna de zeros (WP4.12)', ()
     expect(li.getAttribute('data-done')).toBe('true');
     expect(li.style.border).toContain('var(--sm2-primary-ink)');
     expect(li.textContent).toContain('Claimed'); // 14/10/2026 (§56): cumprida sem campo de resgate (save não migrado) vale como resgatada e diz onde comprar
-  });
-});
-
-describe('L4 M4: "Do bosque" no TOPO do segmento, antes dos ~20 cenários da loja', () => {
-  it('Background (D-27): com cenário do Bosque na posse, a seção "From the grove" volta (arte nova) antes da lista da loja', () => {
-    const { container } = abrir({ stall: 'background', ownedBackgrounds: ['bg-room', 'bg-guild-copa'] });
-    expect(container.querySelector('[data-guild-owned="bg"]')).toBeTruthy();
-    expect(container.querySelector('[data-guild-owned-item="bg-guild-copa"]')).toBeTruthy();
-    expect(container.querySelector(`[aria-label*="${bitsBg.nameEn}"]`)).toBeTruthy();
-  });
-
-  it('Decoração: a Concha da Maré também vem antes da lista; sem nada na posse, silêncio (nem o título)', () => {
-    const { container, unmount } = abrir({ stall: 'decoracao', ownedFurniture: ['trophy-concha-mare'] });
-    const stall = container.querySelector('[data-mercado-stall]') as HTMLElement;
-    // P3 7.2: sem regra da decoração; a peça da roda mora dentro da prateleira, logo depois de "Já são seus".
-    expect(container.querySelector('[data-decor-rule]')).toBeNull();
-    const guild = container.querySelector('[data-guild-owned="furniture"]')!;
-    expect(stall.querySelector('[data-shop-shelf]')!.contains(guild)).toBe(true);
-    unmount();
-    const vazio = abrir({ stall: 'decoracao' });
-    expect(vazio.container.querySelector('[data-guild-owned]')).toBeNull();
   });
 });

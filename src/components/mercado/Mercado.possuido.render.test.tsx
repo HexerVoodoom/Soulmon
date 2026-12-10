@@ -23,15 +23,15 @@ const furn = SHOP_ITEMS.find(i => i.kind === 'furniture' && !i.unlock && !i.curr
 const frame = FRAMES.find(f => f.origin === 'shop')!;
 
 describe('D-55: possuído não aparece como comprável', () => {
-  it.each([['background', bg, { ownedBackgrounds: ['bg-room', bg.id] }], ['decoracao', furn, { ownedFurniture: [furn.id] }]] as const)(
-    '%s: o possuído sai de "à venda" e não tem preço nem Comprar', (stall, item, own) => {
-      const { container } = renderWithCss(<MercadoStallSheet {...base} {...own} stall={stall} />);
-      const sel = `[data-shop-item="${item.id}"]`;
-      expect(container.querySelectorAll(sel)).toHaveLength(1);
-      expect(container.querySelector(`[data-shop-for-sale] ${sel}`)).toBeNull();
-      expect(container.querySelector(sel)!.closest('[data-shop-owned]')).not.toBeNull();
-      expect(container.querySelector(sel)!.textContent).not.toMatch(/bits|buy/i);
-    });
+  it.each([
+    { stall: 'background' as const, item: bg, own: { ownedBackgrounds: ['bg-room', bg.id] } },
+    { stall: 'decoracao' as const, item: furn, own: { ownedFurniture: [furn.id] } },
+  ])('$stall: o possuído não aparece no Mercado, nem há "Já são seus"', ({ stall, item, own }) => {
+    const { container } = renderWithCss(<MercadoStallSheet {...base} {...own} stall={stall} />);
+    expect(container.querySelector(`[data-shop-item="${item.id}"]`)).toBeNull();
+    expect(container.querySelector('[data-shop-owned], [data-guild-owned]')).toBeNull();
+    expect(container.textContent).not.toMatch(/already yours/i);
+  });
 
   it('moldura: a possuída some da vitrine', () => {
     const { container } = renderWithCss(<FrameShelf language="en-US" currency="bits" balance={9999} owned={[frame.id]} />);
@@ -40,7 +40,7 @@ describe('D-55: possuído não aparece como comprável', () => {
   });
 
   it('widget: as possuídas somem da vitrine (shopOnly)', () => {
-    renderWithCss(<WidgetFramePicker language="en-US" shopOnly data={{ owned: ['fogo'], selected: null, onSelect: vi.fn(), onBuy: vi.fn(async () => ({ ok: true as const })) }} />);
+    renderWithCss(<WidgetFramePicker language="en-US" shopOnly data={{ owned: ['fogo'], selected: '', onSelect: vi.fn(), onBuy: vi.fn(async () => ({ ok: true as const })) }} />);
     expect(document.querySelector('[data-widget-frame-item="fogo"]')).toBeNull();
   });
 });

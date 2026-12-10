@@ -23,7 +23,7 @@ import { tx } from '../../utils/i18n';
  *
  * Tudo é RASCUNHO local: `onSave` recebe o mapa final (o App grava em `equippedDecor`, o mesmo campo da loja) e
  * `onClose` descarta. O pet fica de fora de propósito — a tela é sobre o cenário, e o pet taparia o centro do chão.
- * O cenário também é rascunho: um controle num canto livre do retângulo abre a lista dos cenários que a pessoa tem.
+ * O cenário também é rascunho: um controle num canto livre do retângulo abre a lista dos cenários que a pessoa tem (mais "Vazio" para desequipar). D-55: é aqui que se equipa o que o Mercado já não mostra.
  * Todo espaço que o cenário oferece leva marcador, com ou sem peça (peça que não é desenhada conta como livre).
  */
 export interface EditHomeProps {
@@ -192,6 +192,16 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
       <ModalSheet open={pickingBg} moldura="dono" fundoVazio title={tx('Cenário', 'Scene')} onClose={() => setPickingBg(false)} language={language} sobreTelas>
         <div className="sm2-nova-corpo">
         <ul data-edit-bg-options style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <li>
+            <OptionRow
+              dataKey="empty"
+              attr="data-edit-bg-option"
+              selected={!bgDraft}
+              label={tx('Vazio', 'Empty')}
+              onClick={() => { setBgDraft(null); setPickingBg(false); }}
+              leading={<span aria-hidden style={{ width: 40, height: 40, borderRadius: 8, boxSizing: 'border-box', border: '2px dashed var(--sm2-muted)' }} />}
+            />
+          </li>
           {bgOptions.map(id => {
             const b = PET_BACKGROUNDS[id];
             return (

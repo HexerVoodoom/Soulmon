@@ -177,22 +177,14 @@ describe('Mercado — a vitrine "Do trimestre"', () => {
     expect(s.textContent).not.toMatch(/Bits|Honra/);
   });
 
-  it('já resgatado: vira "Equipar" e CONTINUA assim sem assinatura (posse permanente)', () => {
-    const onEquip = vi.fn();
-    abrir({ stall: 'background', subscriptionActive: false, ownedBackgrounds: ['bg-room', bgItem.id], onEquip });
-    const s = shelf('bg')!;
-    const btn = within(s).getByRole('button', { name: new RegExp(`${bgItem.namePt} — Equipar`) });
-    expect(s.querySelector(`[data-subscription-item="${bgItem.id}"]`)!.getAttribute('data-state')).toBe('owned');
-    fireEvent.click(btn);
-    expect(onEquip).toHaveBeenCalledWith(bgItem.id);
+  it('já resgatado: sai do Mercado (D-55; equipa em Editar Home), com ou sem assinatura', () => {
+    abrir({ stall: 'background', ownedBackgrounds: ['bg-room', bgItem.id] });
+    expect(document.querySelector(`[data-subscription-item="${bgItem.id}"]`)).toBeNull();
   });
 
-  it('decoração: a vitrine existe na loja de Decoração e equipa no espaço do item', () => {
-    const onEquipFurniture = vi.fn();
-    abrir({ stall: 'decoracao', ownedFurniture: [furn.id], onEquipFurniture });
-    const s = shelf('furniture')!;
-    fireEvent.click(within(s).getByRole('button', { name: new RegExp(`${furn.namePt} — Equipar`) }));
-    expect(onEquipFurniture).toHaveBeenCalledWith(furn.id, furn.slot);
+  it('decoração já resgatada também sai', () => {
+    abrir({ stall: 'decoracao', ownedFurniture: [furn.id] });
+    expect(document.querySelector(`[data-subscription-item="${furn.id}"]`)).toBeNull();
   });
 
   it('a vitrine da assinatura não aparece na aba de Emblemas nem na de Créditos', () => {

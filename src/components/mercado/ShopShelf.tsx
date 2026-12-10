@@ -49,7 +49,7 @@ import { tx } from '../../utils/i18n';
  *   · equipado   → anel 2px `primary-ink` por FORA do vidro + tag
  *                  `check_circle` na coluna de texto;
  *   · comprado   → "Equip" outline dentro do card, na seção "Já são seus" do
- *                  topo — nunca mais misturado ao que está à venda (H7);
+ *                  topo (Feira) — no Mercado nem aparece (`hideOwned`, D-55);
  *   · sem saldo  → preço em tinta `muted`; no toque abre o "como conseguir"
  *                  (`HowToEarnSheet`, H8 de 01/10/2026). Nunca `danger`.
  *
@@ -230,7 +230,7 @@ export interface ShopActions {
  * recusa item de outra moeda (ele seria julgado contra o saldo errado).
  */
 export function ShopShelf({
-  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, discounts, afterOwned, atEnd,
+  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, hideOwned = false, discounts, atEnd,
 }: {
   language: Language;
   items: ShopItem[];
@@ -243,8 +243,8 @@ export function ShopShelf({
   emptyHint?: string;
   /** A lojinha de Decoração já desenha a regra no topo da folha. */
   hideDecorRule?: boolean;
-  /** P3 7.2 (22/11/2026): peças do Bosque, logo abaixo de "Já são seus". */
-  afterOwned?: ReactNode;
+  /** D-55 (Mercado): o possuído não aparece; equipar é em Configurações › Home (`EditHomeScreen`). */
+  hideOwned?: boolean;
   /** P3 7.2: conjunto da assinatura, depois da lista à venda. */
   atEnd?: ReactNode;
   /** A FEIRA DE VERDADE (10/11/2026): preço cheio e % de desconto por id; os `items` já trazem o preço FINAL. Sem isto, nada muda. */
@@ -440,13 +440,12 @@ export function ShopShelf({
         : (
           <>
             {/* REGISTRO §122 (19/10/2026): sem seção de promoção/"For sale". O que a pessoa já tem fica numa seção própria no topo (H7); o resto é a lista normal. */}
-            {owned.length > 0 && (
+            {!hideOwned && owned.length > 0 && (
               <section data-shop-owned aria-label={tx('Já são seus', 'Already yours')} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2, 8px)' }}>
                 <h3 style={groupHead}>{tx('Já são seus', 'Already yours')}</h3>
                 {owned.map(renderItem)}
               </section>
             )}
-            {afterOwned}
             {forSale.length === 0
               ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>
               : forSale.map(renderItem)}

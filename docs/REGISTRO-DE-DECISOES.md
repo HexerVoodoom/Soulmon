@@ -7608,3 +7608,8 @@ Decisões do dono por modal sobre `docs/design/habitos/SPEC-v5.md`: (1) §5 Conf
 - **O que falsifica:** o dono querer outra rotação (muda só a ordem do `HANDS`), ou teste com jogadores mostrar que os 3 ícones de atributo são difíceis de distinguir em 64 px. Nome do jogo ("Pedra, Papel, Tesoura") mantido; renomear é decisão do dono.
 - **Dono (09/12/2026, modal):** legenda do ciclo (3 ícones e setas) também durante a jogada; nome do jogo mantido; `hand-paper`/`hand-scissors` apagados e o wireframe PPT passou aos `icon-attr-*` (dono, mesmo dia); bônus de tipo no combate será o item D-110, fora deste PR.
 - **Combate:** não existe vantagem por tipo; a vantagem é por elemento (`arena.ts:60`, `arenaCounters.ts:40`, `match3Combat.ts:55`). Criar o triângulo no combate é regra de jogo, decisão do dono; por isso nenhuma frase de loading nova.
+
+## §D55-POSSUIDO-FORA-DO-MERCADO — Equipar cenário e decoração é em Editar Home (09/12/2026, dono, backlog D-55)
+- **Decisão (modal):** o Mercado não mostra o que a pessoa já tem (saem "Já são seus", a seção do Bosque e as linhas "Equipar" da assinatura). Cenário e decoração se equipam e desequipam em Configurações › Perfil › Home (`EditHomeScreen`), ao lado de moldura e widget. Revoga o H7 e a parte "Already yours no topo" da §122 e do P3 7.2. A loja da Feira não mudou.
+- **Alternativa que perdeu:** manter a seção no Mercado como segundo lugar de equipar.
+- **O que falsifica:** jogador comprar e não achar onde equipar.

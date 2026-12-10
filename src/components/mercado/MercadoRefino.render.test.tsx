@@ -67,7 +67,7 @@ describe('04/11/2026: aba Widget (moldura do widget V-Pet) na lojinha de Backgro
 });
 
 
-describe('REGISTRO §122: sem seção "For sale"/promoção nas lojinhas (a ordem volta ao normal: "Already yours" no topo)', () => {
+describe('REGISTRO §122 + D-55: sem "For sale" e sem "Already yours" nas lojinhas', () => {
   it.each([
     ['background', { ownedBackgrounds: ['bg-room'] as string[] }],
     ['decoracao', { ownedFurniture: ['furn-sofa'] as string[] }],
@@ -75,12 +75,7 @@ describe('REGISTRO §122: sem seção "For sale"/promoção nas lojinhas (a orde
     const { container } = renderWithCss(<MercadoStallSheet {...base} {...own} stall={stall} />);
     expect(container.querySelector('[data-shop-for-sale]')).toBeNull();
     expect(container.textContent).not.toContain('For sale');
-    expect(container.querySelector('[data-shop-owned]')).not.toBeNull();
-  });
-  it('sem nada na posse, a prateleira não muda (sem seção de posse)', () => {
-    const { container } = renderWithCss(<MercadoStallSheet {...base} ownedBackgrounds={[]} stall="background" />);
     expect(container.querySelector('[data-shop-owned]')).toBeNull();
-    expect(container.querySelector('[data-shop-for-sale]')).toBeNull();
   });
 });
 
