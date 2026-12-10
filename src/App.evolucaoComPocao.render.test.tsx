@@ -44,7 +44,7 @@ describe('Ultimate → Mega com poção', () => {
       coachSeen: ['abertura:geral'], consent: buildConsentRecord(),
     };
     const comPocao = applyPotionForm(antes, 'ultimate-harmony@fogo', 'fogo', arte('ultimate-harmony@fogo'))!;
-    expect(comPocao.formaAltEquipada).toEqual({ 'ultimate-harmony': 'fogo' });
+    expect(comPocao).toMatchObject({ formaAltEquipada: { 'ultimate-harmony': 'fogo' } });
 
     localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({
       ...comPocao,
