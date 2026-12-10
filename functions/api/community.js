@@ -65,7 +65,7 @@ import {
 import { secretEquals } from './metrics.js';
 import { FRIEND_INVITE_HOURLY, contarConviteDoDia, marcarRecusa, parBloqueado, segundosAteAmanhaUtc } from './_conviteLimite.js';
 import { ackMail, claimMail, deleteMail, enqueueInvite, enqueueMail, falhaDaCarta, markRead, readMail, removerConvitesDe } from './_mensageiro.js';
-import { agendarSimuladosDia, stripSimulated, isSimuladoId, spriteVivoDoSimulado, petNameDoSimulado, formaVista } from './_simulados.js';
+import { agendarSimuladosDia, stripSimulated, isSimuladoId, spriteVivoDoSimulado, petNameDoSimulado } from './_simulados.js';
 import { COOP_ALIASES, handleGuild } from './guild.js';
 import {
   MAX_FRIENDS, MAX_IN, MAX_OUT, GIFT_BITS, lerConvites, gravarConvites, ligarAmizade, desfazerAmizade, espelharAmizades,
@@ -1142,7 +1142,6 @@ async function handleCommunity(context) {
       const { side, spriteUrl, artLine } = await loadDuelSideWithSprite(env, saveId);
       // Simulado: o sprite publicado em `sim:sprite:<id>` vence (o perfil pode estar defasado até o motor rodar).
       const effectiveSprite = (await spriteVivoDoSimulado(env, saveId)) ?? pub.spriteUrl ?? spriteUrl;
-      await formaVista(env, saveId);
       return {
         ...pub,
         artLine: pub.artLine ?? artLine,
@@ -1400,7 +1399,6 @@ async function handleCommunity(context) {
       if (!side || bbLocked) continue; // sem ficha de luta = não luta (o servidor não oferece quem não pode lutar)
       const pub = await publicProfile(env, profile);
       const effectiveSprite = (await spriteVivoDoSimulado(env, saveId)) ?? pub.spriteUrl ?? spriteUrl;
-      await formaVista(env, saveId);
       opponents.push({ ...pub, artLine: pub.artLine ?? artLine, ...(effectiveSprite ? { spriteUrl: effectiveSprite } : {}), ...campoGuilda(await nomeDaGuildaDe(env, saveId)), duel: { level: side.combatant.level } });
     }
     const meSide = await loadDuelSide(id);

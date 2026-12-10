@@ -50,8 +50,7 @@
     // Config WEB do Firebase (pública por desenho; igual à de .env.production). Usada só pela página /gm/soulmons para o login do GM.
     "FIREBASE_API_KEY": "AIzaSyAnDdCxoxdwENfg1tzoXkhRHaqO_NnJ0dU",
     "FIREBASE_AUTH_DOMAIN": "soulmon-app.firebaseapp.com",
-    "SIMULADOS_ON": "1",
-    "SIMULADOS_FORMAS_ON": "1"
+    "SIMULADOS_ON": "1"
   },
   // Workers Rate Limiting (binding nativo; a regra WAF do painel não vale em workers.dev).
   // `/api/feedback`: 5 por minuto por hash de IP (`period` só aceita 10 ou 60). `namespace_id` é um

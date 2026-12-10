@@ -23,10 +23,9 @@
 // DETERMINISMO — PRNG semeado com hash(id do simulado + dia): o mesmo dia produz sempre o mesmo resultado.
 // O estado do simulado (level, estágio, Vínculo, scores) é função PURA de (perfil, dia).
 //
-// EVOLUÇÃO (dono, 05/11/2026): a régua é o gauge real (`FORM_REQUIREMENTS`, travado em teste), no caminho da permanência
-// para o Ultra, com pontos/dia = % da faixa × teto do estágio. Faixa FIXA no perfil: A 100%, B 70%, C 33%. Até o Ultra: 74/107/225 dias.
-// O simulado nunca cai de estágio (decisão do dono), e a ordem do dia começa num ponto derivado da data (sem isso,
-// em dia de pouco tráfego, o fim da lista nunca rodaria).
+// EVOLUÇÃO CONGELADA (dono, 10/12/2026): os simulados não sobem mais e nenhuma arte nova é gerada. Cada um fica no level/estágio
+// que a curva por faixa dava em `SIM_CONGELADO_DIA`, com o sprite que já tem (`sim:sprite:<id>`). Placares e rank seguem diários.
+// A ordem do dia começa num ponto derivado da data (sem isso, em dia de pouco tráfego, o fim da lista nunca rodaria).
 //
 // PLACARES (dono, 05/11/2026): por jogo, só uma parte fixa dos simulados pontua (`PLACAR_SIMS_MAX`), deixando espaço a
 // jogadores reais. O Torneio (`rank:`) continua com todos, para manter o top 50 populado.
@@ -51,7 +50,6 @@ import { fichaStageOf } from './_duel.js';
 import { artLineOrNull, spriteUrlOrNull } from './_artLine.js';
 import { RANKED_GAMES, TIER_CUTS, MAX_SCORE_BY_GAME, submitScore } from './_rankings.js';
 import { SIMULADOS, SIM_EPOCH, SIM_ANCORA_DIA } from './_simulados.data.js';
-import { enfileirarForma, passoFormas } from './_simFormas.js';
 import { temNomeProibido } from './_nomeProibido.js';
 
 const DAY_MS = 86_400_000;
@@ -151,16 +149,12 @@ export function progressoDoDia(p, day) {
   return { level: Math.min(MAX_LEVEL, STAGE_FIRST_LEVEL.ultra + Math.floor(pontos + dias * taxa)), stage: 'ultra' };
 }
 
-/** Teto de SUBIDA dos simulados. 'ultra' = sem teto: seguem a curva por faixa (REGISTRO §282, revoga o teto Champion do §235, a pedido do dono: oponentes com estágio variado). O sprite é reaproveitado (`sim:sprite:<id>`); a geração de forma nova só roda com `SIMULADOS_FORMAS_ON`. Rollback: voltar a 'champion'. */
-export const SIM_FORMA_MAX = 'ultra';
+/** Último dia em que os simulados evoluíram: daqui em diante o estado é o deste dia. */
+export const SIM_CONGELADO_DIA = '2026-12-10';
 
 /** Level, estágio e Vínculo do simulado no dia. */
 export function estadoDoDia(p, day) {
-  const curva = progressoDoDia(p, day);
-  const teto = Math.max(ESTAGIOS.indexOf(SIM_FORMA_MAX), ESTAGIOS.indexOf(p.ancora.estagio));
-  const acima = ESTAGIOS.indexOf(curva.stage) > teto;
-  const stage = acima ? ESTAGIOS[teto] : curva.stage;
-  const level = acima ? STAGE_FIRST_LEVEL[ESTAGIOS[teto + 1]] - 1 : curva.level;
+  const { level, stage } = progressoDoDia(p, day < SIM_CONGELADO_DIA ? day : SIM_CONGELADO_DIA);
   const bond = Math.max(5, p.bond0 + Math.floor((level - 1) * 0.8));
   const evolutionStage = stage === 'rookie' || stage === 'ultra' ? stage : `${stage}-${PATH_SUFFIX[p.line]}`;
   return { level, stage, bond, evolutionStage };
@@ -277,13 +271,6 @@ export async function spriteVivoDoSimulado(env, saveId) {
   } catch {
     return null;
   }
-}
-
-/** Um jogador viu este simulado: pede a arte da forma atual se faltar. No-op com `SIMULADOS_FORMAS_ON` desligada; nunca lança. */
-export async function formaVista(env, saveId, now = new Date()) {
-  if (!isSimuladoId(saveId)) return;
-  const p = SIMULADOS.find((s) => s.id === saveId);
-  if (p) await enfileirarForma(env, p.id, estadoDoDia(p, dayKeyOf(now)).evolutionStage, now);
 }
 
 /**
@@ -424,9 +411,7 @@ const randomToken = () => {
  * Sem `waitUntil` (testes, dev) cai no `await` para o comportamento continuar determinístico. Nunca lança.
  */
 export async function agendarSimuladosDia(context, now) {
-  let origin = '';
-  try { origin = new URL(context?.request?.url).origin; } catch { /* sem request (testes): segue sem referência de imagem */ }
-  const p = ensureSimuladosDia(context?.env, now).then((r) => passoFormas(context?.env, { now, origin }).then(() => r));
+  const p = ensureSimuladosDia(context?.env, now);
   if (typeof context?.waitUntil === 'function') { context.waitUntil(p); return; }
   await p;
 }

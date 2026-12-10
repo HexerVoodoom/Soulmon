@@ -2,9 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { SIMULADOS } from './_simulados.data.js';
 import {
   CHUNK, OPS_BUDGET, custoEstimado, petNameDoSimulado, agendarSimuladosDia, ensureSimuladosDia, estadoDoDia, saveDoSimulado, scoresDoDia, stripSimulated, lockKeyDia, isSimuladoId, inicioDoDia, eleitosDoJogo, PLACAR_SIMS_MAX, GAUGE_SIM, FAIXA_P,
-  progressoDoDia, pontosBaseDaSeason,
+  progressoDoDia, pontosBaseDaSeason, SIM_CONGELADO_DIA,
 } from './_simulados.js';
-import { entradasDoSimulado, emLotes, novos, rookiesDoManifesto, ESCRITAS_POR_SIMULADO } from '../../scripts/simulados-sprites-publicar.mjs';
 import { submitScore, readBoard, payablePlacements, RANKED_GAMES, isoWeekKey } from './_rankings.js';
 import { closePreviousMonth, pendingKey, approveRiftPrize, _resetClosedCache } from './_riftPayout.js';
 import { readEntitlement } from './_entitlements.js';
@@ -13,7 +12,6 @@ import { duelSide } from './_duel.js';
 import { onRequest as community } from './community.js';
 import { onRequest as rankings } from './rankings.js';
 import { resetRateLimits } from './_rateLimit.js';
-import { planejar, cadeiaAte, formasDaLinha, parseArgs, pendentes, hashRepetido, pngTemAlfa, chaveDoCache, PREVIA } from '../../scripts/simulados-sprites-fila.mjs';
 import { FORM_REQUIREMENTS, ULTRA_PATIENCE_POINTS } from '../../src/types/progression';
 
 /** KV falso com `list` ordenado, `metadata` e `getWithMetadata`; conta as escritas. */
@@ -133,7 +131,7 @@ describe('evolução por faixa fixa', () => {
     const ultra = ['rookie', 'champion', 'ultimate'].reduce((n, s) => n + dias(FORM_REQUIREMENTS[s].gauge, FORM_REQUIREMENTS[s].required), 0) + dias(ULTRA_PATIENCE_POINTS, FORM_REQUIREMENTS.mega.required);
     expect(progressoDoDia(novo(f), diaMais(ultra - 1)).stage).toBe('mega');
     expect(progressoDoDia(novo(f), diaMais(ultra)).stage).toBe('ultra');
-    expect(estadoDoDia(novo(f), diaMais(ultra))).toMatchObject({ stage: 'ultra' }); // sem teto (REGISTRO §282)
+    
   });
   it('faixas fixas: 50 / 50 / 70, pela skill', () => {
     const n = (f) => SIMULADOS.filter(p => p.faixa === f);
@@ -147,14 +145,13 @@ describe('evolução por faixa fixa', () => {
       else expect(['champion', 'ultimate']).toContain(p.ancora.estagio);
     }
     for (const p of SIMULADOS) {
-      const final = estadoDoDia(p, diaMais(400)).stage;
-      expect(final).toBe(progressoDoDia(p, diaMais(400)).stage);
+      expect(estadoDoDia(p, diaMais(400))).toEqual(estadoDoDia(p, SIM_CONGELADO_DIA));
     }
   });
   it('antigo acima de Champion não cai e agora segue a curva (sem teto)', () => {
     const mega = SIMULADOS.find((s) => s.id === 'sim_0006');
     expect(estadoDoDia(mega, '2026-11-05').stage).toBe('mega');
-    expect(['mega', 'ultra']).toContain(estadoDoDia(mega, diaMais(400)).stage);
+    expect(estadoDoDia(mega, diaMais(400))).toEqual(estadoDoDia(mega, SIM_CONGELADO_DIA));
   });
   it('todo level cabe no teto do duelo por dia de conta', () => {
     for (const p of SIMULADOS) expect(estadoDoDia(p, '2026-11-05').level, p.id).toBeLessThanOrEqual(1 + p.daysPlaying);
@@ -194,30 +191,6 @@ describe('ordem do dia e cota por placar', () => {
     await fecharDia(env, new Date());
     const r = await community({ request: new Request('https://x.dev/api/community?action=rank'), env });
     expect((await r.json()).rank).toHaveLength(50);
-  });
-});
-
-describe('fila de sprites: cache correto', () => {
-  const plano = planejar(['sim_0051', 'sim_0052'], '2026-11-05').filter((i) => i.formId === 'rookie').map((i) => ({ ...i, sha: `sha-${i.id}` }));
-  it('cada simulado tem chave própria; gerado não paga de novo, prompt mudado gera', () => {
-    expect(chaveDoCache(plano[0])).not.toBe(chaveDoCache(plano[1]));
-    const man = { [chaveDoCache(plano[0])]: { hash: 'a' } };
-    expect(pendentes(plano, man).map(i => i.id)).toEqual(['sim_0052']);
-    expect(pendentes([{ ...plano[0], sha: 'outro' }], man)).toHaveLength(1);
-    expect(pendentes(plano, man, () => false)).toHaveLength(2); // arquivo apagado
-  });
-  it('imagem igual em simulados diferentes é detectada (o defeito do cache antigo)', () => {
-    expect(hashRepetido({ 'sim_0051|rookie|x': { hash: 'h' }, 'sim_0052|rookie|y': { hash: 'h' } })).toEqual(['sim_0051', 'sim_0052']);
-    expect(hashRepetido({ 'sim_0051|rookie|x': { hash: 'h' }, 'sim_0051|mega-power|y': { hash: 'h2' } })).toBeNull();
-  });
-  it('PNG sem canal alfa é rejeitado', () => {
-    const png = (cor) => { const b = new Uint8Array(30); b[0] = 0x89; b[25] = cor; return b; };
-    expect(pngTemAlfa(png(6))).toBe(true);
-    expect(pngTemAlfa(png(2))).toBe(false);
-  });
-  it('as 3 prévias cobrem as 3 linhas', () => {
-    const lines = planejar([...PREVIA], '2026-11-05').map(i => i.line);
-    expect(new Set(lines).size).toBe(3);
   });
 });
 
@@ -489,42 +462,6 @@ describe('o cliente nunca vê `simulated`', () => {
       expect(o.duel?.level).toBeGreaterThanOrEqual(1);
       expect(o).not.toHaveProperty('simulated');
     }
-  });
-});
-
-describe('publicação dos rookies (script manual)', () => {
-  it('3 chaves por simulado, no formato que as rotas leem, sem separar o simulado entre lotes', () => {
-    const p = SIMULADOS[50];
-    const e = entradasDoSimulado(p, 'a'.repeat(32), 'QQ==', 'sha1');
-    expect(e.map((x) => x.key)).toEqual([`sprite:blob:${'a'.repeat(32)}`, `sim:sprite:${p.id}:rookie`, `sim:sprite:${p.id}`]);
-    expect(e[0]).toMatchObject({ base64: true, metadata: { contentType: 'image/png' } });
-    expect(e[2].value).toBe(`/api/sprite-image?k=${'a'.repeat(32)}`);
-    expect(e[2].metadata).toEqual({ el: p.element, line: p.line, form: 'rookie', sha: 'sha1' });
-    expect(novos()).toHaveLength(120);
-    expect(ESCRITAS_POR_SIMULADO * novos().length).toBe(360);
-    const lotes = emLotes([e, e, e], 600);
-    expect(lotes.flat()).toHaveLength(9);
-    for (const l of lotes) expect(l.length % 3).toBe(0);
-    expect(rookiesDoManifesto({ 'sim_0051|rookie|x': { arquivo: 'raw/a.png' }, 'sim_0051|champion-power|y': { arquivo: 'raw/b.png' } }).get('sim_0051')).toEqual({ arquivo: 'raw/a.png', sha: 'x' });
-  });
-});
-
-describe('fila de sprites (script manual)', () => {
-  it('não gera por padrão; o plano é a cadeia do rookie à forma atual', () => {
-    expect(parseArgs(['--only', 'sim_0001,sim_0002'])).toMatchObject({ only: ['sim_0001', 'sim_0002'], lote: null, instalar: null });
-    expect(new Set(planejar().map((i) => i.id)).size).toBe(167); // só os 3 acima de Ultimate (mega) ficam de fora; os Ultimate (inclusive os promovidos em 11/11, REGISTRO §284) entram
-    expect(cadeiaAte('poder', 'ultimate-power')).toEqual(['rookie', 'champion-power', 'ultimate-power']);
-    expect(cadeiaAte('harmonia', 'rookie')).toEqual(['rookie']);
-    expect(formasDaLinha('benevolencia')[4]).toBe('ultra');
-    const um = planejar([SIMULADOS.find((s) => s.ancora.estagio === 'champion').id], '2026-11-05');
-    expect(planejar(['sim_0006'], '2026-11-05')).toEqual([]);
-    expect(um[0]).toMatchObject({ formId: 'rookie', refDe: null });
-    expect(um.at(-1).refDe).toBe(`${um[0].id}--${um.at(-2).formId}`);
-  });
-  it('prompt vem do mapa do Oráculo; falta de prompt é erro, nunca texto inventado', () => {
-    expect(() => planejar(['sim_0001'], '2026-11-05', {})).toThrow(/sem prompt/);
-    const prompts = { sim_0001: Object.fromEntries(formasDaLinha('poder').map((f) => [f, { prompt: `P ${f}`, fallback: 'F' }])) };
-    expect(planejar(['sim_0001'], '2026-11-05', prompts)[0].prompt).toBe('P rookie');
   });
 });
 
