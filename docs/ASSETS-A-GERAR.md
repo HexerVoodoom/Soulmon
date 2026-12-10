@@ -1004,11 +1004,7 @@ O slot já está ligado (`FEIRA_SCENE` em `src/utils/dungeonScenes.ts`, glob opc
 
 ## Barra do Especial da Chuva de Almas (pedido do dono, 04/11/2026)
 
-Slot opcional já ligado: `src/assets/soulmon/barrage/barra-especial.png` (resolvido por `import.meta.glob` em `assets/soulmon/barrage/index.ts`). Sem o arquivo, o botão Especial segue com a barra atual (gradiente CSS); com ele, a arte vira o fundo do botão por cima do preenchimento de carga.
-
-| Alvo | Tamanho | Alfa | Prompt |
-|---|---|---|---|
-| `src/assets/soulmon/barrage/barra-especial.png` | 192×96 (2:1), uma peça só; interior da barra vazado (translúcido) para o preenchimento de carga aparecer por baixo | real (`gpt_image_2 --background transparent`, nunca chroma) | `Pixel-art horizontal special-charge bar frame for a mobile shoot-em-up, 2:1. A slim dark-turquoise capsule with a hollow translucent inside; an ornate soul crystal with a small flame at the right end, thin copper rim and copper pipes along the top and bottom edges, fine circuit traces in turquoise glow, a few tiny leaves curling from the corners, everything joined by cables. No gears, no text, no background, no drop shadow. Real transparent alpha. Dark turquoise tone matching the app Home.` |
+**Entregue em 10/12/2026** (ChatGPT, aguardando aprovação do dono): `especial-vazio.png` e `especial-pronto.png` em `src/assets/soulmon/barrage/`; fonte em `E:/Soulmon-assets/minigames-10-12/especial/`.
 
 Identidade: `docs/REGRA-IDENTIDADE-SOULMON.md` (turquesa escuro, cristal da alma com chama, cobre, circuito, folhinhas, sem engrenagem).
 

@@ -354,14 +354,15 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
             onPointerUp={e => e.stopPropagation()}
             onClick={e => { if (e.detail === 0) fireSpecial(); /* teclado */ }}
             aria-label={ready ? tx('Especial pronto', 'Special ready') : `${tx('Especial carregando', 'Special charging')} ${charge}%`}
-            // sem `sm2Button`: a arte da skin cobria o enchimento.
-            style={{ position: 'absolute', right: 10, bottom: 10, minWidth: 104, minHeight: 52, padding: '4px 10px', touchAction: 'none', overflow: 'hidden', cursor: ready ? 'pointer' : 'default',
-              fontFamily: 'inherit', fontWeight: 700, borderRadius: 'var(--sm2-radius-sm)', backgroundColor: 'var(--sm2-viewport-bg)', color: 'var(--sm2-viewport-ink)',
-              border: ready ? '2px solid var(--sm2-viewport-ink)' : '2px solid var(--sm2-viewport-ring)', boxShadow: ready ? '0 0 14px var(--sm2-accent, #3fd0c9)' : 'none',
+            // sem `sm2Button`: a arte própria é o botão. 132×51 = proporção do PNG.
+            style={{ position: 'absolute', right: 10, bottom: 10, width: 132, height: 51, padding: '0 0 0 24px', border: 0, background: 'transparent', touchAction: 'none', cursor: ready ? 'pointer' : 'default',
+              fontFamily: 'inherit', fontWeight: 700, color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 2px #000, 0 0 4px #000',
+              filter: ready ? 'drop-shadow(0 0 8px var(--sm2-accent, #3fd0c9))' : 'none',
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
           >
-            <span aria-hidden="true" data-barrage-fill style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${charge}%`, background: 'var(--sm2-accent, #3fd0c9)', opacity: ready ? 0.6 : 0.4 }} />
-            {BARRAGE_ART.specialBar && <img src={BARRAGE_ART.specialBar} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />}
+            <img src={BARRAGE_ART.vazio} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+            {/* o miolo da arte vai de 22% a 92% da largura e de 20% a 80% da altura: a carga enche só ele, da esquerda para a direita */}
+            <img src={BARRAGE_ART.pronto} alt="" data-barrage-fill style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', clipPath: ready ? 'none' : `inset(20% ${78 - charge * 0.7}% 20% 22%)` }} />
             <span style={{ position: 'relative' }}>{tx('Especial', 'Special')}</span>
             {ready
               ? <span data-barrage-doubletap style={{ position: 'relative', fontSize: 'var(--sm2-text-xs, 11px)' }}>{tx('Toque duplo', 'Double tap')}</span>
