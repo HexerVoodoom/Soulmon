@@ -14,13 +14,15 @@ describe('SoulBarrage (render)', () => {
     render(<SoulBarrage evolutionStage="rookie" language="pt-BR" onEarnPoints={() => {}} onExit={() => {}} />);
     expect(screen.getByText('Começar')).toBeTruthy();
   });
-  it('Avançado: o rótulo "Toque duplo"/"Double tap" mora no botão Especial, em PT e EN', () => {
-    for (const [language, txt] of [['pt-BR', 'Toque duplo'], ['en-US', 'Double tap']] as const) {
+  it('Especial: nasce desabilitado, mostrando a carga (rótulo e %), em PT e EN', () => {
+    for (const [language, label] of [['pt-BR', 'Especial carregando 0%'], ['en-US', 'Special charging 0%']] as const) {
       const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: () => () => {}, set: () => true }) as unknown as CanvasRenderingContext2D);
-      const { container, unmount } = render(<SoulBarrage evolutionStage="rookie" language={language} initialLevel={2} onEarnPoints={() => {}} onExit={() => {}} />);
+      const { container, unmount } = render(<SoulBarrage evolutionStage="rookie" language={language} onEarnPoints={() => {}} onExit={() => {}} />);
       fireEvent.click(container.querySelector('[data-barrage-start]') as HTMLElement);
-      const btn = container.querySelector('[data-barrage-special]') as HTMLElement;
-      expect(btn.querySelector('[data-barrage-doubletap]')?.textContent).toBe(txt);
+      const btn = container.querySelector('[data-barrage-special]') as HTMLButtonElement;
+      expect(btn.disabled).toBe(true);
+      expect(btn.getAttribute('aria-label')).toBe(label);
+      expect(btn.textContent).toContain('0%');
       unmount();
       spy.mockRestore();
     }

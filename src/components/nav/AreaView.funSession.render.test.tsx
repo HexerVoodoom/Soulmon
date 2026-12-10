@@ -152,7 +152,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
 
   it('os 4 jogos reais passam o "jogar de novo" pelo onReplayRound', () => {
     const ler = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
-    expect(ler('DinoGame.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; start(1, true);');
+    expect(ler('DinoGame.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; start(true);');
     expect(ler('SoulBarrage.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; start();');
     expect(ler('Match3Game.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; restart();');
     expect(ler('RPSGame.tsx').match(/if \(onReplayRound && !onReplayRound\(\)\) return; setLevel\(/g)).toHaveLength(1); // D-54: só o "Jogar" (comum) sobrou

@@ -27,7 +27,7 @@ export const FEIRA_LOJA_VENDOR_VOICE: Record<FeiraLojaVendor, { name: string; li
   mercado: { name: 'Funga', line: () => tx('Colhi uns tônicos no meu canteiro. Leva em conta.', 'I picked some tonics from my garden bed. Fair price.') },
   colheita: { name: 'Karabo', line: () => tx('Trago na mochila paisagens de muita estrada.', 'I carry scenes from many roads in my pack.') },
   aranha: { name: 'Bilra', line: () => tx('Teci e montei cada peça para a sua casinha.', 'I wove and fitted every piece for your little home.') },
-  hexsmith: { name: 'Scoria', line: () => tx('A brasa já fez o trabalho. Hoje não pede ingrediente, só Bits.', 'The embers did the work. No ingredients today, just Bits.') },
+  hexsmith: { name: 'Pyrra', line: () => tx('A brasa já fez o trabalho. Hoje não pede ingrediente, só Bits.', 'The embers did the work. No ingredients today, just Bits.') },
   morcego: { name: 'Tiko', line: () => tx('Achei uns materiais por aí. Tudo limpinho, preço justo.', 'I found some materials out there. All cleaned up, fair price.') },
   salamandra: { name: 'Melba', line: () => tx('Acabei de tirar do forno. Prato pronto, sem ingrediente.', 'Fresh out of the oven. Ready dishes, no ingredients.') },
   vitra: { name: 'Verbena', line: () => tx('Fervi poções de elemento. Hoje saem mais baratas.', 'I brewed element potions. They cost less today.') },
