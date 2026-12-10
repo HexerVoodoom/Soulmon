@@ -34,6 +34,7 @@ import { ElementBaseSlots, ElementIcon, emptySlots } from '../ElementBaseSlots';
 import { SubscriptionShelf, subscriptionPending } from './SubscriptionShelf';
 import { FrameShelf } from './FrameShelf';
 import { SkinShelf, type HomeSkinsPanel } from './SkinShelf';
+import { HOME_SKINS_VISIVEIS } from '../../utils/homeSkin';
 import { WidgetFramePicker } from '../WidgetFramePicker';
 import type { WidgetFramePickerData } from '../../utils/widgetFrames';
 import { ShopItemSheet } from './ShopItemSheet';
@@ -135,11 +136,14 @@ export function MercadoStallSheet(props: MercadoStallProps) {
   const [cur, setCur] = useState<'bits' | 'emblems'>(tabs[0] as 'bits' | 'emblems');
   const { flash, say } = useShopFlash();
   /** C3: a lojinha da Panora vende DUAS coisas — separadas em Backgrounds / Frames; a moeda (Bits / Honra) fica dentro de cada uma. */
-  const [kind, setKind] = useState<StallKind>(initialKind ?? 'backgrounds');
+  const [picked, setKind] = useState<StallKind>(initialKind ?? 'backgrounds');
+  // D-55: a aba Skins só existe com skin de loja ainda não possuída; sem ela, cai na primeira aba.
+  const skinsAVenda = !!props.homeSkins && HOME_SKINS_VISIVEIS.some(k => k.origin === 'shop' && !props.homeSkins!.posse.includes(k.id));
+  const kind: StallKind = picked === 'skins' && !skinsAVenda ? 'backgrounds' : picked;
   const showFrames = stall === 'background' && kind === 'frames';
   /** A aba do widget V-Pet não tem moeda do jogo: o preço vem da Play. */
   const showWidget = stall === 'background' && kind === 'widget' && !!props.widgetFrames;
-  const showSkins = stall === 'background' && kind === 'skins' && !!props.homeSkins;
+  const showSkins = stall === 'background' && kind === 'skins';
   const balance = cur === 'emblems' ? emblems : points;
 
   return (
@@ -147,7 +151,7 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       <div style={stickyHead}>
         {stall === 'background' && (
           <PixelTabs
-            items={STALL_KIND_ORDER.filter(k => (k !== 'widget' || !!props.widgetFrames) && (k !== 'skins' || !!props.homeSkins)).map(k => ({ key: k, label: k === 'frames' ? (tx('Molduras', 'Frames')) : k === 'skins' ? 'Skins' : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
+            items={STALL_KIND_ORDER.filter(k => (k !== 'widget' || !!props.widgetFrames) && (k !== 'skins' || skinsAVenda)).map(k => ({ key: k, label: k === 'frames' ? (tx('Molduras', 'Frames')) : k === 'skins' ? 'Skins' : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
             value={kind}
             onChange={setKind}
             ariaLabel={tx('O que a Panora vende', 'What Panora sells')}
