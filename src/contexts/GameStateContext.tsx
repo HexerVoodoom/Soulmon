@@ -557,6 +557,8 @@ export interface GameState {
   bbGenerico?: boolean;
   /** Recusou o Soul Link sem vaga do brinde (D-27): o summon é RECEPTÁCULO, um selvagem do elemento do Oráculo (`data/rookiesSelvagens.ts`). */
   receptaculo?: { elemento: string };
+  /** D-32: o ritual terminou sem imagem; Evoluir espera a Rookie própria (`utils/inicioBB.ts`). */
+  aguardaRookiePropria?: boolean;
   /** ⚠️ TESTE (`utils/glitchtamaTeste.ts`): compras do 🌀 no Desfeito hoje — dia do jogador, no save. */
   glitchtamaBuy?: { day: string; used: number };
   /** O drop RARO do 🌀 na masmorra: semana (segunda) do último drop e quantos caíram (teto 1/semana — `utils/glitchtamaDrop.ts`). */
@@ -1585,6 +1587,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         goldenGlitchtamaUsadoEm: sanitizeGoldenUsadoEm(loadedState.goldenGlitchtamaUsadoEm),
         goldenGlitchtamaCarry: sanitizeGoldenCarry(loadedState.goldenGlitchtamaCarry),
         bbGenerico: loadedState.bbGenerico === true ? true : undefined,
+        aguardaRookiePropria: loadedState.aguardaRookiePropria === true ? true : undefined,
         receptaculo: typeof loadedState.receptaculo?.elemento === 'string' && loadedState.receptaculo.elemento ? { elemento: loadedState.receptaculo.elemento } : undefined,
         glitchtamaBuy: sanitizeGlitchtamaBuy(loadedState.glitchtamaBuy),
         // Teto semanal do drop do Glitchtama. Save antigo entra `undefined` = nenhum drop na semana (nunca fica travado).
