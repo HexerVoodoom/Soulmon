@@ -26,7 +26,8 @@
 
 ## 0. Interruptores e backup (release/beta-1)
 
-Todos são **segredos do Worker usados como interruptor** (`wrangler secret put`): valem na
+**Exceção (D-112):** `BILLING_DISABLED` e `CHAT_DISABLED` são `vars` declaradas no `wrangler.jsonc` ("0"): `secret put` com
+esses nomes é recusado. Editar no painel vale na hora, mas o próximo deploy volta ao valor do arquivo. Os demais são **segredos do Worker usados como interruptor** (`wrangler secret put`): valem na
 hora, sem deploy, e sobrevivem ao próximo deploy (uma `var` no `wrangler.jsonc` seria
 sobrescrita a cada push). Valor que liga: `1`, `true`, `yes`, `on` ou `sim`; qualquer outro
 (ou apagar) desliga. Código: `functions/api/_killSwitch.js`; testes:
@@ -36,8 +37,8 @@ sobrescrita a cada push). Valor que liga: `1`, `true`, `yes`, `on` ou `sim`; qua
 ### 0.1 `BILLING_DISABLED` — fecha a loja `[DONO]`
 
 ```powershell
-npx wrangler secret put BILLING_DISABLED      # digite 1 no prompt
-npx wrangler secret delete BILLING_DISABLED   # reabre
+# wrangler.jsonc › vars: "BILLING_DISABLED": "1"  (reabre: "0")
+npx wrangler deploy
 ```
 
 O que acontece:
@@ -58,8 +59,8 @@ O que acontece:
 ### 0.2 `CHAT_DISABLED` — desliga a IA do chat `[DONO]`
 
 ```powershell
-npx wrangler secret put CHAT_DISABLED         # digite 1
-npx wrangler secret delete CHAT_DISABLED
+# wrangler.jsonc › vars: "CHAT_DISABLED": "1"  (religa: "0")
+npx wrangler deploy
 ```
 
 `/api/chat` responde `503 chat-disabled` antes de gastar cota da Groq/Gemini; o app mostra
@@ -622,8 +623,8 @@ guardam). O que resolve é **rotacionar**, não reescrever histórico.
 | Tela branca para todos | `npx wrangler rollback` |
 | Save errado de 1 pessoa | `npx wrangler kv key get <saveId> --namespace-id 20b3ba78a3e84265b5e2d4cd0d411d43 --remote` |
 | Compra não concede | `npx wrangler tail soulmon --format pretty` |
-| Compra nova dando problema em massa | `npx wrangler secret put BILLING_DISABLED` (1) — §0.1 |
-| Chat respondendo mal / cota estourando | `npx wrangler secret put CHAT_DISABLED` (1) — §0.2 |
+| Compra nova dando problema em massa | `BILLING_DISABLED` = "1" no `wrangler.jsonc` + deploy — §0.1 |
+| Chat respondendo mal / cota estourando | `CHAT_DISABLED` = "1" no `wrangler.jsonc` + deploy — §0.2 |
 | Flood em /api/crash | `npx wrangler secret put CRASH_DISABLED` (1) — §0.4 |
 | Imagens gastando demais | `npx wrangler secret put SPRITE_DISABLED` (1) — §0.5 |
 | Faixa de evoluções com abuso | `npx wrangler secret put EVO_FEED_DISABLED` (1): `evoFeed` responde vazio e nada novo entra; limpar o blob: `npx wrangler kv key delete evofeed:v1 --namespace-id 20b3ba78a3e84265b5e2d4cd0d411d43 --remote` |

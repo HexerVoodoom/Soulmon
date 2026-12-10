@@ -570,7 +570,7 @@ revisor do Google ficam trancados para fora.
    ```
 3. **`ADMIN_PUSH_TARGET`** (token FCM do seu aparelho) e **`FIREBASE_SERVICE_ACCOUNT`** na
    raiz (já citado no 7.2). Servem para o push de alerta quando um uso passa de 80 %.
-4. **Interruptores de emergência.** Todos ficam **desligados por padrão** (ausentes) e só se
+4. **Interruptores de emergência.** Todos ficam **desligados por padrão** (ausentes, ou "0" no `wrangler.jsonc`) e só se
    ligam quando algo der errado:
    - `BILLING_DISABLED`: fecha a loja para compra nova; restaurar continua funcionando.
    - `CHAT_DISABLED`: desliga a IA do chat; o pet responde localmente.

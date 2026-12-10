@@ -51,7 +51,11 @@
     "FIREBASE_API_KEY": "AIzaSyAnDdCxoxdwENfg1tzoXkhRHaqO_NnJ0dU",
     "FIREBASE_AUTH_DOMAIN": "soulmon-app.firebaseapp.com",
     "SIMULADOS_ON": "1",
-    "SIMULADOS_FORMAS_ON": "1"
+    "SIMULADOS_FORMAS_ON": "1",
+    // Kill-switches (`functions/api/_killSwitch.js`), desligados. Ligar: "1" aqui + deploy (ou no painel, que o
+    // próximo deploy desfaz). Com a var declarada, `wrangler secret put` de mesmo nome é recusado.
+    "BILLING_DISABLED": "0",
+    "CHAT_DISABLED": "0"
   },
   // Workers Rate Limiting (binding nativo; a regra WAF do painel não vale em workers.dev).
   // `/api/feedback`: 5 por minuto por hash de IP (`period` só aceita 10 ou 60). `namespace_id` é um
