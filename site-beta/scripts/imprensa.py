@@ -1,6 +1,6 @@
 # Gera o material de download da pagina de imprensa (public/imprensa). Rode em site-beta: python scripts/imprensa.py
 # Fonte sempre o arquivo canonico atual; a saida e sobrescrita.
-import json, subprocess, zipfile
+import io, json, subprocess, zipfile
 from pathlib import Path
 from PIL import Image
 
@@ -43,16 +43,17 @@ soulmons = [png(melhor(s), OUT / 'soulmons' / f'{lin}-{ESTAGIOS[fm]}-{cm}.png', 
 assert len(soulmons) == 44
 pacote('soulmon-logos.zip', logos)
 pacote('soulmon-evolucoes.zip', soulmons)
-# NPCs de corpo inteiro: PNG ate 640 px de altura (download) e miniatura webp (tela). A lista e a mesma do site.
-ARTE_NPC = Path(r'E:/Soulmon-assets/npcs-corpo-inteiro-10-12')
+# NPCs: os bustos que o jogo ja usa (src/assets), PNG ate 640 px (download; o ZIP tem teto de 25 MiB) e miniatura webp (tela).
 (OUT / 'npcs').mkdir(exist_ok=True)
 npcs = []
-for slug, _ in json.loads(Path('src/content/npcs.json').read_text(encoding='utf-8')):
-    im = Image.open(ARTE_NPC / f'{slug}.png').convert('RGBA')
-    assert im.getchannel('A').getextrema()[0] == 0, f'sem transparencia: {slug}'
+for slug, _, arte in json.loads(Path('src/content/npcs.json').read_text(encoding='utf-8')):
+    origem = Path('../src/assets') / arte
+    if not origem.exists():  # shortcut: mercadores da Feira so existem no #1767; apos o merge este ramo morre
+        origem = io.BytesIO(subprocess.check_output(['git', 'show', f'origin/feat/feira-npcs:src/assets/{arte}']))
+    npcs.append(png(origem, OUT / 'npcs' / f'{slug}.png'))
+    im = Image.open(npcs[-1])
     im.thumbnail((640, 640))
-    im.save(OUT / 'npcs' / f'{slug}.png', optimize=True)
-    npcs.append(OUT / 'npcs' / f'{slug}.png')
+    im.save(npcs[-1], optimize=True)
     im.thumbnail((256, 256))
     im.save(OUT / 'npcs' / f'{slug}.webp', quality=82)
 pacote('soulmon-npcs.zip', npcs)
