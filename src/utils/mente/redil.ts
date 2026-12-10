@@ -136,7 +136,7 @@ export function botWins(b: RedilBoard, rng: Rng): boolean {
 /** Semente curta e determinística para os testes do gerador (não depende do `rng` do jogador, que não deve ser consumido de forma diferente). */
 const lcg = (seed: number): Rng => { let a = seed >>> 0; return () => ((a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296); };
 
-/** Nível 1 só vale se o bot vence 3 vezes (sementes diferentes); 2-3, 2; 4-5, 1; do 6 em diante o sorteio é livre (mais difícil). */
+/** Nível 1 só vale se o bot vence 3 vezes (sementes diferentes); 2-3, 2; do 4 em diante, 1. */
 export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL_ROWS): RedilBoard {
   const pick = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo + 1));
   const center = Math.floor(h / 2) * w + Math.floor(w / 2);
@@ -144,7 +144,7 @@ export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL
   const d1 = new Set(keep), ring = new Set<number>();
   for (const i of [...d1]) for (const n of neighbors(w, h, i)) if (!d1.has(n)) ring.add(n); // 2 passos
   for (const i of [...ring]) for (const n of neighbors(w, h, i)) if (!d1.has(n) && !ring.has(n)) ring.add(n); // 3 passos
-  const runs = level === 1 ? 3 : level <= 3 ? 2 : level <= 5 ? 1 : 0;
+  const runs = level === 1 ? 3 : level <= 3 ? 2 : 1; // D-108b: TODO campo é vencível pelo bot guloso, inclusive do nível 6 em diante
   for (let attempt = 0; attempt < 300; attempt++) {
     const supers = level < 4 ? 1 : 2;
     const holes = pick(...REDIL_OBSTACLES) - supers; // D-108: obstáculo fixo = buraco (casa sem tile)
@@ -158,6 +158,7 @@ export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL
     const b: RedilBoard = { w, h, cells, blocks: [], wild: center };
     if (distToBorder(b) >= REDIL_MIN_START_DIST && Array.from({ length: runs }, (_, k) => k).every(k => botWins(b, lcg(attempt * 7 + k + 1)))) return b;
   }
-  console.warn('redilForLevel: 300 tentativas sem tabuleiro com saída; devolvendo campo vazio');
+  if (level > 1) return redilForLevel(level - 1, rng, w, h); // limite de tentativas: cai para o nível anterior (validado)
+  console.warn('redilForLevel: 300 tentativas sem tabuleiro com saída no nível 1; devolvendo campo vazio');
   return { w, h, cells: Array(w * h).fill('active'), blocks: [], wild: center };
 }

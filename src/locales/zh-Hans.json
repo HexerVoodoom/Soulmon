@@ -2331,5 +2331,9 @@
  "The end must differ from the start.": "结束时间必须与开始时间不同。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "跨过午夜：将拆分为两段，到 23:59 为止，以及次日 00:00 开始。",
  "Pick today or a future date.": "请选择今天或之后的日期。",
- "This day": "这一天"
+ "This day": "这一天",
+ "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "和谐胜仁爱，仁爱胜力量，力量胜和谐。",
+ "Path type counts too: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. In the Arena, the Dungeon and Combine 3 against the computer it is worth one hit more or less and stacks with the element (two hits at most); the foe type is drawn per run. In Duels, the Tournament, Training and the Guild War it gives only a small edge. Combine 3 against a player or a boss, the Grove attack and the Fair Boss have no type. A Rookie with no path stays neutral.": "进化之路的类型同样生效：和谐胜仁爱，仁爱胜力量，力量胜和谐。在竞技场、地牢和对电脑的三消中相当于多一击或少一击，与元素叠加（最多两击），敌人类型每局随机抽取。在决斗、锦标赛、训练和公会战中只有小幅优势。对玩家或首领的三消、攻打树林和集市首领没有类型。没有路线的 Rookie 为中立。",
+ "Type advantage": "类型克制",
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, only a small edge. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "和谐胜仁爱，仁爱胜力量，力量胜和谐。对电脑（竞技场、地牢、三消）为一击，与元素叠加（最多两击）；决斗、锦标赛、训练和公会战只有小幅优势。对玩家或首领的三消、攻打树林和集市首领没有类型。没有路线的 Rookie 为中立。"
 }

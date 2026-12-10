@@ -1,3 +1,4 @@
+import { typeOfStage } from '../utils/typeAdvantage';
 import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHexOverrides } from '../hooks/useHexOverrides';
@@ -53,7 +54,7 @@ import {
   getDungeonBest, recordDungeonScore, LADDER_TIERS,
   type DungeonEnemy,
 } from '../utils/dungeon';
-import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
+import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonFoeTipo, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
 import { CHEER, ENERGY_TRIGGER } from '../utils/combate/specials';
 import { hpPoints } from '../utils/combate/fight';
 import { CHEER_TAPS_FULL } from '../utils/energia';
@@ -235,6 +236,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   const rift = useRiftTalents(); // Tarefa B: cura entre andares, Bits e escudo de largada (fora do canal de 5%: não são % de combate)
   const ident = useMemo(() => hexIdentity(fighterIdentity(par, petElement), hx), [par, petElement, hx]);
   const jogador = useMemo<DungeonPlayerCfg>(() => ({
+    tipo: typeOfStage(evolutionStage), // D-110
     combatant: soulCombatant(estado, bonusTalento),
     family: hexFamily(dungeonFamily(par?.especial), hx),
     efeitoElemento: efeitoElementoPve(hexFamily(dungeonFamily(par?.especial), hx), ident.especial.elemento, hx),
@@ -873,7 +875,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
           }}
           foes={[{
-            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
+            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, caminho: dungeonFoeTipo(dungeonFightSeed(runSeedRef.current, enemy.floor, enemy.slot)), name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
             element: enemyEl, down: foeHpFrac <= 1e-9,
             // só quem tem especial (o mega) mostra a barra de energia
             energy: enemy.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,

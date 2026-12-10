@@ -28,6 +28,25 @@ const NAME: Record<RedilCell, [string, string]> = {
 const PAD = 6; // respiro em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
 const MIN_CW = 40; // D-108: tile maior (47 px em 360, os prints têm 37); mínimo em 320 de largura
+// Centro do sprite sobre a FACE do tile (não o retângulo): a face em perspectiva tem centro a ~44% da altura da arte (a espessura fica embaixo);
+// os sprites do roster têm os pés a ~90% da altura da própria imagem. Pés = centro da face + 15% da casa (o corpo sobe para cima da face).
+const FACE_Y = 0.44, FEET_Y = 0.9, STAND = 0.15;
+/** Mede a caixa visível (alfa) do sprite: centro horizontal e pés, em fração da imagem. Sem canvas (teste) ou sem alfa: padrão 0,5 / 0,9. */
+const measureSprite = (src: string, done: (m: { cx: number; feet: number }) => void) => {
+  const img = new Image();
+  img.onload = () => {
+    const c = typeof document === 'undefined' ? null : document.createElement('canvas');
+    const g = c?.getContext('2d', { willReadFrequently: true });
+    if (!c || !g) return;
+    c.width = c.height = 64;
+    g.drawImage(img, 0, 0, 64, 64);
+    const d = g.getImageData(0, 0, 64, 64).data;
+    let x0 = 64, x1 = -1, y1 = -1;
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (d[(y * 64 + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = y; }
+    if (x1 >= 0) done({ cx: (x0 + x1 + 1) / 128, feet: (y1 + 1) / 64 });
+  };
+  img.src = src;
+};
 const ROW = 0.94; // altura da casa / largura: a arte é 25:16 (0,64) e é esticada na vertical p/ dar ~44 px de toque (decisão do dono, D-108)
 const useViewport = () => {
   const get = () => ({ W: typeof window === 'undefined' ? 360 : window.innerWidth, H: typeof window === 'undefined' ? 800 : window.innerHeight });
@@ -56,6 +75,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     return sprite ? { sprite, name: e.name } : getDungeonEnemySprite(stage, demoCharacterId);
   }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [anchor, setAnchor] = useState({ cx: 0.5, feet: FEET_Y }); // centro horizontal e pés do sprite atual
+  useEffect(() => { setAnchor({ cx: 0.5, feet: FEET_Y }); measureSprite(wild.sprite, setAnchor); }, [wild.sprite]);
   const { w, h } = board;
   const [caught, setCaught] = useState<{ sprite: string; name: string }[]>([]); // D-108: os capturados da partida saltam na tela final
   const [doneBlocks, setDoneBlocks] = useState(0); // bloqueios dos campos já fechados (H9: o resultado soma a sessão toda)
@@ -183,7 +204,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         {/* O selvagem é UM elemento solto: desliza de casa em casa (pulo em arco curto) e quica parado (idle). Movimento reduzido: sem pulo e sem quique. */}
         <div key={round} aria-hidden="true" style={{ position: 'absolute', left: pos(board.wild).left, top: pos(board.wild).top, width: cw, height: tf, zIndex: 5, pointerEvents: 'none', transition: reduced ? 'none' : 'left 260ms ease-in-out, top 260ms ease-in-out' }}>
           <div key={board.wild} style={{ position: 'absolute', inset: 0, animation: reduced || !started ? 'none' : `redil-hop 260ms ease-in-out` }}>
-            <img src={wild.sprite} alt="" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf / 2 - wildSize / 2), width: wildSize, height: wildSize, objectFit: 'contain', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : status === 'captured' ? 'redil-caught 520ms ease-in-out 2' : 'redil-bounce 1.1s ease-in-out infinite' }} />
+            <img src={wild.sprite} alt="" draggable={false} style={{ position: 'absolute', left: Math.round(cw / 2 - anchor.cx * wildSize), top: Math.round(tf * (FACE_Y + STAND) - anchor.feet * wildSize), width: wildSize, height: wildSize, maxWidth: 'none', objectFit: 'contain', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : status === 'captured' ? 'redil-caught 520ms ease-in-out 2' : 'redil-bounce 1.1s ease-in-out infinite' }} />
           </div>
         </div>
         </div>

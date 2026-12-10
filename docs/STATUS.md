@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — Hunt D-108b: bot valida TODO campo e sprite centrado na face (`feat/d108b-hunt-centro`)
+> - **Feito:** `redilForLevel` exige que o bot guloso vença também do nível 6 em diante (1 execução; sem tentativa válida em 300, cai para o nível anterior); o sprite do selvagem estava espremido pelo `max-width:100%` global (caixa de 1 casa de largura) e deslocado ~12 px para a esquerda: agora `maxWidth:none`, centro horizontal e pés medidos pelo alfa do sprite e posicionados na FACE do tile (centro a 44% da altura da arte + 15%). Capturas antes/depois em `E:\Soulmon-assets\hunt-tiles\d108\` (4-centro-antes, 5/6-centro-depois). Dono: Sair `ghost` e tile 47×44 mantidos.
+> - **Não verificado:** os Soulmons capturados da tela final não têm tile (saltam livres); toque real.
+
 > ## 09/12/2026 — Hunt 9×9, tile maior e tela final com os capturados saltando (D-108, `feat/d108-hunt-9x9`)
 > - **Feito:** tabuleiro 9×9 (era 9×13); casa ~47 px de largura em 360 (os prints têm 37) e 34 px de altura; 15 a 17 obstáculos fixos por campo em todo nível, dificuldade por composição e espalhamento (recalibrado pela análise dos 6 prints do Dolly, tabela na SPEC-S38B §2); contorno dourado da saída também com a arte real; tela final "capturou X de Y" com os Soulmons capturados saltando. Decisão e alternativa que perdeu (9×13) em `§D108-HUNT-9X9`.
 > - **Tile ativo liso (pedido do dono):** `tile-ativo.webp` trocado pela versão sem a malha turquesa na face (processamento, sem IA; fonte `E:\Soulmon-assets\hunt-tilesinal2	ile-ativo-liso.webp`, registro em `registro.jsonl`); legível contra o inativo (escuro) e o superativo (estrela brilhante, que não depende das linhas).
@@ -5959,3 +5963,6 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 
 ## 09/12/2026 — Manual fechado (sem seção parcial)
 `06-REFERENCIA/{utils,components,api-workers}.md`: todo export de todo módulo tem menção (blocos "Exports adicionais"; medido por script, 0 ausentes); `04-IDENTIDADE-VISUAL.md`: inventário do `index.css` por blocos (leitura integral por 4 leitores) e divergências corrigidas; convenção `tx()` registrada em components.md. SPEC-v5 conferida pelo dono (REGISTRO §SPEC-V5-CONFERIDA). Verificação: amostra de 40 blocos, 0 erros; ~300 blocos só com cobertura mecânica de nomes.
+
+## 09/12/2026 — D-110 vantagem por tipo no combate (branch `feat/d110-tipo`)
+- `src/utils/typeAdvantage.ts` + PvP (cliente `duel.ts`, servidor `_elementoBase.js`/`_duel.js`, paridade) + Arena, Combina 3 e `dungeonFight`. 2ª rodada (dono): em todo PvP tipo e elemento valem 0,09 golpe cada (revoga parte do §177), `dungeonAway`, ícone do tipo no inimigo PvE e traduções. Registro: `REGISTRO-DE-DECISOES.md` §D110.

@@ -11,7 +11,8 @@
 // medida do jogador. A faixa é uma medida do progresso dele contra ele mesmo —
 // sobe com o que ele acumulou, nunca desce porque outra pessoa jogou mais.
 //
-// Nada aqui dá vantagem de jogo: faixa é leitura, não poder. Os Emblemas
+// Nada aqui dá vantagem de jogo: faixa é leitura, não poder. (O TIPO da forma, D-110, dá vantagem
+// no combate, mas é do caminho do Soulmon, não da faixa.) Os Emblemas
 // continuam comprando só cosmético (regra travada por teste em currencies).
 // ---------------------------------------------------------------------------
 

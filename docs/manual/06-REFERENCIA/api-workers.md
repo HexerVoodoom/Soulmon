@@ -591,9 +591,9 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Régua:** `functions/api/save.frames.test.js`.
 
 ### `functions/api/_elementoBase.js`
-**Dono de:** o ESPELHO no servidor da vantagem elemental (dono, 27-28/10/2026, REGISTRO §177; só a Guerra de Guildas usa, com escala 0,5): o anel `COUNTER_RING` de `src/utils/arena.ts`, a base dominante de cada par derivado (`BASE_DO_PAR`, sem pesos = 1º componente, como `baseDominanteDoElemento`) e a aplicação no duelo. Roda só no servidor; o cliente usa `duelElementAdvantage` (`src/utils/combate/duel.ts`).
+**Dono de:** o ESPELHO no servidor da vantagem elemental (dono, 27-28/10/2026, REGISTRO §177 e §D110: todo PvP usa, com escala 0,09; `vantagemTipo` soma o tipo com escala 0,09): o anel `COUNTER_RING` de `src/utils/arena.ts`, a base dominante de cada par derivado (`BASE_DO_PAR`, sem pesos = 1º componente, como `baseDominanteDoElemento`) e a aplicação no duelo. Roda só no servidor; o cliente usa `duelElementAdvantage` (`src/utils/combate/duel.ts`).
 **Exports:** `COUNTER_RING`, `BASE_DO_PAR`, `baseDominante(id)`, `vantagemElemental(atacante, defensor)` (+1 / -1 / 0; ausente ou lixo = 0), `aplicarElementosDuelo(me, opp, escala)` (devolve `{ meCombatant, oppCombatant }` com o `bonus` de dano ajustado em ±1 golpe exibido; HP/ATK/DEF/SPD e `COMBAT_BONUS_CAP` intactos).
-**Quem chama:** `_duel.js › simulateDuel` com `elementScale > 0` (só `_guerra.js` passa 0,5; o Torneio passa 0).
+**Quem chama:** `_duel.js › simulateDuel`, sempre (`elementScale` padrão 0,09).
 **Régua:** `combate.parity.test.js` (todos os pares de ids de `ELEMENTOS_FICHA` e lutas inteiras com `fx.elBasica`).
 ### `functions/api/_duel.js`
 **Dono de:** a REGRA do duelo fantasma do Torneio no servidor (reescrito no PR5; contexto §2.19). Roda só no servidor: o cliente anima com `src/utils/combate/duel.ts`. `_duel.d.ts` declara `DuelSide`, `DuelResult` e as assinaturas.
@@ -1159,7 +1159,7 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `onRequestPost` (function) — ações de admin de sprite, envolvida por `comEntitlementLegivel` (ent ilegível vira 503 com `Cache-Control: no-store`).
 
 ### `functions/api/_deltaCredito.js`
-**Dono de:** D-35 (08/12/2026), o delta de crédito de `evolutionPoints` e `foodInventory` num POST /api/save, em modo observação: `deltaCredito(gravado, state)` mede quanto o save cresceu sobre o gravado e marca `acima` dos tetos `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA`; nunca altera o save.
+**Dono de:** D-35 (08/12/2026), o delta de crédito de `evolutionPoints` e `foodInventory` num POST /api/save: `deltaCredito(gravado, state)` mede o crescimento sobre o gravado e `aplicarTeto` (muta `state`) corta o que passa de `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA`; gravado sem `evolutionPoints` não corta (o restore de backup é isento no `save.js`).
 
 ### `functions/api/_dayPlan.js` (15/10/2026, REGISTRO §66)
 **Dono de:** a forma segura do `dayPlan` do save (reafirmar o dia): `sanitizeDayPlan(raw)` — dia ISO `AAAA-MM-DD` obrigatório, `offered`/`picked` como listas de ids `[\w:.-]{1,120}` sem duplicata (teto `DAY_PLAN_MAX_IDS` = 200), `picked ⊆ offered`, `confirmed` booleano estrito; sem forma = ausente (nunca recusa o save). Chamado por `save.js` antes de gravar. **Régua:** `functions/api/dayPlan.parity.test.js` (paridade com `src/utils/dayPlan.ts`), `functions/api/save.dayPlan.test.js`.

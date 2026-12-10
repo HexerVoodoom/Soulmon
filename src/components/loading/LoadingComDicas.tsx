@@ -1,3 +1,4 @@
+import { pick, tx } from '../../utils/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { arteDoMes } from '../../utils/loadingSazonal';
@@ -87,8 +88,8 @@ export function LoadingComDicas({ language, children }: { language: Language; ch
       <div className="sm2-loading-quadro sm2-quadro-seguro">
         {arte && !semArte && <img src={arte} alt="" draggable={false} onError={() => setSemArte(true)} />}
         <div className="sm2-loading-texto">
-          <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>
-          <p className="sm2-loading-dica">{pt ? dica.pt : dica.en}</p>
+          <p className="sm2-loading-rotulo">{pt ? 'Dica' : tx('Dica', 'Tip')}</p>
+          <p className="sm2-loading-dica">{pt ? dica.pt : pick({ dica }, 'dica')}</p>
           <LoadingBar language={language} progress={continuar ? 1 : undefined} />
         </div>
       </div>

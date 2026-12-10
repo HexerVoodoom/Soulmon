@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef, useId, useSyncExtern
 import type { ReactNode } from 'react';
 import { Icon } from './components/ui/Icon';
 import { lazyOverlay } from './utils/lazyOverlay';
-import { watchModalLayer } from './utils/modalLayer';
+import { syncModalFlag, watchModalLayer } from './utils/modalLayer';
 import { ScreenSkeleton } from './components/ui/ScreenSkeleton';
 import { OfflineSeal } from './components/ui/OfflineSeal';
 import { toast } from 'sonner';
@@ -125,7 +125,7 @@ import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoE
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
-import { markAccepted, markAsked, parsePlayReview, shouldAskReview, REVIEW_MIN_VISIBLE_MS } from './utils/playReview';
+import { canAskReview, isFirstDayComplete, isSecondDayFirstTask, isStageUp, markAccepted, markAsked, markDay2, parsePlayReview, REVIEW_MIN_VISIBLE_MS } from './utils/playReview';
 import { stageLevelIndex as playReviewLevelIndex } from './utils/evolutionForecast';
 import { SoulmonReview } from './plugins/SoulmonReviewPlugin';
 const PlayReviewModal = lazy(() => import('./components/PlayReviewModal').then(m => ({ default: m.PlayReviewModal })));
@@ -3026,28 +3026,45 @@ export default function App() {
     setEvoStatsShown(p);
   }, [gameState.evolutionStage]);
 
-  // Pedido de avaliação na Play: a CADA evolução de estágio (para cima), depois da cerimônia e do modal de atributos; nunca
-  // depois de aceitar (decisão do dono, 09/11/2026). Fica pendente numa ref até a tela ficar livre.
+  // Pedido de avaliação na Play (momentos e limite em `utils/playReview.ts`). Fica pendente numa ref até a tela ficar livre.
   const [playReviewOpen, setPlayReviewOpen] = useState(false);
   const playReviewPendingRef = useRef(false);
+  const readPlayReview = () => parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW));
+  const savePlayReview = (st: ReturnType<typeof parsePlayReview>) => writeLocal(STORAGE_KEYS.PLAY_REVIEW, JSON.stringify(st), { silent: true });
+  const askPlayReview = () => {
+    if (!demo && hasCompletedOnboarding && !isDesktopStore()) playReviewPendingRef.current = true;
+  };
   const playReviewPrevStageRef = useRef(gameState.evolutionStage);
   useEffect(() => {
     const prev = playReviewPrevStageRef.current;
     playReviewPrevStageRef.current = gameState.evolutionStage;
-    if (prev === gameState.evolutionStage || demo || !hasCompletedOnboarding) return;
-    if (!isDesktopStore() && shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
-      playReviewPendingRef.current = true;
-    }
-  }, [gameState.evolutionStage, demo, hasCompletedOnboarding]);
+    if (isStageUp(playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) askPlayReview();
+  }, [gameState.evolutionStage]);
+  // Só na TRANSIÇÃO dentro da sessão: abrir o app com o dia já feito não pede.
+  const playReviewDayRef = useRef({ complete: diaCompletoHoje, done: dailyDone });
   useEffect(() => {
-    if (playReviewPendingRef.current && evolutionCeremony === null && evoStatsShown === null && presentation.current === 'welcome') {
-      playReviewPendingRef.current = false;
-      setPlayReviewOpen(true);
-    }
+    const antes = playReviewDayRef.current;
+    playReviewDayRef.current = { complete: diaCompletoHoje, done: dailyDone };
+    if (demo || !hasCompletedOnboarding) return;
+    const today = playerDayKey(new Date(), gameState.playerDayTz);
+    const salvo = readPlayReview();
+    const st = markDay2(salvo, gameState.firstDay?.day, today);
+    if (st !== salvo) savePlayReview(st);
+    if (rolloverPending) return;
+    if (isFirstDayComplete(gameState.firstDay?.day, today, !antes.complete && diaCompletoHoje)
+      || isSecondDayFirstTask(st, today, antes.done === 0 && dailyDone > 0)) askPlayReview();
+  }, [diaCompletoHoje, dailyDone, demo, hasCompletedOnboarding, rolloverPending, gameState.firstDay?.day]);
+  useEffect(() => {
+    // `syncModalFlag`: há modal no DOM (inclusive os de fora da fila, como a retrospectiva)?
+    if (!playReviewPendingRef.current || evolutionCeremony !== null || evoStatsShown !== null || presentation.current !== 'welcome' || syncModalFlag()) return;
+    playReviewPendingRef.current = false;
+    const st = readPlayReview();
+    if (!canAskReview(st, Date.now())) return;
+    savePlayReview(markAsked(st, Date.now())); // conta ao MOSTRAR: fechar o app no meio não libera outro no dia
+    setPlayReviewOpen(true);
   });
   const playReviewLater = () => {
     setPlayReviewOpen(false);
-    writeLocal(STORAGE_KEYS.PLAY_REVIEW, JSON.stringify(markAsked(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), Date.now())), { silent: true });
   };
   const playReviewAccept = () => {
     setPlayReviewOpen(false);
@@ -11489,7 +11506,7 @@ export default function App() {
               spriteNow={spriteDe(gameState.evolutionStage)}
               spritePrev={prevStage ? spriteDe(prevStage) : null}
               petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
-              onClose={handleCloseWeeklyRetro}
+              onClose={() => { handleCloseWeeklyRetro(); askPlayReview(); }}
             />
           </Suspense>
         );

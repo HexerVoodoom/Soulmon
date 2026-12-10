@@ -93,3 +93,15 @@ describe('D-97: golpe do companheiro', () => {
     vi.useRealTimers();
   });
 });
+
+describe('D-97: bounce do companheiro', () => {
+  it('o sprite tem o bounce parado e continua com ele durante o golpe', () => {
+    const cena = (turns: number) => <SummonLayer summons={[{ side: 'me', creature: 'lobo', turns }]} me={me} foes={foes} reduced={false} />;
+    const { container, rerender } = render(cena(2));
+    const img = () => container.querySelector('[data-stage-summon="me"] img') as HTMLImageElement;
+    expect(img().className).toContain('sm-bs-bounce');
+    rerender(cena(1));
+    expect(container.querySelector('[data-stage-summon-attack]')).not.toBeNull();
+    expect(img().className).toContain('sm-bs-bounce');
+  });
+});

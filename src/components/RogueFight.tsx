@@ -6,6 +6,7 @@
  * Contrato com o `RogueDungeon`: `onResult(won)` é chamado UMA vez, só depois do jogador tocar em "Continuar" (ou sair da luta, o
  * que conta como derrota). A superfície NASCE MUDA: nenhum som novo aqui (os golpes tocam os sons que a `BattleStage` já tem).
  */
+import { typeOfStage } from '../utils/typeAdvantage';
 import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useHexOverrides } from '../hooks/useHexOverrides';
 import { hexFamily, hexIdentity } from '../utils/hexsmith';
@@ -19,7 +20,7 @@ import { sm2Button } from './form/FormKit';
 import { fxElementId, dungeonEnemyElement, dungeonFoeSpecialLabel, prefersReducedMotion, elementStrikeForm, foeStrikeForm, specialLabel } from '../utils/combatFx';
 import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto';
 import { fighterIdentity } from '../utils/fighterIdentity';
-import { dungeonFamily, dungeonFight, dungeonPlayerSide } from '../utils/dungeonFight';
+import { dungeonFamily, dungeonFight, dungeonFoeTipo, dungeonPlayerSide } from '../utils/dungeonFight';
 import { dungeonWaveOf } from '../utils/dungeonAway';
 import { stageSkillsFor, type FichaSkills } from '../utils/soulProfile/ficha/stageSkillsFor';
 import { getSpriteForStage } from '../utils/sprites';
@@ -105,7 +106,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
   }, [onResult, enemy.stage, isPt]);
 
   const round = useCallback((): GroupRound => {
-    const f = dungeonFight({ combatant: setup.combatant, family, startShield: setup.startShield, efeitoElemento: efeitoElementoPve(family, ident.especial.elemento, hx), companheiro }, setup.foe, setup.seed, true);
+    const f = dungeonFight({ combatant: setup.combatant, family, tipo: typeOfStage(evolutionStage), startShield: setup.startShield, efeitoElemento: efeitoElementoPve(family, ident.especial.elemento, hx), companheiro }, setup.foe, setup.seed, true);
     return {
       player: f.player, foes: f.foes, seed: contRef.current ? reviveSeed(f.seed, contRef.current.n) : f.seed,
       startHp: contRef.current ? reviveStart(contRef.current.foeFrac).hp : setup.startHp, startEnergy: 0,
@@ -162,7 +163,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
           element: petEl, energy: (pronto ? battle.petEnergy : 0) / ENERGY_TRIGGER, status: pronto ? battle.status.me : undefined,
         }}
         foes={[{
-          key: `rogue-${step}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHp) * foeMax), maxHp: foeMax,
+          key: `rogue-${step}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, caminho: dungeonFoeTipo(setup.seed), name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHp) * foeMax), maxHp: foeMax,
           element: foeEl, down: foeHp <= 1e-9,
           energy: setup.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,
           status: pronto ? battle.status.foes[0] : undefined,

@@ -19,6 +19,8 @@ import { pickEnemy } from './enemyRoster';
 import { LINE_ELEMENT, rosterEntryElement } from './spriteElement';
 import { elementAdvantage } from './arena';
 import { elementHits } from './combate/curve';
+import type { BranchType } from '../types/attributes';
+import { combineAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
 import { escolherAlvo, tocarAlvo } from './combate/alvo';
 import { baseDominanteDoElemento } from './soulProfile/ficha/elementoNome';
 
@@ -55,10 +57,13 @@ export const M3C_MAX_TURNS = 60;
  * VANTAGEM ELEMENTAL (decisão do dono, 27/10/2026): a mesma do Arena/Duelo — `elementAdvantage` (+1/-1/0, pela base dominante) vira ±1 golpe EXIBIDO
  * (`elementHits`, h0 = 10): o dano multiplica por `1 / elementHits(adv)` (+1 → ×1,111; -1 → ×0,909), arredondado só no fim. Sem elemento = neutro.
  */
-export function m3ElementMult(atacante: string | undefined, defensor: string | undefined): number {
-  if (!atacante || !defensor) return 1;
-  return 1 / elementHits(elementAdvantage(baseDominanteDoElemento(atacante), [baseDominanteDoElemento(defensor)]));
+export function m3ElementMult(atacante: string | undefined, defensor: string | undefined, tipoAdv = 0): number {
+  const el = atacante && defensor ? elementAdvantage(baseDominanteDoElemento(atacante), [baseDominanteDoElemento(defensor)]) : 0;
+  return 1 / elementHits(combineAdvantage(el, tipoAdv)); // D-110: elemento + tipo em golpes, teto +-2
 }
+
+/** D-110: vantagem de TIPO do jogador contra o inimigo ativo (0 sem tipo do jogador: PvP, boss e simulações). */
+export const m3TypeAdv = (s: M3Combat): number => (s.playerTipo ? typeAdvantage(s.playerTipo, pickFoeType(s.tipoSeed ?? 0, s.active)) : 0);
 
 /**
  * O selo da tela: a vantagem líquida das PEÇAS do jogador contra o inimigo ativo (soma do sinal de cada elemento do tabuleiro; >0 = +1, <0 = -1, 0 = neutro).
@@ -69,7 +74,7 @@ export function m3BoardAdvantage(s: M3Combat): -1 | 0 | 1 {
   if (!alvo || s.outcome !== 'playing') return 0;
   let net = 0;
   for (const el of s.elements ?? M3_TILE_ELEMENTS) {
-    const m = m3ElementMult(el, alvo.element);
+    const m = m3ElementMult(el, alvo.element, m3TypeAdv(s)); // D-110: o tipo soma por peça, como no dano
     net += m > 1 ? 1 : m < 1 ? -1 : 0;
   }
   return net > 0 ? 1 : net < 0 ? -1 : 0;
@@ -101,6 +106,9 @@ export interface M3Combat {
   elements?: readonly string[];
   /** Elemento do Soulmon do jogador (base ou par): o defensor da conta de vantagem dos golpes do INIMIGO. Ausente = neutro. */
   playerElement?: string;
+  /** D-110: tipo (caminho) do jogador e semente do tipo dos inimigos (PvE). Ausentes = neutro. */
+  playerTipo?: BranchType;
+  tipoSeed?: number;
   /** PVP: fator de dano do inimigo próprio do duelo (`M3C_PVP_ENEMY_DMG_FACTOR`). Ausente = `M3C_ENEMY_DMG_FACTOR` (Aventura, boss, desafio). */
   foeDmgFactor?: number;
   /** Índice (0..3) do inimigo ativo (o 1º de pé: é quem responde). */
@@ -198,7 +206,7 @@ export function applyPlayerSteps(state: M3Combat, steps: readonly Step[], mult?:
       const ia = escolherAlvo(s.enemies.map(e => e.hp), s.target ?? s.active);
       const alvo = s.enemies[ia];
       const elTile = (s.elements ?? M3_TILE_ELEMENTS)[k];
-      const bruto = Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * m3ElementMult(elTile, alvo.element) * (mult ? mult(k, st.chain) : 1));
+      const bruto = Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * m3ElementMult(elTile, alvo.element, typeAdvantage(s.playerTipo, pickFoeType(s.tipoSeed ?? 0, ia))) * (mult ? mult(k, st.chain) : 1));
       const dmg = Math.min(alvo.hp, bruto); // a sobra se perde
       alvo.hp -= dmg;
       s.dealt += dmg;
@@ -246,7 +254,7 @@ export function applyEnemySteps(state: M3Combat, steps: readonly Step[]): M3Comb
     for (const k of st.kinds) porElemento.set(k, (porElemento.get(k) ?? 0) + 1);
     for (const k of [...porElemento.keys()].sort((a, b) => a - b)) {
       if (s.outcome !== 'playing') return s;
-      const bruto = Math.max(1, Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * (s.foeDmgFactor ?? M3C_ENEMY_DMG_FACTOR) * m3ElementMult(s.enemies[s.active]?.element, s.playerElement)));
+      const bruto = Math.max(1, Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * (s.foeDmgFactor ?? M3C_ENEMY_DMG_FACTOR) * m3ElementMult(s.enemies[s.active]?.element, s.playerElement, -m3TypeAdv(s))));
       const dmg = Math.min(s.player.hp, bruto);
       s.player.hp -= dmg;
       s.taken += dmg;

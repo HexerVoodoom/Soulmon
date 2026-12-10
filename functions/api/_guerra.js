@@ -96,7 +96,7 @@ export function resolverGuerra(A, B, sementeBase) {
   for (let i = 0; i < n; i++) {
     const seed = duelSeed(sementeBase, i);
     pares.push({ seed, a: a[i].side, b: b[i].side });
-    const r = simulateDuel({ me: a[i].side, opp: b[i].side, seed, taps: [], elementScale: 0.5 });
+    const r = simulateDuel({ me: a[i].side, opp: b[i].side, seed, taps: [] });
     if (r.winner === 'me') { aWins++; duels.push('a'); } else if (r.winner === 'opp') { bWins++; duels.push('b'); } else duels.push('draw');
   }
   return { aWins, bWins, duels, pares };
