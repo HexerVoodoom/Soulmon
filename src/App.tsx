@@ -6212,7 +6212,8 @@ export default function App() {
          `adopt: 'now'` porque aqui também não há história a proteger: é a
          primeira criatura autoral deste save. */
       spriteLibrary: (() => {
-        const lib = prev.rookieExclusivo && prev.spriteLibrary ? semRookieGratis(prev.spriteLibrary) : prev.spriteLibrary;
+        // D-32: a arte selvagem do receptáculo sai junto; sem imagem no reveal, o jogo pede a própria.
+        const lib = (prev.rookieExclusivo || prev.receptaculo) && prev.spriteLibrary ? semRookieGratis(prev.spriteLibrary) : prev.spriteLibrary;
         return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
       })(),
       rookieExclusivo: undefined,
