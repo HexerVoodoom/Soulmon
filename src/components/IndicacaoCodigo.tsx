@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
-import { Directory, Filesystem } from '@capacitor/filesystem';
+import { blobNoCache } from '../utils/shareImage';
 import { getIndicacao } from '../utils/community';
 import { tx } from '../utils/i18n';
 import { Icon } from './ui/Icon';
@@ -20,13 +20,7 @@ const botaoIcone = {
 async function imagemNoCache(): Promise<string | undefined> {
   try {
     const blob = await (await fetch(IMAGEM_CONVITE)).blob();
-    const data = await new Promise<string>((ok, erro) => {
-      const fr = new FileReader();
-      fr.onload = () => ok(String(fr.result).split(',')[1] ?? '');
-      fr.onerror = () => erro(fr.error);
-      fr.readAsDataURL(blob);
-    });
-    return (await Filesystem.writeFile({ path: 'soulmon-convite.png', data, directory: Directory.Cache })).uri;
+    return await blobNoCache(blob, 'soulmon-convite.png');
   } catch (e) {
     console.warn('[indicacao] imagem do convite não foi junto', e);
     return undefined;
