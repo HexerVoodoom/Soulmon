@@ -12,4 +12,4 @@
     android:widgetCategory="home_screen"
     android:widgetFeatures="hide_from_picker"
     android:description="@string/widget_adaptive_description"
-    android:previewImage="@drawable/widget_preview" />
+    android:previewImage="@drawable/widget_preview_adaptive" />
