@@ -13,6 +13,7 @@
 import { isBBStage, BB_STAGE } from './bbStage';
 import { temResetGeral, semBBProprio } from '../../functions/api/_resetGeral.js';
 import { evolutionPaywalled } from './evolutionPaywall';
+import { SPRITE_FORM_ATTEMPT_CAP, isAccountCapped, isFormCapped, type SpriteLibrary } from './spriteLibrary';
 import { GOLDEN_GLITCHTAMA_EMOJI } from './goldenGlitchtama';
 import { isStarterId, STARTER_IDS, type StarterId } from './sprites';
 import { STARTER_ELEMENT } from './starterElements';
@@ -44,6 +45,18 @@ export function inicialNaoEvolui(demoCharacterId: unknown, stage: unknown): bool
 export function revelacaoPendente(s: { accountTier?: 'demo' | 'paid'; demoCharacterId?: unknown; evolutionStage: unknown; receptaculo?: { elemento: string } }): boolean {
   // D-32: o receptáculo pago (Soul Link comprado, ritual ainda não feito) também espera a revelação da Rookie própria.
   return s.accountTier === 'paid' && (inicialNaoEvolui(s.demoCharacterId, s.evolutionStage) || Boolean(s.receptaculo));
+}
+
+/**
+ * D-32 (dono, 09/12/2026): depois do ritual sem imagem, Evoluir espera a arte da Rookie própria. Saída para não prender: teto
+ * da conta ou da forma, ou `SPRITE_FORM_ATTEMPT_CAP` falhas (offline não conta).
+ */
+export function esperandoRookiePropria(s: { aguardaRookiePropria?: boolean; evolutionStage: unknown; spriteLibrary?: SpriteLibrary }): boolean {
+  if (!s.aguardaRookiePropria || s.evolutionStage !== 'rookie') return false;
+  const lib = s.spriteLibrary;
+  if (!lib) return true;
+  return !lib.sprites.rookie && !isAccountCapped(lib) && !isFormCapped(lib, 'rookie')
+    && (lib.failures.rookie?.attempts ?? 0) < SPRITE_FORM_ATTEMPT_CAP;
 }
 
 function hash32(s: string): number {

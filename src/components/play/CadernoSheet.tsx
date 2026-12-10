@@ -253,9 +253,9 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
           {!confirmaApagar
             ? <button type="button" data-caderno-apagar-tudo onClick={() => setConfirmaApagar(true)} style={sm2Button('quiet')}>{tx('Apagar tudo', 'Delete everything')}</button>
             : (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-caderno-apagar-confirma onClick={apagarTudo} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Apagar tudo mesmo', 'Delete everything for real')}</button>
-                <button type="button" onClick={() => setConfirmaApagar(false)} style={{ ...sm2Button('ghost'), flex: 1 }}>{tx('Voltar', 'Back')}</button>
+              <div className="sm2-acoes">
+                <button type="button" data-caderno-apagar-confirma onClick={apagarTudo} style={sm2Button('danger')}>{tx('Apagar tudo mesmo', 'Delete everything for real')}</button>
+                <button type="button" onClick={() => setConfirmaApagar(false)} style={sm2Button('ghost')}>{tx('Voltar', 'Back')}</button>
               </div>
             )}
         </>

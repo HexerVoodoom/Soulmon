@@ -236,12 +236,12 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
           <p style={phaseLine}>
             {earned > 0 ? <BitsReveal value={earned} /> : tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {tx('Sair', 'Exit')}
-            </button>
-            <button type="button" onClick={restart} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
+          <div className="sm2-acoes">
+            <button type="button" onClick={restart} style={sm2Button('primary')}>
               {tx('De novo', 'Again')}
+            </button>
+            <button type="button" onClick={onExit} style={sm2Button('outline')}>
+              {tx('Sair', 'Exit')}
             </button>
           </div>
         </>

@@ -279,12 +279,12 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
               ? <>{tx('Seu pet guarda os sonhos.', 'Your pet keeps the dreams.')} <BitsAmount value={earned} sign="+" /></>
               : tx('Seu pet guarda os sonhos.', 'Your pet keeps the dreams.')}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {tx('Sair', 'Exit')}
-            </button>
-            <button type="button" onClick={begin} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-bolhas-again>
+          <div className="sm2-acoes">
+            <button type="button" onClick={begin} style={sm2Button('primary')} data-bolhas-again>
               {tx('Jogar de novo', 'Play again')}
+            </button>
+            <button type="button" onClick={onExit} style={sm2Button('outline')}>
+              {tx('Sair', 'Exit')}
             </button>
           </div>
         </>

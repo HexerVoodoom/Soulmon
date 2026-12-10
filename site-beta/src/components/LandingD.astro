@@ -13,6 +13,7 @@ import { b } from '../lib/base';
 import { bandeira } from '../lib/bandeiras';
 import Mapa from './Mapa.astro';
 import Cria from './Cria.astro';
+import Sobre from './Sobre.astro';
 import midia from '../content/midia.json';
 import assets from '../content/assets.json';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
@@ -51,8 +52,8 @@ const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
 // D-96: menu do topo com as seções da página (âncoras).
 const NAV = {
-  pt: { rotulo: 'Navegação', menu: 'Seções', idioma: 'Idioma', secoes: [['como-funciona', 'Como funciona'], ['seu-soulmon', 'Seu Soulmon'], ['universo', 'Mundo'], ['recursos', 'Em ação'], ['steam', 'Steam'], ['premios', 'Prêmios'], ['perguntas', 'Perguntas']] },
-  en: { rotulo: 'Navigation', menu: 'Sections', idioma: 'Language', secoes: [['como-funciona', 'How it works'], ['seu-soulmon', 'Your Soulmon'], ['universo', 'World'], ['recursos', 'In action'], ['steam', 'Steam'], ['premios', 'Rewards'], ['perguntas', 'FAQ']] },
+  pt: { rotulo: 'Navegação', menu: 'Seções', idioma: 'Idioma', secoes: [['como-funciona', 'Como funciona'], ['seu-soulmon', 'Seu Soulmon'], ['universo', 'Mundo'], ['recursos', 'Em ação'], ['steam', 'Steam'], ['premios', 'Prêmios'], ['perguntas', 'Perguntas'], ['sobre', 'Sobre mim']] },
+  en: { rotulo: 'Navigation', menu: 'Sections', idioma: 'Language', secoes: [['como-funciona', 'How it works'], ['seu-soulmon', 'Your Soulmon'], ['universo', 'World'], ['recursos', 'In action'], ['steam', 'Steam'], ['premios', 'Rewards'], ['perguntas', 'FAQ'], ['sobre', 'About me']] },
 }[lang];
 const prod = PRODUCAO[lang];
 const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
@@ -424,6 +425,8 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </div>
       <p class="faq-priv"><a href={t.priv}>{t.faq.privLink}</a></p>
     </section>
+    <!-- 13 · Sobre mim + uso de IA -->
+    <Sobre lang={lang} />
   </main>
 
   {!PLAY_PUBLICA && (

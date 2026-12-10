@@ -222,11 +222,11 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                   <p style={{ margin: 0, font: '600 14px/1.45 var(--sm2-font-text)' }}>
                     {tx('Excluir "{nome}"? Ele se repete {dias}.', 'Delete "{nome}"? It repeats {dias}.').replace('{nome}', original?.name ?? '').replace('{dias}', listaDias(diasOriginais ?? []))}
                   </p>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <button type="button" data-agenda-apagar-hoje onClick={() => apagar('hoje')} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Este dia', 'This day')}</button>
-                    <button type="button" data-agenda-apagar-sempre onClick={() => apagar('sempre')} style={{ ...sm2Button('danger'), width: '100%' }}>{tx('Sempre', 'Always')}</button>
+                  <div className="sm2-acoes">
+                    <button type="button" data-agenda-apagar-sempre onClick={() => apagar('sempre')} style={sm2Button('danger')}>{tx('Sempre', 'Always')}</button>
+                    <button type="button" data-agenda-apagar-hoje onClick={() => apagar('hoje')} style={sm2Button('outline')}>{tx('Este dia', 'This day')}</button>
+                    <button type="button" data-agenda-manter onClick={() => setApagando(false)} style={sm2Button('outline')}>{tx('Manter', 'Keep')}</button>
                   </div>
-                  <button type="button" data-agenda-manter onClick={() => setApagando(false)} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Manter', 'Keep')}</button>
                 </div>
               ) : (
                 <>

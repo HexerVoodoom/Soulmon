@@ -153,7 +153,8 @@ export function RestauranteSheet({ language }: { language: Language }) {
                 title={refused ? refusalText(refused, isPt) : undefined}
                 aria-label={isPt ? `Cozinhar ${d.namePt} por ${d.bits} Bits` : `Cook ${d.nameEn} for ${d.bits} Bits`}
                 onClick={() => setPending(d)}
-                style={{ ...sm2Button('outline', !!refused), flexShrink: 0, padding: '4px 8px', gap: 4 }}
+                // opacidade no botão todo: a arte força a tinta clara e o BitsAmount seguia aceso, parecendo ativo (dono, 10/12).
+                style={{ ...sm2Button('outline', !!refused), flexShrink: 0, padding: '4px 8px', gap: 4, opacity: refused ? 0.45 : 1 }}
               >
                 <span>{tx('Cozinhar', 'Cook')}</span>
                 <BitsAmount value={d.bits} size={14} />

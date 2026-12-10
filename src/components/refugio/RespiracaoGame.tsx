@@ -169,12 +169,12 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
         <p role="status" data-respiracao-done style={phaseTitle}>
           {tx('Tudo bem. Volte quando precisar.', 'All good. Come back whenever you need.')}
         </p>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-            {tx('Sair', 'Exit')}
-          </button>
-          <button type="button" onClick={() => setScreen('setup')} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>
+        <div className="sm2-acoes">
+          <button type="button" onClick={() => setScreen('setup')} style={sm2Button('primary')}>
             {tx('De novo', 'Again')}
+          </button>
+          <button type="button" onClick={onExit} style={sm2Button('outline')}>
+            {tx('Sair', 'Exit')}
           </button>
         </div>
         <CrisisNote isPt={isPt} />

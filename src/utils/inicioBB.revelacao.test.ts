@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { revelacaoPendente } from './inicioBB';
+import { revelacaoPendente, esperandoRookiePropria } from './inicioBB';
+import { emptySpriteLibrary, recordFailure, SPRITE_FORM_ATTEMPT_CAP } from './spriteLibrary';
 import { STARTER_IDS } from './sprites';
 
 const APP = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');
@@ -27,5 +28,26 @@ describe('revelação pendente do pago com inicial', () => {
     expect(toque).toBeGreaterThan(0);
     expect(APP.indexOf('if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return;')).toBeGreaterThan(toque);
     expect(APP).toMatch(/inicialNaoEvolui\(gameState\.demoCharacterId, gameState\.evolutionStage\) && !revelacaoPendente\(gameState\)\) return false;/);
+  });
+});
+
+describe('D-32: Evoluir espera a Rookie própria, sem prender', () => {
+  const s = { aguardaRookiePropria: true, evolutionStage: 'rookie', spriteLibrary: emptySpriteLibrary() };
+  it('trava só no rookie, com a marca e sem arte', () => {
+    expect(esperandoRookiePropria(s)).toBe(true);
+    expect(esperandoRookiePropria({ ...s, aguardaRookiePropria: undefined })).toBe(false);
+    expect(esperandoRookiePropria({ ...s, evolutionStage: 'champion-power' })).toBe(false);
+  });
+  it('solta no teto ou depois das falhas; offline não conta', () => {
+    const falhas = (kind: 'error' | 'offline' | 'form-cap' | 'lifetime-cap', n: number) => {
+      let lib = emptySpriteLibrary();
+      for (let i = 0; i < n; i++) lib = recordFailure(lib, 'rookie', kind);
+      return esperandoRookiePropria({ ...s, spriteLibrary: lib });
+    };
+    expect(falhas('error', SPRITE_FORM_ATTEMPT_CAP - 1)).toBe(true);
+    expect(falhas('error', SPRITE_FORM_ATTEMPT_CAP)).toBe(false);
+    expect(falhas('offline', 9)).toBe(true);
+    expect(falhas('form-cap', 1)).toBe(false);
+    expect(falhas('lifetime-cap', 1)).toBe(false);
   });
 });

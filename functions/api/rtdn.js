@@ -31,10 +31,14 @@ import {
 } from './_entitlements.js';
 import { readTombstone } from './_accountTombstone.js';
 import { kv } from './_kv.js';
+import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { isBillingDisabled } from './_killSwitch.js';
 
 const json = (obj, status = 200) => Response.json(obj, { status });
 const log = (event, extra = {}) => console.log(JSON.stringify({ event, ...extra }));
+
+// Amortecedor por IP, antes do JWT. Muito folgado, e 429 não é ack: o Pub/Sub reentrega com recuo, nada se perde.
+export const RTDN_RATE = { limit: 600, windowMs: 60_000 };
 
 /** Base64 (padrão ou url-safe) → texto UTF-8, ou null. */
 function decodeData(data) {
@@ -111,6 +115,9 @@ async function reconcileToken(env, purchaseToken, kind, voided = kind === 'voide
 }
 
 export async function onRequestPost({ request, env }) {
+  const taken = takeToken('rtdn', clientKey(request), RTDN_RATE);
+  if (!taken.ok) return tooManyRequests(taken.retryAfter);
+
   // Sem configuração o endpoint não aceita nada (nem 401 informativo).
   if (!pubsubAuthConfigured(env) || !env.ANDROID_PACKAGE_NAME) return json({ error: 'rtdn-not-configured' }, 503);
   if (!(await verifyPubsubPush(request, env))) return json({ error: 'Unauthorized' }, 401);

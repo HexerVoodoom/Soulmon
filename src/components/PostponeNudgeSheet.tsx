@@ -7,6 +7,7 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { suggestTasks, type SuggestedTask } from '../utils/taskSuggestions';
 import { effortOf } from '../utils/taskTriage';
 import { tx } from '../utils/i18n';
+import { CategoryChips } from './CreateModal';
 
 // O sheet das três saídas da tarefa adiada (encolher, soltar, decompor com IA). Saiu do `App.tsx` para um chunk lazy
 // (orçamento de bytes, REGISTRO §499): só monta quando há uma tarefa adiada aberta.
@@ -43,6 +44,8 @@ export function PostponeNudgeSheet({
     dxT: `${idBase}-dx-t`, dxH: `${idBase}-dx-h`,
   };
   const [picked, setPicked] = useState<Record<string, boolean>>({});
+  // D-119: tarefa antiga sem categoria — quem escolhe a dos passos é a pessoa, nunca a IA.
+  const [category, setCategory] = useState<ActivityCategory>();
 
   // Trocar de tarefa (ou fechar) zera o painel — senão o próximo sheet abriria
   // já com as sugestões da tarefa anterior, que é como se oferece à pessoa um
@@ -51,6 +54,7 @@ export function PostponeNudgeSheet({
   useEffect(() => {
     setState({ kind: 'idle' });
     setPicked({});
+    setCategory(undefined);
   }, [taskId]);
 
   const effort = task ? effortOf(task) : 1;
@@ -78,6 +82,7 @@ export function PostponeNudgeSheet({
   if (!task) return null;
 
   const picks = state.kind === 'ready' ? state.items.filter(i => picked[i.name]) : [];
+  const podeAdicionar = picks.length > 0 && !!(task.category || category);
 
   /* Canvas Atividades `NudgeAdiamento` (D-A5): as três saídas são `outline`
      64 de duas linhas (glifo 24 pelado + título 14/500 + pista 12 `muted`),
@@ -185,14 +190,18 @@ export function PostponeNudgeSheet({
                   </button>
                 );
               })}
+              {!task.category && <CategoryChips dropdown category={category} setCategory={setCategory} isPt={isPt} />}
               {/* "Add N steps": o único `primary` da folha — há UMA ação;
                   inerte até escolher, rotulado. */}
               <button
                 type="button"
-                style={{ ...sm2Button('primary', picks.length === 0, 'sm'), alignSelf: 'flex-start' }}
-                disabled={picks.length === 0}
-                aria-disabled={picks.length === 0 || undefined}
-                onClick={() => { onDecompose(task.id, picks); onClose(); }}
+                style={{ ...sm2Button('primary', !podeAdicionar, 'sm'), alignSelf: 'flex-start' }}
+                disabled={!podeAdicionar}
+                aria-disabled={!podeAdicionar || undefined}
+                onClick={() => {
+                  const escolhida = (task.category || category) as ActivityCategory;
+                  onDecompose(task.id, picks.map(p => ({ ...p, category: escolhida }))); onClose();
+                }}
               >
                 {isPt
                   ? `Adicionar ${picks.length || ''} ${picks.length === 1 ? 'passo' : 'passos'}`.replace('  ', ' ')

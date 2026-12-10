@@ -193,17 +193,17 @@ export function RevisaoGame({
                 <p style={userText}>{c.front}</p>
                 <p style={{ ...userText, color: 'var(--sm2-muted)' }}>{c.back}</p>
                 {confirmDelete === c.id ? (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                    <span style={{ ...sm2Text, flex: '1 1 100%' }}>{tx('Apagar este cartão?', 'Delete this card?')}</span>
+                  <div className="sm2-acoes">
+                    <span style={sm2Text}>{tx('Apagar este cartão?', 'Delete this card?')}</span>
                     <button
                       type="button"
                       data-revisao-delete-confirm
                       onClick={() => { onReviewChange(removeCard(review, c.id)); setConfirmDelete(null); }}
-                      style={{ ...sm2Button('outline', false, 'sm', { wide: true }), flex: 1 }}
+                      style={sm2Button('danger', false, 'md', { wide: true })}
                     >
                       {tx('Apagar', 'Delete')}
                     </button>
-                    <button type="button" onClick={() => setConfirmDelete(null)} style={{ ...sm2Button('quiet', false, 'sm', { wide: true }), flex: 1 }}>
+                    <button type="button" onClick={() => setConfirmDelete(null)} style={sm2Button('quiet', false, 'md', { wide: true })}>
                       {tx('Cancelar', 'Cancel')}
                     </button>
                   </div>
@@ -249,12 +249,12 @@ export function RevisaoGame({
             <textarea id={backId} data-revisao-back value={back} maxLength={REVIEW_TEXT_MAX} onChange={e => setBack(e.target.value)} style={areaStyle} />
             <p style={{ ...sm2Hint, textAlign: 'right' }} className="sm2-num">{back.length}/{REVIEW_TEXT_MAX}</p>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setScreen('list')} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-              {tx('Cancelar', 'Cancel')}
-            </button>
-            <button type="submit" data-revisao-save disabled={!ok} style={{ ...sm2Button('primary', !ok), flex: 1, minWidth: 0 }}>
+          <div className="sm2-acoes">
+            <button type="submit" data-revisao-save disabled={!ok} style={sm2Button('primary', !ok)}>
               {tx('Salvar', 'Save')}
+            </button>
+            <button type="button" onClick={() => setScreen('list')} style={sm2Button('outline')}>
+              {tx('Cancelar', 'Cancel')}
             </button>
           </div>
         </form>
