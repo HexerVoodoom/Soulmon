@@ -14,7 +14,7 @@ describe('widget só do pet', () => {
     expect(info).toContain('android:targetCellHeight="1"');
     expect(info).toContain('android:resizeMode="horizontal|vertical"');
     for (const lado of ['Width', 'Height']) expect(Number(info.match(new RegExp(`maxResize${lado}="(\\d+)dp"`))?.[1])).toBeGreaterThanOrEqual(1000);
-    expect(info).toContain('android:previewLayout="@layout/widget_soulmon_pet"');
+    expect(info).not.toContain('android:previewLayout'); // teria prioridade sobre a miniatura
     expect(info).toMatch(/android:previewImage="@drawable\/\w+"/);
     expect(info).not.toContain('hide_from_picker');
   });
