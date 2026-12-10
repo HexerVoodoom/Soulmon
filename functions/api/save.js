@@ -65,7 +65,7 @@ import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
-import { deltaCredito } from './_deltaCredito.js';
+import { deltaCredito, aplicarTeto } from './_deltaCredito.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
 const CORS = {
@@ -935,6 +935,18 @@ async function onRequestBruto({ request, env }) {
       console.warn('save: 409 conflito de revisão', { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
     }
+    // D-35 (dono, 09/12): clamp do crédito. DEPOIS de `h`: o hash é o do pedido, senão o reenvio idempotente viraria 409.
+    // Isentos: restore de backup (aqui) e gravado sem `evolutionPoints` (`aplicarTeto`).
+    if (typeof prev?.value === 'string' && intencaoDeRegressao(url) !== 'restore') {
+      try {
+        const gravado = JSON.parse(prev.value);
+        const d = deltaCredito(gravado, state);
+        if (aplicarTeto(gravado, state)) {
+          serialized = JSON.stringify(state);
+          console.warn('save: crédito cortado no teto (D-35)', { saveIdPrefix: saveId.slice(0, 8), evolucao: d.evolucao, comida: d.comida });
+        }
+      } catch { /* gravado ilegível: sem base, não corta */ }
+    }
     // GUARDA DE REGRESSAO (incidente 17/11/2026, `_saveGuard.js`): save COM progresso nao e trocado por um SEM progresso (ou com
     // totalXP < 50% do gravado) sem gesto explicito (`?allowRegression=restore|rebirth|reset`). Antes de qualquer regressao o raw
     // anterior vai para `savebak:`. Sem gravado parseavel = sem guarda (conta nova / save ilegivel).
@@ -983,13 +995,6 @@ async function onRequestBruto({ request, env }) {
           await writeEntitlement(env, saveId, atual);
         }
       }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
-    }
-    // D-35, MODO OBSERVAÇÃO (`_deltaCredito.js`): só registra crescimento grande de evolutionPoints/foodInventory; nunca altera o save.
-    if (typeof prev?.value === 'string') {
-      try {
-        const d = deltaCredito(JSON.parse(prev.value), state);
-        if (d.acima) console.warn('save: delta de crédito acima do teto (só observação)', { saveIdPrefix: saveId.slice(0, 8), evolucao: d.evolucao, comida: d.comida });
-      } catch { /* instrumentação: save gravado ilegível não derruba o save novo */ }
     }
     if (orcamento?.observacao) {
       console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
