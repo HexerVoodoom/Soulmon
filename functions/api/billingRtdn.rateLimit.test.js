@@ -1,11 +1,10 @@
-/** D-112: teto por IP em /api/billing e /api/rtdn, e kill-switches declarados desligados no wrangler.jsonc. */
+/** D-112: teto por IP em /api/billing e /api/rtdn, e kill-switches fora do wrangler.jsonc. */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { onRequestPost as billing, BILLING_RATE } from './billing.js';
 import { onRequestPost as rtdn, RTDN_RATE } from './rtdn.js';
 import { resetRateLimits } from './_rateLimit.js';
-import { isBillingDisabled, isChatDisabled } from './_killSwitch.js';
 
 const req = (path, ip) => new Request(`https://x${path}`, { method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: '{}' });
 const call = (handler, path, ip = '1.1.1.1') => handler({ request: req(path, ip), env: {} });
@@ -26,12 +25,8 @@ describe.each([
 });
 
 describe('wrangler.jsonc', () => {
-  const src = readFileSync(resolve(__dirname, '../../wrangler.jsonc'), 'utf8');
-  const valor = nome => src.match(new RegExp(`^\\s*"${nome}":\\s*"([^"]*)"`, 'm'))?.[1];
-
-  it('declara BILLING_DISABLED e CHAT_DISABLED desligados', () => {
-    const env = { BILLING_DISABLED: valor('BILLING_DISABLED'), CHAT_DISABLED: valor('CHAT_DISABLED') };
-    expect(env).toEqual({ BILLING_DISABLED: '0', CHAT_DISABLED: '0' });
-    expect(isBillingDisabled(env) || isChatDisabled(env)).toBe(false);
+  it('não declara os kill-switches (são `wrangler secret put`; declarar bloqueia o secret)', () => {
+    const src = readFileSync(resolve(__dirname, '../../wrangler.jsonc'), 'utf8');
+    expect(src).not.toMatch(/^\s*"(BILLING|CHAT)_DISABLED"\s*:/m);
   });
 });
