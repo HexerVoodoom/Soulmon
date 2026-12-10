@@ -322,7 +322,7 @@ interface CompanionHUDProps {
   /** Materiais de aprimoramento, só leitura na Mochila. */
   materials?: Partial<Record<string, number>>;
   /** Fragmento do Soulsmith, Fragmento de Boss e Essências (aba Materiais da Mochila, 10/11/2026). */
-  materialExtras?: { fragments?: number; bossShards?: number; essences?: Record<string, number> };
+  materialExtras?: { fragments?: number; bossShards?: number; frogs?: number; crickets?: number; essences?: Record<string, number> };
   /** O "Ir lá" do material na Mochila (o App navega). */
   onGoToBuilding?: (building: import('../utils/gates').BuildingId) => void;
   /** Toque no Fliperama de Canto: abre o modal de minigames sobre a Home (§486). Sem isto, cai no atalho do prédio do Salão. */

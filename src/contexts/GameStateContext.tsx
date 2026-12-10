@@ -118,6 +118,7 @@ import { sanitizeCoachSeen } from '../utils/coachSeen';
 import { sanitizeAreaIntrosSeen } from '../utils/areaIntro';
 import { sanitizeFocusLoot, type FocusLootLedger } from '../utils/focusExpedition';
 import { sanitizeDayPlan, type DayPlan } from '../utils/dayPlan';
+import { sanitizeMarkKitchen, type MarkKitchen } from '../utils/markKitchen';
 import {
   readLocal,
   writeLocal,
@@ -694,6 +695,8 @@ export interface GameState {
   focusLoot?: FocusLootLedger;
   /** Reafirmar o dia (15/10/2026, `utils/dayPlan.ts`, REGISTRO §66): o que a pessoa marcou para HOJE entre o que já cadastrou. Só o marcado aparece no Hoje; o não marcado não aparece e a virada não o julga. Ausente = save anterior: a 1ª abertura grava o plano de hoje como já reafirmado (a lista do dia já estava montada). */
   dayPlan?: DayPlan;
+  /** D-115 (`utils/markKitchen.ts`): ingredientes de sapo/grilo e os reforços dos dois pratos. */
+  markKitchen?: MarkKitchen;
   /** Shop: pet-box backgrounds owned (ids from utils/shop.ts). */
   ownedBackgrounds: string[];
   /** Shop: equipped pet-box background id, or null for the default. */
@@ -1721,6 +1724,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         lastCelebratedLevel: sanitizeCelebratedLevel(loadedState.lastCelebratedLevel),
         focusLoot: sanitizeFocusLoot(loadedState.focusLoot),
         dayPlan: sanitizeDayPlan(loadedState.dayPlan),
+        markKitchen: sanitizeMarkKitchen(loadedState.markKitchen),
         // H13 (02/10/2026): o personagem JÁ NASCE no PvP e o interruptor saiu da
         // tela. Quem tem `false` gravado (save antigo, ou quem desligou antes)
         // passa a ligado — migração segura: o que de fato publica o perfil é o

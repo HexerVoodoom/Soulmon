@@ -34,6 +34,7 @@
  *
  * Funções PURAS, feitas para rodar dentro de um updater (footgun 6).
  */
+import { refundMarkIngredient } from './markKitchen';
 import { bondCapSource } from './bond';
 import { playerDayKey, type PlayerDayAnchor } from './playerDay';
 import type { WeeklyMissionProgress } from './weeklyMissions';
@@ -150,7 +151,7 @@ export function uncompleteTask<T extends UncompleteState>(state: T, id: string, 
   const tasks = [volta, ...state.tasks.filter(t => t.id !== r.nextId && t.id !== volta.id)];
 
   return {
-    ...state,
+    ...refundMarkIngredient(state, id, now),
     tasks: tasks as unknown as T['tasks'],
     completedTasks: state.completedTasks.filter((_, j) => j !== i),
     foodInventory: food,

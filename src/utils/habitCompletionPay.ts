@@ -20,6 +20,7 @@ import { completeHabit, emptyRhythm, attributeMultiplier, milestoneReached, habi
 import { catalogIfLoaded } from '../data/catalogoCarga';
 import { passosDeHoje } from './tarefaLink';
 import { awardBondXP } from './bond';
+import { payMarkIngredient, withFrogXpBonus } from './markKitchen';
 import { playerDayKey } from './playerDay';
 import { registrarDiaComTarefa } from './fundador';
 import { settlePendingRollover } from './dailyReset';
@@ -66,6 +67,7 @@ export function withHabitCompletion(
   category: ActivityCategory,
   todayKey: string,
   bondDayKey: string,
+  now: Date = new Date(),
 ): GameState {
   const before = prev.habitRhythms?.[activityId] ?? EMPTY_RHYTHM;
   const feito = completeHabit(before, todayKey);
@@ -81,9 +83,10 @@ export function withHabitCompletion(
     benevolence: Math.round(base.benevolence * extra),
   };
 
-  const comXP = awardBondXP(prev, {
+  // D-115: item marcado rende o ingrediente; os demais levam o reforço do prato do sapo.
+  const comXP = payMarkIngredient(withFrogXpBonus(prev, awardBondXP(prev, {
     kind: 'completion', weight: HABIT_WEIGHT, habitTier: habitTier(after.totalDone),
-  }, bondDayKey);
+  }, bondDayKey), activityId, now), activityId, now);
 
   const marco = milestoneReached(before.totalDone, after.totalDone);
   const comMarco = marco
@@ -133,5 +136,5 @@ export function applyHabitCompletion<S extends GameState>(prevRaw: S, activityId
     activityLog: [...(prev.activityLog ?? []), now.toISOString()].slice(-ACTIVITY_LOG_CAP),
   };
   // Conjunto Fundador: um dia a mais com atividade concluída (no-op no mesmo dia; `utils/fundador.ts`).
-  return registrarDiaComTarefa(withHabitCompletion(next, activityId, activity.category, today, playerDayKey(now, prev.playerDayTz)) as S, now);
+  return registrarDiaComTarefa(withHabitCompletion(next, activityId, activity.category, today, playerDayKey(now, prev.playerDayTz), now) as S, now);
 }

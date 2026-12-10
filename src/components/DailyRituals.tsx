@@ -52,7 +52,7 @@ import { recursoDaAtividade, passosLinha, irLaLabel, predioDoRecurso } from '../
 import { cadernoFormatoOfCatalogId } from '../data/catalogResources';
 import { habitCountsOn } from '../utils/habitRhythm';
 import { isHiddenByPlan, type DayMarks, type DayPlanView } from '../utils/dayPlan';
-import { MARK_KINDS, markId } from '../utils/dayMarks';
+import { MARK_KINDS, hasMark } from '../utils/dayMarks';
 import { markText, MarkIcon } from './dayMarks/markArt';
 import { parseDayValue } from '../utils/taskTriage';
 import { formatarData, localeAtivo } from '../utils/formato';
@@ -536,7 +536,7 @@ export function DailyRituals({
   /** Sapo/grilo de hoje na linha (16px, com nome acessível). */
   function marksDe(id: string | number, done = false): ReactNode {
     const m = dayPlan?.marks;
-    const mine = m ? MARK_KINDS.filter(k => markId(m, k) === String(id)) : [];
+    const mine = m ? MARK_KINDS.filter(k => hasMark(m, k, String(id))) : [];
     return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={32} done={done} /></span>) : undefined;
   }
 

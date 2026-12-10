@@ -8,7 +8,8 @@
  */
 import { eat, HUNGER_MAX, setEnergy, type HungerState } from './hunger';
 import { MEAL_BUFF_MS, type RestaurantState } from './restaurantState';
-import { DISHES, dishById, type Dish } from './restaurantMenu';
+import { ALL_DISHES, dishById, type Dish } from './restaurantMenu';
+import { grantMarkBuff, type MarkKitchen } from './markKitchen';
 import type { SpecialItem } from './shop';
 import { FOOD_BY_CATEGORY } from '../constants/labels';
 import { GULOSO_BONUS_ATTR } from './passives';
@@ -50,7 +51,7 @@ export const dishIdOfKey = (key: string): string | undefined => (isDishKey(key) 
 
 /** Uma entrada de `SPECIAL_ITEMS` por prato (kind `dish`). Nome e descrição no idioma; a arte vem de `itemArt.ts`. */
 export const DISH_SPECIAL_ITEMS: Record<string, SpecialItem> = Object.fromEntries(
-  DISHES.map(d => {
+  ALL_DISHES.map(d => {
     const key = dishKey(d.id);
     const item: SpecialItem = {
       emoji: key, kind: 'dish',
@@ -64,9 +65,11 @@ export const DISH_SPECIAL_ITEMS: Record<string, SpecialItem> = Object.fromEntrie
 
 /** O que o prato FAZ ao ser servido: fome cheia + efeito. Pura; `now` por parâmetro. Buff novo substitui o anterior.
  *  Guloso (D-71): +1 no valor do efeito (+1 de energia ou +1 ponto no buff). */
-export function serveDish<T extends HungerState & { restaurant?: RestaurantState }>(prev: T, d: Dish, now: number, guloso = false): T {
+export function serveDish<T extends HungerState & { restaurant?: RestaurantState; markKitchen?: MarkKitchen }>(prev: T, d: Dish, now: number, guloso = false): T {
   let s: T = eat(prev, now, HUNGER_MAX);
   const restaurant: RestaurantState = { ...(s.restaurant ?? {}) };
+  // D-115: reforços do sapo/grilo vivem à parte (coexistem entre si e com o prato de 24 h); o Guloso não os aumenta.
+  if (d.effect.kind === 'bondxp' || d.effect.kind === 'markregen') return grantMarkBuff(s, d.effect.kind === 'bondxp' ? 'xp' : 'regen', now);
   if (d.effect.kind === 'energy') {
     const value = d.effect.value + (guloso ? GULOSO_BONUS_ATTR : 0);
     s = setEnergy(s, now, cur => cur + value);

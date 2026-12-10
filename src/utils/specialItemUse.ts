@@ -131,6 +131,8 @@ export interface SpecialItemState {
   playerDayTz?: PlayerDayAnchor;
   /** 🍽️ Buff de prato (`restaurantState`): `serveDish` grava aqui ao usar um prato de combate/regeneração. */
   restaurant?: RestaurantState;
+  /** D-115: o prato do sapo/grilo grava o reforço aqui. */
+  markKitchen?: import('./markKitchen').MarkKitchen;
   /** Traço do pet: o Guloso muda o prato (D-71). */
   petPassive?: string;
 }

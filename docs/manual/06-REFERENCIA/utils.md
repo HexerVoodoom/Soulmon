@@ -7678,3 +7678,6 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/shareImage.ts`
 **Dono de:** `blobNoCache`, grava um `Blob` no cache do Capacitor para o plugin Share anexar (usado por `IndicacaoCodigo` e `MonthlyRetroModal`).
+
+### `src/utils/markKitchen.ts` (10/12/2026, D-115)
+**Dono de:** os ingredientes do sapo e do grilo e os dois reforços dos pratos deles (`GameState.markKitchen`): `sanitizeMarkKitchen`, `payMarkIngredient`, `refundMarkIngredient`, `withFrogXpBonus`, `grantMarkBuff`, `MARK_STOCK_CAP`, tipos `MarkKitchen`, `MarkWindow`, `MarkState`. **Régua:** `src/utils/markKitchen.test.ts`, `functions/api/markKitchen.parity.test.js`.

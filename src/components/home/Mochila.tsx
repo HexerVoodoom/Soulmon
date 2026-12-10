@@ -102,7 +102,7 @@ export interface MochilaProps {
   materials?: Partial<Record<string, number>>;
   /** Os OUTROS recursos que o jogo concede e que moram fora de `buildingQuests` (10/11/2026): Fragmento do Soulsmith (`equipment.fragments`),
    *  Fragmento de Boss (`bossShards`). SOMENTE LEITURA, vistos na aba Materiais. */
-  extras?: { fragments?: number; bossShards?: number };
+  extras?: { fragments?: number; bossShards?: number; frogs?: number; crickets?: number };
   /** O "Ir lá" do material: leva ao prédio/missão que o dá. O App fecha a Mochila e navega (`handleMaterialGoTo`). */
   onGoToBuilding?: (building: BuildingId) => void;
   /** DEMO LOCAL: o prédio social bloqueado na demo não recebe o "Ir lá". */
@@ -188,7 +188,7 @@ export function Mochila({
   const listaMateriais = copia?.materiais ?? [];
   const [matAberto, setMatAberto] = useState<string | null>(null);
   /** Quantidade de cada recurso extra. As Essências dos elementos NÃO ficam na Bolsa (12/11/2026): só no Laboratório › Arquivo. */
-  const extraQty = (id: string): number => id === 'soulsmith-fragment' ? (extras?.fragments ?? 0) : (extras?.bossShards ?? 0);
+  const extraQty = (id: string): number => ({ 'soulsmith-fragment': extras?.fragments, 'boss-shard': extras?.bossShards, 'mark-frog': extras?.frogs, 'mark-cricket': extras?.crickets }[id] ?? 0);
   const popRef = useRef<HTMLDivElement | null>(null);
   // O tooltip fecha com Esc (sem fechar a folha) e com toque fora dele.
   useEffect(() => {

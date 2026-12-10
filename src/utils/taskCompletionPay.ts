@@ -23,6 +23,7 @@
 import type { GameState, Task } from '../contexts/GameStateContext';
 import { completeTask } from './careRules';
 import { awardBondXP } from './bond';
+import { withFrogXpBonus } from './markKitchen';
 import { effortOf, isHaunted } from './taskTriage';
 import { playerDayKey } from './playerDay';
 import { registrarDiaComTarefa } from './fundador';
@@ -72,11 +73,12 @@ export function settleTaskCompletion<S extends GameState>(prev: S, task: Task, r
   const premium = Object.keys(feito.foodInventory).some(k => isPremiumKey(k) && (feito.foodInventory[k] ?? 0) > (prev.foodInventory[k] ?? 0));
   // 🔗 Vínculo pelo PESO DE ESFORÇO (`effortOf`), nunca por contagem de itens.
   // Só rende se a conclusão ACONTECEU: tocar duas vezes não paga duas.
-  const next = feito === prev ? prev : awardBondXP(
+  // D-115: o reforço do prato do sapo entra antes do recibo, para o "Desmarcar" estornar junto.
+  const next = feito === prev ? prev : withFrogXpBonus(feito, awardBondXP(
     feito,
     { kind: 'completion', weight: effortOf(task) },
     playerDayKey(now, prev.playerDayTz),
-  );
+  ), taskId, now);
   const paid = next !== prev;
   if (!paid) return { state: next, paid, premium };
   // ↩️ RECIBO (`utils/taskUncomplete.ts`): o que entrou, para o "Desmarcar" estornar exatamente isso.

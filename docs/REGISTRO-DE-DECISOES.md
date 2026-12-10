@@ -7648,3 +7648,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Suposições:** o nome do hábito fica fora da imagem compartilhada (texto pessoal); se o dia 7 for segunda, a janela vai até o dia 8.
 - **Alternativas que perderam:** mostrar a evolução do mês (campo novo de forma no save), só no dia 1, card depois.
 - **O que falsifica:** a retrospectiva ser fechada sem ler ou ninguém compartilhar.
+
+## §D115-SAPO-OU-GRILOS (10/12/2026, dono)
+- **Decisão:** no dia vale 1 sapo OU até 3 grilos; concluir o marcado dá ingrediente (não prato); o 1º chef cozinha o prato do sapo (3 sapos), o 2º o dos grilos (9), domingo os dois; sapo = +5% XP de Vínculo no não marcado por 12 h, grilo = +5% de recuperação de energia por 12 h; mesmo prato renova, pratos diferentes coexistem; nada de combate (o "+1 ataque" não existe).
+- **Escolhas de implementação (revisáveis):** receita proposta aguardando aprovação; o +5% vale na conclusão (tarefa e hábito), não no XP de subitem; "desmarcar" devolve o ingrediente se ainda não foi gasto; o Guloso não aumenta os 5%; os dois pratos não são vendidos na Feira.
+- **O que falsifica:** quase ninguém juntar 3 sapos / 9 grilos em uma semana de uso.

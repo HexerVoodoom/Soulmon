@@ -28,6 +28,7 @@
 //  regeneração até `now` e depois reposiciona o relógio. Assim a regeneração nunca é contada em dobro nem perdida.
 import { getMaxEnergyForStage } from '../types/progression';
 import { BUFF_ENERGIA_PCT, clanBuffWindow } from './guildBuffs';
+import { CRICKET_REGEN_PCT } from './dayMarks';
 
 // ── constantes (defaults propostos; o dono decide — REGISTRO §40) ─────────────────────────────────────────────────────
 
@@ -95,6 +96,8 @@ export interface HungerState {
   dungeonAway?: { since: number } | null;
   /** 🍲 O prato do Restaurante (`utils/restaurant.ts`): só o buff `regen` importa aqui — ver `regenBoostOf`. */
   restaurant?: { buff?: { kind: string; value: number; from: number; until: number } };
+  /** D-115 (`utils/markKitchen.ts`): só a janela do prato do grilo importa aqui. */
+  markKitchen?: { regen?: { from: number; until: number } };
 }
 
 /** Buff de regeneração (prato do Restaurante): `pct` a MAIS de velocidade entre `from` e `until`. */
@@ -105,6 +108,12 @@ export function regenBoostOf(s: Pick<HungerState, 'restaurant'> | undefined): Re
   const b = s?.restaurant?.buff;
   if (!b || b.kind !== 'regen' || !(b.value > 0) || !Number.isFinite(b.from) || !(b.until > b.from)) return undefined;
   return { from: b.from, until: b.until, pct: b.value };
+}
+
+/** Prato do grilo: +`CRICKET_REGEN_PCT`% dentro da janela. Soma-se ao buff do clã, sem substituir o prato de regeneração. */
+export function markRegenBoostOf(s: Pick<HungerState, 'markKitchen'> | undefined): RegenBoost | undefined {
+  const w = s?.markKitchen?.regen;
+  return w && w.until > w.from ? { from: w.from, until: w.until, pct: CRICKET_REGEN_PCT } : undefined;
 }
 
 const fin = (n: unknown, d = 0): number => (typeof n === 'number' && Number.isFinite(n) ? n : d);
@@ -203,11 +212,15 @@ export function clanRegenBoost(): RegenBoost | undefined {
   return w ? { from: w.desde, until: w.ate, pct: BUFF_ENERGIA_PCT } : undefined;
 }
 
-export function regenPoints(rec: HungerRecord | undefined, a: number, b: number, boost?: RegenBoost, sleeping = false, clan?: RegenBoost): number {
-  const base = regenPointsCore(rec, a, b, boost, sleeping);
-  if (!clan || !(clan.pct > 0) || !(b > a)) return base;
-  const x = Math.max(a, clan.from), y = Math.min(b, clan.until);
-  return y > x ? base + Math.floor((regenPointsCore(rec, x, y, boost, sleeping) * clan.pct) / 100) : base;
+export function regenPoints(rec: HungerRecord | undefined, a: number, b: number, boost?: RegenBoost, sleeping = false, ...extras: (RegenBoost | undefined)[]): number {
+  let total = regenPointsCore(rec, a, b, boost, sleeping);
+  // cada extra (clã, prato do grilo) soma o próprio percentual só dentro da janela dele
+  for (const e of extras) {
+    if (!e || !(e.pct > 0) || !(b > a)) continue;
+    const x = Math.max(a, e.from), y = Math.min(b, e.until);
+    if (y > x) total += Math.floor((regenPointsCore(rec, x, y, boost, sleeping) * e.pct) / 100);
+  }
+  return total;
 }
 
 function regenPointsCore(rec: HungerRecord | undefined, a: number, b: number, boost?: RegenBoost, sleeping = false): number {
@@ -254,7 +267,7 @@ export function settleEnergy<T extends HungerState>(prev: T, now: number, materi
   // (`setEnergy`) recomeça o relógio na hora.
   if (energy >= max) return now - clock.at >= FULL_REANCHOR_MS ? { ...prev, energyClock: clockAt(clock, now, 0) } : prev;
   if (!(now > clock.at)) return prev; // relógio que voltou não regenera nem tira
-  const total = clock.carry + regenPoints(prev.hunger, clock.at, now, regenBoostOf(prev), !!clock.sleep, clanRegenBoost());
+  const total = clock.carry + regenPoints(prev.hunger, clock.at, now, regenBoostOf(prev), !!clock.sleep, clanRegenBoost(), markRegenBoostOf(prev));
   const gained = Math.floor(total / UNIT_POINTS);
   // `materialize`: antes de a FOME mudar (comer) o progresso pendente tem de ser gravado com a fome de ANTES — senão o intervalo
   // passado seria reavaliado com a fome nova. Sem ele (tick) o estado fica estável e o total é o mesmo na leitura seguinte.
@@ -367,17 +380,18 @@ export const hungerDisplayLevel = (tier: HungerTier, value?: number): 0 | 1 | 2 
  * Ms (a partir de `now`) até a regeneração acumular `needPoints`, projetando a fome descendo SEM nova refeição. `null` se nunca.
  * Segmentos: [agora, tFed) a 100%, [tFed, tFair) a 50%, depois 0.
  */
-function msUntilPoints(rec: HungerRecord | undefined, now: number, needPoints: number, boost?: RegenBoost, sleeping = false, clan = clanRegenBoost()): number | null {
+function msUntilPoints(rec: HungerRecord | undefined, now: number, needPoints: number, boost?: RegenBoost, sleeping = false, mark?: RegenBoost, clan = clanRegenBoost()): number | null {
   if (needPoints <= 0) return 0;
   const tFed = crossing(rec, HUNGER_FED_MIN);
   const tFair = crossing(rec, HUNGER_FAIR_MIN);
-  const cuts = [tFed, tFair, ...(boost ? [boost.from, boost.until] : []), ...(clan ? [clan.from, clan.until] : [])].filter(t => Number.isFinite(t) && t > now);
+  const cuts = [tFed, tFair, ...(boost ? [boost.from, boost.until] : []), ...(clan ? [clan.from, clan.until] : []), ...(mark ? [mark.from, mark.until] : [])].filter(t => Number.isFinite(t) && t > now);
   const points = [now, ...Array.from(new Set(cuts)).sort((x, y) => x - y), Infinity];
   const pctAt = (t: number): number => {
     const base = t < tFed ? REGEN_FED_PCT : t < tFair ? REGEN_FAIR_PCT : REGEN_STARVING_PCT;
     const withBoost = boost && t >= boost.from && t < boost.until ? base * (1 + boost.pct / 100) : base;
     const withSleep = sleeping ? withBoost * SLEEP_ENERGY_REGEN_BONUS : withBoost;
-    return clan && t >= clan.from && t < clan.until ? withSleep * (1 + clan.pct / 100) : withSleep;
+    const extra = [clan, mark].reduce((sum, e) => sum + (e && t >= e.from && t < e.until ? e.pct : 0), 0);
+    return withSleep * (1 + extra / 100);
   };
   let left = needPoints;
   for (let i = 0; i < points.length - 1; i++) {
@@ -412,8 +426,8 @@ export function energyStatus(state: HungerState, nowMs: number): EnergyStatus {
   // `settleEnergy` só grava quando uma unidade fecha: o que andou desde `clock.at` ainda é progresso pendente.
   const c = s.energyClock;
   const boost = regenBoostOf(s);
-  const pending = c ? c.carry + (now > c.at ? regenPoints(s.hunger, c.at, now, boost, sleeping, clanRegenBoost()) : 0) : 0;
-  return { ...base, mode: speed >= 100 ? 'regen' : 'slow', msToNext: msUntilPoints(s.hunger, now, UNIT_POINTS - pending, boost, sleeping) };
+  const pending = c ? c.carry + (now > c.at ? regenPoints(s.hunger, c.at, now, boost, sleeping, clanRegenBoost(), markRegenBoostOf(s)) : 0) : 0;
+  return { ...base, mode: speed >= 100 ? 'regen' : 'slow', msToNext: msUntilPoints(s.hunger, now, UNIT_POINTS - pending, boost, sleeping, markRegenBoostOf(s)) };
 }
 
 /**
@@ -429,8 +443,8 @@ export function msToFullEnergy(state: HungerState, nowMs: number): number | null
   const c = s.energyClock;
   const boost = regenBoostOf(s);
   const sleeping = !!c?.sleep;
-  const pending = c ? c.carry + (now > c.at ? regenPoints(s.hunger, c.at, now, boost, sleeping, clanRegenBoost()) : 0) : 0;
-  return msUntilPoints(s.hunger, now, (max - energy) * UNIT_POINTS - pending, boost, sleeping);
+  const pending = c ? c.carry + (now > c.at ? regenPoints(s.hunger, c.at, now, boost, sleeping, clanRegenBoost(), markRegenBoostOf(s)) : 0) : 0;
+  return msUntilPoints(s.hunger, now, (max - energy) * UNIT_POINTS - pending, boost, sleeping, markRegenBoostOf(s));
 }
 
 /** Texto curto do timer ("1 h 05 min" / "1h 05m", "42 min"), arredondado PARA CIMA em minutos. */

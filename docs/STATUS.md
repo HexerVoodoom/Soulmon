@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 10/12/2026 — D-115: sapo OU grilos, ingredientes e pratos (`feat/d115-sapo-grilo`)
+> - **Feito:** 1 sapo ou até 3 grilos (quadro abaixo da lista do "Hoje"); concluir o marcado dá o ingrediente (`markKitchen` no save, espelho `functions/api/_markKitchen.js`); Sapo Assado e Espetinho de Grilo no Restaurante, usados por Arquivos, 12 h.
+> - **Em aberto:** o dono APROVA A RECEITA antes do merge (`MARK_DISHES` em `utils/restaurantMenu.ts`); manual não sincronizado; sem teste em aparelho.
+> - **Rollback:** reverter o PR. O código antigo ignora `markKitchen` e `cricketIds` (perde só os grilos marcados no dia e os ingredientes/reforços); pratos `dish:sapo-assado`/`dish:espetinho-de-grilo` já guardados ficam inertes na pastinha. `cricketId` antigo é lido como lista de 1; save com sapo E grilo do mesmo dia fica só com o sapo.
+
 > ## 09/12/2026 — D-119: categorias (`feat/d119-categorias`)
 > - **Feito:** tabela P/H/B nova (3 puras, 6 combinações 2+1, finanças neutra; 10/10/10); 9 itens no catálogo (14 por tipo dominante, mesma soma); finanças come 🥜 Castanhas e propósito 🍯 Mel; nenhuma criação com categoria padrão. Sem migração. `§D119-CATEGORIAS`.
 > - **Em aberto:** arte final das duas comidas (placeholder; `ASSETS-A-GERAR.md`); fontes dos 9 itens não conferidas por busca; a Jornada de foco segue sorteando só as 8 comidas antigas (mudar exige cliente e servidor juntos).

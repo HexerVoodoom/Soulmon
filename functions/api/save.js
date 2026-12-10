@@ -39,6 +39,7 @@ import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquis
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
+import { sanitizeMarkKitchen } from './_markKitchen.js';
 import { normalizeAgenda } from './_agenda.js';
 import { sanitizeCoachSeen } from './_coachSeen.js';
 import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
@@ -623,6 +624,10 @@ async function onRequestBruto({ request, env }) {
       if (q) state.mercMission = q; else delete state.mercMission;
     }
     // Plano do dia (15/10/2026, REGISTRO §66): dia ISO + listas de ids saneadas (teto 200). Sem forma = ausente.
+    if ('markKitchen' in state) {
+      const q = sanitizeMarkKitchen(state.markKitchen);
+      if (q) state.markKitchen = q; else delete state.markKitchen;
+    }
     if ('dayPlan' in state) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q; else delete state.dayPlan;

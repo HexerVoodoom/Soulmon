@@ -1,3 +1,5 @@
+import { CRICKET_REGEN_PCT, FROG_XP_PCT, MARK_BUFF_HOURS, MAX_CRICKETS } from '../utils/dayMarks';
+import { MARK_DISHES } from '../utils/restaurantMenu';
 import { tx } from '../utils/i18n';
 import { useState, type ReactNode } from 'react';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
@@ -299,6 +301,18 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
       title: L('Tarefas', 'Tasks'),
       body: (
         <>
+          <p style={para}>
+            {L(
+              `No começo do dia você pode marcar 1 sapo (a mais difícil) OU até ${MAX_CRICKETS} grilos (as de 2 minutos). Concluir o marcado rende o ingrediente.`,
+              `At the start of the day you can mark 1 frog (the hardest one) OR up to ${MAX_CRICKETS} crickets (2-minute ones). Finishing a marked item gives you the ingredient.`,
+            )}
+          </p>
+          <p style={para}>
+            {L(
+              `No Restaurante, ${MARK_DISHES[0].marks!.qty} sapos viram a ${MARK_DISHES[0].namePt} (+${FROG_XP_PCT}% de XP de Vínculo no que não está marcado) e ${MARK_DISHES[1].marks!.qty} grilos viram o ${MARK_DISHES[1].namePt} (energia volta ${CRICKET_REGEN_PCT}% mais rápido). O prato vai para Arquivos e vale ${MARK_BUFF_HOURS} h depois de usado.`,
+              `At the Restaurant, ${MARK_DISHES[0].marks!.qty} frogs make a ${MARK_DISHES[0].nameEn} (+${FROG_XP_PCT}% Bond XP on unmarked items) and ${MARK_DISHES[1].marks!.qty} crickets make a ${MARK_DISHES[1].nameEn} (energy refills ${CRICKET_REGEN_PCT}% faster). The dish goes to Files and lasts ${MARK_BUFF_HOURS} h once used.`,
+            )}
+          </p>
           <p style={para}>
             {L(
               'Hábito acontece TODO DIA e aparece sempre no Hoje; tarefa é pontual ou em dias específicos e só aparece nos dias dela (a lista completa fica em "Ver tudo").',

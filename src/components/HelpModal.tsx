@@ -1,3 +1,4 @@
+import { CRICKET_REGEN_PCT, FROG_XP_PCT, MARK_BUFF_HOURS, MAX_CRICKETS } from '../utils/dayMarks';
 import { isDesktopStore } from '../utils/desktopStore';
 import { ModalSheet, sm2Hint } from './form/FormKit';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
@@ -263,6 +264,11 @@ const TERMS: Term[] = [
   // A GUILDA (`docs/NARRATIVA-COPY-GUILDA.md` §11): a copy mora em `guildCopy.ts` (dono único) e os
   // números vêm das CONSTANTES de `guildRules.ts`. O `icon` é dado, nunca desenhado aqui.
   ...guildTerms(),
+  {
+    icon: '🐸', en: 'Frog and cricket', pt: 'Sapo e grilo',
+    descEn: `1 frog or up to ${MAX_CRICKETS} crickets a day. Finishing them gives ingredients for two Restaurant dishes that last ${MARK_BUFF_HOURS} h: +${FROG_XP_PCT}% Bond XP or ${CRICKET_REGEN_PCT}% faster energy.`,
+    descPt: `1 sapo ou até ${MAX_CRICKETS} grilos por dia. Concluí-los dá ingredientes para dois pratos do Restaurante que duram ${MARK_BUFF_HOURS} h: +${FROG_XP_PCT}% de XP de Vínculo ou energia ${CRICKET_REGEN_PCT}% mais rápida.`,
+  },
 ];
 
 function guildTerms(): Term[] {

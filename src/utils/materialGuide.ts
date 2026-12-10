@@ -13,7 +13,7 @@ import { itemName } from './equipmentCopy';
 import { FOCUS_ENVIRONMENTS } from './focusExpedition';
 import { DISHES } from './restaurant';
 
-export type ExtraMaterialId = 'soulsmith-fragment' | 'boss-shard';
+export type ExtraMaterialId = 'soulsmith-fragment' | 'boss-shard' | 'mark-frog' | 'mark-cricket';
 
 export interface ExtraMaterialDef {
   readonly id: ExtraMaterialId;
@@ -26,6 +26,8 @@ export interface ExtraMaterialDef {
 export const EXTRA_MATERIALS: readonly ExtraMaterialDef[] = [
   { id: 'soulsmith-fragment', icon: '🔩', namePt: 'Fragmento do Soulsmith', nameEn: 'Soulsmith Fragment' },
   { id: 'boss-shard', icon: '💠', namePt: 'Fragmento de Boss', nameEn: 'Boss Shard' },
+  { id: 'mark-frog', icon: '🐸', namePt: 'Sapo', nameEn: 'Frog' },
+  { id: 'mark-cricket', icon: '🦗', namePt: 'Grilo', nameEn: 'Cricket' },
 ];
 
 export interface MaterialGuide {
@@ -104,6 +106,10 @@ export function guideOfExtra(id: ExtraMaterialId, isPt: boolean): MaterialGuide 
         uses: ['Soulsmith'],
         usoAinda: noUse,
       };
+    case 'mark-frog':
+      return { sources: isPt ? 'Concluir a tarefa marcada como sapo' : 'Finishing the task you marked as frog', uses: [isPt ? 'Restaurante' : 'Restaurant'], usoAinda: noUse };
+    case 'mark-cricket':
+      return { sources: isPt ? 'Concluir as tarefas marcadas como grilo' : 'Finishing the tasks you marked as crickets', uses: [isPt ? 'Restaurante' : 'Restaurant'], usoAinda: noUse };
     case 'boss-shard':
       return {
         sources: isPt ? 'Elemental Fusion (vencer o Boss)' : 'Elemental Fusion (beat the Boss)',

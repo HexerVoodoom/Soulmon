@@ -79,6 +79,7 @@ export const CAMPOS_DA_CONCLUSAO = [
   'attributesSinceLastEvolution',
   'totalXP',
   'bondDaily',
+  'markKitchen',
 ] as const;
 
 export type CampoDaConclusao = typeof CAMPOS_DA_CONCLUSAO[number];

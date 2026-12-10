@@ -5,10 +5,11 @@
  */
 import type { MaterialId } from './buildingQuests';
 import type { MealBuffKind } from './restaurantState';
+import { CRICKET_REGEN_PCT, FROG_XP_PCT, type MarkKind } from './dayMarks';
 
 export type ChefId = 'snapjaw' | 'caldo';
 /** `energy` = unidades de energia NA HORA; os outros duram `MEAL_BUFF_HOURS` (atk/def/spd em %, regen em % a mais de velocidade). */
-export type DishEffect = { kind: 'energy'; value: number } | { kind: MealBuffKind; value: number };
+export type DishEffect = { kind: 'energy'; value: number } | { kind: MealBuffKind; value: number } | { kind: 'bondxp' | 'markregen'; value: number };
 export type DishExtra = { type: 'essence'; id: string; qty: number } | { type: 'material'; id: MaterialId; qty: number };
 
 export interface Dish {
@@ -20,6 +21,8 @@ export interface Dish {
   /** Comidas da pastinha (emoji → quantidade). Sempre 2+ no total. */
   foods: Readonly<Record<string, number>>;
   extra: DishExtra;
+  /** D-115: ingredientes de sapo/grilo (`GameState.markKitchen`). */
+  marks?: { kind: MarkKind; qty: number };
   bits: number;
   effect: DishEffect;
 }
@@ -50,6 +53,17 @@ export const DISHES: readonly Dish[] = [
   { id: 'pudim-de-nevoa', chef: 'caldo', icon: '🍮', nameEn: 'Mist Pudding', namePt: 'Pudim de Névoa', foods: { '🍭': 1, '🧃': 1, '🍎': 1 }, extra: { type: 'material', id: 'down', qty: 1 }, bits: 35, effect: { kind: 'spd', value: 2 } },
 ];
 
-const BY_ID = new Map(DISHES.map(d => [d.id, d] as const));
+/**
+ * D-115: os pratos do sapo (1º chef) e dos grilos (2º chef); domingo os dois. RECEITA PROPOSTA — mudar só aqui.
+ * Fora de `DISHES` de propósito: não são vendidos prontos na Feira.
+ */
+export const MARK_DISHES: readonly Dish[] = [
+  { id: 'sapo-assado', chef: 'snapjaw', icon: '🐸', nameEn: 'Roast Frog', namePt: 'Sapo Assado', marks: { kind: 'frog', qty: 3 }, foods: { '🥗': 1, '🍚': 1 }, extra: { type: 'essence', id: 'agua', qty: 2 }, bits: 20, effect: { kind: 'bondxp', value: FROG_XP_PCT } },
+  { id: 'espetinho-de-grilo', chef: 'caldo', icon: '🦗', nameEn: 'Cricket Skewer', namePt: 'Espetinho de Grilo', marks: { kind: 'cricket', qty: 9 }, foods: { '🍚': 1, '🍎': 1 }, extra: { type: 'essence', id: 'eletricidade', qty: 2 }, bits: 20, effect: { kind: 'markregen', value: CRICKET_REGEN_PCT } },
+];
+
+export const ALL_DISHES: readonly Dish[] = [...DISHES, ...MARK_DISHES];
+
+const BY_ID = new Map(ALL_DISHES.map(d => [d.id, d] as const));
 export const dishById = (id: string): Dish | undefined => BY_ID.get(id);
 export const isCombatEffect = (e: DishEffect): boolean => e.kind === 'atk' || e.kind === 'def' || e.kind === 'spd';

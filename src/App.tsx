@@ -2262,7 +2262,7 @@ export default function App() {
    * desenho de produto, 100% cliente.
    */
   /** Fragmento do Soulsmith, Fragmento de Boss e Essências para a aba Materiais da Mochila (memo: o `CompanionHUD` é `memo`). */
-  const materialExtras = useMemo(() => ({ fragments: gameState.equipment?.fragments, bossShards: gameState.bossShards }), [gameState.equipment?.fragments, gameState.bossShards]);
+  const materialExtras = useMemo(() => ({ fragments: gameState.equipment?.fragments, bossShards: gameState.bossShards, frogs: gameState.markKitchen?.frog, crickets: gameState.markKitchen?.cricket }), [gameState.equipment?.fragments, gameState.bossShards, gameState.markKitchen?.frog, gameState.markKitchen?.cricket]);
   const tierForRules: AccountTier = gameState.accountTier === 'demo' ? 'demo' : 'paid';
   /**
    * O TETO EFETIVO de hábitos ativos — o número que a UI mostra e o portão usa.

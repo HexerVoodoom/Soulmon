@@ -1,3 +1,4 @@
+import { payMarkIngredient, type MarkState } from './markKitchen';
 import type { ActivityCategory } from '../types/attributes';
 import { isDemoMode } from './demoMode';
 import { CATEGORY_ATTRIBUTES } from '../types/attributes';
@@ -262,7 +263,7 @@ export function foodForCompletedTask(
 }
 
 /** Fatia do GameState que a conclusão de tarefa lê e escreve. */
-export interface TaskState extends CareState {
+export interface TaskState extends CareState, MarkState {
   tasks: Array<{
     id: string; name: string; category: ActivityCategory; emoji: string; completed?: boolean;
     effort?: 1 | 2 | 3; status?: TaskStatus; deadline?: { date: string; time: string };
@@ -353,5 +354,6 @@ export function completeTask<T extends TaskState>(state: T, taskId: string, now 
   // (tetos por dia/semana em `premiumFood.ts`). Fechar só a tarefa, sem os
   // subitens, continua rendendo só a comida comum.
   const food = FOOD_BY_CATEGORY[task.category];
-  return food && premiumDropFor(state, task, now) ? withPremiumDrop(base, food.emoji, now) : base;
+  // D-115: aqui (e não no pagamento da Home) para o overlay do desktop render o ingrediente também.
+  return payMarkIngredient(food && premiumDropFor(state, task, now) ? withPremiumDrop(base, food.emoji, now) : base, taskId, now);
 }
