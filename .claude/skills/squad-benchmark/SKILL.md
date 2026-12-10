@@ -35,6 +35,8 @@ confiança (✔ · ◐ · (≈) · ✖, `docs/BENCHMARK-E-REFERENCIAS.md` §4.1)
 |---|---|
 | catálogo de hábitos / onboarding por objetivo | `catalogo-benchmark` (em vez do pesquisador) |
 | afirmação científica que sustenta opção | `catalogo-evidencia` (nível A/B/C) |
+
+> Desde 09/12/2026 os 5 `catalogo-*` estão em `.claude/agents-disabled/` (0 despachos em 14 dias). Para usar a linha acima, mova o arquivo de volta para `.claude/agents/`.
 | criatura, evolução, coleção, combate | `soulmon-monster-taming-designer` |
 | culpa, vulneráveis, dark pattern, social | `soulmon-behavioral-psychologist` (bloqueante) |
 | nome/estrutura de franquia virando produto | `soulmon-ip-brand-guardian` (bloqueante) |
