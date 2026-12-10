@@ -1,6 +1,6 @@
 # Gera o material de download da pagina de imprensa (public/imprensa). Rode em site-beta: python scripts/imprensa.py
 # Fonte sempre o arquivo canonico atual; a saida e sobrescrita.
-import io, json, subprocess, zipfile
+import json, subprocess, zipfile
 from pathlib import Path
 from PIL import Image
 
@@ -47,10 +47,7 @@ pacote('soulmon-evolucoes.zip', soulmons)
 (OUT / 'npcs').mkdir(exist_ok=True)
 npcs = []
 for slug, _, arte in json.loads(Path('src/content/npcs.json').read_text(encoding='utf-8')):
-    origem = Path('../src/assets') / arte
-    if not origem.exists():  # shortcut: mercadores da Feira so existem no #1767; apos o merge este ramo morre
-        origem = io.BytesIO(subprocess.check_output(['git', 'show', f'origin/feat/feira-npcs:src/assets/{arte}']))
-    npcs.append(png(origem, OUT / 'npcs' / f'{slug}.png'))
+    npcs.append(png(Path('../src/assets') / arte, OUT / 'npcs' / f'{slug}.png'))
     im = Image.open(npcs[-1])
     im.thumbnail((640, 640))
     im.save(npcs[-1], optimize=True)
