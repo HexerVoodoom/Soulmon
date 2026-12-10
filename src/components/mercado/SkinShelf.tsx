@@ -38,7 +38,6 @@ export function SkinShelf({ language, balance, panel }: { language: Language; ba
   return (
     <div data-skin-shelf style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {aviso && <p role="status" style={{ ...sm2Hint, margin: 0 }}>{aviso}</p>}
-      {aVenda.length === 0 && <p data-skin-shelf-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>}
       {aVenda.map(k => {
         const nome = isPt ? k.namePt : k.nameEn;
         const price = k.price ?? 0;

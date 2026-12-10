@@ -2697,7 +2697,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Régua:** `src/components/perfil/EditHomeScreen.render.test.tsx`.
 
 ### `src/components/mercado/SkinShelf.tsx`
-**Dono de:** a prateleira de SKINS DA HOME da Panora (02/12/2026, `§P5-SKIN-HOME`) — a aba "Skins" da lojinha de Background, ao lado de Backgrounds, Frames e Widget. Mostra as 12; compra em Bits em dois toques só as de origem `shop`; as demais dizem como se abrem; "Usar" vale para qualquer uma que o jogador tem. Regra em `utils/homeSkin.ts`.
+**Dono de:** a prateleira de SKINS DA HOME da Panora (02/12/2026, `§P5-SKIN-HOME`) — a aba "Skins" da lojinha de Background, ao lado de Backgrounds, Frames e Widget. Mostra as visíveis que o jogador não tem; compra em Bits em dois toques só as de origem `shop`; as demais dizem como se abrem. D-55: a aba só aparece com skin de loja à venda. Regra em `utils/homeSkin.ts`.
 **Props principais:** `{ language, balance, panel: HomeSkinsPanel }`.
 **Exports:** `SkinShelf(props)` · tipo `HomeSkinsPanel`.
 **Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`MercadoStallSheet`, stall `background`, só com `homeSkins`).

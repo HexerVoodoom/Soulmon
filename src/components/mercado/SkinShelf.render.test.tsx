@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-/** Skins da Home na Panora (§P5-SKIN-HOME): a aba só existe com o painel; hoje só Padrão e Rosa (D-73), de uso. A compra é coberta em `homeSkin.test.ts`. */
+/** Skins da Home na Panora (§P5-SKIN-HOME): a aba só existe com skin de loja à venda (D-55). A compra é coberta em `homeSkin.test.ts`. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
 import { MercadoStallSheet } from './MercadoSheets';
-import { homeSkinsDoJogador } from '../../utils/homeSkin';
+import { homeSkinsDoJogador, injetarHomeSkins } from '../../utils/homeSkin';
 
 afterEach(cleanup);
 
@@ -21,13 +21,19 @@ describe('Panora: aba Skins', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" />);
     expect(screen.queryByRole('tab', { name: 'Skins' })).toBeNull();
   });
-  it('D-55: Padrão e Rosa já são do jogador (D-73), então não aparecem e não há linha de dica', () => {
-    renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={painel()} />);
-    expect(document.querySelector('[data-skin-item]')).toBeNull();
-    expect(document.querySelector('[data-skin-shelf]')!.textContent).toBe('Tudo daqui já é seu.');
-  });
-  it('só a que falta aparece', () => {
+  it('D-55: sem skin à venda a aba some e quem pediu `skins` cai na primeira aba', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={painel({ posse: ['padrao'] })} />);
-    expect([...document.querySelectorAll('[data-skin-item]')].map(e => e.getAttribute('data-skin-item'))).toEqual(['rosa']);
+    expect(screen.queryByRole('tab', { name: 'Skins' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Backgrounds' }).getAttribute('aria-selected')).toBe('true');
+    expect(document.querySelector('[data-skin-shelf]')).toBeNull();
+  });
+  it('com skin de loja à venda a aba volta; possuída, some', () => {
+    injetarHomeSkins([{ id: 'teste-venda', namePt: 'Teste', nameEn: 'Test', origin: 'shop', price: 10, accent: '#000000', bg: '#000000', arte: false }]);
+    renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={painel()} />);
+    expect(screen.getByRole('tab', { name: 'Skins' })).toBeTruthy();
+    expect([...document.querySelectorAll('[data-skin-item]')].map(e => e.getAttribute('data-skin-item'))).toEqual(['teste-venda']);
+    cleanup();
+    renderWithCss(<MercadoStallSheet {...base} stall="background" homeSkins={painel({ posse: ['padrao', 'rosa', 'teste-venda'] })} />);
+    expect(screen.queryByRole('tab', { name: 'Skins' })).toBeNull();
   });
 });
