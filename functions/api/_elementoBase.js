@@ -98,14 +98,14 @@ export function vantagemTipo(atk, def) {
   return TIPO_VENCE[atk] === def ? 1 : -1;
 }
 
-export function aplicarElementosDuelo(me, opp, escala = 0.25) {
+export function aplicarElementosDuelo(me, opp, escala = 0.09) {
   // Hexsmith (01/11/2026): a Couraca troca o elemento que DEFENDE (`elDefesa`); sem ela vale o do basico.
   const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
   const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
-  // D-110 (dono, 09/12/2026): em todo PvP o tipo vale 0,5 golpe e o elemento 0,25 (`escala`). Espelho de `combate/duel.ts`.
+  // D-110 (dono, 09/12/2026): em todo PvP tipo e elemento valem 0,09 golpe cada (`escala`). Espelho de `combate/duel.ts`.
   const tipoMe = vantagemTipo(me.fx?.tipo, opp.fx?.tipo);
   const com = (c, advEl, advTipo) => {
-    const adv = Math.max(-2, Math.min(2, escala * advEl + 0.5 * advTipo));
+    const adv = Math.max(-2, Math.min(2, escala * advEl + 0.09 * advTipo));
     return adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - adv / 10) - 1 };
   };
   return { meCombatant: com(me.combatant, advMe, tipoMe), oppCombatant: com(opp.combatant, advOpp, -tipoMe) };

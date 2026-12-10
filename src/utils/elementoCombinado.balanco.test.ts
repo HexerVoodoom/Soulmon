@@ -56,7 +56,7 @@ function arena(k: number, nivel: number, politica: 'p0' | 'p2'): number {
   return (100 * w) / RUNS;
 }
 
-/** Guerra (escala 0,5, §177), em %: A combinado contra B de elemento único, mesmo combatente. Empate de força: mede só o elemento. */
+/** Guerra (escala 0,09, §D110), em %: A combinado contra B de elemento único, mesmo combatente. Empate de força: mede só o elemento. */
 function guerra(k: number, politica: 'p0' | 'p2'): number {
   const rng = mulberry32(7700 + k);
   const combatant = combatantAt(30, REFERENCE_BUILDS.balanced);
@@ -69,7 +69,7 @@ function guerra(k: number, politica: 'p0' | 'p2'): number {
     const r = simulatePvp({
       me: { combatant, special: specialOf('direct'), fx: fx(id, elVantagem) },
       opp: { combatant, special: specialOf('direct'), fx: fx(foe) },
-      seed: 9000 + i, elementScale: 0.25,
+      seed: 9000 + i, elementScale: 0.09,
     } as never);
     if ((r as unknown as { winner: string }).winner === 'me') w++;
   }
@@ -101,13 +101,14 @@ describe('§232 régua ±3pp por modo', () => {
     }
   });
 
-  it('Guerra: k=2,3,4 ficam a ±3pp de k=1; P2 sai da régua', () => {
+  it('Guerra: k=2,3,4 ficam a ±3pp de k=1; a medida enxerga o P2', () => {
     const controle = guerra(1, 'p0');
     const reais = [2, 3, 4].map(k => guerra(k, 'p0'));
     const sab = [2, 3, 4].map(k => guerra(k, 'p2'));
     relatar('guerra', controle.toFixed(1), reais.map(x => x.toFixed(1)), 'P2', sab.map(x => x.toFixed(1)));
     for (const r of reais) expect(Math.abs(r - controle)).toBeLessThanOrEqual(REGUA);
-    expect(Math.max(...sab) - controle).toBeGreaterThan(REGUA);
+    // PvP a 0,09 golpe (D-110): o elemento já não move mais que a régua; a prova é só a medida enxergar a sabotagem.
+    expect(Math.max(...sab)).toBeGreaterThan(controle);
   });
 
   it('Combina 3: o dano recebido médio fica a ±3pp; a defesa por melhor de k é detectada', () => {

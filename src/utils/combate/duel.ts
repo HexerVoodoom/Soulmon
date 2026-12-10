@@ -85,9 +85,9 @@ export function duelElementAdvantage(atk: string | null | undefined, def: string
   return elementAdvantage(baseDominanteDoElemento(atk), [baseDominanteDoElemento(def)]);
 }
 
-/** PvP (dono, 09/12/2026): o tipo vale 0,5 golpe e o elemento 0,25 (`elementScale`); no PvE os dois seguem ±1. Espelho no servidor. */
-export const PVP_TYPE_SCALE = 0.5;
-export const PVP_ELEMENT_SCALE = 0.25;
+/** PvP (dono, 09/12/2026): tipo e elemento valem 0,09 golpe cada (calibrado: ~59% com um matchup, ~66% com os dois); no PvE os dois seguem ±1. Espelho no servidor. */
+export const PVP_TYPE_SCALE = 0.09;
+export const PVP_ELEMENT_SCALE = 0.09;
 
 /** Fold the matchup into the attacker's damage bonus (`elementHits`), HP/ATK/DEF/SPD and the 5% cap untouched. */
 const withElement = (c: Combatant, advEl: number, scale: number, advTipo: number): Combatant => {
@@ -97,7 +97,7 @@ const withElement = (c: Combatant, advEl: number, scale: number, advTipo: number
 };
 
 /** The whole fight, pure and deterministic; the same function the server runs (`simulateDuel` of `_duel.js`). */
-export function simulatePvp(args: { me: Pick<DuelSide, 'combatant' | 'special' | 'cheerScale' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; opp: Pick<DuelSide, 'combatant' | 'special' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; seed: number; taps?: unknown; /** Peso do elemento: `PVP_ELEMENT_SCALE` (padrão) = ±0,25 golpe; 0 desliga. */ elementScale?: 0 | 0.25 }): DuelResult {
+export function simulatePvp(args: { me: Pick<DuelSide, 'combatant' | 'special' | 'cheerScale' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; opp: Pick<DuelSide, 'combatant' | 'special' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; seed: number; taps?: unknown; /** Peso do elemento: `PVP_ELEMENT_SCALE` (padrão) = ±0,09 golpe; 0 desliga. */ elementScale?: 0 | 0.09 }): DuelResult {
   // Hexsmith (01/11/2026): a Couraça troca o elemento que DEFENDE (`elDefesa`); sem ela vale o do básico. Espelho de `aplicarElementosDuelo`.
   // §232: `elVantagem` = a base nº 1 do Soulmon combinado; o id cheio em `elBasica` é só visual.
   const advMe = duelElementAdvantage(args.me.fx?.elVantagem ?? args.me.fx?.elBasica, args.opp.fx?.elDefesa ?? args.opp.fx?.elVantagem ?? args.opp.fx?.elBasica);

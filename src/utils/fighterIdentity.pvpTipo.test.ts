@@ -112,8 +112,8 @@ describe('PvP §332: só as Luvas trocam o tipo do básico do oponente', () => {
       const { orig: _o, golpe: _g, ...fxSem } = a.fx as FighterFx;
       const b = duelSide(save);
       for (const seed of [1, 7, 12345]) {
-        const r1 = simulateDuel({ me: a, opp: b, seed, elementScale: 0.25 });
-        const r2 = simulateDuel({ me: { ...a, fx: fxSem as typeof a.fx }, opp: b, seed, elementScale: 0.25 });
+        const r1 = simulateDuel({ me: a, opp: b, seed, elementScale: 0.09 });
+        const r2 = simulateDuel({ me: { ...a, fx: fxSem as typeof a.fx }, opp: b, seed, elementScale: 0.09 });
         expect(r1).toEqual(r2);
       }
     }

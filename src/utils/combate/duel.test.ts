@@ -102,9 +102,9 @@ describe('a torcida por balde (a conta do cliente é a do servidor)', () => {
   });
 });
 
-describe('Vantagem no PvP (dono, 09/12/2026): elemento ±0,25 golpe, tipo ±0,5', () => {
+describe('Vantagem no PvP (dono, 09/12/2026): tipo e elemento ±0,09 golpe cada', () => {
   const mk = (L: number, el?: string) => ({ combatant: combatantAt(L, REFERENCE_BUILDS.balanced), special: specialOf('direct'), ...(el ? { fx: { basica: null, especial: null, elBasica: el } } : {}) });
-  const vitorias = (elMe?: string, elOpp?: string, elementScale: 0 | 0.25 = 0.25) => {
+  const vitorias = (elMe?: string, elOpp?: string, elementScale: 0 | 0.09 = 0.09) => {
     let w = 0;
     const n = 300;
     for (let s = 0; s < n; s++) {
@@ -122,7 +122,7 @@ describe('Vantagem no PvP (dono, 09/12/2026): elemento ±0,25 golpe, tipo ±0,5'
     expect(duelElementAdvantage(undefined, 'fogo')).toBe(0);
     expect(duelElementAdvantage('fogo', null)).toBe(0);
   });
-  it('sem elemento nos dois lados a luta é a de antes; com vantagem o dono vence mais, com desvantagem menos (escala 0,25)', () => {
+  it('sem elemento nos dois lados a luta é a de antes; com vantagem o dono vence mais, com desvantagem menos (escala 0,09)', () => {
     const neutro = vitorias();
     const favor = vitorias('fogo', 'planta');
     const contra = vitorias('planta', 'fogo');
@@ -154,9 +154,13 @@ describe('Vantagem no PvP (dono, 09/12/2026): elemento ±0,25 golpe, tipo ±0,5'
       tipoFavorElContra: taxa(['planta', 'harmony'], ['fogo', 'benevolence']),
     };
     console.log('D110', JSON.stringify(t));
-    expect(t.tipoFavor).toBeGreaterThan(t.elFavor);
-    expect(t.ambosFavor).toBeGreaterThanOrEqual(t.tipoFavor);
-    expect(t.ambosContra).toBeLessThanOrEqual(t.tipoContra);
+    // Alvo do dono (09/12/2026): ~58% com um matchup, ~66% com os dois, neutro ~54%.
+    for (const um of [t.tipoFavor, t.elFavor]) { expect(um).toBeGreaterThanOrEqual(56); expect(um).toBeLessThanOrEqual(61); }
+    expect(t.ambosFavor).toBeGreaterThanOrEqual(63);
+    expect(t.ambosFavor).toBeLessThanOrEqual(69);
+    expect(t.tipoContra).toBeLessThan(t.neutro);
+    expect(t.ambosContra).toBeLessThan(t.tipoContra);
+    expect(t.tipoFavorElContra).toBe(t.neutro);
   });
   it('escala 0 explícita: o elemento não muda NADA', () => {
     expect(vitorias('fogo', 'planta', 0)).toBe(vitorias(undefined, undefined, 0));

@@ -37,5 +37,5 @@ export declare function duelSide(save: unknown, opts?: { maxLevel?: number }): D
 export declare function duelCombatant(save: unknown, opts?: { maxLevel?: number }): Combatant;
 export declare function duelSeed(...parts: Array<string | number>): number;
 export declare function petElementDeSave(state: unknown): { el: string | null; neutro: boolean; base?: string | null };
-export declare function simulateDuel(args: { me: Pick<DuelSide, 'combatant' | 'special'> & Partial<Pick<DuelSide, 'fx'>>; opp: Pick<DuelSide, 'combatant' | 'special'> & Partial<Pick<DuelSide, 'fx'>>; seed: number; taps?: unknown; elementScale?: 0 | 0.25 }): DuelResult;
+export declare function simulateDuel(args: { me: Pick<DuelSide, 'combatant' | 'special'> & Partial<Pick<DuelSide, 'fx'>>; opp: Pick<DuelSide, 'combatant' | 'special'> & Partial<Pick<DuelSide, 'fx'>>; seed: number; taps?: unknown; elementScale?: 0 | 0.09 }): DuelResult;
 export declare const ELEMENTOS_FICHA: ReadonlySet<string>;
