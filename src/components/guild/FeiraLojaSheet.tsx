@@ -9,14 +9,19 @@
  * entrega (`cloudHexFair`). Tom calmo, sem urgência. Mudo (nenhum som novo).
  */
 import { useRef, useState } from 'react';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { AreaSheet } from '../nav/AreaSheet';
+import { MaterialIcon } from '../MaterialIcon';
+import { dishArt } from '../../utils/dishArt';
+import { ITEM_ART } from '../../utils/itemArt';
+import { tx } from '../../utils/i18n';
+import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { Bits, CurrencyBalance, PurchaseConfirmSheet, PurchaseQuestion, ShopShelf, ShopStatus, useShopFlash, type ShopOwnership } from '../mercado/ShopShelf';
-import npcMercado from '../../assets/avatares/ativo-mercado.webp';
-import npcAranha from '../../assets/avatares/extra-aranha-fiandeira-b.webp';
+import npcMercado from '../../assets/soulmon/npcs/npc-mercado.png';
+import npcAranha from '../../assets/dominios/_npcs-extras/npc-extra-aranha-fiandeira-b.png';
 import npcColheita from '../../assets/soulmon/npcs/npc-n-colheita.png';
 import npcHexsmith from '../../assets/soulmon/npcs/npc-forja-hexsmith.png';
-import npcMorcego from '../../assets/avatares/cavernas-morcego-sabio-eco.webp';
-import npcSalamandra from '../../assets/avatares/fogo-salamandra-cozinheira.webp';
+import npcMorcego from '../../assets/dominios/cavernas/npcs/npc-cavernas-morcego-sabio-eco.png';
+import npcSalamandra from '../../assets/dominios/fogo/npcs/npc-fogo-salamandra-cozinheira.png';
 import npcVitra from '../../assets/dominios/industrial/npcs/npc-industrial-espirito-forno-vidraceiro.png';
 import npcSerpente from '../../assets/soulmon/npcs/npc-n-serpentePlumadaForma.png';
 import { MATERIALS } from '../../utils/buildingQuestsCopy';
@@ -25,10 +30,10 @@ import { POTION_SPECIAL_ITEMS, potionKey } from '../../utils/elementPotion';
 import { feiraText, type FeiraKey } from '../../utils/feiraCopy';
 import { PratoFeito } from '../PratoFeito';
 import { dishKey } from '../../utils/dishItems';
-import { FEIRA_LOJA_VENDOR_NAMES, applyFeiraLojaBuy, feiraLojaRef, shopItemOnOffer, type FeiraLoja, type FeiraLojaItem } from '../../utils/feiraLoja';
+import { FEIRA_LOJA_VENDOR_VOICE, applyFeiraLojaBuy, feiraLojaRef, shopItemOnOffer, type FeiraLoja, type FeiraLojaItem } from '../../utils/feiraLoja';
 import { buyGuildFeiraLoja, dia, GuildError } from '../../utils/community';
 import { cloudHexFair, type HexFairOutcome } from '../../utils/cloudSave';
-import { HEX_SLOT_COPY, tx } from '../../utils/hexsmithCopy';
+import { HEX_SLOT_COPY, tx as hexTx } from '../../utils/hexsmithCopy';
 import { parseHexItem } from '../../utils/hexsmith';
 import { hexValueName } from '../hex/HexsmithSheet';
 import type { PlayerDayAnchor } from '../../utils/playerDay';
@@ -88,8 +93,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
     return r.refused ? (r.refused === 'cap' ? 'loja.cap' : 'loja.noFunds') : null;
   };
 
-  const vn = FEIRA_LOJA_VENDOR_NAMES[loja.vendor];
-  const voice = { name: isPt ? vn.pt : vn.en, line: isPt ? vn.linePt : vn.lineEn };
+  const vn = FEIRA_LOJA_VENDOR_VOICE[loja.vendor];
   const markBought = (id: string) => setLoja(l => ({ ...l, items: l.items.map(i => (i.id === id ? { ...i, bought: true } : i)) }));
 
   const shopOffers = loja.items.filter(i => i.type === 'shop' && !i.bought);
@@ -150,11 +154,19 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
   };
 
   const hexLabel = (o: FeiraLojaItem): string => {
-    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === feiraLojaRef(o.id)); return m ? `${m.icon} ${isPt ? m.namePt : m.nameEn}` : o.id; }
-    if (o.type === 'dish') { const d = dishById(feiraLojaRef(o.id)); return d ? `${d.icon} ${isPt ? d.namePt : d.nameEn}` : o.id; }
+    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === feiraLojaRef(o.id)); return m ? (isPt ? m.namePt : m.nameEn) : o.id; }
+    if (o.type === 'dish') { const d = dishById(feiraLojaRef(o.id)); return d ? (isPt ? d.namePt : d.nameEn) : o.id; }
     if (o.type === 'potion') { const it = POTION_SPECIAL_ITEMS[potionKey(feiraLojaRef(o.id))]; return it ? (isPt ? it.namePt : it.nameEn) : o.id; }
     const p = parseHexItem(o.id);
-    return p ? `${tx(HEX_SLOT_COPY[p.slot].name, isPt)} · ${hexValueName(p.slot, p.value, isPt)}` : o.id;
+    return p ? `${hexTx(HEX_SLOT_COPY[p.slot].name, isPt)} · ${hexValueName(p.slot, p.value, isPt)}` : o.id;
+  };
+
+  /** A mesma arte do Mercado/Restaurante/Itens; sem arte, o emoji do catálogo. */
+  const itemIcon = (o: FeiraLojaItem) => {
+    const ref = feiraLojaRef(o.id);
+    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === ref); return m ? <MaterialIcon id={m.id} emoji={m.icon} size={32} /> : null; }
+    const src = o.type === 'dish' ? dishArt(ref) : ITEM_ART[potionKey(ref)];
+    return src ? <img src={src} alt="" width={32} height={32} draggable={false} style={{ objectFit: 'contain', imageRendering: 'pixelated', flex: 'none' }} /> : <span aria-hidden="true">{o.type === 'dish' ? dishById(ref)?.icon : null}</span>;
   };
 
   /** Material, poção ou prato: o servidor confere (oferta de hoje, 1 por item) e devolve o preço; só então o cliente debita. */
@@ -179,19 +191,19 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
     }
   };
 
-  const footer = <button type="button" onClick={onClose} style={{ ...sm2Button('outline'), width: '100%' }} data-feira-loja-fechar>{isPt ? 'Fechar' : 'Close'}</button>;
-
   return (
     <>
-    <ModalSheet open placement="center" titulo="inline" onClose={onClose} language={language} title={t('loja.title')} maxWidth={420} footer={footer}>
+    <AreaSheet
+      fundoVazio
+      open
+      language={language}
+      onClose={onClose}
+      title={tx('Mercador', 'Merchant')}
+      closeLabel={tx('Fechar', 'Close')}
+      npcArt={VENDOR_ART[loja.vendor]}
+      npcVoice={{ name: vn.name, line: vn.line() }}
+    >
       <div data-feira-loja={loja.vendor} data-feira-loja-dia={loja.day} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <img src={VENDOR_ART[loja.vendor]} alt="" width={72} height={72} style={{ width: 72, height: 72, objectFit: 'contain', imageRendering: 'pixelated', flex: 'none' }} data-feira-loja-npc={loja.vendor} />
-          <div style={{ minWidth: 0 }}>
-            <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }} data-feira-loja-nome>{voice.name}</p>
-            <p style={{ ...sm2Hint, margin: '2px 0 0' }}>{voice.line}</p>
-          </div>
-        </div>
         <p style={{ ...sm2Text, margin: 0 }}>{t('loja.line')}</p>
         <p style={{ ...sm2Hint, margin: 0 }}>{t('loja.prices')} {t('loja.keep')}</p>
 
@@ -221,6 +233,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
           <section data-feira-loja-outros style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {otherOffers.map(o => (
               <div key={o.id} data-feira-loja-item={o.id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '8px 12px', border: '1px solid var(--sm2-line)', borderRadius: 'var(--sm2-radius-lg)', backgroundColor: 'var(--sm2-surface)' }}>
+                {itemIcon(o)}
                 <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 500 }}>{hexLabel(o)}</span>
                 <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                   <span style={sm2Hint}>{t('loja.off', { pct: o.pct })}</span>
@@ -267,7 +280,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
         onCancel={() => setConfirmHex(null)}
         onConfirm={() => { if (confirmHex) void (confirmHex.type === 'hex' ? buyHex(confirmHex) : buyOther(confirmHex)); }}
       />
-    </ModalSheet>
+    </AreaSheet>
     {boughtDish && (
       <PratoFeito variant="bought" language={language} dishId={boughtDish.dishId} made={boughtDish.made} inFolder={Math.max(1, inFolderOf(getState(), dishKey(boughtDish.dishId)))} onClose={() => setBoughtDish(null)} />
     )}

@@ -2338,5 +2338,14 @@
  "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, only a small edge. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "調和は慈愛に、慈愛は力に、力は調和に勝ちます。対コンピュータ（アリーナ、ダンジョン、コンバイン3）では1発分で属性と合算（最大2発分）、デュエル、トーナメント、トレーニング、ギルド戦ではわずかな有利にとどまります。対プレイヤー・対ボスのコンバイン3、森への攻撃、フェアのボスにはタイプがありません。道のないRookieは中立です。",
   "Choose a category": "カテゴリを選ぶ",
   "Pick a category to save.": "保存するにはカテゴリを選んでください。",
-  "Pick a category for the task, or clear the text.": "タスクのカテゴリを選ぶか、文字を消してください。"
+  "Pick a category for the task, or clear the text.": "タスクのカテゴリを選ぶか、文字を消してください。",
+ "Merchant": "商人",
+ "I brought tonics from the fair, nicely priced.": "市場からトニックを持ってきたよ。お手頃価格だ。",
+ "Every scene here has seen plenty of road.": "ここの背景はどれも長い旅をしてきたの。",
+ "Handmade pieces for your little home.": "あなたの小さなおうちに、手作りの品を。",
+ "No ingredients today, just Bits.": "今日は素材いらず、Bitsだけでいい。",
+ "Materials from every cave, at a fair price.": "あらゆる洞窟の素材を、適正な価格で。",
+ "Ready dishes, piping hot, no ingredients.": "できたてあつあつの料理だよ。素材はいらないよ。",
+ "Element potions a bit cheaper today.": "今日は属性ポーションが少しお得。",
+ "Pieces of honor, here for Bits.": "名誉の品を、ここではBitsで。"
 }

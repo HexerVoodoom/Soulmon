@@ -17,19 +17,21 @@ import { spendBits } from './equipment';
 import { parseHexItem, sanitizeHexsmith, type HexsmithState } from './hexsmith';
 import { bumpDailyIn } from './dailyMissions';
 import { applyFeat, type Feats } from './feats';
+import { tx } from './i18n';
 
 /** Os vendedores que o servidor sorteia HOJE (espelho de `FEIRA_LOJA_VENDEDORES` ativos). Reuso de arte: nada novo; Vesca e Tessaria ficam de fora. */
 export const FEIRA_LOJA_VENDORS = ['mercado', 'colheita', 'aranha', 'hexsmith', 'morcego', 'salamandra', 'vitra', 'serpente'] as const;
 export type FeiraLojaVendor = (typeof FEIRA_LOJA_VENDORS)[number];
-export const FEIRA_LOJA_VENDOR_NAMES: Record<FeiraLojaVendor, { pt: string; en: string; linePt: string; lineEn: string }> = {
-  mercado: { pt: 'Vendedora de itens', en: 'Item seller', linePt: 'Trouxe tônicos da feira, bem em conta.', lineEn: 'I brought tonics from the fair, nicely priced.' },
-  colheita: { pt: 'Vendedora de cenários', en: 'Scenery seller', linePt: 'Cada cenário aqui já viu muita estrada.', lineEn: 'Every scene here has seen plenty of road.' },
-  aranha: { pt: 'Fiandeira', en: 'Weaver', linePt: 'Peças feitas à mão para a sua casinha.', lineEn: 'Handmade pieces for your little home.' },
-  hexsmith: { pt: 'Ferreira da Hexsmith', en: 'Hexsmith smith', linePt: 'Sem ingredientes hoje, só Bits.', lineEn: 'No ingredients today, just Bits.' },
-  morcego: { pt: 'Morcego sábio', en: 'Wise bat', linePt: 'Materiais de todas as cavernas, por um bom preço.', lineEn: 'Materials from every cave, at a fair price.' },
-  salamandra: { pt: 'Salamandra cozinheira', en: 'Cook salamander', linePt: 'Pratos prontos, quentinhos, sem ingrediente.', lineEn: 'Ready dishes, piping hot, no ingredients.' },
-  vitra: { pt: 'Vitra, a Soulsmith', en: 'Vitra, the Soulsmith', linePt: 'Poções de elemento mais baratas hoje.', lineEn: 'Element potions a bit cheaper today.' },
-  serpente: { pt: 'Serpente emplumada', en: 'Plumed serpent', linePt: 'Peças de honra, aqui em Bits.', lineEn: 'Pieces of honor, here for Bits.' },
+/** Nome próprio (igual nos 7 idiomas) + fala de cada mercador. Quem já tinha nome no jogo (mesmo busto) mantém o dele. */
+export const FEIRA_LOJA_VENDOR_VOICE: Record<FeiraLojaVendor, { name: string; line: () => string }> = {
+  mercado: { name: 'Grom', line: () => tx('Trouxe tônicos da feira, bem em conta.', 'I brought tonics from the fair, nicely priced.') },
+  colheita: { name: 'Espiga', line: () => tx('Cada cenário aqui já viu muita estrada.', 'Every scene here has seen plenty of road.') },
+  aranha: { name: 'Fusela', line: () => tx('Peças feitas à mão para a sua casinha.', 'Handmade pieces for your little home.') },
+  hexsmith: { name: 'Hexsmith', line: () => tx('Sem ingredientes hoje, só Bits.', 'No ingredients today, just Bits.') },
+  morcego: { name: 'Nocto', line: () => tx('Materiais de todas as cavernas, por um bom preço.', 'Materials from every cave, at a fair price.') },
+  salamandra: { name: 'Paprika', line: () => tx('Pratos prontos, quentinhos, sem ingrediente.', 'Ready dishes, piping hot, no ingredients.') },
+  vitra: { name: 'Vitra', line: () => tx('Poções de elemento mais baratas hoje.', 'Element potions a bit cheaper today.') },
+  serpente: { name: 'Tzali', line: () => tx('Peças de honra, aqui em Bits.', 'Pieces of honor, here for Bits.') },
 };
 
 export type FeiraLojaKind = 'chip' | 'furniture' | 'bg' | 'hex' | 'material' | 'potion' | 'dish';
