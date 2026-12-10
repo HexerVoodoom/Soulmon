@@ -74,10 +74,9 @@ export function m3BoardAdvantage(s: M3Combat): -1 | 0 | 1 {
   if (!alvo || s.outcome !== 'playing') return 0;
   let net = 0;
   for (const el of s.elements ?? M3_TILE_ELEMENTS) {
-    const m = m3ElementMult(el, alvo.element);
+    const m = m3ElementMult(el, alvo.element, m3TypeAdv(s)); // D-110: o tipo soma por peça, como no dano
     net += m > 1 ? 1 : m < 1 ? -1 : 0;
   }
-  net += m3TypeAdv(s); // D-110: o tipo entra no mesmo saldo do selo
   return net > 0 ? 1 : net < 0 ? -1 : 0;
 }
 

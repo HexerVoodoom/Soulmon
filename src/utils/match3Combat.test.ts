@@ -29,6 +29,8 @@ const novoReal = (seed = 1) => newCombat(mulberry32(seed), ['a', 'b', 'c', 'd', 
 /** Combate com os 3 inimigos de elemento NEUTRO (sem relação no anel): os números dos testes antigos não dependem do sorteio de elemento. */
 const novo = (seed = 1): M3Combat => { const c = novoReal(seed); return { ...c, enemies: c.enemies.map(e => ({ ...e, element: 'neutro' })) }; };
 
+import { pickFoeType, typeAdvantage } from './typeAdvantage';
+
 describe('D-03: combinar peças causa dano do ELEMENTO ao inimigo ativo', () => {
   it('3 de fogo alinhadas: ao combinar o inimigo ativo perde HP e o evento registra elemento=fogo', () => {
     const res = resolveBoard(tabuleiroComTresDeFogo(), mulberry32(5));
@@ -337,6 +339,11 @@ describe('Vantagem elemental (dono, 27/10/2026): o dano do Match3 segue o mesmo 
     expect(m3BoardAdvantage(so(['fogo', 'planta'], 'fogo'))).toBe(-1); // fogo x fogo neutro, planta x fogo desvantagem
     expect(m3BoardAdvantage(so(['fogo'], 'neutro'))).toBe(0);
     expect(m3BoardAdvantage({ ...com('planta'), outcome: 'win' })).toBe(0);
+  });
+  it('D-110: o selo soma o tipo POR PEÇA (2 desfavoráveis + 4 neutras com tipo +1 não vira selo negativo)', () => {
+    const tipoSeed = [...Array(60).keys()].find(n => typeAdvantage('power', pickFoeType(n, 0)) === 1)!;
+    const s: M3Combat = { ...com('fogo'), elements: ['planta', 'planta', 'fogo', 'fogo', 'fogo', 'fogo'], playerTipo: 'power', tipoSeed };
+    expect(m3BoardAdvantage(s)).toBe(1);
   });
   it('determinístico: mesma entrada, mesmo dano (e nenhum Math.random na regra)', () => {
     const a = applyPlayerSteps(com('planta'), [passo([0, 0, 0, 1, 1, 1], 2)]);

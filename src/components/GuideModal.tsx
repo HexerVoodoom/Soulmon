@@ -534,14 +534,14 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {tx(
-              'O tipo do caminho também conta em todo combate: Harmonia vence Benevolência, Benevolência vence Poder e Poder vence Harmonia. Vale um golpe a mais ou a menos, soma com o elemento (no máximo dois golpes) e o Rookie, sem caminho, fica neutro. O inimigo da Arena, da Masmorra e do Combina 3 tem tipo sorteado por partida.',
-              'Path type counts in every fight: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. It is worth one hit more or less, stacks with the element (two hits at most), and a Rookie with no path stays neutral. Foes in the Arena, Dungeon and Combine 3 get a type drawn per run.',
+              'O tipo do caminho também conta: Harmonia vence Benevolência, Benevolência vence Poder e Poder vence Harmonia. Na Arena, na Masmorra e no Combina 3 contra o computador vale um golpe a mais ou a menos e soma com o elemento (no máximo dois golpes); o tipo do inimigo é sorteado por partida. Nos Duelos, no Torneio, no Treino e na Guerra de Guildas vale meio golpe. No Combina 3 contra jogador ou chefe, no ataque ao Bosque e no Chefe da Feira não há tipo. O Rookie, sem caminho, fica neutro.',
+              'Path type counts too: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. In the Arena, the Dungeon and Combine 3 against the computer it is worth one hit more or less and stacks with the element (two hits at most); the foe type is drawn per run. In Duels, the Tournament, Training and the Guild War it is worth half a hit. Combine 3 against a player or a boss, the Grove attack and the Fair Boss have no type. A Rookie with no path stays neutral.',
             )}
           </p>
           <p style={para}>
             {L(
-              'Elementos contam na Arena, no Combina 3 e, com metade do efeito, nos Duelos e na Guerra de Guildas. Elemento que contra-ataca: um golpe a menos ("Super eficiente!"); o inverso, um a mais. Sem elemento, nada muda.',
-              'Elements count in the Arena and Combine 3, and at half effect in Duels and the Guild War. A countering element lands one hit sooner ("Super effective!"); the reverse takes one more. No element, no change.',
+              'Elementos contam na Arena e no Combina 3 (um golpe) e, com um quarto de golpe, nos Duelos, no Torneio, no Treino e na Guerra de Guildas. Elemento que contra-ataca encurta a luta ("Super eficiente!"); o inverso a alonga. Sem elemento, nada muda.',
+              'Elements count in the Arena and Combine 3 (one hit) and, at a quarter of a hit, in Duels, the Tournament, Training and the Guild War. A countering element shortens the fight ("Super effective!"); the reverse stretches it. No element, no change.',
             )}
           </p>
           <p style={para}>

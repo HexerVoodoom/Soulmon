@@ -2333,7 +2333,7 @@
  "Pick today or a future date.": "請選擇今天或之後的日期。",
  "This day": "這一天",
  "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。",
- "Path type counts in every fight: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. It is worth one hit more or less, stacks with the element (two hits at most), and a Rookie with no path stays neutral. Foes in the Arena, Dungeon and Combine 3 get a type drawn per run.": "進化之路的類型在所有戰鬥中生效：和諧勝仁愛，仁愛勝力量，力量勝和諧。相當於多一擊或少一擊，與元素疊加（最多兩擊），沒有路線的 Rookie 為中立。競技場、地城和三消中敵人的類型每局隨機抽取。",
+ "Path type counts too: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. In the Arena, the Dungeon and Combine 3 against the computer it is worth one hit more or less and stacks with the element (two hits at most); the foe type is drawn per run. In Duels, the Tournament, Training and the Guild War it is worth half a hit. Combine 3 against a player or a boss, the Grove attack and the Fair Boss have no type. A Rookie with no path stays neutral.": "進化之路的類型同樣生效：和諧勝仁愛，仁愛勝力量，力量勝和諧。在競技場、地城和對電腦的三消中相當於多一擊或少一擊，與元素疊加（最多兩擊），敵人類型每局隨機抽取。在決鬥、錦標賽、訓練和公會戰中為半擊。對玩家或首領的三消、攻打樹林和市集首領沒有類型。沒有路線的 Rookie 為中立。",
  "Type advantage": "類型相剋",
- "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony: one hit more or less, added to the element (two hits at most). A Rookie with no path is neutral.": "和諧勝仁愛，仁愛勝力量，力量勝和諧：多一擊或少一擊，與元素疊加（最多兩擊）。沒有路線的 Rookie 為中立。"
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, half a hit. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。對電腦（競技場、地城、三消）為一擊，與元素疊加（最多兩擊）；決鬥、錦標賽、訓練和公會戰為半擊。對玩家或首領的三消、攻打樹林和市集首領沒有類型。沒有路線的 Rookie 為中立。"
 }

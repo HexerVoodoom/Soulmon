@@ -90,14 +90,14 @@ const TERMS: Term[] = [
     // D-110 (dono, 09/12/2026): tipo do caminho, ±1 golpe, soma com o elemento até ±2.
     icon: '🔺', pt: 'Vantagem de tipo',
     get en() { return tx('Vantagem de tipo', 'Type advantage'); },
-    get descEn() { return tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia: um golpe a mais ou a menos, somado ao elemento (no máximo dois). Rookie, sem caminho, é neutro.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony: one hit more or less, added to the element (two hits at most). A Rookie with no path is neutral.'); },
-    descPt: 'Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia: um golpe a mais ou a menos, somado ao elemento (no máximo dois). Rookie, sem caminho, é neutro.',
+    get descEn() { return tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia. Contra o computador (Arena, Masmorra, Combina 3) vale um golpe, somado ao elemento (no máximo dois); em Duelos, Torneio, Treino e Guerra, meio golpe. Combina 3 contra jogador ou chefe, ataque ao Bosque e Chefe da Feira não têm tipo. Rookie, sem caminho, é neutro.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, half a hit. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.'); },
+    descPt: 'Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia. Contra o computador (Arena, Masmorra, Combina 3) vale um golpe, somado ao elemento (no máximo dois); em Duelos, Torneio, Treino e Guerra, meio golpe. Combina 3 contra jogador ou chefe, ataque ao Bosque e Chefe da Feira não têm tipo. Rookie, sem caminho, é neutro.',
   },
   {
-    // Vantagem elemental (dono, 27/10/2026): Arena e Combina 3 usam ±1 golpe exibido; Duelos e Guerra, ±0,5; selo "Super eficiente!" / "Pouco eficiente".
+    // Vantagem elemental (dono, 27/10/2026): Arena e Combina 3 usam ±1 golpe exibido; PvP, ±0,25; selo "Super eficiente!" / "Pouco eficiente".
     icon: '⚔️', en: 'Element advantage', pt: 'Vantagem elemental',
-    descEn: `Arena and Combine 3, and at half effect in Duels and Guild War: a countering element lands one hit sooner ("Super effective!"); the reverse, one later. No element, no change.`,
-    descPt: `Arena e Combina 3 e, com metade do efeito, Duelos e Guerra de Guildas: elemento que contra-ataca vale um golpe a menos ("Super eficiente!"); o inverso, um a mais. Sem elemento, nada muda.`,
+    descEn: `Arena and Combine 3 (one hit), and a quarter of a hit in Duels, Tournament, Training and Guild War: a countering element shortens the fight ("Super effective!"); the reverse stretches it. No element, no change.`,
+    descPt: `Arena e Combina 3 (um golpe) e, com um quarto de golpe, Duelos, Torneio, Treino e Guerra de Guildas: elemento que contra-ataca encurta a luta ("Super eficiente!"); o inverso a alonga. Sem elemento, nada muda.`,
   },
   {
     // §384 (dono, 14/11/2026): o último adversário da Arena dropa em dobro (⚰️ §372 "+1 Presa"). Números das CONSTANTES.

@@ -85,22 +85,26 @@ export function duelElementAdvantage(atk: string | null | undefined, def: string
   return elementAdvantage(baseDominanteDoElemento(atk), [baseDominanteDoElemento(def)]);
 }
 
-/** Fold the element matchup into the attacker's damage bonus: ±1 displayed hit (`elementHits`), HP/ATK/DEF/SPD and the 5% cap untouched. */
+/** PvP (dono, 09/12/2026): o tipo vale 0,5 golpe e o elemento 0,25 (`elementScale`); no PvE os dois seguem ±1. Espelho no servidor. */
+export const PVP_TYPE_SCALE = 0.5;
+export const PVP_ELEMENT_SCALE = 0.25;
+
+/** Fold the matchup into the attacker's damage bonus (`elementHits`), HP/ATK/DEF/SPD and the 5% cap untouched. */
 const withElement = (c: Combatant, advEl: number, scale: number, advTipo: number): Combatant => {
-  // D-110: tipo em escala 1 (todo PvP) + elemento x escala, teto +-2 golpes. Espelho: `aplicarElementosDuelo`.
-  const adv = combineAdvantage(advEl * scale, advTipo);
+  // D-110: soma em golpes. Espelho: `aplicarElementosDuelo`.
+  const adv = combineAdvantage(advEl * scale, advTipo * PVP_TYPE_SCALE);
   return adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / elementHits(adv) - 1 };
 };
 
 /** The whole fight, pure and deterministic; the same function the server runs (`simulateDuel` of `_duel.js`). */
-export function simulatePvp(args: { me: Pick<DuelSide, 'combatant' | 'special' | 'cheerScale' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; opp: Pick<DuelSide, 'combatant' | 'special' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; seed: number; taps?: unknown; /** Peso do elemento: 0.5 (padrão, todo PvP; dono, 09/12/2026) = ±0,5 golpe; 0 desliga. */ elementScale?: 0 | 0.5 }): DuelResult {
+export function simulatePvp(args: { me: Pick<DuelSide, 'combatant' | 'special' | 'cheerScale' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; opp: Pick<DuelSide, 'combatant' | 'special' | 'startEnergy' | 'dotResist' | 'fx' | 'invoca'>; seed: number; taps?: unknown; /** Peso do elemento: `PVP_ELEMENT_SCALE` (padrão) = ±0,25 golpe; 0 desliga. */ elementScale?: 0 | 0.25 }): DuelResult {
   // Hexsmith (01/11/2026): a Couraça troca o elemento que DEFENDE (`elDefesa`); sem ela vale o do básico. Espelho de `aplicarElementosDuelo`.
   // §232: `elVantagem` = a base nº 1 do Soulmon combinado; o id cheio em `elBasica` é só visual.
   const advMe = duelElementAdvantage(args.me.fx?.elVantagem ?? args.me.fx?.elBasica, args.opp.fx?.elDefesa ?? args.opp.fx?.elVantagem ?? args.opp.fx?.elBasica);
   const advOpp = duelElementAdvantage(args.opp.fx?.elVantagem ?? args.opp.fx?.elBasica, args.me.fx?.elDefesa ?? args.me.fx?.elVantagem ?? args.me.fx?.elBasica);
   const tipoMe = typeAdvantage(args.me.fx?.tipo, args.opp.fx?.tipo);
-  const a: FightSide = { combatant: withElement(args.me.combatant, advMe, args.elementScale ?? 0.5, tipoMe), special: args.me.special, dotResist: args.me.dotResist, invoca: args.me.invoca };
-  const b: FightSide = { combatant: withElement(args.opp.combatant, advOpp, args.elementScale ?? 0.5, -tipoMe), special: args.opp.special, dotResist: args.opp.dotResist, invoca: args.opp.invoca };
+  const a: FightSide = { combatant: withElement(args.me.combatant, advMe, args.elementScale ?? PVP_ELEMENT_SCALE, tipoMe), special: args.me.special, dotResist: args.me.dotResist, invoca: args.me.invoca };
+  const b: FightSide = { combatant: withElement(args.opp.combatant, advOpp, args.elementScale ?? PVP_ELEMENT_SCALE, -tipoMe), special: args.opp.special, dotResist: args.opp.dotResist, invoca: args.opp.invoca };
   const fx: FightFxPair[] = [];
   const g = fightSteps(a, b, { seed: args.seed >>> 0, hpScale: PVP_HP_SCALE, startEnergy: [cleanStartEnergy(args.me.startEnergy), cleanStartEnergy(args.opp.startEnergy)], cheer: duelCheerEvents(args.taps, 0, args.me.cheerScale), fxTrace: fx });
   const events: FightEvent[] = [];

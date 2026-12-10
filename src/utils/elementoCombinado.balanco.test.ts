@@ -69,7 +69,7 @@ function guerra(k: number, politica: 'p0' | 'p2'): number {
     const r = simulatePvp({
       me: { combatant, special: specialOf('direct'), fx: fx(id, elVantagem) },
       opp: { combatant, special: specialOf('direct'), fx: fx(foe) },
-      seed: 9000 + i, elementScale: 0.5,
+      seed: 9000 + i, elementScale: 0.25,
     } as never);
     if ((r as unknown as { winner: string }).winner === 'me') w++;
   }
