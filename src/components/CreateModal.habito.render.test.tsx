@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, cleanup, fireEvent } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { CreateModal } from './CreateModal';
+import { escolherCategoria } from '../test/metasOnboarding';
 import { activitiesFromCatalogChoice } from '../utils/catalogChoice';
 import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';
 import { activityBucket } from '../utils/atividadesLista';
@@ -68,6 +69,10 @@ describe('Nova tarefa: o campo único é o nome', () => {
     fireEvent.change(quick(), { target: { value: 'Meditate' } });
     expect(saveBtn().disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('One-time'));
+    // D-119: sem categoria escolhida não se cria.
+    expect(saveBtn().disabled).toBe(true);
+    expect(document.querySelector('[data-create-cat-hint]')).not.toBeNull();
+    escolherCategoria();
     expect(saveBtn().disabled).toBe(false);
     fireEvent.change(quick(), { target: { value: '' } });
     expect(saveBtn().disabled).toBe(true);

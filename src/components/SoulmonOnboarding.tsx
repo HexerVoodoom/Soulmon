@@ -82,6 +82,7 @@ import { NpcSequence, type NpcSequenceLine } from './NpcSequence';
 import { ConfirmDialog } from './ConfirmDialog';
 import { OvoCristal, LuzBranca, useLuzDeChocar } from './OnboardingOvo';
 import type { ActivityCategory } from '../types/attributes';
+import { CategoryChips } from './CreateModal';
 
 // Ferramenta interna de dev — não entra no bundle inicial da intro (mesmo
 // motivo do lazy() em App.tsx).
@@ -695,7 +696,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const starterKept = starterSet.filter(i => !starterOff.includes(i.id));
   // A tarefa sugerida acompanha a 1ª área; enquanto a pessoa não digitou nada
   // (`null`) o campo mostra a sugestão. Campo apagado de propósito = sem tarefa.
-  const [firstTaskText, setFirstTaskText] = useState<string | null>(null);
+  const [firstTaskText, setFirstTaskText] = useState<string | null>(gate?.firstTaskText ?? null);
+  const [firstTaskCat, setFirstTaskCat] = useState<ActivityCategory | undefined>(gate?.firstTaskCat); // D-119: sem padrão
   const firstTaskValue = firstTaskText ?? suggestFirstTask(areas, isPt).name;
   const labelsOf = <K extends string>(ids: K[], table: Record<K, { pt: string; en: string }>) =>
     ids.map(id => (isPt ? table[id].pt : table[id].en)).join(', ');
@@ -844,7 +846,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (s === SLEEP_STEP) return true;
     // Ponto de partida: ≥1 item mantido (catálogo sem sugestão nenhuma não
     // tranca ninguém — o tutorial do app cobre esse caso).
-    if (s === STARTER_STEP) return starterSet.length === 0 || starterKept.length > 0;
+    if (s === STARTER_STEP) return (starterSet.length === 0 || starterKept.length > 0) && (!firstTaskValue.trim() || !!firstTaskCat);
     if (s === 1) return fullName.trim().length >= 3;
     if (s === 2) return !!birthDate;
     if (s === 3) return timeUnknown || !!birthTime;
@@ -1047,11 +1049,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (!noPortao) return;
     writeGateDraft({
       soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
-      step: passoGravado, nickname, answers, testAnswers, starterOff,
+      step: passoGravado, nickname, answers, testAnswers, starterOff, firstTaskText: firstTaskText ?? undefined, firstTaskCat,
       fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown,
     });
   }, [noPortao, passoGravado, soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
-    nickname, answers, testAnswers, starterOff, fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown]);
+    nickname, answers, testAnswers, starterOff, firstTaskText, firstTaskCat, fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown]);
 
   // WP1.7 — grava o rascunho a cada mudança, só DENTRO do ritual pago (do nome
   // ao último item do teste) e só enquanto não existe resultado. Fora disso o
@@ -1601,7 +1603,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     // Defensivo: a geracao ja apagou o rascunho; o demo nunca cria um.
     clearOracleDraft();
     const catalogChoice = { areas, struggles, strengths, itemIds: starterKept.map(i => i.id) };
-    const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
+    const firstTask = firstTaskFrom(firstTaskValue, areas, isPt, firstTaskCat) ?? undefined;
     const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
       let rookieExclusivo: RookieExclusivo | undefined;
@@ -2333,6 +2335,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               <Field id="sm-first-task" type="text" value={firstTaskValue} maxLength={80}
                 onChange={e => setFirstTaskText(e.target.value)}
                 placeholder={tx('Escreva a sua, ou deixe vazio', 'Write your own, or leave it empty')} />
+              {firstTaskValue.trim() && <CategoryChips dropdown category={firstTaskCat} setCategory={setFirstTaskCat} isPt={isPt} />}
             </div>
             <button type="button" style={{ ...sm2Button('primary', !canAdvance()), width: '100%', marginTop: 20 }}
               onClick={next} aria-disabled={!canAdvance() || undefined}>
@@ -2340,7 +2343,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </button>
             {!canAdvance() && (
               <p style={{ ...sm2Hint, marginTop: 8, textAlign: 'center' }}>
-                {tx('Fique com pelo menos uma.', 'Keep at least one.')}
+                {starterSet.length > 0 && starterKept.length === 0
+                  ? tx('Fique com pelo menos uma.', 'Keep at least one.')
+                  : tx('Escolha a categoria da tarefa, ou apague o texto.', 'Pick a category for the task, or clear the text.')}
               </p>
             )}
           </StepShell>

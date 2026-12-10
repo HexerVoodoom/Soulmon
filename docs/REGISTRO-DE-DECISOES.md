@@ -7624,3 +7624,11 @@ Decisões do dono por modal sobre `docs/design/habitos/SPEC-v5.md`: (1) §5 Conf
 Decisão do dono em modal: mover mais folhas de dados para o chunk `dados-entrada` (não subir o limite). Build limpo da main:
 JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apagadas). **Não reduz o 1º carregamento**
 (`modulepreload`). A folga do CSS ficou em 267 B: o próximo CSS novo paga com `src/styles/lazy/`.
+
+## §D119-CATEGORIAS — Pontos por categoria com perfis puros, catálogo parelho, comida própria e criação sem padrão (09/12/2026, dono, backlog D-119)
+- **Decisão:** P/H/B: corpo 3/0/0, mente 0/3/0, relações 0/0/3, foco 2/1/0, criatividade 2/0/1, aprendizado 1/2/0, sono 0/2/1, propósito 1/0/2, casa 0/1/2, finanças 1/1/1. **Revoga o teto de 2 por tipo do §298.** Pontos já acumulados não mudam.
+- Catálogo ganha 9 itens (nenhum removido ou recategorizado) até os três tipos dominantes terem o mesmo número de itens e a mesma soma, finanças à parte.
+- Finanças e propósito ganham comida própria (🥜, 🍯); ☕/🍚 já no inventário valem foco/casa.
+- Nada se cria sem o jogador escolher a categoria.
+- **Alternativa que perdeu:** teto de 2 por tipo (§298) e categoria padrão na captura rápida (`foco`).
+- **O que falsifica:** a exigência de categoria derrubar a criação (telemetria `task_created`) ou o onboarding.

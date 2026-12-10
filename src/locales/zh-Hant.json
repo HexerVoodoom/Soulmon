@@ -2335,5 +2335,8 @@
  "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。",
  "Path type counts too: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. In the Arena, the Dungeon and Combine 3 against the computer it is worth one hit more or less and stacks with the element (two hits at most); the foe type is drawn per run. In Duels, the Tournament, Training and the Guild War it gives only a small edge. Combine 3 against a player or a boss, the Grove attack and the Fair Boss have no type. A Rookie with no path stays neutral.": "進化之路的類型同樣生效：和諧勝仁愛，仁愛勝力量，力量勝和諧。在競技場、地城和對電腦的三消中相當於多一擊或少一擊，與元素疊加（最多兩擊），敵人類型每局隨機抽取。在決鬥、錦標賽、訓練和公會戰中只有小幅優勢。對玩家或首領的三消、攻打樹林和市集首領沒有類型。沒有路線的 Rookie 為中立。",
  "Type advantage": "類型相剋",
- "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, only a small edge. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。對電腦（競技場、地城、三消）為一擊，與元素疊加（最多兩擊）；決鬥、錦標賽、訓練和公會戰只有小幅優勢。對玩家或首領的三消、攻打樹林和市集首領沒有類型。沒有路線的 Rookie 為中立。"
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, only a small edge. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。對電腦（競技場、地城、三消）為一擊，與元素疊加（最多兩擊）；決鬥、錦標賽、訓練和公會戰只有小幅優勢。對玩家或首領的三消、攻打樹林和市集首領沒有類型。沒有路線的 Rookie 為中立。",
+  "Choose a category": "選擇類別",
+  "Pick a category to save.": "選擇類別後即可儲存。",
+  "Pick a category for the task, or clear the text.": "請為任務選擇類別，或清除文字。"
 }

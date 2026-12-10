@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — D-119: categorias (`feat/d119-categorias`)
+> - **Feito:** tabela P/H/B nova (3 puras, 6 combinações 2+1, finanças neutra; 10/10/10); 9 itens no catálogo (14 por tipo dominante, mesma soma); finanças come 🥜 Castanhas e propósito 🍯 Mel; nenhuma criação com categoria padrão. Sem migração. `§D119-CATEGORIAS`.
+> - **Em aberto:** arte final das duas comidas (placeholder; `ASSETS-A-GERAR.md`); fontes dos 9 itens não conferidas por busca; a Jornada de foco segue sorteando só as 8 comidas antigas (mudar exige cliente e servidor juntos).
+
 > ## 09/12/2026 — Hunt D-108b: bot valida TODO campo e sprite centrado na face (`feat/d108b-hunt-centro`)
 > - **Feito:** `redilForLevel` exige que o bot guloso vença também do nível 6 em diante (1 execução; sem tentativa válida em 300, cai para o nível anterior); o sprite do selvagem estava espremido pelo `max-width:100%` global (caixa de 1 casa de largura) e deslocado ~12 px para a esquerda: agora `maxWidth:none`, centro horizontal e pés medidos pelo alfa do sprite e posicionados na FACE do tile (centro a 44% da altura da arte + 15%). Capturas antes/depois em `E:\Soulmon-assets\hunt-tiles\d108\` (4-centro-antes, 5/6-centro-depois). Dono: Sair `ghost` e tile 47×44 mantidos.
 > - **Não verificado:** os Soulmons capturados da tela final não têm tile (saltam livres); toque real.

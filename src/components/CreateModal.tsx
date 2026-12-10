@@ -272,7 +272,7 @@ function CatIcon({ cat, isPt, selected }: { cat: ActivityCategory; isPt: boolean
 /** DROP-DOWN de categoria (dono, 24/11/2026): um campo com a categoria atual (ícone + nome) que abre a lista com todas. Combobox/listbox:
  *  ↑/↓ movem, Enter/Espaço escolhem, Esc e toque fora fecham (o Esc NÃO fecha a folha), escolher fecha. Alvo ≥ 44. A lista abre em fluxo
  *  (empurra o formulário), então a folha rolável nunca a recorta. O selecionado é o `primary-fill` SÓLIDO com `on-primary`. */
-function CategorySelect({ category, setCategory, isPt, apiRef }: { category: ActivityCategory; setCategory: (c: ActivityCategory) => void; isPt: boolean; apiRef?: MutableRefObject<{ open: boolean; close: () => void }> }) {
+function CategorySelect({ category, setCategory, isPt, apiRef }: { category: ActivityCategory | undefined; setCategory: (c: ActivityCategory) => void; isPt: boolean; apiRef?: MutableRefObject<{ open: boolean; close: () => void }> }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -288,7 +288,7 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
   }, [open]);
   // O Escape do diálogo (captura no document) fecha a folha antes de qualquer handler daqui: o dono da folha pergunta a esta ref se há lista aberta.
   useEffect(() => { if (apiRef) apiRef.current = { open, close: () => setOpen(false) }; }, [apiRef, open]);
-  const abrir = () => { setActive(Math.max(0, CATEGORIES.indexOf(category))); setOpen(true); };
+  const abrir = () => { setActive(Math.max(0, category ? CATEGORIES.indexOf(category) : 0)); setOpen(true); };
   const escolher = (c: ActivityCategory) => { setCategory(c); setOpen(false); triggerRef.current?.focus(); };
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Escape' && open) { e.stopPropagation(); e.preventDefault(); setOpen(false); triggerRef.current?.focus(); return; }
@@ -316,8 +316,8 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
         data-cat-select
         onClick={() => (open ? setOpen(false) : abrir())}
       >
-        <CatIcon cat={category} isPt={isPt} selected />
-        <span className="sm2-cat-select__nome">{categoryLabel(category, isPt)}</span>
+        {category && <CatIcon cat={category} isPt={isPt} selected />}
+        <span className="sm2-cat-select__nome">{category ? categoryLabel(category, isPt) : tx('Escolha uma categoria', 'Choose a category')}</span>
         <Icon name="expand_more" size={24} tone="inherit" />
       </button>
       {open && (
@@ -347,7 +347,8 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
 export function CategoryChips({
   category, setCategory, isPt, dropdown = false, apiRef,
 }: {
-  category: ActivityCategory;
+  /** `undefined` = ainda não escolhida (D-119: a criação não tem categoria padrão). */
+  category: ActivityCategory | undefined;
   setCategory: (c: ActivityCategory) => void;
   isPt: boolean;
   /** Dono (24/11/2026): na criação a categoria é um drop-down; as telas de edição seguem com os chips. */
@@ -514,20 +515,22 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
   // Só o HÁBITO (todo dia) gasta cota; a tarefa em dias específicos também não (dono, 14/10/2026).
   const isAtCap = !edicao && kind === 'habit' && Number.isFinite(activitiesCap) && activitiesCount >= activitiesCap; // teto infinito = sem teto (nunca imprime "até Infinity")
   const isBlocked = isAtCap;
-  const currentEmoji = CATEGORY_ICONS[category];
+  const currentEmoji = category ? CATEGORY_ICONS[category] : '';
+  /** D-119: nada se CRIA sem o jogador escolher; na edição, item antigo sem categoria segue como está. */
+  const faltaCategoria = !edicao && !category;
   /** Sem dia marcado e sem "Uma vez" não há quando: Salvar fica bloqueado. */
   const quandoInvalido = kind === 'task' && !isSingleExecution && diasEditaveis && !sched.isValid;
   /* O alarme por antecedência ("1h antes") não tem horário no campo: sem isto, salvar a edição o apagaria. */
   const alarmeDaTarefa = () => buildAlarm() ?? (edicao && selectedPreset ? { type: selectedPreset } : undefined);
 
   const handleSave = () => {
-    if (!name.trim()) return;
+    if (!name.trim() || faltaCategoria) return;
 
     const nowIso = new Date().toISOString();
     if (isSingleExecution) {
       onSaveTask({
         name,
-        category,
+        category: category as ActivityCategory,
         emoji: currentEmoji,
         steps: steps.length > 0 ? steps : undefined,
         deadline: buildDeadline(),
@@ -548,7 +551,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
       const schedule: Schedule = mantida ?? (isHabit ? { kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] } : sched.buildSchedule());
       onSaveActivity({
         name,
-        category,
+        category: category as ActivityCategory,
         emoji: currentEmoji,
         steps,
         weekDays: mantida ? weekDaysForSchedule(mantida) : isHabit ? [0, 1, 2, 3, 4, 5, 6] : sched.buildWeekDays(),
@@ -640,7 +643,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
   const motivoRef = useRef<HTMLParagraphElement>(null);
   const excluirRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (caixa === 'excluir') excluirRef.current?.focus(); }, [caixa]);
-  const salvarBloqueado = !name.trim() || quandoInvalido || isBlocked;
+  const salvarBloqueado = !name.trim() || faltaCategoria || quandoInvalido || isBlocked;
 
   const footer = (
     <>
@@ -668,6 +671,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
         <p id="sm-create-passo-motivo" ref={motivoRef} tabIndex={-1} data-create-passo-motivo style={{ ...sm2Hint, margin: '8px 0 0', outline: 'none' }}>
           {tx('Salve ou cancele o passo para continuar.', 'Save or cancel the step to continue.')}
         </p>
+      )}
+      {faltaCategoria && name.trim() && !isAtCap && (
+        <p data-create-cat-hint style={{ ...sm2Hint, margin: '8px 0 0' }}>{tx('Escolha uma categoria para salvar.', 'Pick a category to save.')}</p>
       )}
       {isAtCap && (
         <p id="sm-create-cap-hint" data-create-cap-hint style={{ ...sm2Hint, margin: '8px 0 0' }}>
@@ -702,7 +708,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
         <TipoIcon kind={kind} />
         {edicao ? (
           <Field id="sm-edit-name" type="text" autoComplete="off" aria-label={tx('Nome', 'Name')} value={name} maxLength={60}
-            onChange={(e) => setName(e.target.value)} placeholder={categoryExample(category, isPt)} />
+            onChange={(e) => setName(e.target.value)} placeholder={categoryExample(category ?? 'sono', isPt)} />
         ) : <Field
           id="sm-quick-add"
           type="text"
@@ -713,7 +719,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
           onChange={(e) => onQuickChange(e.target.value)}
           onBlur={applyQuickAdd}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyQuickAdd(); } }}
-          placeholder={categoryExample(category, isPt)}
+          placeholder={categoryExample(category ?? 'sono', isPt)}
         />}
       </div>
       {edicao?.nivel}
@@ -819,7 +825,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
             </div>
 
             {/* Recompensa da categoria, abaixo das configurações (spec 3.3, 29/11/2026). */}
-            <StrengthensLine category={category} isPt={isPt} />
+            {category && <StrengthensLine category={category} isPt={isPt} />}
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@
  * Polimento da Home (14/10/2026): sem círculos nos botões do canto, linha mínima no Today,
  * sugestão "Pagar contas" removida, Hábito = todo dia / Tarefa = pontual ou dias específicos.
  */
+import { escolherCategoria } from '../test/metasOnboarding';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { screen, cleanup, fireEvent } from '@testing-library/react';
 import { render } from '../test/renderTx';
@@ -98,6 +99,7 @@ describe('Hábito = todo dia · Tarefa = pontual ou em dias específicos', () =>
     expect(screen.queryByRole('radio', { name: 'Dias específicos' })).toBeNull();
     fireEvent.change(document.getElementById('sm-quick-add')!, { target: { value: 'Meditar' } });
     fireEvent.blur(document.getElementById('sm-quick-add')!);
+    escolherCategoria();
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     const data = onSaveActivity.mock.calls[0][0];
     expect(data.schedule).toEqual({ kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] });

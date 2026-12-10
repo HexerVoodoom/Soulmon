@@ -5948,7 +5948,7 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 ### Chat agente (11/10/2026) — `src/utils/chatActions.ts`, `src/utils/chatBehavior.ts`, `src/utils/spritePose.ts`
 
 **`src/utils/chatActions.ts`** — a 2ª validação (cliente) das ações propostas pelo chat e a construção de `Activity`/`Task` a partir delas.
-**Exports:** `parseChatAction`, `parseChatActions`, `describeAction`, `renameAction`, `buildHabit`, `buildTask`, `isCreateAction`, `MAX_CHAT_ACTIONS`.
+**Exports:** `parseChatAction`, `parseChatActions`, `describeAction`, `renameAction`, `buildHabit`, `buildTask`, `withCategory` (D-119: grava a categoria escolhida no cartão), `isCreateAction`, `MAX_CHAT_ACTIONS`.
 **Chamado por:** `src/components/ChatBox.tsx`, `src/components/ChatActionCard.tsx`, `src/App.tsx` (`handleChatCreate`).
 **Régua:** `src/utils/chatActions.test.ts`, `functions/api/chatActions.parity.test.js` (paridade com `_chatActions.js`).
 **Regra:** [`docs/CHAT-SOULMON.md`](../../CHAT-SOULMON.md).

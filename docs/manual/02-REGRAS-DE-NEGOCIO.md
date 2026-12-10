@@ -1088,14 +1088,16 @@ atributo, e o atributo escolhe o galho da próxima evolução.
 
 1. **Concluir** uma atividade rende uma comida da categoria dela —
    `foodForCompletedTask(inventory, category)` com `FOOD_BY_CATEGORY`
-   (`src/constants/labels.ts`): Fitness 🥩 · Health 🥗 · Study 🍎 · Work ☕ ·
-   Wellness 🧃 · Discipline 🍚 · Social 🍕 · Creativity 🍭.
+   (`src/constants/labels.ts`), uma por categoria (D-119): sono 🧃 · corpo 🥩 · mente 🥗 · foco ☕ · aprendizado 🍎 ·
+   relações 🍕 · casa 🍚 · finanças 🥜 · propósito 🍯 · criatividade 🍭.
 2. **Comer** (`feedFood`) soma `CATEGORY_ATTRIBUTES[categoria]`
    (`src/types/attributes.ts`) em `powerPoints`/`harmonyPoints`/`benevolencePoints`,
    soma o mesmo em `attributesSinceLastEvolution`, enche a fome (a energia não muda) e
    `totalXP += (soma dos três) × 10`.
-   Ex.: Study `{power 0, harmony 3, benevolence 1}`; Creativity `{3,1,0}`;
-   Discipline `{0,1,3}`.
+   Pontos P/H/B (D-119, §D119-CATEGORIAS): corpo 3/0/0 · mente 0/3/0 · relações 0/0/3 · foco 2/1/0 · criatividade 2/0/1 ·
+   aprendizado 1/2/0 · sono 0/2/1 · propósito 1/0/2 · casa 0/1/2 · finanças 1/1/1 (total 10/10/10, sem migração de pontos).
+   **Criação (D-119):** nenhum caminho cria tarefa/hábito com categoria padrão; o jogador escolhe (modal de criação, Agenda,
+   foco, cartão do chat, tutorial, tarefa do onboarding). Item curado (catálogo, demo, Stroll) traz a categoria do próprio item.
 3. **O traço Guloso** soma `GULOSO_BONUS_ATTR` (1) **no atributo que a comida já
    favorece**; empate vai para `harmony`, o meio-termo da árvore ([§19](#tracos)).
 4. **O galho** sai de `evolutionTarget` → `resolveBranch(points, reading,

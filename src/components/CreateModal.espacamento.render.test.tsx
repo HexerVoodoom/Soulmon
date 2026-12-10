@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { CreateModal } from './CreateModal';
+import { escolherCategoria } from '../test/metasOnboarding';
 import { renderWithCss, loadAppCss } from '../test/renderEnv';
 
 afterEach(cleanup);
@@ -21,6 +22,7 @@ describe.each([360, 375, 412])('Nova tarefa, espaçamento a %i px', (largura) =>
     const { container } = renderWithCss(
       <CreateModal isOpen initialKind="habit" onClose={() => {}} onSaveTask={vi.fn()} onSaveActivity={vi.fn()} language="pt-BR" />,
     );
+    escolherCategoria();
     const css = loadAppCss();
     const corpo = container.querySelector('.sm2-nova-corpo');
     expect(corpo).toBeTruthy();

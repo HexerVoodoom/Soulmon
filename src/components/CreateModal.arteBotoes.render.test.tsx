@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, cleanup, fireEvent } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { CreateModal } from './CreateModal';
+import { escolherCategoria } from '../test/metasOnboarding';
 import { sm2Button } from './form/FormKit';
 
 afterEach(cleanup);
@@ -47,13 +48,13 @@ describe('CreateModal: drop-down de categoria, moldura dono e ✕ de passo', () 
     mk();
     const campo = screen.getByRole('combobox', { name: 'Category' });
     expect(campo.getAttribute('aria-expanded')).toBe('false');
-    expect(campo.textContent).toMatch(/Sleep/);
+    expect(campo.textContent).toMatch(/Choose a category/);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
     fireEvent.click(campo);
     expect(campo.getAttribute('aria-expanded')).toBe('true');
     const opcoes = screen.getAllByRole('option');
     expect(opcoes.length).toBe(10);
-    expect(opcoes.filter(o => o.getAttribute('aria-selected') === 'true').length).toBe(1);
+    expect(opcoes.filter(o => o.getAttribute('aria-selected') === 'true').length).toBe(0);
     expect(opcoes[0].querySelector('[data-cat-icon]')).not.toBeNull();
     fireEvent.click(screen.getByRole('option', { name: /Body/ }));
     expect(document.querySelector('[role="listbox"]')).toBeNull();
@@ -81,6 +82,7 @@ describe('CreateModal: drop-down de categoria, moldura dono e ✕ de passo', () 
   });
   it('o selecionado usa o preenchimento sólido (classe da lista); o pop-up é central (título inline)', () => {
     mk();
+    escolherCategoria();
     fireEvent.click(screen.getByRole('combobox', { name: 'Category' }));
     const sel = document.querySelector('[role="option"][aria-selected="true"]')!;
     expect(sel.className).toContain('sm2-cat-select__op');

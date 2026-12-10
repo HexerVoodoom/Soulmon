@@ -194,7 +194,7 @@ export interface PlayHandlers {
   /** Prioridades (ICE): grava/limpa as 4 notas na tarefa. */
   onSetFocusIce?: (taskId: string, ice: Ice | null) => void;
   /** Cria uma tarefa a partir do modal de escolha da sessão de foco (§300). `false` = não coube. */
-  onCreateFocusTask?: (name: string) => boolean;
+  onCreateFocusTask?: (name: string, category: import('../../types/categories').ActivityCategory) => boolean;
   onFocusReward?: (request: FocusLootRequest, completedCycles: number) => FocusRewardResult;
   onPlanReward?: (request: FocusLootRequest) => FocusRewardResult;
   /** beta3 F1: a chave do dia ("Prepare to Focus" concluído) libera a Focus Workshop. Ausente = sem trava (testes antigos). */
