@@ -7000,7 +7000,7 @@ Decisao pura do modal de atualizacao (11/11/2026): `decideUpdate(installed, cfg)
 
 ### `src/utils/playReview.ts`
 
-Pedido de avaliacao na Play a cada evolucao (09/11/2026): `parsePlayReview`, `shouldAskReview` (so evolucao para cima, nunca depois de aceitar), `markAsked`, `markAccepted`, `storeUrl`. Estado em `STORAGE_KEYS.PLAY_REVIEW`.
+Pedido de avaliacao na Play (09/11/2026; D-117): `parsePlayReview`, `canAskReview` (1 por dia, nunca depois de aceitar), `isStageUp`, `markDay2`, `isFirstDayComplete`, `isSecondDayFirstTask`, `markAsked`, `markAccepted`, `storeUrl`. Estado em `STORAGE_KEYS.PLAY_REVIEW`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `PlayReviewState` (interface) — `{accepted?: true, lastAskedAt?}`, só no aparelho. `PLAY_PACKAGE` (const) — `'com.soulmon'`. `REVIEW_MIN_VISIBLE_MS` (const) 800 — abaixo disso a tela do Google não apareceu e cai no link da loja.

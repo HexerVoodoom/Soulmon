@@ -2,7 +2,7 @@ import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 
-/** "Quer avaliar o Soulmon na Play?" — depois de evoluir. Dois botões de peso claro; fechar = "Agora não". */
+/** "Quer avaliar o Soulmon na Play?" — momentos em `utils/playReview.ts`. Dois botões de peso claro; fechar = "Agora não". */
 export function PlayReviewModal({ language, onAccept, onLater }: { language: Language; onAccept: () => void; onLater: () => void }) {
   const isPt = language === 'pt-BR';
   return (
@@ -11,7 +11,7 @@ export function PlayReviewModal({ language, onAccept, onLater }: { language: Lan
       placement="center"
       onClose={onLater}
       language={language}
-      title={tx('Seu Soulmon evoluiu!', 'Your Soulmon evolved!')}
+      title={tx('Gostando do Soulmon?', 'Enjoying Soulmon?')}
       maxWidth={340}
       footer={
         <div className="sm2-acoes">
@@ -21,7 +21,7 @@ export function PlayReviewModal({ language, onAccept, onLater }: { language: Lan
       }
     >
       <p style={{ ...sm2Text, margin: 0 }} data-play-review>
-        {tx('Está gostando do Soulmon? Uma avaliação na Play ajuda muito o jogo a crescer.', 'Enjoying Soulmon? A rating on Google Play helps the game grow a lot.')}
+        {tx('Uma avaliação na Play ajuda muito o jogo a crescer.', 'A rating on Google Play helps the game grow a lot.')}
       </p>
     </ModalSheet>
   );
