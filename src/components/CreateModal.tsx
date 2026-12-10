@@ -286,12 +286,21 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
     document.addEventListener('pointerdown', fora);
     return () => document.removeEventListener('pointerdown', fora);
   }, [open]);
-  // O Escape do diálogo (captura no document) fecha a folha antes de qualquer handler daqui: o dono da folha pergunta a esta ref se há lista aberta.
+  // O Escape do diálogo escuta na captura do `document`; a captura do `window` vem antes, então a lista aberta fecha sozinha em qualquer folha.
+  useEffect(() => {
+    if (!open) return undefined;
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation(); e.preventDefault(); setOpen(false); triggerRef.current?.focus();
+    };
+    window.addEventListener('keydown', esc, true);
+    return () => window.removeEventListener('keydown', esc, true);
+  }, [open]);
+  // O X e o Voltar do aparelho passam pelo `onClose` da folha: o dono dela pergunta a esta ref se há lista aberta.
   useEffect(() => { if (apiRef) apiRef.current = { open, close: () => setOpen(false) }; }, [apiRef, open]);
   const abrir = () => { setActive(Math.max(0, category ? CATEGORIES.indexOf(category) : 0)); setOpen(true); };
   const escolher = (c: ActivityCategory) => { setCategory(c); setOpen(false); triggerRef.current?.focus(); };
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key === 'Escape' && open) { e.stopPropagation(); e.preventDefault(); setOpen(false); triggerRef.current?.focus(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!open) { abrir(); return; }
