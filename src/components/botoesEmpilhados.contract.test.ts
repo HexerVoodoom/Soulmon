@@ -86,7 +86,6 @@ const EXCECOES: Record<string, [number, string]> = {
   'components/CompanionHUD.tsx': [4, 'palco do pet, bolha do cristal, HUD de status e dock de cuidado'],
   'components/CuidadoModal.tsx': [1, RESPOSTA],
   'components/DiaAtipicoModal.tsx': [1, RESPOSTA],
-  'components/DinoGame.tsx': [1, JOGO],
   'components/DriveNavArrows.tsx': [1, SETAS],
   'components/DungeonPotionsModal.tsx': [1, STEPPER],
   'components/ElementosNovosModal.tsx': [1, SETAS],

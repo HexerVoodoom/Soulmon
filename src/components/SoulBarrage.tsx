@@ -27,16 +27,17 @@ import { emitFeat } from '../utils/feats';
 import { BossSplash } from './games/BossSplash';
 import { barrageSpecialMonster } from '../utils/bossSplash';
 import { entrarNaSuperficie } from '../utils/musica';
-import { advancedFactorLabel, bitsForLevel, difficultyLabel } from '../utils/minigameDifficulty';
+import { advancedFactorLabel, bitsForLevel } from '../utils/minigameDifficulty';
 import { tx } from '../utils/i18n';
 
 /**
  * Soul Barrage (EN) / Chuva de Almas (PT) — bullet hell vertical do Salão de Jogos (BETA3 M9).
  * Toda a regra mora em `utils/soulBarrage.ts`; aqui só há canvas, toque/mouse e copy.
  * Superfície NASCE MUDA (R-NOVA): nenhum som. Bits pelo MESMO funil dos minigames
- * (`onEarnPoints`, teto diário aplicado fora). Score semanal: ranking genérico `soul-barrage`.
+ * (`onEarnPoints`, teto diário aplicado fora). Score semanal: ranking genérico `soul-barrage-2`
+ * (o antigo `soul-barrage` era o modo Comum, removido em 10/12/2026; id e recorde mantidos para não zerar quem jogou o Avançado).
  */
-export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playerLevel = 1, initialLevel, onReplayRound, specialFamily, language, onEarnPoints, rankSaveId, onExit, challenge }: {
+export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playerLevel = 1, onReplayRound, specialFamily, language, onEarnPoints, rankSaveId, onExit, challenge }: {
   /** Modo desafio (Calabouço): vence sobrevivendo `goal` segundos; sem Bits/recorde/ranking. */
   challenge?: GameChallenge;
   evolutionStage: string;
@@ -44,10 +45,8 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
   /** Elemento dominante do Soulmon: escolhe o sprite `fx-<el>-orb` do tiro. */
   petElement?: string;
   playerLevel?: number;
-  /** 1 = Comum (setas/arrasto em X); 2 = Avançado (arrasto livre em X e Y, sem setas, botão Especial). Desafio sempre Comum. */
   /** Sessão de diversão: jogar de novo conta uma rodada. `false` = sem energia. */
   onReplayRound?: () => boolean;
-  initialLevel?: 1 | 2;
   /** Família do especial do Soulmon (`StageSkills.especial.familia`): escolhe o efeito do botão Especial. */
   specialFamily?: string;
   language: Language;
@@ -56,7 +55,6 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
   onExit: () => void;
 }) {
   const isPt = language === 'pt-BR';
-  const level: 1 | 2 = challenge ? 1 : initialLevel === 2 ? 2 : 1;
   const special: BarrageSpecial = specialKindOf(specialFamily);
   const challengeRef = useRef(challenge);
   challengeRef.current = challenge;
@@ -72,21 +70,23 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
   const [finalScore, setFinalScore] = useState(0);
   const [earned, setEarned] = useState(0);
   const [prevBest, setPrevBest] = useState(0);
-  const [best, setBest] = useState(() => readNumber(level === 2 ? STORAGE_KEYS.BARRAGE_BEST_2 : STORAGE_KEYS.BARRAGE_BEST, 0));
+  const [best, setBest] = useState(() => readNumber(STORAGE_KEYS.BARRAGE_BEST_2, 0));
   const onEarnRef = useRef(onEarnPoints);
   onEarnRef.current = onEarnPoints;
   const bestRef = useRef(best);
   bestRef.current = best;
   const reduced = useRef(prefersReducedMotion());
   const dirRef = useRef(0);
-  const keysRef = useRef({ left: false, right: false, btnLeft: false, btnRight: false });
+  const keysRef = useRef({ left: false, right: false });
   const g = useRef<BarrageState>(newBarrage());
   const targetX = useRef(FIELD_W / 2);
   const targetY = useRef(FIELD_H - 70);
   const drag = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
   const tapDown = useRef<TapPoint | null>(null);
   const lastTap = useRef<TapPoint | null>(null);
-  const specialBtn = useRef<HTMLButtonElement>(null);
+  /** Carga do Especial em % (0–100): o React só redesenha quando o inteiro muda. */
+  const [charge, setCharge] = useState(0);
+  const ready = charge >= 100;
   const hudRef = useRef<HTMLSpanElement>(null);
   const heartsRef = useRef<HTMLSpanElement>(null);
   const imgs = useRef<{ pet?: HTMLImageElement; orb?: HTMLImageElement; foeOrb?: HTMLImageElement; boss?: HTMLImageElement; foes: Map<string, HTMLImageElement>; foeOrbs: Map<string, HTMLImageElement> }>({ foes: new Map(), foeOrbs: new Map() });
@@ -102,7 +102,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
 
   const syncDir = () => {
     const k = keysRef.current;
-    dirRef.current = (k.right || k.btnRight ? 1 : 0) - (k.left || k.btnLeft ? 1 : 0);
+    dirRef.current = (k.right ? 1 : 0) - (k.left ? 1 : 0);
   };
 
   // A aba oculta pausa a partida (essencial no desafio por tempo).
@@ -129,7 +129,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
-      keysRef.current = { left: false, right: false, btnLeft: false, btnRight: false };
+      keysRef.current = { left: false, right: false };
       dirRef.current = 0;
     };
   }, [phase]);
@@ -141,6 +141,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
     targetX.current = FIELD_W / 2;
     targetY.current = g.current.py;
     setEarned(0);
+    setCharge(0);
     setPhase('playing');
   };
 
@@ -167,7 +168,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
       if (dirRef.current !== 0) {
         targetX.current = Math.min(FIELD_W, Math.max(0, targetX.current + dirRef.current * PLAYER_SPEED * Math.min(dt, 0.05)));
       }
-      const ev = stepBarrage(s, dt, targetX.current, level, Math.random, level === 2 ? targetY.current : undefined);
+      const ev = stepBarrage(s, dt, targetX.current, Math.random, targetY.current);
       if (ev.bossSpawned) { setBossMusic(true); imgs.current.boss = undefined; if (ev.bossSpecial) setSplash(true); }
       if (ev.bossDefeated) setBossMusic(false);
       if (ev.hit && !calm) { try { navigator.vibrate?.(30); } catch { /* noop */ } }
@@ -222,7 +223,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           ctx.restore();
         } else { ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); }
       }
-      // Especial (Avançado): feixe, pulso e escudo
+      // Especial: feixe, pulso e escudo
       // O projétil grande do especial: o MESMO orbe do especial de combate, enorme, subindo pela tela
       for (const g of s.bigShots) {
         const sz = BIG_SHOT_R * 4;
@@ -244,12 +245,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
       ctx.globalAlpha = 1;
       if (s.shield > 0) { ctx.strokeStyle = 'rgba(120,230,240,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.px, s.py, PLAYER_SIZE * 0.62, 0, Math.PI * 2); ctx.stroke(); }
       if (s.overdrive > 0) { ctx.strokeStyle = 'rgba(255,200,90,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.px, s.py, PLAYER_SIZE * 0.55, 0, Math.PI * 2); ctx.stroke(); }
-      const btn = specialBtn.current;
-      if (btn) {
-        const pct = Math.round((s.charge / SPECIAL_COST) * 100);
-        btn.style.setProperty('--charge', pct + '%');
-        btn.dataset.ready = s.charge >= SPECIAL_COST ? 'true' : 'false';
-      }
+      setCharge(Math.floor((s.charge / SPECIAL_COST) * 100));
       const nextHud = `${tx('Fase', 'Phase')} ${s.phase} · ${s.score}`;
       const livesNow = Math.max(0, s.lives);
       if (heartsRef.current && heartsRef.current.dataset.lives !== String(livesNow)) {
@@ -268,41 +264,37 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
       if (!s.over && !survived) { raf = requestAnimationFrame(tick); return; }
       if (ch) { ch.onResult(survived); return; }
       const score = s.score;
-      const pts = bitsForLevel(barrageBits(score), level);
+      const pts = bitsForLevel(barrageBits(score), 2);
       setFinalScore(score);
       setPrevBest(bestRef.current);
       setEarned(pts > 0 ? (onEarnRef.current(pts) ?? pts) : 0);
       emitFeat('barrageBest', Math.floor(score));
       const nb = Math.max(bestRef.current, score);
-      writeLocal(level === 2 ? STORAGE_KEYS.BARRAGE_BEST_2 : STORAGE_KEYS.BARRAGE_BEST, String(nb));
+      writeLocal(STORAGE_KEYS.BARRAGE_BEST_2, String(nb));
       setBest(nb);
       setBossMusic(false);
       setPhase('over');
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, paused, hidden, splash, level, isPt]); // eslint-disable-line react-hooks/exhaustive-deps -- specialMonster é derivado de isPt
+  }, [phase, paused, hidden, splash, isPt]); // eslint-disable-line react-hooks/exhaustive-deps -- specialMonster é derivado de isPt
 
   const moveTo = (e: React.PointerEvent<HTMLElement>) => {
     const r = canvasRef.current?.getBoundingClientRect();
     if (!r) return;
     if (r.width <= 0) return;
-    if (level === 2) {
-      // Avançado: arrasto RELATIVO (o dedo não cobre o Soulmon), em X e Y.
-      const d = drag.current;
-      if (!d) return;
-      targetX.current = Math.min(FIELD_W, Math.max(0, d.tx + ((e.clientX - d.x) / r.width) * FIELD_W));
-      targetY.current = Math.min(FIELD_H, Math.max(0, d.ty + ((e.clientY - d.y) / r.height) * FIELD_H));
-      return;
-    }
-    targetX.current = ((e.clientX - r.left) / r.width) * FIELD_W;
+    // arrasto RELATIVO (o dedo não cobre o Soulmon), em X e Y.
+    const d = drag.current;
+    if (!d) return;
+    targetX.current = Math.min(FIELD_W, Math.max(0, d.tx + ((e.clientX - d.x) / r.width) * FIELD_W));
+    targetY.current = Math.min(FIELD_H, Math.max(0, d.ty + ((e.clientY - d.y) / r.height) * FIELD_H));
   };
   const fireSpecial = () => { if (phase === 'playing' && !paused) activateSpecial(g.current, special); };
-  /* Double tap na área (Avançado): o toque curto e parado conta; o arrasto de movimento nunca conta. Sem carga, `activateSpecial` não faz nada. */
+  /* Double tap na área: o toque curto e parado conta; o arrasto de movimento nunca conta. Sem carga, `activateSpecial` não faz nada. */
   const tapDownAt = (e: React.PointerEvent<HTMLElement>) => { tapDown.current = { t: e.timeStamp, x: e.clientX, y: e.clientY }; };
   const tapUpAt = (e: React.PointerEvent<HTMLElement>) => {
     const d = tapDown.current; tapDown.current = null;
-    if (level !== 2 || !d) return;
+    if (!d) return;
     const up = { t: e.timeStamp, x: e.clientX, y: e.clientY };
     if (!isTap(d, up)) { lastTap.current = null; return; }
     const r = registerTap(lastTap.current, up);
@@ -319,8 +311,8 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
         language={language}
         infoLabel={tx('Como se joga', 'How to play')}
         info={isPt
-          ? (level === 2 ? `Arraste o dedo para mover o Soulmon em qualquer direção: ele atira sozinho. Desviar e abater enche o botão Especial (o efeito é o do especial dele). Bits ${advancedFactorLabel(true)}. ` : '') + `Arraste, use as setas (ou A/D) ou os botões: o seu Soulmon atira sozinho. Desvie dos tiros e barre os inimigos (3 vidas; 1 s invulnerável ao perder uma). ${BARRAGE_POINTS_PER_BIT} pontos = 1 Bit`
-          : (level === 2 ? `Drag a finger to move the Soulmon in any direction: it fires on its own. Defeating foes fills the Special button (its effect matches the Soulmon's special). Bits ${advancedFactorLabel(false)}. ` : '') + `Drag, use the arrow keys (or A/D) or the buttons: your Soulmon fires on its own. Dodge shots and stop the enemies (3 lives; 1 s invulnerable after losing one). ${BARRAGE_POINTS_PER_BIT} points = 1 Bit`}
+          ? `Arraste o dedo para mover o Soulmon em qualquer direção (ou setas/A/D): ele atira sozinho. Desvie dos tiros e barre os inimigos (3 vidas; 1 s invulnerável ao perder uma). Desviar e abater enche o botão Especial (o efeito é o do especial dele). ${BARRAGE_POINTS_PER_BIT} pontos = 1 Bit, com Bits ${advancedFactorLabel(true)}`
+          : `Drag a finger to move the Soulmon in any direction (or arrows/A/D): it fires on its own. Dodge shots and stop the enemies (3 lives; 1 s invulnerable after losing one). Defeating foes fills the Special button (its effect matches the Soulmon's special). ${BARRAGE_POINTS_PER_BIT} points = 1 Bit, with Bits ${advancedFactorLabel(false)}`}
         closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={phase === 'playing' || (phase === 'ready' && challenge) ? gameExitConfirm(isPt, tx('da partida', 'this run')) : undefined}
@@ -337,7 +329,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           width={FIELD_W}
           height={FIELD_H}
           role="application"
-          aria-label={level === 2 ? tx('Campo da Chuva de Almas. Arraste para mover em qualquer direção.', 'Soul Barrage field. Drag to move in any direction.') : tx('Campo da Chuva de Almas. Use as setas para mover.', 'Soul Barrage field. Use the arrow keys to move.')}
+          aria-label={tx('Campo da Chuva de Almas. Arraste para mover em qualquer direção.', 'Soul Barrage field. Drag to move in any direction.')}
           style={{ display: 'block', height: '100%', maxWidth: '100%', aspectRatio: `${FIELD_W} / ${FIELD_H}`, touchAction: 'none', imageRendering: 'pixelated', background: 'transparent' }}
         />
         <span
@@ -351,45 +343,29 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
             {[0, 1, 2].map(i => <img key={i} src={heartFull} alt="" width={14} height={11} style={{ display: 'block' }} />)}
           </span>
         </span>
-        {level === 2 && phase === 'playing' && (
+        {phase === 'playing' && (
+          // Nativamente `disabled` até encher: leitor de tela anuncia o estado e o rótulo leva a %. O enchimento é o fundo.
           <button
-            ref={specialBtn}
             type="button"
             data-barrage-special={special}
-            data-ready="false"
+            data-ready={ready}
+            disabled={!ready}
             onPointerDown={e => { e.preventDefault(); e.stopPropagation(); fireSpecial(); }}
             onPointerUp={e => e.stopPropagation()}
-            aria-label={tx('Especial', 'Special')}
-            style={{ ...sm2Button('primary'), position: 'absolute', right: 10, bottom: 10, minWidth: 96, minHeight: 48, touchAction: 'none', overflow: 'hidden', background: `linear-gradient(to right, var(--sm2-accent, #3fd0c9) var(--charge, 0%), color-mix(in srgb, var(--sm2-viewport-bg) 80%, transparent) var(--charge, 0%))${BARRAGE_ART.specialBar ? `, url(${BARRAGE_ART.specialBar}) center/100% 100% no-repeat` : ''}`, color: 'var(--sm2-viewport-ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
+            onClick={e => { if (e.detail === 0) fireSpecial(); /* teclado */ }}
+            aria-label={ready ? tx('Especial pronto', 'Special ready') : `${tx('Especial carregando', 'Special charging')} ${charge}%`}
+            style={{ ...sm2Button('primary'), position: 'absolute', right: 10, bottom: 10, minWidth: 96, minHeight: 48, touchAction: 'none', overflow: 'hidden', cursor: ready ? 'pointer' : 'default',
+              background: `linear-gradient(to right, color-mix(in srgb, var(--sm2-accent, #3fd0c9) ${ready ? 100 : 45}%, var(--sm2-viewport-bg)) ${charge}%, color-mix(in srgb, var(--sm2-viewport-bg) 80%, transparent) ${charge}%)${BARRAGE_ART.specialBar ? `, url(${BARRAGE_ART.specialBar}) center/100% 100% no-repeat` : ''}`,
+              border: ready ? '2px solid var(--sm2-viewport-ink)' : '1px solid var(--sm2-viewport-ring)', boxShadow: ready ? '0 0 12px var(--sm2-accent, #3fd0c9)' : 'none',
+              color: ready ? 'var(--sm2-viewport-bg)' : 'var(--sm2-viewport-ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
           >
             <span>{tx('Especial', 'Special')}</span>
-            <span data-barrage-doubletap style={{ fontSize: 'var(--sm2-text-xs, 11px)', opacity: 0.85 }}>{tx('Toque duplo', 'Double tap')}</span>
+            {ready
+              ? <span data-barrage-doubletap style={{ fontSize: 'var(--sm2-text-xs, 11px)' }}>{tx('Toque duplo', 'Double tap')}</span>
+              : <span className="sm2-num" style={{ fontSize: 'var(--sm2-text-xs, 11px)' }}>{charge}%</span>}
           </button>
         )}
       </div>
-      {phase === 'playing' && level === 1 && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flex: 'none' }}>
-          {(['left', 'right'] as const).map(side => {
-            const key = side === 'left' ? 'btnLeft' : 'btnRight';
-            const press = (on: boolean) => { keysRef.current[key] = on; syncDir(); };
-            return (
-              <button
-                key={side}
-                type="button"
-                data-barrage-btn={side}
-                aria-label={side === 'left' ? tx('Mover para a esquerda', 'Move left') : tx('Mover para a direita', 'Move right')}
-                onPointerDown={e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ } press(true); }}
-                onPointerUp={() => press(false)}
-                onPointerCancel={() => press(false)}
-                onLostPointerCapture={() => press(false)}
-                style={{ ...sm2Button('outline'), width: 88, minHeight: 44, touchAction: 'none' }}
-              >
-                <span aria-hidden="true">{side === 'left' ? '◀' : '▶'}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
       {phase === 'playing' && splash && (
         <BossSplash
           monster={specialMonster.name}
@@ -422,7 +398,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
             : tx('Ele está pronto quando você estiver.', 'He is ready when you are.')}
           hero={{ label: tx('Pontos', 'Score'), value: finalScore }}
           recordNote={isPt ? `Novo recorde, antes ${prevBest}` : `New best, was ${prevBest}`}
-          strip={[...(level === 2 ? [{ key: 'level', label: tx('Dificuldade', 'Difficulty'), value: difficultyLabel(2, isPt) }] : []), ...(prevBest > 0 ? [{ key: 'best', label: tx('Recorde', 'Best'), value: best, hideOnRecord: true }] : [])]}
+          strip={[...(prevBest > 0 ? [{ key: 'best', label: tx('Recorde', 'Best'), value: best, hideOnRecord: true }] : [])]}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
           emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId, 256)}
@@ -430,7 +406,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(); }}
           homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
-          below={<RankingPanel key={finalScore} game={level === 2 ? 'soul-barrage-2' : 'soul-barrage'} saveId={rankSaveId} language={language} score={finalScore} />}
+          below={<RankingPanel key={finalScore} game="soul-barrage-2" saveId={rankSaveId} language={language} score={finalScore} />}
         />
       )}
     </GameRoot>
