@@ -9,6 +9,7 @@
  * Testes e scripts que precisam do corpo síncrono importam daqui.
  */
 import { escolherChaveDeMatiz } from '../../../functions/api/_chromaHue.js';
+import { semNomeProibido } from '../../../functions/api/_nomeProibido.js';
 import { SPRITE_FACING_PROMPT } from '../spritePose';
 import { bbNoNascimento } from '../bbStage';
 import { umMotivoDeTempo, motivoTempoPorSemente, motivosNoTexto, MOTIVO_TEMPO_EN, type MotivoTempo } from '../motivoTempo';
@@ -224,7 +225,7 @@ const REALM_NAME_STEMS: Record<RealmId, string[]> = {
   picos: ['Zeka', 'Tromu', 'Raiku', 'Cumo', 'Alpi', 'Cerra'],
   oceano: ['Abyssa', 'Nauti', 'Mareo', 'Ondra', 'Salso', 'Batia'],
   pantano: ['Boggu', 'Mirena', 'Sludge', 'Brego', 'Lodru', 'Charko'],
-  floresta: ['Bosco', 'Brume', 'Kodama', 'Cerni', 'Ramu', 'Fronde'],
+  floresta: ['Bosco', 'Nebli', 'Kodama', 'Cerni', 'Ramu', 'Fronde'],
   cavernas: ['Grotta', 'Stalag', 'Ekko', 'Kripta', 'Geoda', 'Cavra'],
   gelo: ['Kriona', 'Frosta', 'Boreal', 'Nevia', 'Glacu', 'Polara'],
   campina: ['Prati', 'Leana', 'Solis', 'Tryga', 'Relva', 'Savna'],
@@ -2468,7 +2469,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   } else {
     rawName = stem + nameSyllable + tail; // Flaredin, Flaredis
   }
-  const baseName = rawName.replace(/(.)\1+/g, '$1');
+  const baseName = semNomeProibido(rawName.replace(/(.)\1+/g, '$1'));
 
   // Nome sem sufixo mecânico: um "-mon" fixo em toda criatura, combinado com
   // prefixos de linha (War/Omega/Omni…), soletrava nomes reais do Digimon

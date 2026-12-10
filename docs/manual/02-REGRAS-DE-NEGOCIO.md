@@ -6572,7 +6572,7 @@ Tudo abaixo é o que o código de `6b7773143` faz (363 commits, PRs #977–#998)
 ### 69.6 Processo e fronteiras
 
 - **Catraca anti-slop (§379):** `npm run antislop:check` compara o `slop-scan` com `.antislop/baseline.txt` e sai com 1 se algum sinal SUBIU; o baseline só desce; subir exige decisão do dono. Não está ligada a CI nem a hook.
-- **Embed do portfólio (§360):** sem termo, sem abertura e SEM NENHUM DADO saindo (`embedGates.ts`). **Tempo de uso (`usageTime.ts`):** agregado no aparelho, sem série por pessoa. **Avaliação na Play** depois de cada evolução (`playReview.ts`). **Música × sono (§271):** acordado toca, dormindo toca a trilha calma.
+- **Embed do portfólio (§360):** sem termo, sem abertura e SEM NENHUM DADO saindo (`embedGates.ts`). **Tempo de uso (`usageTime.ts`):** agregado no aparelho, sem série por pessoa. **Avaliação na Play** (`playReview.ts`): a cada evolução, no 1º dia ao completar o dia, no 2º dia de uso na 1ª tarefa concluída e ao fechar a retrospectiva semanal; no máximo 1 pedido por dia, nunca depois de aceitar, nunca no desktop. **Música × sono (§271):** acordado toca, dormindo toca a trilha calma.
 - **Identidade de arte (§275, revista em 09/11/2026):** os motivos Soulmon valem só em UI, prédios/NPCs/mapas e site; criatura, FX e ícone de elemento seguem o elemento (`docs/REGRA-IDENTIDADE-SOULMON.md`). Ícone de estágio SEMPRE colorido (cor do caminho; creme sem caminho; §369/§394; dono `types/attributes.ts`).
 
 **Régua.** `bitsPacks.parity.test.js`, `combate.parity.test.js`, `hexsmith.motor.parity.test.js`, `funTickets.parity.test.js`, `weeklyRetro.test.ts`, `dungeonIdle.profundidade.test.ts`, `EstagioIcone.guard.test.ts`, `usageTime.test.ts`.

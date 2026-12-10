@@ -468,6 +468,9 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 ### `functions/api/_foeFamilies.js`
 **Dono de:** a FAMÍLIA do especial dos simulados `sim_*` no duelo 1v1 (REGISTRO §290): espelho de `src/utils/combate/foeFamilies.ts` (mesmo sorteio FNV-1a; HoT vira `shield` porque o 1v1 não tem HoT). **Exports:** `FOE_MIX`, `foeHash`, `foeKindOf`, `foeFamilyOf`. **Chamado por:** `_simulados.js` (`saveDoSimulado`). **Régua:** `src/utils/combate/foeFamilies.test.ts` (paridade).
 
+### `functions/api/_nomeProibido.js`
+**Dono de:** a regra "nenhum nome criado por nós contém `bru`" (09/12/2026). **Exports:** `temNomeProibido`, `semNomeProibido`. **Chamado por:** `_simulados.js` (não preserva apelido vetado já gravado) e `src/utils/oracle/motor.ts` (gerador de nomes).
+
 ### `functions/api/_simulados.data.js`
 **Dono de:** os 170 perfis simulados (dados versionados, sem lógica): `id` estável `sim_NNNN` (vira chave de save/perfil/ranking; nunca mude), apelido único, nome do Soulmon, linha, ritmo. **Exports:** `SIM_EPOCH`, `SIMULADOS`. **Chamado por:** `_simulados.js`.
 

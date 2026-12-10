@@ -98,6 +98,18 @@ export default defineConfig({
             './src/utils/elementosLote4.data.ts',
             './src/utils/elementosLote5.data.ts',
             './src/utils/soulProfile/essenceLabels.ts',
+            // 09/12/2026 (D-113, decisão do dono em modal): mais folhas de dados/texto lidas no 1º render. Mesmo critério:
+            // saem do arquivo medido, NÃO reduzem o 1º load.
+            './src/utils/dicasDeLoading.ts',
+            './src/utils/chatSafety.ts',
+            './src/utils/seasons.ts',
+            './src/utils/backgrounds.ts',
+            './src/utils/personality.ts',
+            './src/utils/gates.ts',
+            './src/utils/forge.ts',
+            './src/utils/restaurantMenu.ts',
+            './src/utils/natal.ts',
+            './src/utils/mente/revisao.ts',
           ],
         },
       },
