@@ -43,4 +43,18 @@ soulmons = [png(melhor(s), OUT / 'soulmons' / f'{lin}-{ESTAGIOS[fm]}-{cm}.png', 
 assert len(soulmons) == 44
 pacote('soulmon-logos.zip', logos)
 pacote('soulmon-evolucoes.zip', soulmons)
-print(len(logos), 'logos', len(soulmons), 'soulmons')
+# NPCs de corpo inteiro: PNG ate 640 px de altura (download) e miniatura webp (tela). A lista e a mesma do site.
+ARTE_NPC = Path(r'E:/Soulmon-assets/npcs-corpo-inteiro-10-12')
+(OUT / 'npcs').mkdir(exist_ok=True)
+npcs = []
+for slug, _ in json.loads(Path('src/content/npcs.json').read_text(encoding='utf-8')):
+    im = Image.open(ARTE_NPC / f'{slug}.png').convert('RGBA')
+    assert im.getchannel('A').getextrema()[0] == 0, f'sem transparencia: {slug}'
+    im.thumbnail((640, 640))
+    im.save(OUT / 'npcs' / f'{slug}.png', optimize=True)
+    npcs.append(OUT / 'npcs' / f'{slug}.png')
+    im.thumbnail((256, 256))
+    im.save(OUT / 'npcs' / f'{slug}.webp', quality=82)
+pacote('soulmon-npcs.zip', npcs)
+assert (OUT / 'soulmon-npcs.zip').stat().st_size < 25 * 1024 * 1024, 'Cloudflare Pages recusa arquivo acima de 25 MiB'
+print(len(logos), 'logos', len(soulmons), 'soulmons', len(npcs), 'npcs')

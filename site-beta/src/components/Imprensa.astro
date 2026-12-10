@@ -6,6 +6,7 @@ import { b } from '../lib/base';
 import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 import { TEXTOS, CONTATO, type Lang } from '../i18n/textos';
 import { PLAY_ABERTA, PLAY_URL } from '../lib/fase';
+import NPCS from '../content/npcs.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTOS[lang]; const pt = lang === 'pt';
@@ -30,6 +31,7 @@ const L = pt ? {
   logosH: 'Logos', logoNomes: ['Logo completo', 'Logo compacto'], baixar: 'Baixar PNG', zipLogos: 'Baixar os logos (ZIP)',
   arvH: 'Criaturas e evoluções', arv: 'Quatro linhas completas: a forma inicial, os três caminhos e a forma final, que exige os três caminhos no topo. São criaturas de exemplo. Toque em uma para baixar.', zipArv: 'Baixar todas (ZIP, PNG transparente)',
   linhas: { fogo: 'Fogo', fada: 'Fada', planta: 'Planta', noturno: 'Noturno' } as Record<string, string>,
+  npcH: 'Personagens (NPCs)', npc: 'Quem atende em cada lugar do jogo, de corpo inteiro. Toque em um para baixar.', zipNpc: 'Baixar todos os NPCs (ZIP, PNG transparente)',
   feitoH: 'O que dá para fazer', feitos: [
     ['Tarefas e hábitos', 'Os seus, do mundo real, pesados pelo esforço, com catálogo de atividades.'],
     ['Pedir pelo chat', 'Peça uma tarefa ou um hábito ao seu Soulmon; ele propõe e você confirma.'],
@@ -72,6 +74,7 @@ const L = pt ? {
   logosH: 'Logos', logoNomes: ['Full logo', 'Compact logo'], baixar: 'Download PNG', zipLogos: 'Download the logos (ZIP)',
   arvH: 'Creatures and evolutions', arv: 'Four complete lines: the starting form, the three paths and the final form, which requires all three paths at the top. These are example creatures. Tap one to download it.', zipArv: 'Download all (ZIP, transparent PNG)',
   linhas: { fogo: 'Fire', fada: 'Fairy', planta: 'Plant', noturno: 'Noturno' } as Record<string, string>,
+  npcH: 'Characters (NPCs)', npc: 'The characters you meet around the game, full body. Tap one to download it.', zipNpc: 'Download all NPCs (ZIP, transparent PNG)',
   feitoH: 'What you can do', feitos: [
     ['Tasks and habits', 'Your own, from real life, weighted by effort, with an activity catalog.'],
     ['Ask in the chat', 'Ask your Soulmon for a task or a habit; it proposes and you confirm.'],
@@ -138,6 +141,10 @@ const nomes = t.ciclo.nomes;
           </div>
         ))}
       </section>
+      <section id="npcs"><h3>{L.npcH}</h3><p>{L.npc}</p>
+        <p><a class="botao contorno" href={b('/imprensa/soulmon-npcs.zip')} download>{L.zipNpc}</a></p>
+        <ul class="im-npcs">{NPCS.map(([slug, nome]) => <li><a href={b(`/imprensa/npcs/${slug}.png`)} download aria-label={`${L.baixar}: ${nome}`}><img src={b(`/imprensa/npcs/${slug}.webp`)} alt="" width="256" height="256" loading="lazy" />{nome}</a></li>)}</ul>
+      </section>
       <section id="logo"><h3>{L.logosH}</h3>
         <ul class="im-logos">{LOGOS.map((n, i) => <li><img src={b(`/imprensa/${n}.png`)} width="320" height="260" alt={`Soulmon, ${L.logoNomes[i]}`} loading="lazy" /><a href={b(`/imprensa/${n}.png`)} download>{L.baixar}: {L.logoNomes[i]}</a></li>)}</ul>
         <p><a class="botao contorno" href={b('/imprensa/soulmon-logos.zip')} download>{L.zipLogos}</a></p>
@@ -166,6 +173,9 @@ const nomes = t.ciclo.nomes;
   .im-logos, .im-telas { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); text-align: center; }
   .im-logos img { width: 100%; height: 220px; object-fit: contain; }
   .im-logos a { display: block; padding: 12px 0; }
+  .im-npcs { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); text-align: center; font-size: .85rem; }
+  .im-npcs img { width: 100%; height: 160px; object-fit: contain; }
+  .im-npcs a { display: block; }
   .im-arvore { display: grid; gap: 12px; margin-top: 24px; }
   .im-caminho { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .im-caminho h4 { grid-column: 1 / -1; margin: 0; text-align: center; }
