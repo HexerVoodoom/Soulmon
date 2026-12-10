@@ -44,6 +44,7 @@ import {
   verifyPlaySubscription, acknowledgePlaySubscription, PRODUCTS, maskToken, sha256Hex,
 } from './_billing.js';
 import { kv } from './_kv.js';
+import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 
 export { PRODUCTS } from './_billing.js';
 
@@ -69,6 +70,9 @@ async function recusaSeLojaFechada(env, saveId, orderId) {
   console.log(JSON.stringify({ event: 'billing.killswitch.refused', saveIdPrefix: String(saveId).slice(0, 8) }));
   return json({ ok: false, reason: 'billing-disabled', message: BILLING_DISABLED_MESSAGE }, 503);
 }
+
+// Amortecedor por IP (`_rateLimit.js`). Folgado: CGNAT divide IP e o "restaurar" manda um pedido por comprovante.
+export const BILLING_RATE = { limit: 60, windowMs: 60_000 };
 
 /** Falha de verificação → status HTTP. 402 = "a loja não confirmou o pagamento". */
 const STATUS_BY_REASON = {
@@ -97,6 +101,9 @@ async function entView(env, request, saveId, ent) {
 }
 
 async function onRequestPostBruto({ request, env }) {
+  const taken = takeToken('billing', clientKey(request), BILLING_RATE);
+  if (!taken.ok) return tooManyRequests(taken.retryAfter, CORS);
+
   const url = new URL(request.url);
   if (url.searchParams.get('action') !== 'verify') return json({ error: 'Unknown action' }, 400);
 
