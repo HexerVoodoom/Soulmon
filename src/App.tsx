@@ -382,7 +382,7 @@ import { deveTocarAberturaGeral, ABERTURA_GERAL_KEY } from './components/onboard
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, aplicarBBGenerico, elementoDoBB, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, aplicarBBGenerico, elementoDoBB, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, esperandoRookiePropria, type BBNascimento } from './utils/inicioBB';
 import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const BBDemorando = lazy(() => import('./components/BBDemorando').then(m => ({ default: m.BBDemorando })));
@@ -4347,6 +4347,7 @@ export default function App() {
     if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { abrirParede(); return; }
     if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage, receptaculo: gameState.receptaculo })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
     if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return; // os iniciais não evoluem (o BB que vai virar um, sim)
+    if (esperandoRookiePropria(gameState)) { toast(tx('Sua Rookie ainda está sendo desenhada. Evoluir libera quando ela chegar.', 'Your Rookie is still being drawn. Evolve unlocks when it arrives.')); return; }
     const { stage: next, branch: nextBranch } = evolutionTarget({
       points: { power: powerPoints, harmony: harmonyPoints, benevolence: benevolencePoints },
       reading: carePatternReading,
@@ -4376,7 +4377,7 @@ export default function App() {
       const cristalNovo = startCrystalFrozen({ ...prev, elementoJornada: jornada }, libraryOf(prev), next, nextBranch, toque);
       return { ...prev, elementoJornada: jornada, evolutionCrystal: cristalNovo };
     });
-  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, abrirParede, veladoOn]);
+  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, gameState.aguardaRookiePropria, gameState.spriteLibrary, abrirParede, veladoOn]);
 
   const handleEvolve = useCallback(() => {
     setGameState(prev => {
@@ -4389,6 +4390,7 @@ export default function App() {
       if (inicialNaoEvolui(prev.demoCharacterId, prev.evolutionStage)) return prev;
       // D8 (ONBOARDING_VELADO / Início BB): reconferida sobre o `prev`, é o updater que commita.
       if (evolucaoPaga(veladoOn, prev)) return prev;
+      if (esperandoRookiePropria(prev)) return prev; // D-32
       // #59 (decisão do dono, 22/09/2026): "Queda: exigir uma virada completa
       // antes de re-evoluir (acaba a cura grátis por um clique)". A regra mora
       // em `utils/dailyReset.ts` — aqui só se delega, porque ela tem DOIS
@@ -6217,6 +6219,7 @@ export default function App() {
         return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
       })(),
       rookieExclusivo: undefined,
+      aguardaRookiePropria: revealSprite ? undefined : true,
       receptaculo: undefined, // D-32: com o Soul Link o summon deixa de ser receptáculo (a Rookie agora é a própria)
       soulmonMeta: {
         ...prev.soulmonMeta,
@@ -9586,6 +9589,7 @@ export default function App() {
                   // #59 — depois de uma queda por HP, o botão só acende na
                   // virada seguinte. Mesma função que o `handleEvolve` commita.
                   if (!podeEvoluirDepoisDaQueda(gameState)) return false;
+                  if (esperandoRookiePropria(gameState)) return false; // D-32
                   // Mesma fonte que anuncia e que commita (utils/evolutionTarget.ts):
                   // `getDominantBranch` mandava todo empate para `data` e podia
                   // liberar/travar o botão contra um destino que não era o real.

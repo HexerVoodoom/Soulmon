@@ -13,7 +13,8 @@ import { buildConsentRecord } from './utils/consent';
 import { emptySpriteLibrary, recordSprite } from './utils/spriteLibrary';
 import { playerDayKey } from './utils/playerDay';
 
-const requestSprite = vi.fn(async (..._a: unknown[]) => ({ image: 'https://x.test/propria.png', provider: 'p' }));
+const chegou = async (..._a: unknown[]) => ({ image: 'https://x.test/propria.png', provider: 'p' });
+const requestSprite = vi.fn(chegou);
 vi.mock('./utils/spriteGen', async orig => ({ ...(await orig<typeof import('./utils/spriteGen')>()), requestSprite: (...a: unknown[]) => requestSprite(...a) }));
 
 const forma = (stage: string, branch?: string) => ({ stage, branch, name: stage, imagePrompt: `propria ${stage}`, imagePromptFallback: 'p' });
@@ -30,7 +31,7 @@ window.matchMedia ??= ((q: string) => ({
   matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia;
 vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
-afterEach(() => { cleanup(); localStorage.clear(); requestSprite.mockClear(); });
+afterEach(() => { cleanup(); localStorage.clear(); requestSprite.mockReset(); requestSprite.mockImplementation(chegou); });
 
 const SELVAGEM = 'https://x.test/selvagem.png';
 const salvo = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.GAME_STATE)!);
@@ -70,6 +71,17 @@ describe('Soul Link comprado: Rookie própria antes de evoluir', () => {
     await esperar(() => expect(salvo().evolutionCrystal?.to ?? salvo().evolutionStage).toBe('champion-harmony'));
   }, 150_000);
 
+  it('enquanto a Rookie própria não chega, Evoluir fica travado', async () => {
+    arteDoReveal = undefined;
+    requestSprite.mockImplementation(() => new Promise<never>(() => {}));
+    await abrir();
+    await tocar('[data-evolve-btn]');
+    await tocar('[data-ritual-stub]');
+    await esperar(() => expect(requestSprite).toHaveBeenCalled());
+    expect(salvo().aguardaRookiePropria).toBe(true);
+    expect($('[data-evolve-btn]')).toBeNull();
+  }, 150_000);
+
   it('reveal sem imagem: a arte selvagem sai e a API gera a Rookie própria', async () => {
     arteDoReveal = undefined;
     await abrir();
@@ -78,5 +90,6 @@ describe('Soul Link comprado: Rookie própria antes de evoluir', () => {
     await esperar(() => expect(salvo().spriteLibrary.sprites.rookie?.url).toBe('https://x.test/propria.png'));
     expect(requestSprite.mock.calls[0][0]).toContain('propria rookie');
     expect(JSON.stringify(salvo().spriteLibrary)).not.toContain(SELVAGEM);
+    await esperar(() => expect($('[data-evolve-btn]')).toBeTruthy());
   }, 150_000);
 });
