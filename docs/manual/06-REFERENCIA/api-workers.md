@@ -591,9 +591,9 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Régua:** `functions/api/save.frames.test.js`.
 
 ### `functions/api/_elementoBase.js`
-**Dono de:** o ESPELHO no servidor da vantagem elemental (dono, 27-28/10/2026, REGISTRO §177; só a Guerra de Guildas usa, com escala 0,5): o anel `COUNTER_RING` de `src/utils/arena.ts`, a base dominante de cada par derivado (`BASE_DO_PAR`, sem pesos = 1º componente, como `baseDominanteDoElemento`) e a aplicação no duelo. Roda só no servidor; o cliente usa `duelElementAdvantage` (`src/utils/combate/duel.ts`).
+**Dono de:** o ESPELHO no servidor da vantagem elemental (dono, 27-28/10/2026, REGISTRO §177 e §D110: todo PvP usa, com escala 0,09; `vantagemTipo` soma o tipo com escala 0,09): o anel `COUNTER_RING` de `src/utils/arena.ts`, a base dominante de cada par derivado (`BASE_DO_PAR`, sem pesos = 1º componente, como `baseDominanteDoElemento`) e a aplicação no duelo. Roda só no servidor; o cliente usa `duelElementAdvantage` (`src/utils/combate/duel.ts`).
 **Exports:** `COUNTER_RING`, `BASE_DO_PAR`, `baseDominante(id)`, `vantagemElemental(atacante, defensor)` (+1 / -1 / 0; ausente ou lixo = 0), `aplicarElementosDuelo(me, opp, escala)` (devolve `{ meCombatant, oppCombatant }` com o `bonus` de dano ajustado em ±1 golpe exibido; HP/ATK/DEF/SPD e `COMBAT_BONUS_CAP` intactos).
-**Quem chama:** `_duel.js › simulateDuel` com `elementScale > 0` (só `_guerra.js` passa 0,5; o Torneio passa 0).
+**Quem chama:** `_duel.js › simulateDuel`, sempre (`elementScale` padrão 0,09).
 **Régua:** `combate.parity.test.js` (todos os pares de ids de `ELEMENTOS_FICHA` e lutas inteiras com `fx.elBasica`).
 ### `functions/api/_duel.js`
 **Dono de:** a REGRA do duelo fantasma do Torneio no servidor (reescrito no PR5; contexto §2.19). Roda só no servidor: o cliente anima com `src/utils/combate/duel.ts`. `_duel.d.ts` declara `DuelSide`, `DuelResult` e as assinaturas.

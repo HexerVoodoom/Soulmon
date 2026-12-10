@@ -4,6 +4,9 @@ import { corDoCaminho, ATTR_ON_FILL_INK, type BranchType } from '../../types/att
 
 export type EstagioCaminho = BranchType;
 
+/** D-110: forma para o ícone de TIPO do inimigo de PvE; tier sem PNG (baby, id de roster) usa o desenho do rookie. */
+export const formaComIcone = (forma: string | null | undefined): string => (forma && estagioIcone(forma) ? forma : 'rookie');
+
 /**
  * O caminho embutido no id da forma (`mega-power` → `power`). Rookie, ultra, tier de inimigo sem ramo e ids
  * desconhecidos: `undefined` (neutro). Nunca inventa: só lê o que o id já diz.

@@ -15,6 +15,7 @@ export interface Dica {
 }
 
 export const DICAS: readonly Dica[] = [
+  { id: 'tipo-ciclo', pt: 'Harmonia vence Benevolência, Benevolência vence Poder e Poder vence Harmonia.', en: 'Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.', prova: { arquivo: 'src/utils/typeAdvantage.ts', trecho: 'Harmonia > Benevolência > Poder > Harmonia' } },
   { id: 'hex-renomear', predio: 'forja.hexsmith', pt: 'Na Hexsmith, o lápis troca o nome do seu Soulmon e a chama troca o nome do ataque especial.', en: 'At the Hexsmith, the pencil renames your Soulmon and the flame renames its special attack.', prova: { arquivo: 'src/components/hex/HexRenameButton.tsx', trecho: 'lápis = nome do Soulmon, chama = nome do especial' } },
   { id: 'hex-equipar', predio: 'forja.hexsmith', pt: 'Na Hexsmith, equipar uma peça muda a aparência do Soulmon e o tipo do ataque.', en: "At the Hexsmith, equipping a piece changes your Soulmon's look and attack type.", prova: { arquivo: 'src/components/hex/HexsmithSheet.tsx', trecho: 'Equipar ⇄ Desequipar' } },
   { id: 'hex-encaixes', predio: 'forja.hexsmith', pt: 'A Hexsmith tem seis encaixes: coroa, amuleto, garra, especial, luvas e couraça.', en: 'The Hexsmith has six slots: crown, amulet, claw, special, gloves and armor.', prova: { arquivo: 'src/components/hex/HexsmithSheet.tsx', trecho: '(coroa, amuleto, garra, especial, luvas e couraça)' } },

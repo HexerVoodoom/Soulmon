@@ -164,7 +164,7 @@ describe('cartinha da guerra no Mensageiro (22/11/2026)', () => {
     const done = await seek(e, g.Beta.host);
     const rep = await J(await call(e, 'guildWarReplay', { method: 'GET', params: { id: g.Beta.host } }));
     const { simulateDuel } = await import('./_duel.js');
-    const venceu = rep.replay.duels.map(d => simulateDuel({ me: d.me, opp: d.opp, seed: d.seed, taps: [], elementScale: 0.5 }).winner);
+    const venceu = rep.replay.duels.map(d => simulateDuel({ me: d.me, opp: d.opp, seed: d.seed, taps: [] }).winner);
     const esperado = done.war.last.duels.map(x => (x === 'win' ? 'me' : x === 'loss' ? 'opp' : 'draw'));
     expect(venceu).toEqual(esperado);
   });

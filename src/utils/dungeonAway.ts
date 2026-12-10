@@ -22,6 +22,7 @@
 // LIMITES DECLARADOS (não há relógio de servidor no app): `now` é o relógio do aparelho — o mesmo que já manda no HP da
 // masmorra (`hpAgora`) e nos tetos diários. Adiantar o relógio rende, no máximo, `DUNGEON_AWAY_MAX_MS` de descida por registro
 // e custa a energia correspondente; `now < since` não rende nada. Os Bits ainda passam pelo teto diário.
+import { typeOfStage } from './typeAdvantage';
 import type { GameState } from '../contexts/GameStateContext';
 import {
   DUNGEON_AUTO_FIGHT_MS, DUNGEON_AWAY_MAX_MS, DUNGEON_ENERGY_PER_LAYER, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_MAX_LAYER,
@@ -106,6 +107,7 @@ export function awayPlayerCfg(p: DungeonAwayPlayer): DungeonPlayerCfg {
     family: fam,
     jeito: jeitoDaProfissao(p.prof),
     startShield: p.sh,
+    tipo: typeOfStage(p.stage), // D-110: a mesma conta da tela
   };
 }
 
