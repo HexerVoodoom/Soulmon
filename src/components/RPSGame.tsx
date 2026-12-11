@@ -13,7 +13,7 @@ import { freshInventory, spendPiece, petPick, totalPieces, rpsBeats } from '../u
 import type { RpsInventory } from '../utils/rpsLevel2';
 import { ResultScreen } from './games/ResultScreen';
 import { SCENE_BG } from '../utils/fxPackArt';
-import { GameRoot, GameHeader, GameVisor, phaseTitle, gameExitConfirm } from './games/GameKit';
+import { GameRoot, GameHeader, phaseTitle, gameExitConfirm } from './games/GameKit';
 import { getSpriteForStage } from '../utils/sprites';
 
 /**
@@ -27,27 +27,25 @@ import { getSpriteForStage } from '../utils/sprites';
  * Scoring: 🪙 +5 Bits on a match victory (luck-based game → flat, modest reward).
  *
  * Canvas Jogos (DECISÕES §25, D-J10): o placar em Rubik `tabular-nums`; o
- * VISOR 348×144 com a cena `minigame-rps` em `cover`, as duas mãos 128² a 64
- * frente a frente e "VS" em Silkscreen 14 sobre placa — a única palavra pixel
- * da tela, DENTRO do vidro; as três jogadas como botões de ÍCONE (os tipos); "Rematch"/"Exit" no fim. O sprite do pet
- * saiu da cena: o duelo é entre as mãos (o pet é quem joga do outro lado).
+ * 10/12/2026 (dono): sem o visor/"VS"; as escolhas ficam direto sobre as duas plataformas do fundo e as três
+ * jogadas são brasões em triângulo, com setas (quem vence → quem perde), que são os próprios botões.
  */
 type Hand = 0 | 1 | 2; // Poder (pedra), Benevolência (papel), Harmonia (tesoura)
-import iconPoder from '../assets/soulmon/icons/icon-attr-poder.png';
-import iconBenevolencia from '../assets/soulmon/icons/icon-attr-benevolencia.png';
-import iconHarmonia from '../assets/soulmon/icons/icon-attr-harmonia.png';
+import { BrasaoAtributo } from './games/BrasaoAtributo';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
 
-/* As tres jogadas sao os 3 TIPOS do jogo (icon-attr-*, 128px). Mapeamento (a logica de vitoria `h vence h-1` nao mudou): 0 Poder = pedra,
+/* As tres jogadas sao os 3 TIPOS do jogo, desenhados como brasao (`BrasaoAtributo`). Mapeamento: 0 Poder = pedra,
    1 Benevolencia = papel, 2 Harmonia = tesoura. Ciclo: Harmonia > Benevolencia > Poder > Harmonia.
-   Ponto unico de troca de arte: o campo `art` de cada item. Cada peca leva o proprio rotulo PT/EN
-   (nome acessivel do botao; `<img>` nao carrega nome). */
+   `pos` = canto do botao no triangulo: a seta aponta de quem vence para quem perde, no sentido horario
+   (Benevolencia, embaixo a esquerda -> Poder, no topo -> Harmonia, embaixo a direita -> Benevolencia). */
 const HANDS = [
-  { art: iconPoder, pt: 'Poder', en: 'Power' },
-  { art: iconBenevolencia, pt: 'Benevolência', en: 'Benevolence' },
-  { art: iconHarmonia, pt: 'Harmonia', en: 'Harmony' },
+  { attr: 'power', pt: 'Poder', en: 'Power', pos: { left: 88, top: 0 } },
+  { attr: 'benevolence', pt: 'Benevolência', en: 'Benevolence', pos: { left: 0, top: 128 } },
+  { attr: 'harmony', pt: 'Harmonia', en: 'Harmony', pos: { left: 176, top: 128 } },
 ] as const;
+/** Setas do triângulo (caixa 264×216): L→topo, topo→R, R→L. */
+const SETAS = ['M40 122 Q44 58 84 38', 'M180 38 Q220 58 224 122', 'M172 184 Q132 204 94 186'];
 export const MATCH_POINTS = 5;
 export const WINS_NEEDED = 3;
 
@@ -150,15 +148,16 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
 
   /** Inventário de um lado: 3 fileiras (Poder/Benevolência/Harmonia) de 3 peças; usada = escurecida. */
   const inventoryRow = (inv: RpsInventory, who: string) => (
-    <div role="group" aria-label={who} style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center' }}>
-      <span style={{ ...sm2Hint, minWidth: 44, textAlign: 'right' }}>{who}</span>
+    <div role="group" aria-label={`${who}: ${HANDS.map((h, t) => `${isPt ? h.pt : h.en} ${inv[t]}`).join(', ')}`} style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center' }}>
+      <span style={{ ...sm2Hint, minWidth: 44, textAlign: 'right', color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 3px #04211f' }}>{who}</span>
       {HANDS.map((h, t) => (
         <span key={h.en} style={{ display: 'inline-flex', gap: 2 }}>
           {[0, 1, 2].map(n => {
             const used = n >= inv[t];
             return (
-              <img key={n} src={h.art} alt="" width={24} height={24} data-piece={used ? 'used' : 'free'}
-                style={{ imageRendering: 'pixelated', opacity: used ? 0.2 : 1, filter: used ? 'grayscale(1) brightness(0.5)' : undefined }} />
+              <span key={n} data-piece={used ? 'used' : 'free'} style={{ opacity: used ? 0.45 : 1, filter: used ? 'grayscale(1)' : undefined }}>
+                <BrasaoAtributo attr={h.attr} size={24} />
+              </span>
             );
           })}
         </span>
@@ -166,16 +165,24 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
     </div>
   );
 
-  const handStyle = (side: 'left' | 'right'): CSSProperties => ({
-    position: 'absolute', top: '50%', marginTop: -32, width: 64, height: 64, maxWidth: 'none',
-    imageRendering: 'pixelated', display: 'block',
-    ...(side === 'left' ? { left: 56 } : { right: 56, transform: 'scaleX(-1)' }),
+  /** A escolha de um lado, em pé na plataforma de pedra da cena (x/y em % da própria arte). */
+  const naPlataforma = (x: string): CSSProperties => ({
+    position: 'absolute', left: x, top: '53.5%', transform: 'translate(-50%, -100%)', display: 'flex', justifyContent: 'center', width: 80, height: 80, filter: 'drop-shadow(0 6px 4px #04211fcc)',
   });
+  const escolha = (hand: Hand, side: 'you' | 'pet') => (
+    <div role="img" aria-label={`${side === 'you' ? tx('Você', 'You') : 'Soulmon'}: ${isPt ? HANDS[hand].pt : HANDS[hand].en}`}
+      {...{ [`data-hand-${side}`]: HANDS[hand].attr }} style={naPlataforma(side === 'you' ? '24%' : '76%')}>
+      <BrasaoAtributo attr={HANDS[hand].attr} size={80} />
+      <span aria-hidden="true" style={{ ...sm2Hint, position: 'absolute', bottom: '100%', color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 3px #04211f, 0 0 2px #04211f' }}>
+        {side === 'you' ? tx('Você', 'You') : 'Soulmon'}
+      </span>
+    </div>
+  );
   const petSprite = getSpriteForStage(evolutionStage, demoCharacterId, 256);
-  /** Botão de jogada: só o ícone (sem caixa); inerte = cinza, nunca opacidade. */
+  /** Botão de jogada: só o brasão (sem caixa); inerte = cinza, nunca opacidade. */
   const handBtn: CSSProperties = {
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    width: 80, height: 80, padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+    position: 'absolute', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    width: 88, height: 88, padding: 0, background: 'none', border: 'none', cursor: 'pointer',
     touchAction: 'manipulation',
   };
 
@@ -206,6 +213,15 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
         </>
       ) : (
         <>
+          {/* CENA: a camada repete o `center/cover` do fundo (720×1280), então as % caem sobre as plataformas em qualquer tela. */}
+          <div data-rps-arena style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', containerType: 'size' }}>
+            <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 'max(100cqw, 56.25cqh)', aspectRatio: '720 / 1280' }}>
+              {playerHand !== null && escolha(playerHand, 'you')}
+              {thinking && <span aria-hidden="true" style={{ ...naPlataforma('76%'), ...phaseTitle, alignItems: 'center' }}>. . .</span>}
+              {petHand !== null && !thinking && escolha(petHand, 'pet')}
+            </div>
+          </div>
+
           {/* TOPO: o Soulmon do jogador (o adversário) + as peças que lhe restam (Normal). */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }} data-rps-top>
             {petSprite && <img src={petSprite} alt="" width={96} height={96} style={{ display: 'block', objectFit: 'contain' }} data-rps-pet />}
@@ -215,61 +231,40 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
             </p>
           </div>
 
-          {/* MEIO: o campo do duelo (as mãos frente a frente). */}
-          <GameVisor height={72} scene={`url(${rpsScene}) center/cover`}>
-            {playerHand !== null && (
-              <img src={HANDS[playerHand].art} alt={isPt ? HANDS[playerHand].pt : HANDS[playerHand].en} width={64} height={64} style={handStyle('left')} data-hand-you />
-            )}
-            <span
-              aria-hidden="true"
-              style={{
-                position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', padding: '4px 8px',
-                fontFamily: 'var(--sm2-font-pixel)', fontSize: 'var(--sm2-text-sm)', lineHeight: 1.2, letterSpacing: 0,
-                textTransform: 'uppercase', WebkitFontSmoothing: 'none', color: 'var(--sm2-viewport-ink)',
-                backgroundColor: 'color-mix(in srgb, var(--sm2-viewport-bg) 78%, transparent)',
-                borderRadius: 'var(--sm2-radius-sm)',
-              }}
-            >
-              {thinking ? '. . .' : 'VS'}
-            </span>
-            {petHand !== null && !thinking && (
-              <img src={HANDS[petHand].art} alt={isPt ? HANDS[petHand].pt : HANDS[petHand].en} width={64} height={64} style={handStyle('right')} data-hand-pet />
-            )}
-          </GameVisor>
-
           {/* O resultado da rodada / da partida — `role=status`. */}
-          <p role="status" style={{ ...sm2Text, margin: 0, textAlign: 'center', minHeight: 20 }}>
+          <p role="status" style={{ ...sm2Text, position: 'relative', margin: 'auto 0 0', textAlign: 'center', minHeight: 20, color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 3px #04211f' }}>
             {matchOver === 'won'
               ? <>{tx('Você venceu!', 'You won!')} <BitsAmount value={bitsForLevel(MATCH_POINTS, level)} sign="+" /></>
               : matchOver === 'lost'
                 ? tx('Seu Soulmon venceu a partida!', 'Your Soulmon won the match!')
                 : matchOver === 'draw'
                   ? tx('Partida empatada!', 'Match drawn!')
-                  : roundMsg}
+                  : roundMsg || (thinking ? '' : tx('Escolha um brasão', 'Pick a crest'))}
           </p>
 
-          {/* BASE: as peças que restam ao usuário (Normal) e os botões de ícone. */}
-          <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {/* BASE: as peças que restam ao usuário (Normal) e o triângulo de brasões: regra e botões na mesma peça. */}
+          <div style={{ position: 'relative', flex: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {matchOver ? null : (
               <>
                 {level === 2 && inventoryRow(youInv, tx('Você', 'You'))}
-                <div data-rps-legend role="img" aria-label={tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
-                  style={{ display: 'flex', gap: 6, justifyContent: 'center', alignItems: 'center', color: 'var(--sm2-viewport-ink)' }}>
-                  {[2, 1, 0, 2].map((h, k) => (
-                    <span key={k} aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <img src={HANDS[h].art} alt="" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
-                      {k < 3 && <span style={{ ...sm2Hint, color: 'inherit' }}>›</span>}
-                    </span>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
+                <div data-rps-triangle style={{ position: 'relative', width: 264, height: 216, alignSelf: 'center' }}>
+                  <svg data-rps-legend role="img" width={264} height={216} viewBox="0 0 264 216" fill="none"
+                    aria-label={tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
+                    style={{ position: 'absolute', inset: 0, color: 'var(--sm2-viewport-ink)', filter: 'drop-shadow(0 1px 2px #04211f)' }}>
+                    <defs>
+                      <marker id="rps-ponta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                        <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
+                      </marker>
+                    </defs>
+                    {SETAS.map(d => <path key={d} data-rps-arrow d={d} stroke="currentColor" strokeWidth={4} strokeLinecap="round" markerEnd="url(#rps-ponta)" />)}
+                    <text x={132} y={134} textAnchor="middle" fill="currentColor" style={{ fontSize: 'var(--sm2-text-sm)' }}>{tx('vence', 'beats')}</text>
+                  </svg>
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);
                     return (
                       <button key={h.en} type="button" onClick={() => play(i as Hand)} disabled={off}
-                        aria-label={isPt ? h.pt : h.en} data-rps-hand={i} style={{ ...handBtn, cursor: off ? 'default' : 'pointer' }}>
-                        <img src={h.art} alt="" width={64} height={64}
-                          style={{ imageRendering: 'pixelated', filter: off ? 'grayscale(1) brightness(0.5)' : undefined }} />
+                        aria-label={isPt ? h.pt : h.en} data-rps-hand={i} style={{ ...handBtn, ...h.pos, cursor: off ? 'default' : 'pointer' }}>
+                        <span style={{ filter: level === 2 && youInv[i] <= 0 ? 'grayscale(1) brightness(0.5)' : undefined }}><BrasaoAtributo attr={h.attr} size={80} /></span>
                       </button>
                     );
                   })}

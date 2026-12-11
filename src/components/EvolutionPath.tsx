@@ -54,7 +54,7 @@ import { forecastNodeId, stageLevelIndex } from '../utils/evolutionForecast';
 import { dailyGaugeCap } from '../utils/evolutionGauge';
 import { fragmentBarLabel, fragmentTodayHint, fragmentHowText } from '../utils/soulFragment';
 import { SoulFragmentIcon } from './ui/SoulFragmentIcon';
-import { ALIGN_TO_ATTR, ATTR_LABEL, ATTR_COLOR, ATTR_INK, ULTRA_COLOR } from '../types/attributes';
+import { ALIGN_TO_ATTR, ATTR_LABEL, ATTR_COLOR, ARVORE_COR, ATTR_INK, ULTRA_COLOR } from '../types/attributes';
 import { PowerIcon, HarmonyIcon, BenevolenceIcon } from './AlignmentIcons';
 import { EstagioIcone } from './ui/EstagioIcone';
 /* A varredura de 400 ms mudou de casa: o dono dela é o dono do visor
@@ -217,13 +217,10 @@ const sectionLabel: CSSProperties = {
   textTransform: 'uppercase',
 };
 
-/** Cor do GLOW da árvore (dono, 24/11/2026): só para esse uso — Benevolência é ouro de verdade; `ATTR_COLOR` (âmbar) segue valendo nos demais lugares. */
-const GLOW_COLOR: Record<Attr, string> = { power: ATTR_COLOR.power, harmony: ATTR_COLOR.harmony, benevolence: '#F2C230' };
-
 /** Conectores da árvore (24/11/2026): branch RETO em CSS, sem imagem — tronco, traço horizontal e 3 descidas (Poder · Harmonia · Benevolência) na cor do ramo.
  *  `split` sai da forma atual; `join` é o espelho vertical (`.sm2-evo-ligacao--join`). Decorativo (aria-hidden). */
 function TreeLinks({ mode, currentBranch }: { mode: 'split' | 'join'; currentBranch: Attr }) {
-  const vars = { ['--sm2-evo-poder' as string]: GLOW_COLOR.power, ['--sm2-evo-harmonia' as string]: GLOW_COLOR.harmony, ['--sm2-evo-bene' as string]: GLOW_COLOR.benevolence } as CSSProperties;
+  const vars = { ['--sm2-evo-poder' as string]: ARVORE_COR.power, ['--sm2-evo-harmonia' as string]: ARVORE_COR.harmony, ['--sm2-evo-bene' as string]: ARVORE_COR.benevolence } as CSSProperties;
   // Classes escritas por extenso (o contrato de CSS só enxerga literais, não template strings).
   const descidas = [['sm2-evo-lig__descida--esq', ATTR_ORDER[0]], ['sm2-evo-lig__descida--meio', ATTR_ORDER[1]], ['sm2-evo-lig__descida--dir', ATTR_ORDER[2]]] as const;
   return (
@@ -241,7 +238,7 @@ function TreeLinks({ mode, currentBranch }: { mode: 'split' | 'join'; currentBra
           data-conector={a === currentBranch ? 'ativo' : 'inativo'}
           data-conector-ramo={a}
           className={`sm2-evo-lig__descida ${classe}`}
-          style={{ backgroundColor: GLOW_COLOR[a] }}
+          style={{ backgroundColor: ARVORE_COR[a] }}
         />
       ))}
     </div>
@@ -887,7 +884,7 @@ export function EvolutionPath({
             silhouette={hidden && Boolean(arteVerdadeira)}
             busy={estado === 'GERANDO'}
             ringColor={isUltra ? ULTRA_COLOR : ramoAttr ? ATTR_COLOR[ramoAttr] : undefined}
-            glowColor={(isCurrent || isForecast) && ramoAttr ? GLOW_COLOR[ramoAttr] : undefined}
+            glowColor={(isCurrent || isForecast) && ramoAttr ? ARVORE_COR[ramoAttr] : undefined}
             label={nodeLabel}
             title={hidden && isAdmin ? tx('Revelar (spoiler)', 'Reveal (spoiler)') : nome}
             onClick={hidden && isAdmin ? () => setConfirmReveal(evolution) : abrir}
@@ -896,7 +893,7 @@ export function EvolutionPath({
             <span aria-hidden="true" data-testid={`sm-no-${stageId}-interrogacao`} style={{ position: 'absolute', zIndex: 2, ...centroDoNo, display: 'grid', placeItems: 'center', pointerEvents: 'none', ...sm2Text, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)', color: 'var(--sm2-ink)', textShadow: '0 0 6px var(--sm2-surface-2)' }}>?</span>
           )}
         </div>
-        {ramoAttr && <span aria-hidden="true" data-testid={`sm-tracinho-nome-${stageId}`} className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: GLOW_COLOR[ramoAttr] } as CSSProperties} />}
+        {ramoAttr && <span aria-hidden="true" data-testid={`sm-tracinho-nome-${stageId}`} className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: ARVORE_COR[ramoAttr] } as CSSProperties} />}
         <p style={{ ...sm2Text, fontWeight: 500, margin: 0, fontSize: 'var(--sm2-evo-nome-fs, var(--sm2-text-sm))', color: isReached ? 'var(--sm2-ink)' : 'var(--sm2-ink)', overflowWrap: 'normal', wordBreak: 'keep-all', whiteSpace: 'nowrap', maxWidth: '100%', inlineSize: '100%', boxSizing: 'border-box', minInlineSize: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'safe center', gap: 4 }}>
           <span style={{ flex: 'none', display: 'inline-flex' }}><EstagioIcone forma={stageId} size={16} /></span>
           <span data-testid={`sm-nome-no-${stageId}`} title={hidden ? undefined : evolution.name} style={{ minInlineSize: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '0 1 auto' }}>{hidden ? '???' : evolution.name}</span>
@@ -1460,10 +1457,10 @@ export function EvolutionPath({
                         <span>{L(ATTR_LABEL[attr])}</span>
                         <EvolutionRing value={pontosDe(attr)} max={Math.max(...ATTR_ORDER.map(pontosDe))} color={ATTR_COLOR[attr]} label={`${pontosDe(attr)}`} />
                       </p>
-                      <span aria-hidden="true" data-testid="sm-caminho-tracinho-valor" className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: GLOW_COLOR[attr] } as CSSProperties} />
+                      <span aria-hidden="true" data-testid="sm-caminho-tracinho-valor" className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: ARVORE_COR[attr] } as CSSProperties} />
                       {path.map((evo, i) => (
                         <div key={creatureFormId(evo)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-                          {i > 0 && <span aria-hidden="true" data-testid="sm-caminho-barra" className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-3)', ['--sm2-tracinho' as string]: GLOW_COLOR[attr] } as CSSProperties} />}
+                          {i > 0 && <span aria-hidden="true" data-testid="sm-caminho-barra" className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-3)', ['--sm2-tracinho' as string]: ARVORE_COR[attr] } as CSSProperties} />}
                           {renderEvolutionCard(evo)}
                         </div>
                       ))}

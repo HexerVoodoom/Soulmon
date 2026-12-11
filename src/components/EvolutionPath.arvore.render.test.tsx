@@ -106,7 +106,7 @@ describe('árvore do Centro de Evolução', () => {
     // 30/11/2026 (dono): a árvore usa só o círculo, sem aro de arte; o brilho é o halo da caixa.
     expect(document.querySelector('[data-testid="sm-arvore"] img[data-node-slot]')).toBeNull();
     expect(atual.style.boxShadow).not.toBe('');
-    expect(readFileSync(resolve(__dirname, './EvolutionPath.tsx'), 'utf8')).toContain("benevolence: '#F2C230'");
+    expect(readFileSync(resolve(__dirname, '../types/attributes.ts'), 'utf8')).toContain("benevolence: '#F2C230'");
   });
 
   it('nome longo: o texto trunca com reticências no próprio span (min-inline-size 0, overflow hidden, nowrap) e o nome completo fica no title', () => {

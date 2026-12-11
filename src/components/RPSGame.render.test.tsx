@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { screen, fireEvent, act } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { RPSGame } from './RPSGame';
 
@@ -22,6 +22,22 @@ describe('RPSGame (rodada 4, N4)', () => {
     expect([...hands].map(h => h.getAttribute('aria-label'))).toEqual(['Power', 'Benevolence', 'Harmony']);
     expect(container.querySelector('[data-rps-legend]')?.getAttribute('aria-label')).toContain('Harmony beats Benevolence');
     expect(container.querySelector('audio')).toBeNull();
+    expect(container.querySelectorAll('[data-rps-arrow]').length).toBe(3);
+    hands.forEach(h => expect(h.querySelector('[data-brasao]')).not.toBeNull());
     unmount();
+  });
+
+  it('10/12: sem box/VS; a escolha de cada lado vai para a plataforma', () => {
+    vi.useFakeTimers();
+    const { container, unmount } = render(<RPSGame {...base} language="en-US" />);
+    fireEvent.click(screen.getByText('Play'));
+    fireEvent.click(screen.getByLabelText('Power'));
+    expect(container.querySelector('[data-hand-you="power"]')?.getAttribute('aria-label')).toBe('You: Power');
+    expect(container.querySelector('[data-hand-pet]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(700); });
+    expect(container.querySelector('[data-rps-arena] [data-hand-pet]')).not.toBeNull();
+    expect(screen.queryByText('VS')).toBeNull();
+    unmount();
+    vi.useRealTimers();
   });
 });

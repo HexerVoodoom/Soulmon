@@ -61,6 +61,9 @@ export const ATTR_COLOR: Record<BranchType, string> = {
   benevolence: '#E69600', // Benevolência
 };
 
+/** Cor dos RAMOS da árvore de evolução (dono, 24/11/2026): glow, conectores e os brasões do PPT. Benevolência é ouro de verdade; `ATTR_COLOR` (âmbar) segue nos demais lugares. */
+export const ARVORE_COR: Record<BranchType, string> = { power: ATTR_COLOR.power, harmony: ATTR_COLOR.harmony, benevolence: '#F2C230' };
+
 /**
  * Cor do CAMINHO no ÍCONE DE ESTÁGIO (decisão do dono, 14/11/2026, REGISTRO §369): Poder verde, Harmonia azul,
  * Benevolência amarelo, nos valores que o dono deu para o ícone (mais claros que `ATTR_COLOR`: tingem um pixel art

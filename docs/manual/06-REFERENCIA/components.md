@@ -1023,6 +1023,10 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 **Exports:** `GuildWarReplay({ replay, onClose })`.
 **Chamado por:** `App.tsx` (lazy), aberto pelo botão "Assistir" da carta `guild-war` do `MailboxSheet`. Só mostra: o resultado vem do servidor (`functions/api/_guerra.js`, `replayDaGuerra`) e não muda; nasce muda (R-NOVA).
 
+### `src/components/games/BrasaoAtributo.tsx`
+Brasão de Poder/Harmonia/Benevolência (10/12/2026): arte v6 em PNG 256 px (`src/assets/soulmon/rps/`). Usado pelo `RPSGame` (botões, plataformas, peças).
+**Régua:** `src/components/RPSGame.render.test.tsx`.
+
 ### `src/components/games/ArenaCuraModal.tsx`
 **Dono de:** o modal de fôlego entre rodadas da Arena (04/11/2026): cenário da run escurecido, 3 corações que enchem do "antes" ao "depois", e o botão "Pronto pro combate".
 **Exports:** `ArenaCuraModal(props)`.

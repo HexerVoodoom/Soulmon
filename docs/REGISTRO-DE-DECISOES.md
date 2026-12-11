@@ -7660,3 +7660,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Decisão:** a evolução progressiva dos simulados não é mais necessária. Level/estágio ficam os de 10/12/2026 (`SIM_CONGELADO_DIA`); saem a geração de formas por API (`_simFormas.js`, `SIMULADOS_FORMAS_ON`) e os scripts de prompts/fila/publicação de arte. Placares, rank, apelidos e sprites existentes seguem.
 - **Fica no KV, sem leitor:** `sim:form:*`, `sim:prompt:*`, `sim:gen:*` (nada apagado).
 - **Rollback:** reverter o PR.
+
+## §PPT-BRASOES (10/12/2026, dono)
+- **Decisão:** no Pedra-papel-tesoura sai o visor com "VS"; a escolha de cada lado fica sobre as plataformas do fundo; as três jogadas são brasões em triângulo com setas (quem vence → quem perde) que são os botões. Brasão = arte v6 (`BrasaoAtributo`, `src/assets/soulmon/rps/`).
+- **Visual:** brasões v6 aprovados pelo dono.
+- **Rollback:** reverter o PR (nenhum save muda).
