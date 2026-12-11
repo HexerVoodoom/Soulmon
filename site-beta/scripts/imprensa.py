@@ -43,4 +43,16 @@ soulmons = [png(melhor(s), OUT / 'soulmons' / f'{lin}-{ESTAGIOS[fm]}-{cm}.png', 
 assert len(soulmons) == 44
 pacote('soulmon-logos.zip', logos)
 pacote('soulmon-evolucoes.zip', soulmons)
-print(len(logos), 'logos', len(soulmons), 'soulmons')
+# NPCs: os bustos que o jogo ja usa (src/assets), PNG ate 640 px (download; o ZIP tem teto de 25 MiB) e miniatura webp (tela).
+(OUT / 'npcs').mkdir(exist_ok=True)
+npcs = []
+for slug, _, arte in json.loads(Path('src/content/npcs.json').read_text(encoding='utf-8')):
+    npcs.append(png(Path('../src/assets') / arte, OUT / 'npcs' / f'{slug}.png'))
+    im = Image.open(npcs[-1])
+    im.thumbnail((640, 640))
+    im.save(npcs[-1], optimize=True)
+    im.thumbnail((256, 256))
+    im.save(OUT / 'npcs' / f'{slug}.webp', quality=82)
+pacote('soulmon-npcs.zip', npcs)
+assert (OUT / 'soulmon-npcs.zip').stat().st_size < 25 * 1024 * 1024, 'Cloudflare Pages recusa arquivo acima de 25 MiB'
+print(len(logos), 'logos', len(soulmons), 'soulmons', len(npcs), 'npcs')

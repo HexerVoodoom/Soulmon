@@ -861,7 +861,8 @@ Ambas pelo molde do dono, sem referência, alfa a conferir. O dono escolhe quem 
 NPC e prédio novos da Forja: a Hexsmith reescreve o "código hex" do Soulmon (elementos de ataque/defesa/especial) com chips de essência.
 
 **Feito (arte + registro):**
-- Busto `src/assets/soulmon/npcs/npc-forja-hexsmith.png` — 768² RGBA alfa real, RECORTADO (cabeça + ombros) do #561 do banco (`higgsfield-banco/npcs-criaturas-evolucoes/personagens-femininas/2026-10-09_gpt_image_2_5_026a3d39.png`); não havia recorte pronto em `E:\Soulmon-assets`, `_gemini_out` nem `npcs/`.
+- Busto `src/assets/soulmon/npcs/npc-forja-hexsmith.png` — 768² RGBA alfa binário, recorte (10/12, dono) do corpo inteiro `E:\Soulmon-assets
+pcs-corpo-inteiro-10-12\hexsmith.png`, caixa `(240, 20, 1112, 892)`: marreta e cabelo inteiros na largura.
 - Prédio `src/assets/soulmon/areas/lote-forja-hexsmith.png` — 512² alfa real (cantos 0), gerado no app ChatGPT (oficina de cristal hexagonal, bancada de chips de essência coloridos, runas flutuando, bigorna de cristal). Original 1254² em `E:\Soulmon-assets\out\forja-hexsmith\hexsmith-chatgpt-1.png`. Caixa opaca (alfa > 20) `[0.111, 0.037, 0.889, 0.965]`.
 - Lote `hexsmith` da Forja no tablado de CIMA À DIREITA (o único livre; espelho do Soulsmith), `left 76% / top 29.5% / width 46%`, miolo de toque na base para não roubar o Refúgio. Registro: `LOT_NPC_ART`/`LOT_NPC_VOICE` (`forja:hexsmith`), `BUILDING_INTRO_COPY['forja.hexsmith']`, `BuildingId` + `BUILDING_GATES` (Vínculo 2, espelho em `functions/api/_gates.js`), fora de `QUEST_BUILDINGS` (sem missão, como o Soulsmith).
 

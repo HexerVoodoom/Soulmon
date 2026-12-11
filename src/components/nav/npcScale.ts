@@ -75,6 +75,8 @@ export function measureNpcTopTrim(src: string): Promise<number> {
  */
 export interface NpcFrame { zoom: number; underSheet: number; flushLeft: boolean }
 export const NPC_FRAME_OVERRIDES: Record<string, NpcFrame> = {
+  // 10/12/2026 (dono): a Hexsmith fica grande, cortada embaixo; o balão passa por cima do martelo.
+  'forja:hexsmith': { zoom: 1.45, underSheet: 0.34, flushLeft: true },
 };
 export function npcFrameFor(areaId?: string, lotId?: string | null): NpcFrame | undefined {
   return areaId && lotId ? NPC_FRAME_OVERRIDES[`${areaId}:${lotId}`] : undefined;
