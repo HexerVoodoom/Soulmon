@@ -1,5 +1,6 @@
 // Notification utilities for Soulmon
 import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { SoulmonAlarm } from '../plugins/SoulmonAlarmPlugin';
 import { VAPID_PUBLIC_KEY } from './vapid';
@@ -250,6 +251,9 @@ export const unsubscribeFromPush = async (): Promise<void> => {
 // uploaded to the SAME KV store the Web Push subscriptions live in (prefixed
 // `fcm:` instead of `push:`), and the scheduled worker (workers/) sends to both.
 let fcmListenersBound = false;
+/** versionCodes publicados SEM `google-services.json`: neles o `register()` nativo lança
+ *  fora do alcance do JS ("Default FirebaseApp is not initialized") e MATA o processo. */
+const BUILDS_SEM_FIREBASE = ['35'];
 /** O listener `registration` é ligado UMA vez; o que ele manda no POST vem
  *  destas refs, atualizadas a cada chamada — senão o primeiro `saveId` (ou a
  *  ausência dele) ficaria congelado na closure para sempre. */
@@ -294,6 +298,10 @@ export const registerForPushNotifications = async (
       granted = requested.receive === 'granted';
     }
     if (!granted) return false;
+
+    // Falhar ao ler a versão não desliga o push: só o build sabidamente quebrado é pulado.
+    const info = await CapApp.getInfo().catch(() => null);
+    if (info && BUILDS_SEM_FIREBASE.includes(info.build)) return false;
 
     if (!fcmListenersBound) {
       fcmListenersBound = true;
