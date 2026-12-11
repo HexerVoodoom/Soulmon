@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { ModalSheet, sm2Button, sm2Text, sm2TitleStyle } from './form/FormKit';
-// shortcut: arte atual da Hexsmith até a splash dela na forja ser gerada.
-import splashHexsmith from '../assets/soulmon/npcs/npc-forja-hexsmith.png';
+import splashHexsmith from '../assets/soulmon/hexsmith/splash-atualizacao.webp';
 import type { Language } from '../utils/i18n';
 import { SoulmonReview } from '../plugins/SoulmonReviewPlugin';
 import { decideUpdate, parseAppConfig, parseInstalledBuild, type UpdateDecision } from '../utils/appUpdate';
@@ -66,7 +65,7 @@ export function UpdateBlockScreen({ onUpdate }: { onUpdate: () => void }) {
   return (
     <div role="alertdialog" aria-modal="true" aria-labelledby="app-update-title" data-app-update-block
       style={{ position: 'fixed', inset: 0, zIndex: 10000, background: `#0b2a2a url(${splashHexsmith}) center top / cover no-repeat`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-      <div style={{ padding: '96px 24px calc(32px + env(safe-area-inset-bottom))', background: 'linear-gradient(transparent, rgba(4,20,20,.92) 45%)', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', textAlign: 'center' }}>
+      <div style={{ padding: '64px 24px calc(32px + env(safe-area-inset-bottom))', background: 'linear-gradient(transparent, rgba(4,20,20,.92) 45%)', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', textAlign: 'center' }}>
         <h1 id="app-update-title" style={{ ...sm2TitleStyle, margin: 0, color: '#EAFBF8' }}>{tx('Uma nova versão está disponível', 'A new version is available')}</h1>
         <button type="button" onClick={onUpdate} style={{ ...sm2Button('primary'), width: '100%', maxWidth: 320 }} data-app-update-ok>{tx('Atualizar', 'Update')}</button>
       </div>
