@@ -39,6 +39,12 @@
 .vd-acao .trailer-fig { width: 100%; max-width: 960px; margin: 0; }
 .vd-acao .vb-telas { position: relative; }
 
+/* Skins da home: carrossel no celular, as cinco em fila (quebrando) no desktop. */
+.vd-skins { display: grid; justify-items: center; gap: var(--sb-e-5); }
+.vd-skins h2 { margin: 0; text-align: center; }
+.vd-skins .vb-telas img { display: block; width: 220px; height: auto; border-radius: 16px; }
+@media (min-width: 768px) { .vd-skins .vb-telas { flex-wrap: wrap; } .vd-skins .vb-telas img { width: 200px; } }
+
 /* Versão Steam: um cartão central. */
 .vd-steam { display: grid; justify-items: center; }
 .vd-steam-caixa { display: grid; justify-items: center; gap: var(--sb-e-3); width: 100%; max-width: 40rem; padding: var(--sb-e-5) var(--sb-e-4); text-align: center; }

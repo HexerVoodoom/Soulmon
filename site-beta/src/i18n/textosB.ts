@@ -32,6 +32,10 @@ const pt = {
     demoFim: 'Dia completo. Foi assim que ele chegou à última forma.', recomecar: 'Recomeçar',
     demoNota: 'Demonstração. No jogo, a evolução segue as atividades que você mesmo registra.',
   },
+  skins: {
+    h2: 'Customize a aparência do seu app',
+    alts: ['Tela inicial do Soulmon com a skin padrão turquesa', 'Tela inicial com a skin rosa', 'Tela inicial com a skin e-girl, em preto e magenta', 'Tela inicial com a skin de PC bege retrô', 'Tela inicial com a skin badass, com lobo e chamas'],
+  },
   meet: {
     h2: 'Nenhum Soulmon é igual a outro.',
     p: 'Sua personalidade molda a criatura que você desperta. O elemento dela influencia o visual, as habilidades e os caminhos de evolução.',
@@ -136,6 +140,10 @@ const en: typeof pt = {
     estagio: 'Form {n} of 5', progresso: '{n} of {total} tasks',
     demoFim: 'Day complete. That is how it reached its last form.', recomecar: 'Start over',
     demoNota: 'Demo. In the game, evolution follows the activities you log yourself.',
+  },
+  skins: {
+    h2: "Customise your app's look",
+    alts: ['Soulmon home screen with the default teal skin', 'Home screen with the pink skin', 'Home screen with the e-girl skin, in black and magenta', 'Home screen with the retro beige PC skin', 'Home screen with the badass skin, with a wolf and flames'],
   },
   meet: {
     h2: 'No two Soulmon are alike.',
