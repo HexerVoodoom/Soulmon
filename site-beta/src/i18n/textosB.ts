@@ -116,7 +116,7 @@ const pt = {
 const en: typeof pt = {
   titulo: 'Soulmon: early access for Android',
   desc: 'Raise a creature born from your personality, complete real-life activities and evolve your Soulmon. Early access for Android.',
-  cta: 'Get early access', ctaConvite: 'Get early access',
+  cta: 'PLAY NOW!', ctaConvite: 'PLAY NOW!',
   hero: {
     eyebrow: 'EARLY ACCESS · ANDROID',
     // Dono (23/11): "real life" não quebra entre linhas. Cada entrada é uma linha;   = espaço que não quebra.
