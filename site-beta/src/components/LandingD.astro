@@ -47,6 +47,8 @@ const capaJogo = (id: string, w: 400 | 800 = 400) => b(`/jogos/capa-${id}-${w}`)
 const IMG_PILAR: Record<string, string> = { explorar: 'rift', batalhar: 'arena' };
 const PILARES = x.mundo.pilares.filter(([id]) => id !== 'colecionar');
 const TELAS = ['home', 'combate', 'mapa'];
+const SKINS: [string, number][] = [['padrao', 1039], ['rosa', 1039], ['egirl', 1039], ['pc-bege', 1039], ['badass', 938]];
+const skinSrc = (id: string, ext: string) => [240, 480].map((w) => `${b(`/skins/${id}-${w}.${ext}`)} ${w}w`).join(', ');
 const TAREFAS_DEMO = c.tarefas.slice(0, 3);
 const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="m9.5 16.2-4-4 1.6-1.6 2.4 2.4 7.4-7.4 1.6 1.6-9 9Z"/></svg>';
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
@@ -167,6 +169,21 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </div>
       <p class="meu-info" data-meu-info aria-live="polite"></p>
       <button type="button" class="botao primario" data-meu-sortear data-sa="d-gerar">{x.meet.gerar}</button>
+    </section>
+
+    <!-- 3b · Skins da home (dono, 10/12): logo depois de "Nenhum Soulmon é igual" -->
+    <section class="calmo vd-skins" id="aparencia" aria-labelledby="aparencia-h">
+      <h2 id="aparencia-h">{x.skins.h2}</h2>
+      <ul class="vb-telas" tabindex="0" aria-labelledby="aparencia-h">
+        {SKINS.map(([id, h], i) => (
+          <li>
+            <picture>
+              <source type="image/avif" srcset={skinSrc(id, 'avif')} sizes="(min-width: 768px) 200px, 220px" />
+              <img src={b(`/skins/${id}-480.webp`)} srcset={skinSrc(id, 'webp')} sizes="(min-width: 768px) 200px, 220px" width="480" height={h} alt={x.skins.alts[i]} loading="lazy" decoding="async" />
+            </picture>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <!-- 4 · Seu Soulmon é só seu (B) -->
