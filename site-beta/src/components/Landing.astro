@@ -93,12 +93,12 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   ultimate: { poder: [['/sprites/colete/ultimate/chama_azul.webp', t.colete.nomes.chama_azul], ['/sprites/colete/ultimate/brinquedo.webp', t.colete.nomes.brinquedo], ['/sprites/colete/ultimate/raiz_profunda.webp', t.colete.nomes.raiz_profunda]] },
 };
 ---
-<Base lang={lang} alternativa={VB ? t.outraHome + 'b/' : t.outraHome} aqui={VB ? t.home + 'b/' : t.home} canonico={t.home} versaoB={VB ? undefined : t.home + 'b/'} preload>
+<Base lang={lang} alternativa={VB ? t.outraRamo + 'b/' : t.outraHome} aqui={VB ? t.ramo + 'b/' : t.home} canonico={t.home} versaoB={VB ? undefined : t.ramo + 'b/'} preload>
   <a class="pular" href="#conteudo">{t.pular}</a>
 
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
-    <a class="idioma" href={VB ? t.outraHome + 'b/' : t.outraHome} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
+    <a class="idioma" href={VB ? t.outraRamo + 'b/' : t.outraHome} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
   </header>
 
   <!-- 1 · Hero: Exploração em tela cheia, elenco pisando no mapa -->

@@ -67,7 +67,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   ultimate: { poder: [['/sprites/colete/ultimate/chama_azul.webp', t.colete.nomes.chama_azul], ['/sprites/colete/ultimate/brinquedo.webp', t.colete.nomes.brinquedo], ['/sprites/colete/ultimate/raiz_profunda.webp', t.colete.nomes.raiz_profunda]] },
 };
 ---
-<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={principal ? t.outraHome : t.outraHome + 'd/'} aqui={principal ? t.home : t.home + 'd/'} canonico={t.home} preload>
+<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={principal ? t.outraHome : t.outraRamo + 'd/'} aqui={principal ? t.home : t.ramo + 'd/'} canonico={t.home} preload>
   <a class="pular" href="#conteudo">{t.pular}</a>
 
   <!-- D-96: na primeira visita o idioma vem antes do resto (escolha fica em localStorage) -->
@@ -76,8 +76,8 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <img src={b('/marca/logo-160.webp')} width="160" height="120" alt="" />
       <h2 id="lingua-h"><span lang="en">Choose your language</span><br /><span lang="pt-BR">Escolha o idioma</span></h2>
       <div class="lingua-ops">
-        <a class="botao primario" href={b('/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR"><Fragment set:html={bandeira('pt')} /> Português</a>
-        <a class="botao primario" href={b('/en/')} data-lingua="en" hreflang="en" lang="en"><Fragment set:html={bandeira('en', 'bq-gate')} /> English</a>
+        <a class="botao primario" href={b('/pt/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR"><Fragment set:html={bandeira('pt')} /> Português</a>
+        <a class="botao primario" href={b('/')} data-lingua="en" hreflang="en" lang="en"><Fragment set:html={bandeira('en', 'bq-gate')} /> English</a>
       </div>
     </div>
   </div>
@@ -86,15 +86,15 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
     <nav class="topo-nav" aria-label={NAV.rotulo}>
-      <a class="topo-aba" href={b(lang === 'pt' ? '/press/' : '/en/press/')}>Press release</a>
+      <a class="topo-aba" href={b(lang === 'pt' ? '/pt/press/' : '/en/press/')}>Press release</a>
       <details class="topo-menu">
         <summary class="topo-aba">{NAV.menu}</summary>
         <ul>{NAV.secoes.map(([id, txt]) => <li><a href={`#${id}`}>{txt}</a></li>)}</ul>
       </details>
       <span class="idioma-bandeira"><Fragment set:html={bandeira(lang === 'pt' ? 'pt' : 'en', 'bq-topo')} /></span>
       <select class="idioma-sel" data-idioma aria-label={NAV.idioma}>
-        <option value={b('/')} data-lingua="pt" selected={lang === 'pt'}>PT · Português</option>
-        <option value={b('/en/')} data-lingua="en" selected={lang === 'en'}>EN · English</option>
+        <option value={b('/pt/')} data-lingua="pt" selected={lang === 'pt'}>PT · Português</option>
+        <option value={b('/')} data-lingua="en" selected={lang === 'en'}>EN · English</option>
       </select>
     </nav>
   </header>
@@ -469,11 +469,11 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       {PLAY_PUBLICA && PLAY_ABERTA && <li><a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-sa="d-rodape-play">Google Play</a></li>}
       <li><a href="https://www.youtube.com/@Soulmon-n5g" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-yt">YouTube</a></li>
       <li><a href="https://www.instagram.com/soulmon.game/" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-ig">Instagram</a></li>
-      {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
+      {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/pt/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
-      <li><a href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
+      <li><a href={principal ? t.outraHome : t.outraRamo + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
     </ul>
     <p class="copy">{t.rodape.copy}</p>
   </footer>

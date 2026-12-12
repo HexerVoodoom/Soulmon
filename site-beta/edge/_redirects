@@ -1,20 +1,20 @@
 # Dono, 01/12: o site saiu de /beta para a raiz. Links antigos continuam valendo (a query, com UTM, segue junto).
 # Nunca '/beta/* /:splat': /beta//outro.site viraria redirecionamento aberto. So prefixos conhecidos; o resto cai na home.
-/beta / 301
-/beta/ / 301
+/beta /pt/ 301
+/beta/ /pt/ 301
 /beta/en /en/ 301
-/beta/press /press/ 301
-/beta/privacidade /privacidade/ 301
+/beta/press /pt/press/ 301
+/beta/privacidade /pt/privacidade/ 301
 /beta/_a.js /_a.js 301
 /beta/favicon-192.png /favicon-192.png 301
 /beta/og-hero-v2.jpg /og-hero-v2.jpg 301
 /beta/og.png /og.png 301
 /beta/rota.js /rota.js 301
 /beta/_astro/* /_astro/:splat 301
-/beta/b/* /b/:splat 301
-/beta/c/* /c/:splat 301
+/beta/b/* /pt/b/:splat 301
+/beta/c/* /pt/c/:splat 301
 /beta/carta/* /carta/:splat 301
-/beta/d/* /d/:splat 301
+/beta/d/* /pt/d/:splat 301
 /beta/dono/* /dono/:splat 301
 /beta/el/* /el/:splat 301
 /beta/en/* /en/:splat 301
@@ -26,32 +26,39 @@
 /beta/marca/* /marca/:splat 301
 /beta/npc/* /npc/:splat 301
 /beta/premios/* /premios/:splat 301
-/beta/press/* /press/:splat 301
+/beta/press/* /pt/press/:splat 301
 /beta/print/* /print/:splat 301
-/beta/privacidade/* /privacidade/:splat 301
+/beta/privacidade/* /pt/privacidade/:splat 301
 /beta/provisorio/* /provisorio/:splat 301
 /beta/site/* /site/:splat 301
 /beta/sprites/* /sprites/:splat 301
 /beta/video/* /video/:splat 301
-/beta/* / 301
+/beta/* /pt/ 301
 # Entrada direta pela Play (dono, 29/11): versoes e cartas antigas abrem a pagina principal.
-/b / 302
-/b/* / 302
+/b /pt/ 302
+/b/* /pt/ 302
 /en/b /en/ 302
 /en/b/* /en/ 302
-/c / 302
-/c/* / 302
+/c /pt/ 302
+/c/* /pt/ 302
 /en/c /en/ 302
 /en/c/* /en/ 302
-/d / 302
-/d/* / 302
+/d /pt/ 302
+/d/* /pt/ 302
 /en/d /en/ 302
 /en/d/* /en/ 302
-/carta/pt / 302
-/carta/pt.html / 302
-/carta/email-pt / 302
-/carta/email-pt.html / 302
+/carta/pt /pt/ 302
+/carta/pt.html /pt/ 302
+/carta/email-pt /pt/ 302
+/carta/email-pt.html /pt/ 302
 /carta/en /en/ 302
 /carta/en.html /en/ 302
 /carta/email-en /en/ 302
 /carta/email-en.html /en/ 302
+
+# Idioma padrao = ingles (dono, 12/12): / e /en/ servem o ingles, /pt/ o portugues.
+# URLs PT antigas (eram na raiz) seguem funcionando com 301; a query (UTM) vai junto.
+/privacidade /pt/privacidade/ 301
+/privacidade/ /pt/privacidade/ 301
+/press /pt/press/ 301
+/press/ /pt/press/ 301

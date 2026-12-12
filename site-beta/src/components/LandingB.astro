@@ -62,12 +62,12 @@ const BANDEIRA_EN = '<svg class="bandeira" viewBox="0 0 60 40" width="34" height
 const PLAY = '<svg class="loja-ico" viewBox="0 0 24 26" width="28" height="30" aria-hidden="true"><path fill="#00d7fe" d="M1.2.6 13.4 12.9 1.2 25.2C.8 25 .5 24.5.5 23.9V2C.5 1.4.8.9 1.2.6Z"/><path fill="#00f076" d="M17.6 8.7 13.4 12.9 1.2.6c.4-.3 1-.3 1.6 0Z"/><path fill="#ff3a44" d="M17.6 17.1 2.8 25.3c-.6.3-1.2.3-1.6-.1l12.2-12.3Z"/><path fill="#ffd400" d="m17.6 8.7 4.6 2.6c1.3.7 1.3 2.2 0 2.9l-4.6 2.9-4.2-4.2Z"/></svg>';
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
 ---
-<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={t.outraHome + 'c/'} aqui={t.home + 'c/'} canonico={t.home} preload>
+<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={t.outraRamo + 'c/'} aqui={t.ramo + 'c/'} canonico={t.home} preload>
   <a class="pular" href="#conteudo">{t.pular}</a>
 
   <header class="topo vb-topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
-    <a class="idioma" href={t.outraHome + 'c/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
+    <a class="idioma" href={t.outraRamo + 'c/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
   </header>
 
   <!-- 1 · Hero: promessa, CTA na primeira dobra, visual com aparelho e a sequência de evolução -->
@@ -357,7 +357,7 @@ const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-renderin
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
-      <li><a href={t.outraHome + 'c/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
+      <li><a href={t.outraRamo + 'c/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
     </ul>
     <p class="copy">{t.rodape.copy}</p>
   </footer>
