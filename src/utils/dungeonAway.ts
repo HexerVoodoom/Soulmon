@@ -22,6 +22,7 @@
 // LIMITES DECLARADOS (não há relógio de servidor no app): `now` é o relógio do aparelho — o mesmo que já manda no HP da
 // masmorra (`hpAgora`) e nos tetos diários. Adiantar o relógio rende, no máximo, `DUNGEON_AWAY_MAX_MS` de descida por registro
 // e custa a energia correspondente; `now < since` não rende nada. Os Bits ainda passam pelo teto diário.
+import { tipoDoInimigo } from './enemyRoster';
 import { typeOfStage } from './typeAdvantage';
 import type { GameState } from '../contexts/GameStateContext';
 import {
@@ -117,7 +118,7 @@ export function playAutoFight(
   /** Continuação depois de uma poção (a MESMA da tela: `reviveSeed` e o inimigo com o HP da queda). */
   cont?: { n: number; foeFrac: number },
 ): { res: GroupResult; casts: number; foeFrac: number } {
-  const f = dungeonFight(cfg, enemy.foe, dungeonFightSeed(runSeed, enemy.floor, enemy.slot), enemy.slot === 0);
+  const f = dungeonFight(cfg, enemy.foe, dungeonFightSeed(runSeed, enemy.floor, enemy.slot), enemy.slot === 0, tipoDoInimigo(enemy.stage));
   const g = groupFightSteps(f.player, f.foes, {
     seed: cont ? reviveSeed(f.seed, cont.n) : f.seed, startHp: hp, startEnergy: en, hitScale: f.hitScale,
     ...(cont ? { options: { startFoesHp: reviveStart(cont.foeFrac).foesHp } } : {}),

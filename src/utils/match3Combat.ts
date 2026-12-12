@@ -20,7 +20,8 @@ import { LINE_ELEMENT, rosterEntryElement } from './spriteElement';
 import { elementAdvantage } from './arena';
 import { elementHits } from './combate/curve';
 import type { BranchType } from '../types/attributes';
-import { combineAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
+import { combineAdvantage, typeAdvantage } from './typeAdvantage';
+import { tipoDoInimigo } from './enemyRoster';
 import { escolherAlvo, tocarAlvo } from './combate/alvo';
 import { baseDominanteDoElemento } from './soulProfile/ficha/elementoNome';
 
@@ -63,7 +64,7 @@ export function m3ElementMult(atacante: string | undefined, defensor: string | u
 }
 
 /** D-110: vantagem de TIPO do jogador contra o inimigo ativo (0 sem tipo do jogador: PvP, boss e simulações). */
-export const m3TypeAdv = (s: M3Combat): number => (s.playerTipo ? typeAdvantage(s.playerTipo, pickFoeType(s.tipoSeed ?? 0, s.active)) : 0);
+export const m3TypeAdv = (s: M3Combat): number => (s.playerTipo ? typeAdvantage(s.playerTipo, tipoDoInimigo(s.enemies[s.active]?.roster)) : 0);
 
 /**
  * O selo da tela: a vantagem líquida das PEÇAS do jogador contra o inimigo ativo (soma do sinal de cada elemento do tabuleiro; >0 = +1, <0 = -1, 0 = neutro).
@@ -206,7 +207,7 @@ export function applyPlayerSteps(state: M3Combat, steps: readonly Step[], mult?:
       const ia = escolherAlvo(s.enemies.map(e => e.hp), s.target ?? s.active);
       const alvo = s.enemies[ia];
       const elTile = (s.elements ?? M3_TILE_ELEMENTS)[k];
-      const bruto = Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * m3ElementMult(elTile, alvo.element, typeAdvantage(s.playerTipo, pickFoeType(s.tipoSeed ?? 0, ia))) * (mult ? mult(k, st.chain) : 1));
+      const bruto = Math.round(porElemento.get(k)! * M3C_DMG_PER_TILE * chainMultiplier(st.chain) * m3ElementMult(elTile, alvo.element, typeAdvantage(s.playerTipo, tipoDoInimigo(alvo.roster))) * (mult ? mult(k, st.chain) : 1));
       const dmg = Math.min(alvo.hp, bruto); // a sobra se perde
       alvo.hp -= dmg;
       s.dealt += dmg;

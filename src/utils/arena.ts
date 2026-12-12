@@ -25,7 +25,7 @@ import type { StageSkills } from './soulProfile/ficha/skills';
 import type { Combatant } from './combate/curve';
 import { elementHits } from './combate/curve';
 import type { BranchType } from '../types/attributes';
-import { combineAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
+import { combineAdvantage, typeAdvantage } from './typeAdvantage';
 import type { FightSide } from './combate/fight';
 import { comEfeitoDoElemento } from './combate/elementEffects';
 import { foeSpecialOf } from './combate/foeFamilies';
@@ -547,12 +547,9 @@ export function arenaPlayerHitScale(p: ArenaPlayerCfg): number {
  * foe's element shrinks or grows the FOE's HP; the foe's element against the player's attributes
  * shrinks or grows the foe's damage bonus.
  */
-export function arenaFoeSides(p: ArenaPlayerCfg, r: number, foeElements?: readonly (readonly string[])[], ladder = 0, ultraChefe = false, mixSeed?: number): FightSide[] {
-  return ARENA_ROUND_COMP[r].map((cls, i) => arenaFoeWithElement(arenaFoe(p.combatant.level, cls, r, ladder, p.combatant.bonus, ultraChefe, mixSeed === undefined ? undefined : { seed: mixSeed, i }), p, foeElements?.[i], arenaFoeTipo(p, r, i, mixSeed)));
+export function arenaFoeSides(p: ArenaPlayerCfg, r: number, foeElements?: readonly (readonly string[])[], ladder = 0, ultraChefe = false, mixSeed?: number, foeTipos?: readonly (BranchType | null | undefined)[]): FightSide[] {
+  return ARENA_ROUND_COMP[r].map((cls, i) => arenaFoeWithElement(arenaFoe(p.combatant.level, cls, r, ladder, p.combatant.bonus, ultraChefe, mixSeed === undefined ? undefined : { seed: mixSeed, i }), p, foeElements?.[i], foeTipos?.[i]));
 }
-
-/** D-110: tipo do inimigo `i` da rodada `r` (semente da run); sem tipo do jogador = neutro (undefined). */
-export const arenaFoeTipo = (p: ArenaPlayerCfg, r: number, i: number, mixSeed?: number): BranchType | undefined => (p.tipo ? pickFoeType(mixSeed ?? 0, r * 10 + i) : undefined);
 
 /** One foe with the element matchup applied (see `arenaFoeSides`); neutral when there is no element on either side. */
 export function arenaFoeWithElement(f: FightSide, p: ArenaPlayerCfg, fe: readonly string[] | undefined, foeTipo?: BranchType | null): FightSide {

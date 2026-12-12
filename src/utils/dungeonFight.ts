@@ -24,7 +24,7 @@ import { jeitoParaPve, JEITO_PADRAO, type JeitoNaMasmorra, type JeitoPve } from 
 import type { Combatant } from './combate/curve';
 import type { FightSide } from './combate/fight';
 import type { BranchType } from '../types/attributes';
-import { foeWithAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
+import { foeWithAdvantage, typeAdvantage } from './typeAdvantage';
 import { groupFightSteps, type GroupEvent, type GroupResult } from './combate/group';
 import type { AttrBonus } from './combate/bonus';
 import { combatantAt, type StatWeights } from './combate/level';
@@ -82,9 +82,6 @@ export interface DungeonFight {
   castScale(i: { who: number; ring: RingGrade | null; dodge: DodgeGrade | null }): number;
 }
 
-/** D-110: tipo do inimigo da luta de semente `seed` (a mesma conta da tela e da descida automática). */
-export const dungeonFoeTipo = (seed: number): BranchType => pickFoeType(seed, 0);
-
 /** Core seed of the fight `slot` of the floor `floor` of the run `runSeed`. */
 export const dungeonFightSeed = (runSeed: number, floor: number, slot: number): number => (runSeed * 977 + floor * 13 + slot) | 0;
 
@@ -93,13 +90,14 @@ export const dungeonFightSeed = (runSeed: number, floor: number, slot: number): 
  * automatic defence (`defenseRoll`). The defence is perfect from `jeito.perfeito`; a perfect one arms the
  * counter-attack, which the next BASIC hit of the player collects.
  */
-export function dungeonFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, opening = true): DungeonFight {
+/** `foeTipo` = tipo CANÔNICO do inimigo (`tipoDoInimigo(enemy.stage)`); ausente = neutro. */
+export function dungeonFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, opening = true, foeTipo?: BranchType | null): DungeonFight {
   const j = jeitoOf(p);
   const castMult = j.cast * PVE_FAMILY_POWER[p.pesadelo ? 'pesadelo' : 'dungeon'][p.family]; // §334: o Pesadelo tem o vetor próprio
   let pending = 0;
   return {
     player: dungeonPlayerSide(p, opening),
-    foes: [foeWithAdvantage(foe, typeAdvantage(p.tipo, dungeonFoeTipo(seed)))],
+    foes: [foeWithAdvantage(foe, typeAdvantage(p.tipo, foeTipo))],
     seed,
     hitScale(who, n) {
       if (who === 0) {
@@ -307,8 +305,8 @@ export const NIGHTMARE_KNOBS: NightmareKnobs = {
 };
 
 /** One fight of the Nightmare: `dungeonFight` + the shadow rules above. `cheers()` = discharges collected so far. */
-export function nightmareFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, cheers: () => number, k: NightmareKnobs = NIGHTMARE_KNOBS): DungeonFight & { options: { foeOpeningDelay: number; ataqueExtra: true } } {
-  const f = dungeonFight({ ...p, ring: k.ring }, foe, seed, true);
+export function nightmareFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, cheers: () => number, k: NightmareKnobs = NIGHTMARE_KNOBS, foeTipo?: BranchType | null): DungeonFight & { options: { foeOpeningDelay: number; ataqueExtra: true } } {
+  const f = dungeonFight({ ...p, ring: k.ring }, foe, seed, true, foeTipo);
   return {
     ...f,
     options: { foeOpeningDelay: NIGHTMARE_OPENING_WINDOW_S, ataqueExtra: true },

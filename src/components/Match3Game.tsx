@@ -1,6 +1,6 @@
 import { EstagioIcone } from './ui/EstagioIcone';
 import { ATTR_LABEL } from '../types/attributes';
-import { pickFoeType, typeOfStage } from '../utils/typeAdvantage';
+import { typeOfStage } from '../utils/typeAdvantage';
 import type { BranchType } from '../types/attributes';
 import { RankingPanel } from './RankingPanel';
 import { BotaoEspecial } from './ui/BotaoEspecial';
@@ -44,7 +44,7 @@ import { FX_AURA_MS, FX_BURST_MS, FX_NUM_MS, FX_ORB_PX, FX_ORB_PX_BIG, FX_TRAVEL
 import { fxFrame } from '../utils/combatFx';
 import { fxMirror } from '../utils/fxFacing';
 import { OWN_LINE_SPRITES, getSpriteForStage } from '../utils/sprites';
-import { rosterEntryOfKey } from '../utils/enemyRoster';
+import { rosterEntryOfKey, tipoDoInimigo } from '../utils/enemyRoster';
 import { dexIdsOfFoe } from '../utils/elementDex';
 import { essenceDropsOfFoe, essenceOnePerDefeated, type EssenceDrop } from '../utils/essences';
 import { ElementAdvantageBadge } from './games/ElementAdvantageBadge';
@@ -842,7 +842,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           const isActive = combat.outcome === 'playing' && combat.active === i;
           const down = e.hp <= 0;
           const icon = elementIcon(e.element);
-          const nome = `${enemyName},${elementName(e.element, isPt)}${combat.tipoSeed !== undefined ? `,${ATTR_LABEL[pickFoeType(combat.tipoSeed, i)][isPt ? 'pt' : 'en']}` : ''}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
+          const nome = `${enemyName},${elementName(e.element, isPt)}${combat.tipoSeed !== undefined ? `,${tipoDoInimigo(e.roster) ? ATTR_LABEL[tipoDoInimigo(e.roster)!][isPt ? 'pt' : 'en'] : ''}` : ''}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
           const preAuraSrc = enemyAura && enemyAura.activeIndex === i ? fxFrame(enemyAura.element, 'aura') : undefined;
           const preAuraPx = Math.round(enemyPx * AURA_SCALE);
           const podeMirar = !pvp && combat.enemies.length > 1 && combat.outcome === 'playing' && !down;
@@ -868,7 +868,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
               <p aria-hidden="true" style={{ ...sm2Hint, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 2 }}>
                 <span>{isActive ? '▸' : ''}</span>
                 {icon && <img src={icon} alt="" draggable={false} width={EL_ICON_ENEMY} height={EL_ICON_ENEMY} data-m3-enemy-element-icon style={{ imageRendering: 'pixelated' }} />}
-                {combat.tipoSeed !== undefined && <EstagioIcone forma="rookie" caminho={pickFoeType(combat.tipoSeed, i)} size={EL_ICON_ENEMY} />}
+                {combat.tipoSeed !== undefined && tipoDoInimigo(e.roster) && <EstagioIcone forma="rookie" caminho={tipoDoInimigo(e.roster)!} size={EL_ICON_ENEMY} />}
               </p>
               <div style={{ position: 'relative', width: enemyPx, height: enemyPx, maxWidth: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {preAuraSrc && (

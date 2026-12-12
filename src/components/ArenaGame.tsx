@@ -68,8 +68,8 @@ import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
 import { novoSoulmonById, rosterSpriteOf } from '../utils/novosSoulmon';
-import { combineAdvantage, pickFoeType, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
-import { RAVEN_ENTRY, rosterEntryOfKey } from '../utils/enemyRoster';
+import { combineAdvantage, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
+import { RAVEN_ENTRY, rosterEntryOfKey, tipoDoInimigo } from '../utils/enemyRoster';
 import { COMBINADOS_ART, INIMIGOS_API_ART } from '../utils/enemyRosterArt';
 import {
   ARENA_ROUNDS,
@@ -78,7 +78,6 @@ import {
   ROUND_CLEAR_HEAL,
   arenaFoeCastScale,
   arenaFoeSides,
-  arenaFoeTipo,
   arenaPlayerCastScale,
   arenaPlayerHitScale,
   arenaElementsFor,
@@ -147,6 +146,9 @@ export interface ArenaGameProps {
   onBeginRun?: () => boolean;
   onExit: () => void;
 }
+
+/** Tipo CANÔNICO de cada inimigo da rodada (por espécie, nunca sorteado); sem dado = neutro. */
+const tiposDos = (es: readonly ArenaEnemy[]) => es.map(e => tipoDoInimigo(arenaFoeFormKey(e)));
 
 /** A cadeia de arte de um inimigo: a mesma para pintar a rodada e para pré-carregar a próxima. */
 const spriteDoInimigo = (e: ArenaEnemy): string =>
@@ -313,7 +315,7 @@ export function ArenaGame({
     const els = inimigosRef.current.map(e => e.elements);
     return {
       player: { ...arenaPlayerSide(p), startShield: r === 0 ? riftRef.current.startShield : 0 }, // só na 1ª rodada
-      foes: arenaFoeSides(p, r, els, runLadderRef.current, inimigosRef.current.some(e => e.chefeUltra), runSeedRef.current),
+      foes: arenaFoeSides(p, r, els, runLadderRef.current, inimigosRef.current.some(e => e.chefeUltra), runSeedRef.current, tiposDos(inimigosRef.current)),
       seed: arenaRoundSeed(seed, r),
       startHp: hpCarryRef.current,
       startEnergy: energyCarryRef.current,
@@ -330,7 +332,7 @@ export function ArenaGame({
 
   const cena = useCallback((): GroupScene => {
     const p = jogadorRef.current;
-    const foes = arenaFoeSides(p, rodadaRef.current - 1, inimigosRef.current.map(e => e.elements), runLadderRef.current, inimigosRef.current.some(e => e.chefeUltra), runSeedRef.current);
+    const foes = arenaFoeSides(p, rodadaRef.current - 1, inimigosRef.current.map(e => e.elements), runLadderRef.current, inimigosRef.current.some(e => e.chefeUltra), runSeedRef.current, tiposDos(inimigosRef.current));
     return {
       playerMaxHp: hpPoints(arenaPlayerSide(p).combatant.hp),
       foeMaxHp: foes.map(f => hpPoints(f.combatant.hp)),
@@ -349,7 +351,7 @@ export function ArenaGame({
       advantageTag: (foe: number, sp: boolean) => {
         const alvo = inimigosRef.current[foe];
         const el = alvo ? elementAdvantage((sp ? p.elements?.especial : p.elements?.basica) ?? '', alvo.elements) : 0;
-        const adv = Math.sign(combineAdvantage(el, alvo ? typeAdvantage(p.tipo, arenaFoeTipo(p, rodadaRef.current - 1, foe, runSeedRef.current)) : 0)); // D-110: o selo reflete o adv somado
+        const adv = Math.sign(combineAdvantage(el, alvo ? typeAdvantage(p.tipo, tipoDoInimigo(arenaFoeFormKey(alvo))) : 0)); // D-110: o selo reflete o adv somado
         return adv === 1 ? ELEMENT_ADVANTAGE_TAG[lang].up : adv === -1 ? ELEMENT_ADVANTAGE_TAG[lang].down : undefined;
       },
     };
@@ -434,7 +436,7 @@ export function ArenaGame({
   const entreRodadas = fase === 'rodada-limpa' && rodada < ARENA_ROUNDS;
   if (fase === 'luta' || entreRodadas) {
     const pronto = batalha.stateKey === fightKey;
-    const foesLado = arenaFoeSides(jogador, rodada - 1, inimigos.map(e => e.elements), runLadderRef.current, inimigos.some(e => e.chefeUltra), runSeedRef.current);
+    const foesLado = arenaFoeSides(jogador, rodada - 1, inimigos.map(e => e.elements), runLadderRef.current, inimigos.some(e => e.chefeUltra), runSeedRef.current, tiposDos(inimigos));
     const hpFrac = pronto ? batalha.hp : hpCarryRef.current;
     const foesHp = (i: number) => (pronto ? (batalha.foesHp[i] ?? 1) : 1);
     const alvoIdx = pronto ? batalha.target : Math.max(0, inimigos.findIndex((_, i) => foesHp(i) > 1e-9));
@@ -468,7 +470,7 @@ export function ArenaGame({
           foes={inimigos.map((e, i) => {
             const max = hpPoints(foesLado[i].combatant.hp);
             return {
-              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, caminho: pickFoeType(runSeedRef.current, (rodada - 1) * 10 + i), name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
+              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, caminho: tipoDoInimigo(arenaFoeFormKey(e)) ?? undefined, name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
               element: fxElementId(e.element ?? e.elements[0]), down: foesHp(i) <= 1e-9,
               // só quem tem especial (o chefe e, §222, toda forma acima de Rookie) mostra a barra de energia
               energy: foesLado[i].special && pronto ? (batalha.foeEnergy[i] ?? 0) / ENERGY_TRIGGER : undefined,

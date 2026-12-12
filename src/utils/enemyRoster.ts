@@ -27,6 +27,7 @@ import { COMBINADOS_LOTE2_DATA } from './elementosLote2.data';
 import { escolherCelula } from './dificuldadeEstagio';
 import { FORMAS_PACOTE_A_DATA } from './formasPacoteA.data';
 import { LEGADO_DATA } from './enemyRosterLegado.data';
+import type { BranchType } from '../types/attributes';
 
 export type EnemyStage = 'rookie' | 'champion' | 'ultimate' | 'mega';
 export const ENEMY_STAGES: readonly EnemyStage[] = ['rookie', 'champion', 'ultimate', 'mega'];
@@ -507,3 +508,36 @@ function pickEnemyPorTabela(stage: EnemyStage, rng: () => number, comRamos: bool
     ? ramos[Math.min(ramos.length - 1, Math.floor((f / RAMO_CHANCE) * ramos.length))]
     : outros[Math.min(outros.length - 1, Math.floor(((f - RAMO_CHANCE) / (1 - RAMO_CHANCE)) * outros.length))];
 }
+
+/**
+ * TIPO CANÔNICO DO INIMIGO (dono, 12/12/2026): o tipo (poder/harmonia/benevolência) é POR ESPÉCIE, nunca sorteado. A criatura base tem a sua
+ * `line` (`NOVOS_DATA`); cada ramo evoluído (`RAMOS_INIMIGOS_DATA`, id `<criatura><ramo>`) e cada ramo do elenco do Oráculo (`<espécie><ramo>`)
+ * tem o seu. Sem dado (combinados, formas, paralelos, ramos legados, duo, corvo, rookie das espécies do Oráculo) = `null` = neutro: NÃO se inventa.
+ */
+const BRANCH_DE_LINHA: Readonly<Record<string, BranchType>> = { poder: 'power', harmonia: 'harmony', benevolencia: 'benevolence' };
+const TIPO_POR_ID: ReadonlyMap<string, BranchType> = new Map<string, BranchType>([
+  ...NOVOS_DATA.map(n => [n.id, BRANCH_DE_LINHA[n.line]] as const),
+  ...RAMOS_INIMIGOS_DATA.map(([creature, , ramo]) => [`${creature}${ramo}`, BRANCH_DE_LINHA[ramo]] as const),
+  ...ELENCO_ORACULO_DATA.flatMap(([id, , , , , ramos]) => Object.keys(ramos).map(r => [`${id}${r}`, BRANCH_DE_LINHA[r]] as const)),
+]);
+/**
+ * Regra de origem (dono, 12/12/2026) para quem não tem tipo direto: (1) ramo legado `lg<criatura>` = a linha da criatura de origem; (2) combinado/forma/paralelo =
+ * a linha das criaturas base dos COMPONENTES, só se todas forem a MESMA (componente sem criatura base, ou linhas diferentes = ambíguo = null).
+ */
+export function tipoDoInimigoComRegra(key: string | undefined | null): { tipo: BranchType; regra: string } | null {
+  if (!key) return null;
+  const id = key.split('-')[0];
+  const direto = TIPO_POR_ID.get(id);
+  if (direto) return { tipo: direto, regra: NOVOS_DATA.some(n => n.id === id) ? 'linha da criatura base' : 'sufixo do ramo' };
+  const lg = LEGADO_DATA.some(l => l[0] === id) ? NOVOS_DATA.find(n => n.id === id.slice(2)) : undefined;
+  if (lg) return { tipo: BRANCH_DE_LINHA[lg.line], regra: 'ramo legado: linha da criatura de origem' };
+  const e = BY_KEY.get(key);
+  if (!e || (e.kind !== 'combinado' && e.kind !== 'forma' && e.kind !== 'paralelo')) return null;
+  const comps = curatedComponents(e.element) ?? DERIVED_ELEMENT_PAIRS.find(d => d.id === e.element)?.componentes ?? e.elements;
+  const linhas = new Set(comps.map(c => BASE_BY_ELEMENT[c]?.line));
+  if (linhas.size !== 1) return null;
+  const [l] = [...linhas];
+  return l ? { tipo: BRANCH_DE_LINHA[l], regra: `${e.kind}: componentes todos da mesma linha` } : null;
+}
+/** Tipo do inimigo pela chave do roster (`<id>-<estágio>`, também `<id>-ultra`). `null` = neutro (sem dado ou ambíguo). Nunca sorteia. */
+export const tipoDoInimigo = (key: string | undefined | null): BranchType | null => tipoDoInimigoComRegra(key)?.tipo ?? null;
