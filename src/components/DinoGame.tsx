@@ -132,14 +132,9 @@ export const RUN_SPEED_START = 260;
 export const RUN_SPEED_ACCEL = 24;
 export const RUN_SPEED_CAP = 1300;
 export const runSpeedAt = (t: number) => Math.min(RUN_SPEED_CAP, RUN_SPEED_START + t * RUN_SPEED_ACCEL);
-/** S42 (dono, 06/12/2026): a revanche recomeça a 20% da velocidade FINAL da corrida anterior e sobe até a velocidade normal em ~10 s. Sair do jogo zera (o valor vive só na tela montada). */
-export const REMATCH_START_FRACTION = 0.2;
-export const REMATCH_RAMP_S = 10;
-export const rematchSpeedAt = (t: number, finalSpeed: number): number => {
-  const from = REMATCH_START_FRACTION * finalSpeed;
-  const k = Math.min(1, Math.max(0, t / REMATCH_RAMP_S));
-  return from + (runSpeedAt(t) - from) * k;
-};
+/** Dono, 12/12/2026: "Run again" começa com +20% sobre a velocidade inicial (v=1), sempre, não importa a distância nem a velocidade em que a corrida anterior terminou; segura esse piso até a curva normal passá-lo (~2 s). Sair do jogo zera. */
+export const REMATCH_BOOST = 0.2;
+export const rematchSpeedAt = (t: number): number => Math.max(runSpeedAt(t), RUN_SPEED_START * (1 + REMATCH_BOOST));
 // Plataformas suspensas (arte aprovada em 06/12): caminho de cima opcional, de mão única (só pousa descendo).
 export const JUMP_VY = 660, GRAVITY = 1900;
 export const PLAT_H = 70, PLAT_W = 260;
@@ -158,8 +153,8 @@ function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   list.length = w;
 }
 
-function newRun(rampFrom?: number) {
-  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number; jumped?: boolean }[], plats: [] as { x: number }[], platIn: 3, floor: 0, speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false };
+function newRun(rematch = false) {
+  return { rematch, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number; jumped?: boolean }[], plats: [] as { x: number }[], platIn: 3, floor: 0, speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false };
 }
 
 /** Poeira dos pés: quadradinhos de 2–3 px (grade nítida), poucos, 3 cores do visor. */
@@ -350,9 +345,8 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   }, []);
 
   /** Velocidade em que a última corrida terminou (só a revanche lê; some ao sair). */
-  const finalSpeed = useRef(0);
   const start = (rematch = false) => {
-    g.current = newRun(rematch && finalSpeed.current > 0 ? finalSpeed.current : undefined);
+    g.current = newRun(rematch);
     setEarned(0);
     setPhase('playing');
   };
@@ -394,7 +388,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       s.t += dt;
-      s.speed = s.rampFrom === undefined ? runSpeedAt(s.t) : rematchSpeedAt(s.t, s.rampFrom);
+      s.speed = s.rematch ? rematchSpeedAt(s.t) : runSpeedAt(s.t);
       s.score += dt * 10;
 
       // Jump physics
@@ -486,7 +480,6 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
 
       // Game over
       const score = Math.floor(s.score);
-      finalSpeed.current = s.speed;
       const pts = Math.floor(score / 100);
       setFinalScore(score);
       setPrevBest(readNumber(STORAGE_KEYS.DINO_BEST, 0));
