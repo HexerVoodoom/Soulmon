@@ -39,6 +39,7 @@
  * misturaria duas economias que a regra mantém separadas. O que não podia continuar duplicado era a
  * MECÂNICA, e essa agora tem dono: `utils/dungeonFight.ts` + `useGroupBattle` + `BattleStage`.
  */
+import { tipoDoInimigo } from '../utils/enemyRoster';
 import { typeOfStage } from '../utils/typeAdvantage';
 import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useHexOverrides } from '../hooks/useHexOverrides';
@@ -66,7 +67,7 @@ import type { GroupResult } from '../utils/combate/group';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { companheiroDoEstado } from '../utils/companheiroInvocado';
 import { summonsDoGrupo } from './games/SummonLayer';
-import { dungeonFamily, nightmareFight, NIGHTMARE_OPENING_WINDOW_S, dungeonFightSeed, dungeonFoeTipo, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
+import { dungeonFamily, nightmareFight, NIGHTMARE_OPENING_WINDOW_S, dungeonFightSeed, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
 import { jeitoDaProfissao } from '../utils/profissaoMasmorra';
 import { soulCombatant, type SoulXPState } from '../utils/soulXP';
 import { useTalentBonus, useRiftTalents } from '../contexts/useTalentBonus';
@@ -250,7 +251,7 @@ export function NightmareBattle({
      perfeita = sem dano + contra-ataque do ofício, e o especial do pesadelo (do slot mega) pode ser esquivado. */
   const rodadaDoNucleo = useCallback((): GroupRound => {
     const e = waveRef.current[idxRef.current];
-    const f = nightmareFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), () => batteryRef.current?.cheersUsed() ?? 0);
+    const f = nightmareFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), () => batteryRef.current?.cheersUsed() ?? 0, undefined, tipoDoInimigo(e.stage));
     return {
       player: f.player, foes: f.foes, seed: f.seed,
       startHp: hpCarryRef.current, startEnergy: energyCarryRef.current,
@@ -386,7 +387,7 @@ export function NightmareBattle({
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
           }}
           foes={[{
-            key: idx, sprite: enemy.sprite, stage: enemy.stage, caminho: dungeonFoeTipo(dungeonFightSeed(runSeedRef.current, enemy.floor, enemy.slot)), name: tx('Pesadelo', 'Nightmare'), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
+            key: idx, sprite: enemy.sprite, stage: enemy.stage, caminho: tipoDoInimigo(enemy.stage) ?? undefined, name: tx('Pesadelo', 'Nightmare'), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
             element: enemyEl, down: foeHpFrac <= 1e-9,
             // só quem tem especial (o slot mega) mostra a barra de energia
             energy: enemy.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,

@@ -17,7 +17,7 @@ import { RiftResultExtras } from './games/RiftResultExtras';
 import { EnergyCost } from './ui/EnergyCost';
 import { essenceLedgerRows } from '../utils/resultEssences';
 import { essenceDropsOfFoe, type EssenceDrop } from '../utils/essences';
-import { rosterEntryOfKey } from '../utils/enemyRoster';
+import { rosterEntryOfKey, tipoDoInimigo } from '../utils/enemyRoster';
 import { RankingPanel } from './RankingPanel';
 import { applyRiftLayer, riftBestThisMonth, RIFT_RANKING_FROM, RIFT_GAME_ID, type RiftMonthState } from '../utils/endlessRift';
 import { submitScore as submitRankingScore } from '../utils/rankings';
@@ -54,7 +54,7 @@ import {
   getDungeonBest, recordDungeonScore, LADDER_TIERS,
   type DungeonEnemy,
 } from '../utils/dungeon';
-import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonFoeTipo, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
+import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
 import { CHEER, ENERGY_TRIGGER } from '../utils/combate/specials';
 import { hpPoints } from '../utils/combate/fight';
 import { CHEER_TAPS_FULL } from '../utils/energia';
@@ -611,7 +611,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
      núcleo. A defesa perfeita não dá dano; o especial do inimigo (o mega) pode ser esquivado. */
   const rodadaDoNucleo = useCallback((): GroupRound => {
     const e = enemiesRef.current[enemyIdxRef.current];
-    const f = dungeonFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), e.slot === 0); // o escudo de largada (`tal-pve-07`) é só do 1º da escada de cada andar
+    const f = dungeonFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), e.slot === 0, tipoDoInimigo(e.stage)); // o escudo de largada (`tal-pve-07`) é só do 1º da escada de cada andar
     const cont = contRef.current; // continuação após o Coraçãozinho: semente derivada, inimigo com o HP da queda
     return {
       player: f.player, foes: f.foes, seed: cont ? reviveSeed(f.seed, cont.n) : f.seed,
@@ -875,7 +875,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
           }}
           foes={[{
-            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, caminho: dungeonFoeTipo(dungeonFightSeed(runSeedRef.current, enemy.floor, enemy.slot)), name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
+            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, caminho: tipoDoInimigo(enemy.stage) ?? undefined, name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
             element: enemyEl, down: foeHpFrac <= 1e-9,
             // só quem tem especial (o mega) mostra a barra de energia
             energy: enemy.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,

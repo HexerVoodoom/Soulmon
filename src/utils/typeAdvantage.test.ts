@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineAdvantage, foeWithAdvantage, pickFoeType, typeAdvantage, typeOfStage } from './typeAdvantage';
+import { combineAdvantage, foeWithAdvantage, typeAdvantage, typeOfStage } from './typeAdvantage';
 import { arenaFoeWithElement, type ArenaPlayerCfg } from './arena';
 import { elementHits } from './combate/curve';
 
@@ -22,12 +22,6 @@ describe('D-110 vantagem por tipo', () => {
     expect(combineAdvantage(2, 1)).toBe(2);
     expect(combineAdvantage(-1, -1)).toBe(-2);
     expect(combineAdvantage(1, -1)).toBe(0);
-  });
-  it('sorteio do tipo do inimigo: determinístico e uniforme-ish', () => {
-    expect(pickFoeType(123, 4)).toBe(pickFoeType(123, 4));
-    const c = { power: 0, harmony: 0, benevolence: 0 };
-    for (let i = 0; i < 900; i++) c[pickFoeType(77, i)]++;
-    for (const k of Object.values(c)) expect(k).toBeGreaterThan(240);
   });
   it('Arena: tipo a favor usa elementHits(1) na vida do inimigo; sem tipo do jogador = intacto', () => {
     const f = { combatant: { level: 1, atk: 1, def: 1, spd: 1, hp: 100, bonus: 0 } } as never;

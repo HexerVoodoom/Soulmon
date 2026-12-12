@@ -27,6 +27,7 @@ import { COMBINADOS_LOTE2_DATA } from './elementosLote2.data';
 import { escolherCelula } from './dificuldadeEstagio';
 import { FORMAS_PACOTE_A_DATA } from './formasPacoteA.data';
 import { LEGADO_DATA } from './enemyRosterLegado.data';
+import type { BranchType } from '../types/attributes';
 
 export type EnemyStage = 'rookie' | 'champion' | 'ultimate' | 'mega';
 export const ENEMY_STAGES: readonly EnemyStage[] = ['rookie', 'champion', 'ultimate', 'mega'];
@@ -507,3 +508,17 @@ function pickEnemyPorTabela(stage: EnemyStage, rng: () => number, comRamos: bool
     ? ramos[Math.min(ramos.length - 1, Math.floor((f / RAMO_CHANCE) * ramos.length))]
     : outros[Math.min(outros.length - 1, Math.floor(((f - RAMO_CHANCE) / (1 - RAMO_CHANCE)) * outros.length))];
 }
+
+/**
+ * TIPO CANÔNICO DO INIMIGO (dono, 12/12/2026): o tipo (poder/harmonia/benevolência) é POR ESPÉCIE, nunca sorteado. A criatura base tem a sua
+ * `line` (`NOVOS_DATA`); cada ramo evoluído (`RAMOS_INIMIGOS_DATA`, id `<criatura><ramo>`) e cada ramo do elenco do Oráculo (`<espécie><ramo>`)
+ * tem o seu. Sem dado (combinados, formas, paralelos, ramos legados, duo, corvo, rookie das espécies do Oráculo) = `null` = neutro: NÃO se inventa.
+ */
+const BRANCH_DE_LINHA: Readonly<Record<string, BranchType>> = { poder: 'power', harmonia: 'harmony', benevolencia: 'benevolence' };
+const TIPO_POR_ID: ReadonlyMap<string, BranchType> = new Map<string, BranchType>([
+  ...NOVOS_DATA.map(n => [n.id, BRANCH_DE_LINHA[n.line]] as const),
+  ...RAMOS_INIMIGOS_DATA.map(([creature, , ramo]) => [`${creature}${ramo}`, BRANCH_DE_LINHA[ramo]] as const),
+  ...ELENCO_ORACULO_DATA.flatMap(([id, , , , , ramos]) => Object.keys(ramos).map(r => [`${id}${r}`, BRANCH_DE_LINHA[r]] as const)),
+]);
+/** Tipo canônico do inimigo pela chave do roster (`<id>-<estágio>`, também `<id>-ultra` do chefe). `null` = sem tipo canônico (neutro). */
+export const tipoDoInimigo = (key: string | undefined | null): BranchType | null => (key ? TIPO_POR_ID.get(key.split('-')[0]) ?? null : null);
