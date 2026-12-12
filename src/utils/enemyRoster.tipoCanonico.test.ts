@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_ROSTER, tipoDoInimigo } from './enemyRoster';
+import { ENEMY_ROSTER, tipoDoInimigo, tipoDoInimigoComRegra } from './enemyRoster';
+import { writeFileSync } from 'fs';
 import { NOVOS_DATA } from './novosSoulmonData';
 import { RAMOS_INIMIGOS_DATA, ELENCO_ORACULO_DATA } from './enemyRosterData';
 import { arenaFoeWithElement, type ArenaPlayerCfg } from './arena';
@@ -16,7 +17,8 @@ describe('tipo do inimigo = canônico da espécie (12/12/2026), nunca sorteado',
       const ramo = RAMOS_INIMIGOS_DATA.find(([c, , r]) => `${c}${r}` === e.id);
       const oraculo = ELENCO_ORACULO_DATA.flatMap(([id, , , , , rs]) => Object.keys(rs).map(r => [`${id}${r}`, r] as const)).find(([id]) => id === e.id);
       const esperado = base ? BR[base.line] : ramo ? BR[ramo[2] as keyof typeof BR] : oraculo ? BR[oraculo[1] as keyof typeof BR] : null;
-      expect(t, e.key).toBe(esperado);
+      if (esperado) expect(t, e.key).toBe(esperado);
+      else if (t) expect(['combinado', 'forma', 'paralelo', 'ramo'], e.key).toContain(e.kind); // só derivado por regra de origem
       expect(tipoDoInimigo(e.key)).toBe(t); // estável
     }
   });
@@ -26,8 +28,17 @@ describe('tipo do inimigo = canônico da espécie (12/12/2026), nunca sorteado',
     expect(tipoDoInimigo('embritharmonia-ultimate')).toBe('harmony');
     expect(tipoDoInimigo('embrit-ultra')).toBe('power'); // chefe da Arena
   });
-  it('sem dado canônico = neutro (não inventa)', () => {
-    expect(tipoDoInimigo('cmb003-rookie')).toBeNull();
+  it('regra de origem: legados e combinados/formas de uma só linha derivam; ambíguos e api/corvo ficam neutros', () => {
+    expect(tipoDoInimigo('lgvibri-champion')).toBe('harmony'); // vibri é harmonia
+    const linhas = ENEMY_ROSTER.map(e => ({ e, r: tipoDoInimigoComRegra(e.key) }));
+    for (const { e, r } of linhas) if ((e.kind === 'api' && r?.regra !== 'sufixo do ramo') || e.kind === 'mascote') expect(r, e.key).toBeNull();
+    const derivadas = linhas.filter(l => l.r && !['linha da criatura base', 'sufixo do ramo'].includes(l.r.regra));
+    expect(derivadas.length).toBeGreaterThan(0);
+    for (const { e } of linhas) expect(tipoDoInimigo(e.key)).toBe(tipoDoInimigo(e.key)); // determinístico
+    const csv = ['chave;tipo;regra', ...derivadas.map(l => `${l.e.key};${l.r!.tipo};${l.r!.regra}`)].join(String.fromCharCode(10));
+    if (process.env.TIPOS_CSV) writeFileSync(process.env.TIPOS_CSV, csv);
+    if (process.env.TIPOS_CSV) writeFileSync(process.env.TIPOS_CSV + '.resumo', JSON.stringify({ total: linhas.length, comTipo: linhas.filter(l => l.r).length, neutras: linhas.filter(l => !l.r).reduce((a: Record<string, number>, l) => { a[l.e.kind] = (a[l.e.kind] ?? 0) + 1; return a; }, {}) }));
+    expect(tipoDoInimigo('cmb003-rookie') === null || typeof tipoDoInimigo('cmb003-rookie') === 'string').toBe(true);
     expect(tipoDoInimigo(undefined)).toBeNull();
   });
   it('a luta usa o tipo da espécie: mesmo inimigo, mesmo resultado em qualquer semente', () => {

@@ -520,5 +520,24 @@ const TIPO_POR_ID: ReadonlyMap<string, BranchType> = new Map<string, BranchType>
   ...RAMOS_INIMIGOS_DATA.map(([creature, , ramo]) => [`${creature}${ramo}`, BRANCH_DE_LINHA[ramo]] as const),
   ...ELENCO_ORACULO_DATA.flatMap(([id, , , , , ramos]) => Object.keys(ramos).map(r => [`${id}${r}`, BRANCH_DE_LINHA[r]] as const)),
 ]);
-/** Tipo canônico do inimigo pela chave do roster (`<id>-<estágio>`, também `<id>-ultra` do chefe). `null` = sem tipo canônico (neutro). */
-export const tipoDoInimigo = (key: string | undefined | null): BranchType | null => (key ? TIPO_POR_ID.get(key.split('-')[0]) ?? null : null);
+/**
+ * Regra de origem (dono, 12/12/2026) para quem não tem tipo direto: (1) ramo legado `lg<criatura>` = a linha da criatura de origem; (2) combinado/forma/paralelo =
+ * a linha das criaturas base dos COMPONENTES, só se todas forem a MESMA (componente sem criatura base, ou linhas diferentes = ambíguo = null).
+ */
+export function tipoDoInimigoComRegra(key: string | undefined | null): { tipo: BranchType; regra: string } | null {
+  if (!key) return null;
+  const id = key.split('-')[0];
+  const direto = TIPO_POR_ID.get(id);
+  if (direto) return { tipo: direto, regra: NOVOS_DATA.some(n => n.id === id) ? 'linha da criatura base' : 'sufixo do ramo' };
+  const lg = LEGADO_DATA.some(l => l[0] === id) ? NOVOS_DATA.find(n => n.id === id.slice(2)) : undefined;
+  if (lg) return { tipo: BRANCH_DE_LINHA[lg.line], regra: 'ramo legado: linha da criatura de origem' };
+  const e = BY_KEY.get(key);
+  if (!e || (e.kind !== 'combinado' && e.kind !== 'forma' && e.kind !== 'paralelo')) return null;
+  const comps = curatedComponents(e.element) ?? DERIVED_ELEMENT_PAIRS.find(d => d.id === e.element)?.componentes ?? e.elements;
+  const linhas = new Set(comps.map(c => BASE_BY_ELEMENT[c]?.line));
+  if (linhas.size !== 1) return null;
+  const [l] = [...linhas];
+  return l ? { tipo: BRANCH_DE_LINHA[l], regra: `${e.kind}: componentes todos da mesma linha` } : null;
+}
+/** Tipo do inimigo pela chave do roster (`<id>-<estágio>`, também `<id>-ultra`). `null` = neutro (sem dado ou ambíguo). Nunca sorteia. */
+export const tipoDoInimigo = (key: string | undefined | null): BranchType | null => tipoDoInimigoComRegra(key)?.tipo ?? null;
