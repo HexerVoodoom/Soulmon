@@ -10,7 +10,7 @@ import NPCS from '../content/npcs.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTOS[lang]; const pt = lang === 'pt';
-const aqui = b(pt ? '/press/' : '/en/press/'); const outra = b(pt ? '/en/press/' : '/press/');
+const aqui = b(pt ? '/pt/press/' : '/en/press/'); const outra = b(pt ? '/en/press/' : '/pt/press/');
 const L = pt ? {
   titulo: 'Imprensa e criadores', desc: 'Logo, criaturas, textos e ficha do Soulmon para cobertura.',
   intro: 'Material do Soulmon para matérias, vídeos e transmissões. Pode usar para falar do jogo.',

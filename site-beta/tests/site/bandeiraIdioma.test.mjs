@@ -23,3 +23,17 @@ describe('D-60 bandeira no site', () => {
     expect(gate.indexOf('idioma-bandeira')).toBeLessThan(gate.indexOf('class="idioma-sel"'));
   });
 });
+
+describe('idioma padrão = inglês (dono, 12/12)', () => {
+  it('gate e seletor: EN em / e PT em /pt/', () => {
+    expect(gate).toMatch(/href=\{b\('\/pt\/'\)\} data-lingua="pt"/);
+    expect(gate).toMatch(/href=\{b\('\/'\)\} data-lingua="en"/);
+    expect(gate).toMatch(/<option value=\{b\('\/pt\/'\)\} data-lingua="pt"/);
+    expect(gate).toMatch(/<option value=\{b\('\/'\)\} data-lingua="en"/);
+  });
+  it('redirects: URLs PT antigas vão para /pt/ e a raiz nunca é redirecionada', () => {
+    const r = readFileSync('edge/_redirects', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
+    for (const l of ['/privacidade/ /pt/privacidade/ 301', '/press/ /pt/press/ 301', '/b /pt/ 302', '/beta/ /pt/ 301']) expect(r).toContain(l);
+    expect(r.filter((l) => /^\/ /.test(l))).toEqual([]);
+  });
+});

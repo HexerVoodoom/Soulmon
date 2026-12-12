@@ -12,7 +12,7 @@ describe('origem das visitas', () => {
     expect(linkComUtm('https://groups.google.com/g/soulmon-testers', { source: 'youtube' })).not.toContain('referrer');
   });
   it('trocar de idioma mantém a query', () => {
-    expect(readFileSync('src/components/LandingD.astro', 'utf8')).toContain('location.href=h+location.search');
+    expect(readFileSync('public/lingua-seletor.js', 'utf8')).toContain('location.href=h+location.search');
   });
   it('clique depois da troca de página continua na origem da visita', () => {
     const db = new DatabaseSync(':memory:');
