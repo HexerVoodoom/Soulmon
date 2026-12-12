@@ -7,7 +7,7 @@ import { CONTATO } from './textos';
 const pt = {
   titulo: 'Soulmon: acesso antecipado para Android',
   desc: 'Crie uma criatura nascida da sua personalidade, cumpra atividades da vida real e evolua seu Soulmon. Acesso antecipado para Android.',
-  cta: 'Entrar no acesso antecipado', ctaConvite: 'Entrar no acesso antecipado',
+  cta: 'Jogue Agora', ctaConvite: 'Jogue Agora',
   hero: {
     eyebrow: 'ACESSO ANTECIPADO · ANDROID',
     // Uma entrada por linha;   = espaço que não quebra. "ações reais" nunca se separa.
