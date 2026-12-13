@@ -757,7 +757,7 @@ export async function handleGuild({ request, env }) {
     for (const m of g.members) ids[m] = await idOpacoDoMembro(env, g.id, m);
     const salvoDe = opaco => g.members.find(m => ids[m] === opaco);
     const praca = async () => vistaDaPraca(env, g.id, id, g.members, ids, hoje);
-    const plantio = async () => vistaDoPlantio(env, g, id, hoje);
+    const plantio = async () => vistaDoPlantio(env, g, id, hoje, async save => { const p = await getProfile(env, save); return p && p.publicHidden !== true && typeof p.name === 'string' ? p.name.slice(0, 40) : null; });
     const conflito = r => erro(r.reason.replace(/-/g, ' '), r.reason === 'no-plant' ? 404 : 409);
 
     if (action === 'claPraca') return json({ praca: await praca() });

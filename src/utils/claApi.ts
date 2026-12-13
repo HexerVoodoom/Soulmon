@@ -110,6 +110,9 @@ export interface PlantioView {
   upgrade?: boolean;
   /** Só quando a planta é de outra estação (ainda crescendo ou amadureceu atrasada): o ano do ciclo dela. */
   carriedYear?: number;
+  /** D-135: quem plantou (nome público; null se sem nome) e se fui eu. */
+  plantedBy?: string | null;
+  plantedByMe?: boolean;
   /** 0..3 crescendo, 4 madura. */
   stage: number;
   mature: boolean;
@@ -155,6 +158,8 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     canPlant: r.canPlant === true,
     upgrade: r.upgrade === true,
     carriedYear: int(r.carriedYear, 2000, 2200) ?? undefined,
+    plantedBy: typeof r.plantedBy === 'string' ? r.plantedBy.slice(0, 40) : null,
+    plantedByMe: r.plantedByMe === true,
     stage: int(r.stage, 0, 4) ?? 0,
     mature: r.mature === true,
     progress: int(r.progress, 0, 100) ?? 0,

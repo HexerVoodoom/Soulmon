@@ -346,7 +346,8 @@ function tarefaDe(g, m, eu, hoje, c) {
   return m.prot.includes(hoje) || c.todayProtected ? null : 'protect';
 }
 
-export async function vistaDoPlantio(env, g, eu, hoje) {
+/** D-135: `nomeDe(save)` resolve o nome público de quem plantou (null = sem nome público). */
+export async function vistaDoPlantio(env, g, eu, hoje, nomeDe = async () => null) {
   const s = await estado(env, g, hoje);
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, seasonSpecies: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
@@ -362,6 +363,8 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
     // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
     species: s.planta.species,
     ...(outra ? { season: s.planta.season.slice(5), carriedYear: +s.planta.season.slice(0, 4) } : {}),
+    plantedBy: s.planta.by ? (await nomeDe(s.planta.by).catch(() => null)) : null,
+    plantedByMe: s.planta.by === eu,
     stage: estagioDe(c),
     mature: c.mature,
     progress: Math.round((c.cared / PLANTIO_DIAS) * 100),

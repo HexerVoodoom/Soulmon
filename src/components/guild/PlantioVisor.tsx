@@ -251,6 +251,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
               {v.delayed && !v.mature && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-atrasada>{t('guild.plantio.atrasada')}</p>}
               </>}
 
+              {(v.plantedByMe || v.plantedBy) && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-plantada-por>{v.plantedByMe ? t('guild.plantio.plantadaPorVoce') : t('guild.plantio.plantadaPor', { nome: v.plantedBy ?? '' })}</p>}
+
               {!v.mature && (
                 <>
                   {v.underAttack && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-atacada>{t('guild.plantio.atacada')}</p>}
