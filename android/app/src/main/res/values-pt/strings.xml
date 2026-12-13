@@ -74,6 +74,11 @@
     <string name="widget_home_check_steps">%1$s: abra o jogo para marcar as etapas</string>
     <string name="widget_home_tab_todo">To Do</string>
     <string name="widget_home_tab_agenda">Agenda</string>
+    <string name="widget_home_tab_list">Lista</string>
+    <string name="widget_home_list_empty">Sua lista está vazia.
+Toque para adicionar itens no jogo</string>
+    <string name="widget_home_list_mark">Marcar %1$s</string>
+    <string name="widget_home_list_unmark">%1$s: marcado. Toque para desmarcar</string>
     <string name="widget_home_tab_selected">Aba %1$s, selecionada</string>
     <string name="widget_home_tab_other">Aba %1$s</string>
     <string name="widget_home_section_tasks">Tarefas</string>

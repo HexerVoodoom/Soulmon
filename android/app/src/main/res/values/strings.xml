@@ -78,6 +78,11 @@
     <string name="widget_home_check_steps">%1$s: open the game to tick the steps</string>
     <string name="widget_home_tab_todo">To Do</string>
     <string name="widget_home_tab_agenda">Agenda</string>
+    <string name="widget_home_tab_list">List</string>
+    <string name="widget_home_list_empty">Your list is empty.
+Tap to add items in the game</string>
+    <string name="widget_home_list_mark">Check %1$s</string>
+    <string name="widget_home_list_unmark">%1$s: checked. Tap to uncheck</string>
     <string name="widget_home_tab_selected">%1$s tab, selected</string>
     <string name="widget_home_tab_other">%1$s tab</string>
     <string name="widget_home_section_tasks">Tasks</string>

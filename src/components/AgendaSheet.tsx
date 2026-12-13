@@ -64,7 +64,7 @@ function Capa({ title, onClose, language, info, footer, children, pop, zIndex, d
 
 interface Draft { id: string; isNew: boolean; name: string; category?: ActivityCategory; start: number; end: number; once: boolean; days: number[]; day: string }
 
-export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, onClose }: {
+export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, onClose, onOpenLista }: {
   language: Language;
   /** O dia do jogador (`YYYY-MM-DD`). */
   todayIso: string;
@@ -73,6 +73,8 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   /** "Plano ok": o pai conta o hábito do dia (idempotente). */
   onConfirm: () => void;
   onClose: () => void;
+  /** D-134: atalho para a Lista (a aba List do widget); sem ele o botão não aparece. */
+  onOpenLista?: () => void;
 }) {
   const isPt = language === 'pt-BR';
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -148,7 +150,12 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
         onClose={onClose}
         language={language}
         info={{ label: tx('Planejar o dia', 'Plan the day'), content: tx('Toque numa hora para criar um compromisso. O check vale só para hoje; "Plano ok" conta o hábito do dia.', 'Tap an hour to add an appointment. The check counts only for today; "Plan ok" counts the daily habit.') }}
-        footer={<button type="button" data-agenda-ok onClick={() => { onConfirm(); onClose(); }} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Plano ok', 'Plan ok')}</button>}
+        footer={(
+          <div style={{ display: 'grid', gap: 8, width: '100%' }}>
+            <button type="button" data-agenda-ok onClick={() => { onConfirm(); onClose(); }} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Plano ok', 'Plan ok')}</button>
+            {onOpenLista && <button type="button" data-agenda-lista onClick={onOpenLista} style={{ ...sm2Button('quiet'), width: '100%' }}>{tx('Lista (widget)', 'List (widget)')}</button>}
+          </div>
+        )}
       >
         <div data-agenda-grade ref={gradeRef} className="sm2-capa-rola">
           <div style={{ position: 'relative' }}>

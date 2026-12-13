@@ -47,6 +47,15 @@ class SoulmonWidgetHomeProvider : AppWidgetProvider() {
             WidgetRenderer.updateHome(context)
             return
         }
+        if (intent.getStringExtra(EXTRA_KIND) == WidgetHomeTasks.KIND_LIST) {
+            // Lista de compras: marca OU desmarca (risca/tira o risco); não paga nada e não depende do dia.
+            val ref = intent.getStringExtra(EXTRA_TASK_ID) ?: return
+            val item = WidgetRenderer.homeListItems(context).firstOrNull { it.id == ref } ?: return
+            val kind = if (item.done) WidgetEventQueue.KIND_LIST_UNDONE else WidgetEventQueue.KIND_LIST_DONE
+            WidgetEventQueue.Store.addDone(context, kind, ref, LocalDate.now().toString(), System.currentTimeMillis())
+            WidgetRenderer.updateHome(context)
+            return
+        }
         // Só item que está na lista de HOJE, aberto e sem etapas: a fila nunca recebe id inventado nem lista de ontem.
         val id = intent.getStringExtra(EXTRA_TASK_ID)
         val kind = intent.getStringExtra(EXTRA_KIND) ?: WidgetHomeTasks.KIND_TASK

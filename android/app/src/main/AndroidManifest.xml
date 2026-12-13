@@ -36,6 +36,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="soulmon" android:host="planejar-dia" />
             </intent-filter>
+            <!-- Widget da Home, aba List vazia (D-134): abre a Lista no jogo (soulmon://lista). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="soulmon" android:host="lista" />
+            </intent-filter>
 
         </activity>
 

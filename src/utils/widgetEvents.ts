@@ -18,6 +18,7 @@ import type { GameState, Task } from '../contexts/GameStateContext';
 import { applyTaskCompletion } from './taskCompletionPay';
 import { applyHabitCompletion } from './habitCompletionPay';
 import { isDone, normalizeAgenda, toggleDone } from './agendaSave';
+import { normalizeLista, setListaDone } from './listaCompras';
 
 /** `YYYY-MM-DD` do aparelho: o mesmo `LocalDate.now()` que o Kotlin grava em `dayKey`. */
 export function localIsoDay(d: Date): string {
@@ -105,6 +106,13 @@ export function applyWidgetEvents<S extends GameState>(state: S, events: WidgetE
       const agenda = normalizeAgenda(s.agenda);
       if (!ev.dayKey || !agenda.items.some(i => i.id === ev.ref) || isDone(agenda, ev.ref, ev.dayKey) === (ev.kind === 'appt_done')) continue;
       s = { ...s, agenda: toggleDone(agenda, ev.ref, ev.dayKey) };
+      continue;
+    }
+    if (ev.kind === 'list_done' || ev.kind === 'list_undone') {
+      // Lista (D-134): marca/desmarca o item (risca no jogo); não paga nada e não depende do dia. Id ausente = no-op.
+      const lista = normalizeLista(s.lista);
+      const nova = setListaDone(lista, ev.ref, ev.kind === 'list_done');
+      if (nova !== lista) s = { ...s, lista: nova };
       continue;
     }
     if (ev.kind !== 'task_done') continue;

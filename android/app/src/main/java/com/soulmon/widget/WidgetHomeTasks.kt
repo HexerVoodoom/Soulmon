@@ -16,6 +16,8 @@ object WidgetHomeTasks {
 
     const val KIND_TASK = "task"
     const val KIND_HABIT = "habit"
+    /** Item da aba List (D-134): só nome e check, marca e desmarca. */
+    const val KIND_LIST = "list"
 
     data class Item(val id: String, val name: String, val done: Boolean, val kind: String = KIND_TASK, val lock: Boolean = false, val habitSection: Boolean = false, val steps: String = "") {
         /** Tarefa e hábito podem ter o mesmo id: a chave é tipo + id. */

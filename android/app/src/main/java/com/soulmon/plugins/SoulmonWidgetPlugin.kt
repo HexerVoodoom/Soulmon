@@ -141,6 +141,9 @@ class SoulmonWidgetPlugin : Plugin() {
         // Aba Agenda (08/12/2026): os compromissos de hoje. Chave NOVA; ausente ou vazia = remove.
         val agenda = com.soulmon.widget.WidgetAgenda.sanitize(com.soulmon.widget.WidgetAgenda.Json.parse(call.getString("agendaJson")))
         if (agenda.isNotEmpty()) editor.putString("agenda_json", com.soulmon.widget.WidgetAgenda.Json.toJson(agenda)) else editor.remove("agenda_json")
+        // Aba List (D-134): a lista de compras (id, nome, feito). Chave NOVA; ausente ou vazia = remove. Não é por dia.
+        val lista = com.soulmon.widget.WidgetLista.sanitize(com.soulmon.widget.WidgetLista.Json.parse(call.getString("listaJson")))
+        if (lista.isNotEmpty()) editor.putString("lista_json", com.soulmon.widget.WidgetLista.Json.toJson(lista)) else editor.remove("lista_json")
         // O "hoje" do jogador (playerDayIso), para o check do compromisso cair no mesmo dia que o app usa.
         val agendaDay = call.getString("agendaDay") ?: ""
         if (com.soulmon.widget.WidgetAgenda.isDay(agendaDay)) editor.putString("agenda_day", agendaDay) else editor.remove("agenda_day")
