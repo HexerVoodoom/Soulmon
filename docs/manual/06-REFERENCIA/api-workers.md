@@ -1946,3 +1946,9 @@ Espelho de `src/utils/fundador.ts` (paridade em `fundador.parity.test.js`): `fun
 
 ### `functions/api/_markKitchen.js` (10/12/2026, D-115)
 **Dono de:** o espelho do sanitizador de `markKitchen`, chamado por `save.js`. **Régua:** `functions/api/markKitchen.parity.test.js`.
+
+### `functions/api/_faixa.js` (12/12/2026, D-126)
+**Dono de:** a faixa de pontos do Torneio no servidor (devolve só o id da faixa do oponente, nunca os pontos), espelho de `TOURNAMENT_TIERS` em `src/utils/tournamentTiers.ts`. **Régua:** `functions/api/_faixa.test.js` (paridade).
+
+**Exports:**
+- `faixaDeLifetime` (function) — id da faixa (madeira a diamante) para os pontos acumulados; valor inválido vira Madeira.

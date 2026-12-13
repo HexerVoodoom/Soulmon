@@ -80,6 +80,21 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
     expect(Math.max(...kinds())).toBeLessThan(6);
   });
 
+  it('D-141: no PVP o elemento Luz aparece como Lightning (PT e EN), sem sobra de "Luz"/"Light" nas peças, legenda e inimigo', async () => {
+    getOpponents.mockRejectedValue(new Error('offline'));
+    for (const language of ['en-US', 'pt-BR'] as const) {
+      montar({ rankSaveId: 'abc', language });
+      fireEvent.click(modo('pvp'));
+      await settle();
+      const rotulos = Array.from(document.querySelectorAll('[data-m3-cell],[data-m3-enemy]')).map(el => el.getAttribute('aria-label') ?? '').join('|');
+      const visivel = document.body.textContent + '|' + rotulos;
+      expect(rotulos).toContain('Lightning');
+      expect(visivel).not.toMatch(/Luz/);
+      expect(visivel).not.toMatch(/Light/);
+      cleanup();
+    }
+  });
+
   it('PVP sem rede: cai no jogador simulado de reserva, sem travar', async () => {
     getOpponents.mockRejectedValue(new Error('offline'));
     montar({ rankSaveId: 'abc' });

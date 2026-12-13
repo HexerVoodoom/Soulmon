@@ -54,7 +54,9 @@ function SummonSprite({ summon, from, to, reduced, z }: { summon: StageSummon; f
   const src = spriteDoCompanheiro(summon.creature);
   // D-97: cada turno a menos no contador é um golpe do companheiro; o último golpe segura a saída até a animação acabar.
   const prevTurns = useRef(summon.turns);
-  const [atk, setAtk] = useState(0);
+  // D-139: entrar em cena já é um golpe (o companheiro ataca NO TURNO da invocação); depois, um por turno a menos no contador
+  const [atk, setAtk] = useState(reduced ? 0 : 1);
+  useEffect(() => { if (reduced) return undefined; const tm = setTimeout(() => setAtk(0), SUMMON_ATK_MS); return () => clearTimeout(tm); }, [reduced]);
   useEffect(() => {
     const before = prevTurns.current;
     prevTurns.current = summon.turns;

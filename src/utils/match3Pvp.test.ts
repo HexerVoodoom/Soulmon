@@ -11,7 +11,7 @@ import { ARENA_FIGHT_BITS } from './arena';
 import { EMBLEMS_PER_LOSS, EMBLEMS_PER_WIN } from './currencies';
 import { ENEMY_ROSTER_KEYS } from './enemyRoster';
 import { BASE_ELEMENT_LABELS } from './soulProfile/derivedElements';
-import { MIXED_ELEMENT_COUNT, pickMixedElements, pvpRewards, simulatedFoe, pickPvpOpponent, mixedElementPool, mixedElementsForSeed, tileElementName } from './match3Pvp';
+import { MIXED_ELEMENT_COUNT, pickMixedElements, pvpRewards, simulatedFoe, pickPvpOpponent, mixedElementPool, mixedElementsForSeed, tileElementName, pvpElementName } from './match3Pvp';
 
 const BASE = new Set(Object.keys(BASE_ELEMENT_LABELS));
 
@@ -188,5 +188,16 @@ describe('Aventura — o time de 4 com elementos misturados', () => {
     const keys = s.enemies.map(e => e.roster);
     expect(keys.every(Boolean)).toBe(true);
     expect(new Set(keys).size).toBe(4);
+  });
+});
+
+describe('D-141: nome do elemento no PVP', () => {
+  it('luz vira Lightning em PT e EN; os demais seguem o nome de sempre', () => {
+    expect(pvpElementName('luz', true)).toBe('Lightning');
+    expect(pvpElementName('luz', false)).toBe('Lightning');
+    for (const id of M3_TILE_ELEMENTS.filter(e => e !== 'luz')) {
+      expect(pvpElementName(id, true)).toBe(tileElementName(id, true));
+      expect(pvpElementName(id, false)).toBe(tileElementName(id, false));
+    }
   });
 });

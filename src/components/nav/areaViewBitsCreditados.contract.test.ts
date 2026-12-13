@@ -21,4 +21,8 @@ describe('AreaView: onEarnPoints repassa o creditado', () => {
     expect((fonte.match(/const creditado = (pts > 0 \? )?props\.onEarnPoints\(pts(, extra, 'arena')?\)/g) ?? []).length).toBe(7);
     expect((fonte.match(/return creditado;/g) ?? []).length).toBe(7);
   });
+  it('D-138: a missão diária do Duelo (`arena`) conta no FIM da run (qualquer resultado), não no pagamento de Bits (só vitória)', () => {
+    expect(fonte).not.toMatch(/props\.onEarnPoints\(pts, extra, 'arena'\);[^\n]*onDailyEvent\?\.\('arena'\)/);
+    expect(fonte).toMatch(/onRunEnd=\{\(outcome\) => \{ props\.play\.arena\?\.onRunEnd\?\.\(outcome\); props\.onDailyEvent\?\.\('arena'\); \}\}/);
+  });
 });
