@@ -7373,9 +7373,9 @@ html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:di
 .sm2-especial[data-especial-variant="rift-sec"] { border-width: 0 47px; border-image-slice: 0 150 0 150 fill; border-image-width: 0 47px; color: #F2FFFB; }
 .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled) { transform: translateY(2px); }
 .sm2-especial[data-especial-variant="rift"]:disabled { color: #8A9895; text-shadow: none; }
-/* D-142 (dono, 13/12): o custo de energia do "Entrar no Rift" é BRANCO (ícone e número), também travado; antes o número era vermelho-tijolo. */
-.sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #FFFFFF; }
-.sm2-especial[data-especial-variant="rift"] [data-energy-cost] img { filter: brightness(0) invert(1); }
+/* D-142 (dono, 13/12): o custo de energia do "Entrar no Rift" é PRETO (ícone e número), também travado; antes o número era vermelho-tijolo. */
+.sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #000000; }
+.sm2-especial[data-especial-variant="rift"] [data-energy-cost] img { filter: brightness(0); }
 .sm2-especial[data-cta-button] .sm2-especial-label { margin: 0 -10px; } /* CTA: rótulo longo ocupa as pontas lisas em 320 px */
 .sm2-especial-label { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
 .sm2-especial[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
