@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
+import { RitualDialog } from './ritual/RitualKit';
+import { MiniGlass } from './ui/MiniGlass';
+import { RewardPreview } from './ui/RewardPreview';
 import { ScenePet } from './StrollScene';
 import { prefersReducedMotion } from '../utils/combatFx';
 import { entrarNaSuperficie } from '../utils/musica';
@@ -27,6 +30,7 @@ export interface DreamSceneProps {
 
 type Phase = 'walk' | 'found' | 'reward' | 'exit';
 const WALK_MS = 2600;
+const noop = () => {}; // Escape/× da cena já colhem (efeito abaixo); o diálogo não fecha por conta própria
 const FLASH_MS = 500;
 const FADE_MS = 900;
 const REDUCED_FADE_MS = 400;
@@ -51,7 +55,7 @@ const vignette: CSSProperties = {
   background: 'linear-gradient(rgba(11,22,32,.55), transparent 140px), radial-gradient(ellipse 80% 75% at 50% 55%, transparent 50%, rgba(11,22,32,.6) 100%)',
 };
 
-export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamSceneProps) {
+export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }: DreamSceneProps) {
   const reduced = prefersReducedMotion();
   const [phase, setPhase] = useState<Phase>('walk');
   const [moved, setMoved] = useState(reduced); // o 1º quadro nasce no ponto de partida; o deslize começa no seguinte
@@ -131,16 +135,22 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
         </div>
       )}
       {phase === 'reward' && (
-        <div data-scene-reward style={{ position: 'absolute', inset: 0, zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(11,22,32,.78)' }}>
-          <div role="status" style={{ ...panel, width: '100%', maxWidth: 360, alignItems: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
-            <p style={{ ...sm2Hint, margin: 0 }}>{tx('Você ganhou', 'You got')}</p>
-            {dream && DREAM_ART[dream.id]
-              ? <img data-reward-art src={DREAM_ART[dream.id]} alt="" draggable={false} style={{ width: 144, height: 144, objectFit: 'contain', imageRendering: 'pixelated' }} />
-              : <div style={{ fontSize: 96, lineHeight: '144px' }}>{dream?.emoji ?? '✨'}</div>}
-            <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
-            <p data-reward-honor className="sm2-num" style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)' }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>
-            <button type="button" data-scene-next="reward" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
-          </div>
+        // Mesmo padrão do Treino vencido/Pesadelo: RitualDialog `cristal` + prêmio no slot MiniGlass (DreamDex) + linha RewardPreview (HonorIcon oficial).
+        <div data-scene-reward style={{ position: 'absolute', inset: 0, zIndex: 5 }}>
+          <RitualDialog label={tx('Você ganhou', 'You got')} onClose={noop} zIndex={5} maxWidth={340} cristal={{ title: tx('Você ganhou', 'You got') }}>
+            <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+              <MiniGlass size={96}>
+                {dream && DREAM_ART[dream.id]
+                  ? <img data-reward-art src={DREAM_ART[dream.id]} alt="" width={72} height={72} draggable={false} style={{ display: 'block', imageRendering: 'pixelated' }} />
+                  : <span aria-hidden="true" style={{ fontSize: 40, lineHeight: 1 }}>{dream?.emoji ?? '✨'}</span>}
+              </MiniGlass>
+              <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
+              <span data-reward-honor style={{ fontSize: 'var(--sm2-text-2xl)', fontWeight: 700 }}>
+                <RewardPreview items={[{ kind: 'honor', amount: honor }]} mode="after" language={language} size={28} />
+              </span>
+              <button type="button" data-scene-next="reward" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
+            </div>
+          </RitualDialog>
         </div>
       )}
       {phase === 'exit' && !reduced && (

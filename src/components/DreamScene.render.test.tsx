@@ -29,7 +29,9 @@ describe('DreamScene', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pegar' }));
     expect(document.querySelector('[data-scene-reward]')).not.toBeNull();
     expect(document.querySelector('[data-reward-label]')?.textContent).toBe(dream.labelPt);
-    expect(document.querySelector('[data-reward-honor]')?.textContent).toBe('+3 de Honra');
+    expect(document.querySelector('[data-reward-honor] [data-reward-preview="honor"] img')).not.toBeNull(); // HonorIcon oficial
+    expect(document.querySelector('[data-reward-honor]')?.textContent).toContain('+3');
+    expect(document.querySelector('[data-scene-reward] [data-mini-glass] [data-reward-art]')).not.toBeNull(); // slot MiniGlass, não PNG solto
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
     act(() => { vi.advanceTimersByTime(5000); });
     expect(onClaim).not.toHaveBeenCalled(); // a recompensa espera o OK
