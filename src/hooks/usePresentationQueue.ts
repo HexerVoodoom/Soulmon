@@ -23,6 +23,8 @@ export function usePresentationQueue(p: {
   ready: PresentationReady;
   /** O Soulmon dorme à espera de ser acordado: início de dia, celebrações e convites não entram (`utils/dayWake.ts`). */
   holdDayStart?: boolean;
+  /** Celebrações nascidas de gesto nesta sessão: o teto de 3 da abertura não as adia (D-125). */
+  live?: ReadonlySet<PresentationId>;
   /** Chamado uma vez quando `id` entra na tela (marcar "visto" aqui). */
   onShow?: (id: PresentationId) => void;
   /** Fecha o item `id` pelo caminho "voltar/pular" do dono dele. Faltando, o voltar não faz nada por ele. */
@@ -31,7 +33,7 @@ export function usePresentationQueue(p: {
   const [failed, setFailed] = useState<ReadonlySet<PresentationId>>(() => new Set());
   const currentRef = useRef<PresentationId>(PRESENTATION_IDLE);
   const shownRef = useRef<Set<PresentationId>>(new Set());
-  const ctx = { shown: shownRef.current, holdDayStart: p.holdDayStart };
+  const ctx = { shown: shownRef.current, holdDayStart: p.holdDayStart, live: p.live };
   const current = pickPresentation(p.ready, currentRef.current, failed, ctx);
   currentRef.current = current;
   const dayStartActive = isDayStartActive(p.ready, ctx, failed);

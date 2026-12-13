@@ -52,3 +52,15 @@ describe('Torneio: oponentes pelo rank da SEASON', () => {
     expect(JSON.stringify(await r.json())).not.toMatch(/points|lifetime/i);
   });
 });
+
+describe('D-128: o ranking devolve a PRÓPRIA linha (lifetime) ao dono, mesmo fora do top 50 e visível', () => {
+  it('`me` traz id (pid), points e lifetime; consulta anônima não recebe `me`', async () => {
+    const env = mkEnv(5);
+    const r = await onRequest({ request: new Request(`https://x.dev/api/community?action=rank&id=${ME}`), env });
+    const j = await r.json();
+    expect(j.me).toMatchObject({ points: 5, lifetime: 500 });
+    expect(typeof j.me.id).toBe('string');
+    const anon = await (await onRequest({ request: new Request('https://x.dev/api/community?action=rank'), env })).json();
+    expect(anon.me).toBeUndefined();
+  });
+});

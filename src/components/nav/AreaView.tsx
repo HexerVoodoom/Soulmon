@@ -752,8 +752,9 @@ export function AreaView(props: AreaViewProps) {
               petElement={props.petElement}
               onElementsDefeated={props.play.onElementsDefeated}
               onEnemySeen={props.play.onBestiarySeen}
-              onEarnPoints={(pts, extra) => { const creditado = props.onEarnPoints(pts, extra, 'arena'); props.onDailyEvent?.('arena'); return creditado; }}
-              onRunEnd={props.play.arena?.onRunEnd}
+              onEarnPoints={(pts, extra) => { const creditado = props.onEarnPoints(pts, extra, 'arena'); return creditado; }}
+              // D-138: o Duelo conta ao TERMINAR, com vitória, derrota ou empate (antes contava só no pagamento de Bits, que é da vitória).
+              onRunEnd={(outcome) => { props.play.arena?.onRunEnd?.(outcome); props.onDailyEvent?.('arena'); }}
               onBeginRun={props.play.arena?.invites?.onBegin}
               ladder={props.play.arena?.ladder}
               onExit={() => setDuelOpen(false)}

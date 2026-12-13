@@ -160,6 +160,12 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
     expect(sessao(all(['levelUp', 'dailyReport']))).toEqual(['dailyReport', 'levelUp']);
   });
 
+  it('D-125: o teto de 3 é da ABERTURA; o level-up nascido de gesto depois dela aparece mesmo com 3 telas já vistas', () => {
+    const vistos = new Set<PresentationId>(['nightmare', 'dailyReport', 'dayGoals']);
+    expect(sessao(all(['levelUp']), { shown: vistos })).toEqual([]); // da abertura: espera a próxima
+    expect(sessao(all(['levelUp']), { shown: vistos, live: new Set<PresentationId>(['levelUp']) })).toEqual(['levelUp']);
+  });
+
   it('abertura SEM início de dia (já visto de manhã): as celebrações entram (teto de 3) e os convites esperam por elas', () => {
     expect(sessao(all(['levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite']))).toEqual(['levelUp', 'evolveTask', 'groveMilestone', 'stepsInvite']);
   });

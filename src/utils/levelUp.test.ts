@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { levelUpPending, levelUpBaseline, levelUpGains, sanitizeCelebratedLevel } from './levelUp';
+import { levelUpPending, levelUpBaseline, levelUpGains, levelUpToChain, sanitizeCelebratedLevel } from './levelUp';
 import { xpForLevel } from './bond';
 import { CATEGORIA_DO_SOM, OFFSET_POR_SOM_DB } from './loudness';
 
@@ -56,5 +56,17 @@ describe('o som do level up está na política (R-CAT: o EVENTO decide)', () => 
   it('categoria `marco` e offset calibrado e plausível', () => {
     expect(CATEGORIA_DO_SOM.playLevelUp).toBe('marco');
     expect(Math.abs(OFFSET_POR_SOM_DB.playLevelUp)).toBeLessThanOrEqual(20);
+  });
+});
+
+describe('D-125: encadear o level-up que chegou com o display aberto', () => {
+  const ev = { from: 4, to: 5 };
+  it('display fechado + evento pendente + item da fila atual = mostra o evento (antes a fila ficava presa em branco)', () => {
+    expect(levelUpToChain(null, ev, true)).toEqual(ev);
+  });
+  it('display aberto, ou o item não é o da tela, ou nada pendente: não encadeia', () => {
+    expect(levelUpToChain({ from: 3, to: 4 }, ev, true)).toBeNull();
+    expect(levelUpToChain(null, ev, false)).toBeNull();
+    expect(levelUpToChain(null, null, true)).toBeNull();
   });
 });

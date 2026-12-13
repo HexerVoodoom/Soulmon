@@ -346,7 +346,8 @@ function tarefaDe(g, m, eu, hoje, c) {
   return m.prot.includes(hoje) || c.todayProtected ? null : 'protect';
 }
 
-/** D-135: `nomeDe(save)` resolve o nome público de quem plantou (null = sem nome público). */
+/** D-135: `nomeDe(save)` resolve o nome público de quem plantou (null = sem nome público).
+ * @param {*} env @param {*} g @param {*} eu @param {*} hoje @param {(saveId: string) => Promise<string | null>} [nomeDe] */
 export async function vistaDoPlantio(env, g, eu, hoje, nomeDe = async () => null) {
   const s = await estado(env, g, hoje);
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
