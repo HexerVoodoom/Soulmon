@@ -41,17 +41,17 @@ describe('Caderno: cinco campos', () => {
     expect(m.lista[0].formato).toBe('importa');
   });
 
-  it('gratidão: prefixo pré-escrito DENTRO da caixa; salva só o que a pessoa digitou (sem duplicar)', () => {
+  it('gratidão: prefixo DENTRO da caixa, em turquesa, e salvo junto no texto (sem duplicar)', () => {
     const m = montar();
     fireEvent.click(screen.getByText('Gratidão'));
     const campo = m.container.querySelector('[data-caderno-texto]') as HTMLTextAreaElement;
-    expect(m.container.querySelector('[data-caderno-prefixo]')).toBeNull();
+    expect((m.container.querySelector('[data-caderno-prefixo] span') as HTMLElement).style.color).toBe('var(--sm2-primary-ink)');
     expect(campo.value).toBe('Eu sou grato por ');
     expect((m.container.querySelector('[data-caderno-guardar]') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(campo, { target: { value: 'Eu sou grato por um dia de sol' } });
     expect(campo.value).toBe('Eu sou grato por um dia de sol');
     fireEvent.click(m.container.querySelector('[data-caderno-guardar]')!);
-    expect(m.lista[0].text).toBe('um dia de sol');
+    expect(m.lista[0].text).toBe('Eu sou grato por um dia de sol');
     // apagar além do prefixo não corrompe: volta ao prefixo vazio
     fireEvent.change(campo, { target: { value: 'Eu sou grato' } });
     expect(campo.value).toBe('Eu sou grato por ');
