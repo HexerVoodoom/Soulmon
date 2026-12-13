@@ -46,6 +46,8 @@ const HANDS = [
 ] as const;
 /** Setas do triângulo (caixa 264×216): L→topo, topo→R, R→L. */
 const SETAS = ['M40 122 Q44 58 84 38', 'M180 38 Q220 58 224 122', 'M172 184 Q132 204 94 186'];
+/** D-131 (a): tamanho dos sigilos jogados em cada plataforma (era 80). */
+export const SIGIL = 112;
 export const MATCH_POINTS = 5;
 export const WINS_NEEDED = 3;
 
@@ -76,6 +78,8 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
   const [petHand, setPetHand] = useState<Hand | null>(null);
   const [thinking, setThinking] = useState(false);
   const [roundMsg, setRoundMsg] = useState('');
+  /** D-131 (c): quem venceu a rodada, mostrado no retângulo do topo entre os sigilos. */
+  const [roundWinner, setRoundWinner] = useState<'you' | 'pet' | 'draw' | null>(null);
   const [matchOver, setMatchOver] = useState<'won' | 'lost' | 'draw' | null>(null);
   const [level, setLevel] = useState<1 | 2 | null>(challenge ? 1 : (initialLevel ?? null));
   const need = challenge ? challenge.goal : WINS_NEEDED;
@@ -91,6 +95,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
     setPetHand(null);
     setThinking(true);
     setRoundMsg('');
+    setRoundWinner(null);
     // Nível 2: peça usada some do inventário dos dois lados; o inimigo só escolhe do que resta.
     const nextYou = level === 2 ? spendPiece(youInv, hand) : youInv;
     const pet: Hand = level === 2 ? (petPick(petInv) ?? 0) : (Math.floor(Math.random() * 3) as Hand);
@@ -106,14 +111,17 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
         // C-2 (run `som-01`): empate e nao-evento — nada mudou de estado, e a UI
         // ja escreve "Empate!". Som para nada acontecer e ruido.
         setRoundMsg(tx('Empate!', 'Draw!'));
+        setRoundWinner('draw');
       } else {
         const playerWon = rpsBeats(hand, pet);
         if (playerWon) {
           pw += 1; setPlayerWins(pw);
           setRoundMsg(tx('Você venceu a rodada!', 'You won the round!'));
+          setRoundWinner('you');
         } else {
           ew += 1; setPetWins(ew);
           setRoundMsg(tx('Seu Soulmon venceu a rodada!', 'Your Soulmon won the round!'));
+          setRoundWinner('pet');
         }
         try { navigator.vibrate?.(15); } catch { /* noop */ }
       }
@@ -141,7 +149,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
   const restart = () => {
     setPlayerWins(0); setPetWins(0);
     setPlayerHand(null); setPetHand(null);
-    setRoundMsg(''); setMatchOver(null);
+    setRoundMsg(''); setRoundWinner(null); setMatchOver(null);
     setYouInv(freshInventory()); setPetInv(freshInventory());
     setLevel(null);
   };
@@ -167,12 +175,12 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
 
   /** A escolha de um lado, em pé na plataforma de pedra da cena (x/y em % da própria arte). */
   const naPlataforma = (x: string): CSSProperties => ({
-    position: 'absolute', left: x, top: '53.5%', transform: 'translate(-50%, -100%)', display: 'flex', justifyContent: 'center', width: 80, height: 80, filter: 'drop-shadow(0 6px 4px #04211fcc)',
+    position: 'absolute', left: x, top: '53.5%', transform: 'translate(-50%, -100%)', display: 'flex', justifyContent: 'center', width: SIGIL, height: SIGIL, filter: 'drop-shadow(0 6px 4px #04211fcc)',
   });
   const escolha = (hand: Hand, side: 'you' | 'pet') => (
     <div role="img" aria-label={`${side === 'you' ? tx('Você', 'You') : 'Soulmon'}: ${isPt ? HANDS[hand].pt : HANDS[hand].en}`}
       {...{ [`data-hand-${side}`]: HANDS[hand].attr }} style={naPlataforma(side === 'you' ? '24%' : '76%')}>
-      <BrasaoAtributo attr={HANDS[hand].attr} size={80} />
+      <BrasaoAtributo attr={HANDS[hand].attr} size={SIGIL} />
       <span aria-hidden="true" style={{ ...sm2Hint, position: 'absolute', bottom: '100%', color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 3px #04211f, 0 0 2px #04211f' }}>
         {side === 'you' ? tx('Você', 'You') : 'Soulmon'}
       </span>
@@ -219,6 +227,12 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
               {playerHand !== null && escolha(playerHand, 'you')}
               {thinking && <span aria-hidden="true" style={{ ...naPlataforma('76%'), ...phaseTitle, alignItems: 'center' }}>. . .</span>}
               {petHand !== null && !thinking && escolha(petHand, 'pet')}
+              {/* D-131 (c): o retângulo do topo, entre os sigilos: quem venceu a rodada. */}
+              {roundWinner && !thinking && (
+                <div data-rps-round-winner={roundWinner} style={{ position: 'absolute', left: '50%', top: '35%', transform: 'translate(-50%, -50%)', width: '46%', textAlign: 'center', ...phaseTitle, textShadow: '0 2px 6px #04211f, 0 0 3px #04211f', color: 'var(--sm2-viewport-ink)' }}>
+                  {roundWinner === 'you' ? tx('Você venceu!', 'You win!') : roundWinner === 'pet' ? tx('Soulmon venceu!', 'Soulmon wins!') : tx('Empate!', 'Draw!')}
+                </div>
+              )}
             </div>
           </div>
 

@@ -2,7 +2,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, act } from '@testing-library/react';
 import { render } from '../test/renderTx';
-import { RPSGame } from './RPSGame';
+import { RPSGame, SIGIL } from './RPSGame';
+import { rpsBeats } from '../utils/rpsLevel2';
 
 const base = { evolutionStage: 'rookie', onEarnPoints: () => {}, onExit: () => {} };
 
@@ -37,6 +38,26 @@ describe('RPSGame (rodada 4, N4)', () => {
     act(() => { vi.advanceTimersByTime(700); });
     expect(container.querySelector('[data-rps-arena] [data-hand-pet]')).not.toBeNull();
     expect(screen.queryByText('VS')).toBeNull();
+    unmount();
+    vi.useRealTimers();
+  });
+
+  it('D-131: sigilos maiores (>80) e o retangulo do topo diz quem venceu a rodada (sem resultado antes da rodada)', () => {
+    vi.useFakeTimers();
+    expect(SIGIL).toBeGreaterThan(80);
+    const { container, unmount } = render(<RPSGame {...base} language="en-US" />);
+    fireEvent.click(screen.getByText('Play'));
+    expect(container.querySelector('[data-rps-round-winner]')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Power'));
+    expect(container.querySelector('[data-rps-round-winner]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(700); });
+    const attrs = ['power', 'benevolence', 'harmony'];
+    const you = attrs.indexOf(container.querySelector('[data-hand-you]')!.getAttribute('data-hand-you')!);
+    const pet = attrs.indexOf(container.querySelector('[data-hand-pet]')!.getAttribute('data-hand-pet')!);
+    const esperado = you === pet ? 'draw' : rpsBeats(you as 0 | 1 | 2, pet as 0 | 1 | 2) ? 'you' : 'pet';
+    const box = container.querySelector('[data-rps-round-winner]')!;
+    expect(box.getAttribute('data-rps-round-winner')).toBe(esperado);
+    expect(box.textContent).toBe(esperado === 'you' ? 'You win!' : esperado === 'pet' ? 'Soulmon wins!' : 'Draw!');
     unmount();
     vi.useRealTimers();
   });
