@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { diasSeguidosAbaixoDaMeta, catalogLevelSignal, pickCatalogLevelInviteCandidate } from './catalogLevelSignal';
+import { diasSeguidosAbaixoDaMeta, constanciaParaSubir, catalogLevelSignal, pickCatalogLevelInviteCandidate } from './catalogLevelSignal';
 import { emptyRhythm, completeHabit, applyMissedDay, dayKeyOf } from './habitRhythm';
 import type { HabitRhythm } from './habitRhythm';
 import { ACTIVITY_CATALOG } from '../data/activityCatalog';
@@ -103,6 +103,33 @@ describe('catalogLevelSignal', () => {
     for (let i = 1; i <= 10; i++) r = i % 2 === 0 ? completeHabit(r, dayKeyOf(dia(i))) : applyMissedDay(r, dayKeyOf(dia(i)));
     const signal = catalogLevelSignal({ currentLevel: 2, rhythm: r, now: HOJE, levelSetAt: dia(30).toISOString() });
     expect(signal).toBeNull();
+  });
+});
+
+describe('convite de SUBIR: ausência conta como perdida (21 dias)', () => {
+  const feitos = (de: number, ate: number) => { let r = emptyRhythm(); for (let i = de; i <= ate; i++) r = completeHabit(r, dayKeyOf(dia(i))); return r; };
+  const desde = (n: number) => dia(n).toISOString();
+
+  it('feitos nos dias 8..20 e sumiu os últimos 7: 13/20 = 65% (antes 100%) -> sem convite', () => {
+    const r = feitos(8, 20);
+    expect(constanciaParaSubir(r, HOJE, desde(30))).toBeCloseTo(13 / 20);
+    expect(catalogLevelSignal({ currentLevel: 1, rhythm: r, now: HOJE, levelSetAt: desde(30) })).toBeNull();
+  });
+  it('ausência de 2 dias no meio (18/20 = 90%) ainda convida', () => {
+    let r = feitos(1, 20);
+    r = { ...r, done: r.done.filter((k) => k !== dayKeyOf(dia(5)) && k !== dayKeyOf(dia(6))) };
+    expect(catalogLevelSignal({ currentLevel: 1, rhythm: r, now: HOJE, levelSetAt: desde(30) })).toBe('up');
+  });
+  it('dias antes do início do nível não contam; hoje sem marcar não conta', () => {
+    expect(constanciaParaSubir(feitos(1, 10), HOJE, desde(10))).toBe(1);
+  });
+  it('escudo conta como feito; sem início = 0', () => {
+    const r = { ...feitos(2, 20), shielded: [dayKeyOf(dia(1))] };
+    expect(constanciaParaSubir(r, HOJE, desde(30))).toBe(1);
+    expect(constanciaParaSubir(r, HOJE, undefined)).toBe(0);
+  });
+  it('DESCER segue perdoando ausência: sem registros nenhum dia = sem oferta', () => {
+    expect(catalogLevelSignal({ currentLevel: 2, rhythm: emptyRhythm(), now: HOJE, levelSetAt: desde(60) })).toBeNull();
   });
 });
 

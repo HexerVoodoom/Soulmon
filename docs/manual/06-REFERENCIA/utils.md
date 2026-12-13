@@ -2495,7 +2495,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevel.ts`
 **Dono de:** A sugestão (nunca aplicação automática) de subir/descer nível de um item do catálogo (docs/PLANO-CATALOGO-ATIVIDADES.md §4).
 **Exports:**
-- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
+- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% (janela de 21 dias; dia sem registro conta como perdido, desde o início do nível — `constanciaParaSubir`) e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
 - `applyLevelChange(currentLevel, direction)` — Aplica a mudança já aceita pelo jogador; clampa em [1,3].
 - `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_MISSED_DAYS`, `catalogLevelDownCopy` (textos `leve.*` + `toast`).
 **Chamado por:** (pendente de ligação em `EvolveTaskModal` — F4 do plano); hoje só `src/utils/catalogLevel.test.ts`.
