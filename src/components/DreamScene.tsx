@@ -25,7 +25,7 @@ export interface DreamSceneProps {
   language: Language;
 }
 
-type Phase = 'walk' | 'found' | 'exit';
+type Phase = 'walk' | 'found' | 'reward' | 'exit';
 const WALK_MS = 2600;
 const FLASH_MS = 500;
 const FADE_MS = 900;
@@ -67,7 +67,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
   useEffect(() => entrarNaSuperficie('dormir'), []);
   useEffect(() => { if (!reduced) { const t = setTimeout(() => setMoved(true), 60); return () => clearTimeout(t); } return undefined; }, [reduced]);
   useEffect(() => {
-    if (phase === 'found') return undefined;
+    if (phase === 'found' || phase === 'reward') return undefined;
     const t = phase === 'walk'
       ? setTimeout(() => setPhase('found'), reduced ? 0 : WALK_MS)
       : setTimeout(() => claimRef.current(), reduced ? REDUCED_FADE_MS : FLASH_MS + FADE_MS);
@@ -127,7 +127,20 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
             <p data-dream-label style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{label}</p>
             <p data-dream-honor className="sm2-num" style={{ ...sm2Hint, margin: 0 }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>
           </div>
-          <button type="button" data-scene-next="found" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Pegar', 'Take it')}</button>
+          <button type="button" data-scene-next="found" autoFocus onClick={() => setPhase('reward')} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Pegar', 'Take it')}</button>
+        </div>
+      )}
+      {phase === 'reward' && (
+        <div data-scene-reward style={{ position: 'absolute', inset: 0, zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(11,22,32,.78)' }}>
+          <div role="status" style={{ ...panel, width: '100%', maxWidth: 360, alignItems: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+            <p style={{ ...sm2Hint, margin: 0 }}>{tx('Você ganhou', 'You got')}</p>
+            {dream && DREAM_ART[dream.id]
+              ? <img data-reward-art src={DREAM_ART[dream.id]} alt="" draggable={false} style={{ width: 144, height: 144, objectFit: 'contain', imageRendering: 'pixelated' }} />
+              : <div style={{ fontSize: 96, lineHeight: '144px' }}>{dream?.emoji ?? '✨'}</div>}
+            <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
+            <p data-reward-honor className="sm2-num" style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)' }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>
+            <button type="button" data-scene-next="reward" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
+          </div>
         </div>
       )}
       {phase === 'exit' && !reduced && (
