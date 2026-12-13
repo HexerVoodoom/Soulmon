@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { b } from '../lib/base';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
 import { TEXTOS_B } from '../i18n/textosB';
-import { PLAY_PUBLICA } from '../lib/fase';
+import { PLAY_PUBLICA, PLAY_ABERTA, PLAY_URL } from '../lib/fase';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTOS[lang];
@@ -69,7 +69,7 @@ const versao = PLAY_PUBLICA ? (pt ? 'Versão 2, 2026.' : 'Version 2, 2026.') : (
       <p class="versao">{versao}</p>
       {blocos.map(([h, ps]) => <section><h2>{h}</h2>{ps.map((p) => <p>{p}</p>)}</section>)}
       <p><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></p>
-      <p><a class="botao" href={`${t.home}#entrar`}>{TEXTOS_B[lang].cta}</a></p>
+      <p><a class="botao" href={PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : `${t.home}#entrar`} target={PLAY_PUBLICA && PLAY_ABERTA ? '_blank' : undefined} rel={PLAY_PUBLICA && PLAY_ABERTA ? 'noopener noreferrer' : undefined}>{TEXTOS_B[lang].cta}</a></p>
     </main>
   </div>
 </Base>
