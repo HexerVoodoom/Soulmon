@@ -54,7 +54,7 @@ const HANDS = [
 const SETAS = [
   { src: setaPapelPedra, left: 28, top: 52, w: 55, h: 70 },
   { src: setaPedraTesoura, left: 184, top: 52, w: 60, h: 70 },
-  { src: setaTesouraPapel, left: 93, top: 172, w: 78, h: 32 },
+  { src: setaTesouraPapel, left: 93, top: 172, w: 78, h: 32, flipY: true }, // arte nasce arqueada pra cima; espelhada abaula pra fora como as outras
 ];
 /** D-131 (a): tamanho dos sigilos jogados em cada plataforma (era 80). */
 export const SIGIL = 112;
@@ -281,7 +281,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
                     <text x={132} y={134} textAnchor="middle" fill="currentColor" style={{ fontSize: 'var(--sm2-text-sm)' }}>{tx('vence', 'beats')}</text>
                   </svg>
                   {SETAS.map(a => <img key={a.src} data-rps-arrow src={a.src} alt="" aria-hidden width={a.w} height={a.h}
-                    style={{ position: 'absolute', left: a.left, top: a.top, pointerEvents: 'none', filter: 'drop-shadow(0 1px 2px #04211f)' }} />)}
+                    style={{ position: 'absolute', left: a.left, top: a.top, pointerEvents: 'none', transform: 'flipY' in a ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 1px 2px #04211f)' }} />)}
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);
                     return (
