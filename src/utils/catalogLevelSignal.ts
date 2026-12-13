@@ -7,8 +7,8 @@
  * PURA, sem React, sem localStorage, `now: Date` sempre por parâmetro.
  *
  * Duas janelas de constância, nunca uma só (A6 da revisão de psicologia):
- *  - **Subir**: `constancy(rhythm, now, LEVEL_UP_WINDOW_DAYS)` — 21 dias.
- *  - **Descer**: `constancy(rhythm, now, CONSTANCY_WINDOW_DAYS)` — 7 dias,
+ *  - **Subir**: `constanciaParaSubir` — 21 dias, ausência sem registro conta como perdida.
+ *  - **Descer**: `diasSeguidosAbaixoDaMeta` — dias seguidos abaixo da meta,
  *    sustentada por `lowConstancyDays` dias CONSECUTIVOS, SEM contar dias
  *    perdoados (ausência não registrada, dia protegido por escudo).
  *
@@ -19,8 +19,7 @@
  * revisão de psicologia apontou no comentário antigo, antes de existir este
  * gatilho).
  */
-import { dayKeyOf, dayKeyToDate, constancy, emptyRhythm, type HabitRhythm } from './habitRhythm';
-import { CONSTANCY_WINDOW_DAYS } from '../types/taskModel';
+import { dayKeyOf, dayKeyToDate, emptyRhythm, type HabitRhythm } from './habitRhythm';
 import {
   suggestLevelChange, applyLevelChange, LEVEL_UP_WINDOW_DAYS, LEVEL_DOWN_COOLDOWN_DAYS,
   type LevelSuggestion,
@@ -52,6 +51,28 @@ export function diasSeguidosAbaixoDaMeta(rhythm: HabitRhythm, now: Date, meta?: 
     streak++;
   }
   return streak;
+}
+
+/**
+ * Constância para o convite de SUBIR: como `constancy`, mas dia SEM registro (nem feito, nem escudo, nem perdido) conta como perdido —
+ * quem some por dias não recebe o convite. Só entram dias desde `desde` (início do nível/hábito, nunca pune quem está começando),
+ * limitados à janela; hoje só conta se já foi marcado (o dia ainda não acabou). `desde` ausente = sem dias elegíveis (ratio 0).
+ * NÃO vale para DESCER, que segue perdoando ausência (`diasSeguidosAbaixoDaMeta`).
+ */
+export function constanciaParaSubir(rhythm: HabitRhythm, now: Date, desde: string | undefined, windowDays: number = LEVEL_UP_WINDOW_DAYS): number {
+  const d = desde ? new Date(desde) : undefined;
+  if (!d || Number.isNaN(d.getTime())) return 0;
+  const inicio = dayKeyToDate(dayKeyOf(d)).getTime();
+  let feitos = 0, total = 0;
+  for (let i = windowDays - 1; i >= 0; i--) {
+    const dia = dayKeyToDate(dayKeyOf(now));
+    dia.setDate(dia.getDate() - i); // setDate, não ms: horário de verão
+    if (dia.getTime() < inicio) continue;
+    const key = dayKeyOf(dia);
+    if (rhythm.done.includes(key) || rhythm.shielded.includes(key)) { feitos++; total++; }
+    else if (i > 0 || rhythm.missed.includes(key)) total++; // hoje sem marcar não conta; ausência passada = perdido
+  }
+  return total === 0 ? 0 : feitos / total;
 }
 
 export interface CatalogLevelSignalInput {
@@ -91,18 +112,18 @@ function daysSince(iso: string | undefined, now: Date): number {
 export function catalogLevelSignal(input: CatalogLevelSignalInput): LevelSuggestion {
   const { currentLevel, optInOnly, rhythm, now, levelSetAt, lastDownDeclineAt, meta } = input;
 
-  const ratioUp = constancy(rhythm, now, LEVEL_UP_WINDOW_DAYS).ratio;
+  const ratioUp = constanciaParaSubir(rhythm, now, levelSetAt);
   const daysAtLevel = daysSince(levelSetAt, now);
   const subir = suggestLevelChange({
     currentLevel, optInOnly, ratio: ratioUp, daysAtLevel, lowConstancyDays: 0,
   });
   if (subir === 'up') return 'up';
 
-  const ratioDown = constancy(rhythm, now, CONSTANCY_WINDOW_DAYS).ratio;
   const lowConstancyDays = diasSeguidosAbaixoDaMeta(rhythm, now, meta);
   const daysSinceLastDownDecline = lastDownDeclineAt === undefined ? undefined : daysSince(lastDownDeclineAt, now);
+  // ratio 0: esta 2ª chamada só decide DESCER (antes, com a constância de 7 dias, ela também podia devolver 'up'; sem registro = ratio 1).
   const descer = suggestLevelChange({
-    currentLevel, optInOnly, ratio: ratioDown, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline,
+    currentLevel, optInOnly, ratio: 0, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline,
   });
   return descer;
 }
