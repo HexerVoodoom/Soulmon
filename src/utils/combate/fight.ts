@@ -238,13 +238,22 @@ export function* fightSteps(
    * §334: o começo do golpe de `me`: cada DoT que ele carrega tica (o escudo dele absorve metade, §327) e gasta 1 turno.
    * Devolve `true` quando o tick o derrubou: aí ele NÃO golpeia neste turno.
    */
+  /** D-139: um golpe do companheiro invocado, dado pelo próprio evocador (no turno dele), com o mesmo dano de um tick de DoT. */
+  const strikeComp = (me: Fighter, alvo: Fighter, d: OwnTurnDot) => {
+    d.left--;
+    if (alvo.hp > EPS) hit(me, alvo, (d.E / DOT_TICKS) * me.mult() / hitsOn(me, alvo) * (1 - alvo.dotResist), 'tick', 'tick');
+  };
   const tickOwnTurn = (me: Fighter): boolean => {
-    if ((!me.dots.length && !me.hots.length) || me.dead < Infinity || me.hp <= EPS) return false;
+    const alvo = F[F[0] === me ? 1 : 0];
+    if ((!me.dots.length && !me.hots.length && !alvo.dots.some((d) => d.comp && d.src === me)) || me.dead < Infinity || me.hp <= EPS) return false;
     for (const d of me.dots) {
+      if (d.comp) continue; // D-139: o golpe do companheiro é do turno de QUEM INVOCOU (abaixo), não do de quem apanha
       d.left--; // antes do golpe: o evento do tick já mostra os ticks que FALTAM (o contador real do selo)
       if (me.hp > EPS) hit(d.src, me, (d.E / DOT_TICKS) * d.src.mult() / hitsOn(d.src, me) * (1 - me.dotResist), 'tick', 'tick');
     }
     me.dots = me.dots.filter((d) => d.left > 0);
+    for (const d of alvo.dots) if (d.comp && d.src === me) strikeComp(me, alvo, d);
+    alvo.dots = alvo.dots.filter((d) => d.left > 0);
     // Hexsmith H2: a cura contínua (Coroa de cura contínua) pulsa depois dos ticks, no começo do golpe de quem a recebe (como em `group.ts`)
     for (const h of me.hots) {
       h.left--;
@@ -260,7 +269,10 @@ export function* fightSteps(
     // 1 companheiro por combatente: invocar de novo troca o que estava em cena
     for (const f of F) f.dots = f.dots.filter((d) => !(d.src === me && d.comp));
     if (plano.escalaEfeito > 0) castFamilia(me, foe, t0, plano.escalaEfeito);
-    foe.dots.push({ src: me, E: plano.ataqueE, left: plano.turnosAtaque, comp: true });
+    const golpe = { src: me, E: plano.ataqueE, left: plano.turnosAtaque, comp: true as const };
+    foe.dots.push(golpe);
+    // D-139: no especial de ataque o companheiro já golpeia NO TURNO DA INVOCAÇÃO (e nos seguintes de quem invocou); no misto o 1º turno é o do efeito
+    if (plano.papel === 'ataque') strikeComp(me, foe, golpe);
   };
   const castFamilia = (me: Fighter, foe: Fighter, t0: number, scale: number) => {
     const sp = me.sp as Special;
