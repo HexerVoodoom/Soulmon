@@ -47,6 +47,7 @@
 //   POST coopCheckin {id}              → "apareci hoje" (idempotente no dia)
 //   POST coopLeave   {id}              → sai, sem penalidade e sem confirmação
 
+import { faixaDeLifetime } from './_faixa.js';
 import { lerIndice, indexarPontos, completarIndice, podarIndice, ordenar } from './_rankIndex.js';
 import { adminSaveIds } from './_rankAdmin.js';
 import { rankVale, carimbarRank, rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
@@ -1161,6 +1162,8 @@ async function handleCommunity(context) {
         ...(effectiveSprite ? { spriteUrl: effectiveSprite } : {}),
         ...campoGuilda(await nomeDaGuildaDe(env, saveId, memoGuilda)),
         duel: publicDuel(side),
+        // D-126: só o ID da faixa (nunca os pontos) — a tela mostra o rank no canto do avatar.
+        tier: faixaDeLifetime(profile.lifetimePoints ?? 0),
       };
     }));
     return json({ opponents, me: { duel: publicDuel(meSide) }, matchesLeft: Math.max(0, matchesLeft), ...(id ? { rerolled: usados >= MAX_REROLLS, rerollsLeft: MAX_REROLLS - usados } : {}) });

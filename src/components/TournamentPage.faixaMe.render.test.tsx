@@ -50,4 +50,17 @@ describe('Torneio: faixa e reroll', () => {
     expect(decodeURIComponent(urls.find(u => /reroll=1/.test(u))!)).toContain('exclude=p1,p2,p3');
     expect(screen.getByRole('button', { name: /Sortear outros 3 oponentes \(2\)/ })).toBeTruthy();
   });
+
+  it('D-126: o nome do rank do jogador aparece ao lado de "Rank" e cada oponente leva a insígnia da faixa no avatar', async () => {
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      const u = String(url);
+      if (/action=opponents/.test(u)) return Promise.resolve(new Response(JSON.stringify({ opponents: [{ ...opp('p1'), tier: 'ouro' }, opp('p2')], me: { duel: ficha }, matchesLeft: 5 })));
+      if (/action=rank/.test(u)) return Promise.resolve(new Response(JSON.stringify({ rank: [], me: { id: 'p'.repeat(24), points: 40, lifetime: 120 } })));
+      return new Promise(() => {});
+    }));
+    const { container } = montar();
+    await waitFor(() => expect(container.querySelector('[data-torneio-rank-nome]')?.textContent).toBe('Bronze'));
+    await waitFor(() => expect(container.querySelector('[data-opp-tier="ouro"] img[data-tier-insignia="ouro"]')).not.toBeNull());
+    expect(container.querySelectorAll('[data-opp-tier]').length).toBe(1); // servidor antigo/sem faixa: sem selo
+  });
 });
