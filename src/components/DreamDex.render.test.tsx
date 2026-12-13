@@ -13,7 +13,7 @@
  *  4. **"???" + `aria-label`** no não obtido; contagem de coleção sem "%".
  */
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DreamDex } from './DreamDex';
 import { createRestState, DREAM_CATALOG, DREAMS_BY_RARITY } from '../utils/restWindow';
@@ -89,5 +89,23 @@ describe('Dex parcial (P2, D-P7)', () => {
     expect(sil.style.width).toBe('48px');
     expect(css).not.toMatch(/opacity|grayscale|filter/);
     expect(cel.querySelector('img')).toBeNull();
+  });
+});
+
+describe('D-123: tocar num sonho salvo reabre a cena (só a cena)', () => {
+  it('toque abre o panorama deslizável, sem Soulmon, sem item, sem Honra; o não obtido não abre', () => {
+    const rest = { ...createRestState(), dreams: [C0.id] };
+    renderWithCss(<DreamDex rest={rest} language="en-US" />);
+    const cell = document.querySelector(`[data-dream="${C0.id}"]`) as HTMLElement;
+    fireEvent.click(cell);
+    const v = document.querySelector('[data-dream-viewer]') as HTMLElement;
+    expect(v).not.toBeNull();
+    expect(v.style.overflowX).toBe('auto');
+    expect(v.querySelector('[data-dream-viewer-art]')).not.toBeNull();
+    expect(v.querySelector('[data-scene-pet],[data-dream-item],[data-dream-honor]')).toBeNull();
+    fireEvent.click(v.querySelector('[data-dream-viewer-close]') as HTMLElement);
+    expect(document.querySelector('[data-dream-viewer]')).toBeNull();
+    fireEvent.click(document.querySelector(`[data-dream="${R0.id}"]`) as HTMLElement);
+    expect(document.querySelector('[data-dream-viewer]')).toBeNull();
   });
 });
