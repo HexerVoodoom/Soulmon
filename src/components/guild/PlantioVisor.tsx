@@ -25,7 +25,6 @@ import { temaSpriteOf } from '../../utils/temaInimigosArt';
 const GroveRaidFight = lazy(() => import('./GroveRaidFight').then(m => ({ default: m.GroveRaidFight })));
 import { getPlantio, actPlantio, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { fruitRewards } from '../../utils/claCredit';
-import { FRUIT_ART } from '../../utils/frutaArt';
 import stage0 from '../../assets/soulmon/plantio/plant-stage-0.png';
 import stage1 from '../../assets/soulmon/plantio/plant-stage-1.png';
 import stage2 from '../../assets/soulmon/plantio/plant-stage-2.png';
@@ -139,25 +138,12 @@ export interface PlantioUnico {
   pendentes?: string[];
 }
 
-/** D-137: posições (em % da caixa da árvore) dos até 3 frutos pendurados. */
-const FRUTOS_POS = [{ x: 30, y: 30 }, { x: 66, y: 24 }, { x: 50, y: 52 }] as const;
-
-/** A arvorezinha plantada da estacao, sobre o panorama da cena (nivel 0 = nada). Com `frutos` > 0 (até 3) pendura os frutos e o toque na árvore coleta. */
-function ArvoreNaCena({ stage, species, planted, mature, frutos = 0, onColher, rotuloColher }: { stage: number; species: PlantSpecies; planted: boolean; mature: boolean; frutos?: number; onColher?: () => void; rotuloColher?: string }) {
+/** A arvorezinha plantada da estacao, sobre o panorama da cena (nivel 0 = nada). */
+function ArvoreNaCena({ stage, species, planted, mature }: { stage: number; species: PlantSpecies; planted: boolean; mature: boolean }) {
   const nivel = nivelDoPlantio({ planted, mature, stage });
   if (nivel <= 0) return null;
   const e = ESTACAO_DA_ESPECIE[species];
-  const qtd = Math.min(3, Math.max(0, Math.floor(frutos)));
-  return (
-    <>
-      <img src={ARVORE_SRC[e][nivel]} alt="" draggable={false} data-plantio-planta data-nivel={nivel} className="sm2-grove-cena-arvore" />
-      {qtd > 0 && onColher && (
-        <button type="button" data-plantio-frutos={qtd} aria-label={rotuloColher} onClick={onColher} className="sm2-grove-cena-frutos">
-          {FRUTOS_POS.slice(0, qtd).map((p, i) => <img key={i} src={FRUIT_ART[species]} alt="" draggable={false} data-plantio-fruto-pendurado style={{ left: `${p.x}%`, top: `${p.y}%` }} />)}
-        </button>
-      )}
-    </>
-  );
+  return <img src={ARVORE_SRC[e][nivel]} alt="" draggable={false} data-plantio-planta data-nivel={nivel} className="sm2-grove-cena-arvore" />;
 }
 
 export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, onAnnounce, unico, mySprite, guild, arvores }: Omit<ClaSalaProps, 'guild' | 'mySprite'> & { unico?: PlantioUnico; mySprite?: string; /** As árvores do Bosque no save: a luta as desenha. */ arvores?: BosqueArvores; guild?: { bosque?: { stage?: string | null } } }) {
@@ -227,7 +213,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
         <>
           {unico ? (
             <div style={{ position: 'relative' }}>
-              {unico.cena(<><ArvoreNaCena stage={v.stage} species={v.species} planted={v.planted} mature={v.mature} frutos={v.mature && v.canHarvest ? Math.max(1, v.tier ?? 1) : 0} onColher={ocupado ? undefined : () => void fazer('claColher')} rotuloColher={t('guild.plantio.colher')} />{chuva && <ChuvaBosque reducedMotion={reducedMotion} />}</>)}
+              {unico.cena(<><ArvoreNaCena stage={v.stage} species={v.species} planted={v.planted} mature={v.mature} />{chuva && <ChuvaBosque reducedMotion={reducedMotion} />}</>)}
               {/* Entrar: so o icone, sem caixa em volta (regra do app). */}
               <button type="button" data-guild-bosque-entrar onClick={unico.onEntrar} aria-label={t('guild.bosque.entrar')} className="sm2-grove-cena-entrar">
                 <Icon name="arrow_forward" size={32} />
