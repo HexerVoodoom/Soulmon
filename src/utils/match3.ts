@@ -24,6 +24,8 @@ export const M3_KINDS = 6;
 export const M3_MOVES = 20;
 /** Os ícones de elemento (`utils/elementIconArt`) que fazem de peça, na ordem dos tipos. Arte que já existe no repo; nada novo. */
 export const M3_TILE_ELEMENTS = ['fogo', 'agua', 'terra', 'vida', 'ar', 'luz'] as const;
+/** D-141 (dono, 13/12): o PVP troca o 6º elemento, Luz, por Eletricidade (Lightning): ícone, nome e regra de vantagem. Aventura, boss e desafio seguem com `M3_TILE_ELEMENTS`. */
+export const M3_PVP_ELEMENTS = ['fogo', 'agua', 'terra', 'vida', 'ar', 'eletricidade'] as const;
 /** Nome de cada tipo, PT/EN (leitor de tela e legenda). */
 export const M3_TILE_NAMES: ReadonlyArray<{ pt: string; en: string }> = [
   { pt: 'Fogo', en: 'Fire' }, { pt: 'Água', en: 'Water' }, { pt: 'Terra', en: 'Earth' },

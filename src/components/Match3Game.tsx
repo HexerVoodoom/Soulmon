@@ -27,7 +27,7 @@ import { elementIcon } from '../utils/elementIconArt';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readNumber, writeLocal } from '../utils/safeStorage';
 import {
-  M3_COLS, M3_ROWS, M3_TILE_ELEMENTS, M3_TILE_NAMES, M3_POINTS_PER_BIT, M3_MAX_BITS,
+  M3_COLS, M3_ROWS, M3_TILE_ELEMENTS, M3_PVP_ELEMENTS, M3_TILE_NAMES, M3_POINTS_PER_BIT, M3_MAX_BITS,
   hasMoves, match3Bits, newRound, shuffleBoard, trySwap, type Board, type BoardRules, type Pos, type Rng, type Step, type Tile,
 } from '../utils/match3';
 import {
@@ -108,7 +108,7 @@ const key = (p: Pos) => p.r * M3_COLS + p.c;
 const same = (a: Pos | null, b: Pos | null) => !!a && !!b && a.r === b.r && a.c === b.c;
 const adjacent = (a: Pos, b: Pos) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
 const elementName = (el: M3Element, isPt: boolean, pvp = false): string => {
-  if (pvp) return pvpElementName(el, isPt); // D-141: Luz aparece como Lightning no PVP
+  if (pvp) return pvpElementName(el, isPt); // D-141: Eletricidade aparece como Lightning no PVP
   const n = M3_TILE_NAMES[M3_TILE_ELEMENTS.indexOf(el as (typeof M3_TILE_ELEMENTS)[number])];
   return n ? (isPt ? n.pt : n.en) : tileElementName(el, isPt);
 };
@@ -167,7 +167,7 @@ function combatForBase(sd: number, playerLine: string | undefined, level?: numbe
   // BOSS: UM inimigo com o HP do jogador, os 6 elementos fixos (vale na Aventura e no PvP).
   if (boss) return { combat: newBossCombat(mulberry32(sd + 99), undefined, petElement), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
   // PVP (§473): os 6 elementos básicos FIXOS e UM inimigo com o HP do jogador.
-  if (pvp) return { combat: newPvpCombat(mulberry32(sd + 99), M3_TILE_ELEMENTS, pvp.roster, petElement, pvp.element), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
+  if (pvp) return { combat: newPvpCombat(mulberry32(sd + 99), M3_PVP_ELEMENTS, pvp.roster, petElement, pvp.element), rng: mulberry32(sd ^ 0x5eed), elements: M3_PVP_ELEMENTS };
   // Modo desafio do Calabouço: INTACTO (6 fixos, time de 3).
   if (challenge) return { combat: newCombat(mulberry32(sd + 99), LINES, playerLine, level, petElement), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
   // AVENTURA (§473): 6 elementos sorteados do pool inteiro (semente por partida) e o time de 4; §488: com a escolha, o time é do elemento escolhido.
