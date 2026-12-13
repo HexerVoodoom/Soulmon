@@ -142,7 +142,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
               <MiniGlass size={96}>
                 {dream && DREAM_ART[dream.id]
                   ? <img data-reward-art src={DREAM_ART[dream.id]} alt="" width={72} height={72} draggable={false} style={{ display: 'block', imageRendering: 'pixelated' }} />
-                  : <span aria-hidden="true" style={{ fontSize: 40, lineHeight: 1 }}>{dream?.emoji ?? '✨'}</span>}
+                  : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-2xl)', lineHeight: 1 }}>{dream?.emoji ?? '✨'}</span>}
               </MiniGlass>
               <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
               <span data-reward-honor style={{ fontSize: 'var(--sm2-text-2xl)', fontWeight: 700 }}>
