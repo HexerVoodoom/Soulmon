@@ -47,7 +47,8 @@ import {
   type DreamRarity,
 } from '../utils/restWindow';
 import type { Language } from '../utils/i18n';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { DreamSceneViewer } from './DreamSceneViewer';
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
 import { MiniGlass } from './ui/MiniGlass';
@@ -115,7 +116,7 @@ function catalogNumber(dream: Dream): string {
   return `#${String(DREAM_CATALOG.indexOf(dream) + 1).padStart(2, '0')}`;
 }
 
-function DreamCell({ dream, owned, date, isPt }: { dream: Dream; owned: boolean; date: string | null; isPt: boolean }) {
+function DreamCell({ dream, owned, date, isPt, onOpen }: { dream: Dream; owned: boolean; date: string | null; isPt: boolean; onOpen: (d: Dream) => void }) {
   const label = isPt ? dream.labelPt : dream.labelEn;
   const hiddenLabel = tx('Sonho ainda não descoberto', 'Dream not discovered yet');
   const art = DREAM_ART[dream.id];
@@ -125,7 +126,9 @@ function DreamCell({ dream, owned, date, isPt }: { dream: Dream; owned: boolean;
       aria-label={owned ? label : hiddenLabel}
       data-dream={dream.id}
       data-owned={owned ? 'true' : 'false'}
+      {...(owned ? { role: 'button', tabIndex: 0, onClick: () => onOpen(dream), onKeyDown: (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') onOpen(dream); } } : {})}
       style={{
+        cursor: owned ? 'pointer' : undefined,
         listStyle: 'none',
         display: 'flex',
         flexDirection: 'column',
@@ -183,6 +186,7 @@ function DreamCell({ dream, owned, date, isPt }: { dream: Dream; owned: boolean;
 export function DreamDex({ rest, language }: DreamDexProps) {
   const isPt = language === 'pt-BR';
   const owned = new Set(rest.dreams);
+  const [openDream, setOpenDream] = useState<Dream | null>(null);
   const { collected, total } = dexProgress(rest);
   const vazio = collected === 0;
 
@@ -300,6 +304,7 @@ export function DreamDex({ rest, language }: DreamDexProps) {
                   owned={owned.has(dream.id)}
                   date={collectedAt(rest.dreamDates, dream.id)}
                   isPt={isPt}
+                  onOpen={setOpenDream}
                 />
               ))}
             </ul>
@@ -319,6 +324,7 @@ export function DreamDex({ rest, language }: DreamDexProps) {
             : `${DREAM_CATALOG.length} scenes in total. The collection only grows — nothing here ever goes back.`}
         </InfoTip>
       </div>
+      {openDream && <DreamSceneViewer dreamId={openDream.id} label={isPt ? openDream.labelPt : openDream.labelEn} onClose={() => setOpenDream(null)} />}
     </section>
   );
 }

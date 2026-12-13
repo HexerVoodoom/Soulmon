@@ -25,6 +25,7 @@ import { temaSpriteOf } from '../../utils/temaInimigosArt';
 const GroveRaidFight = lazy(() => import('./GroveRaidFight').then(m => ({ default: m.GroveRaidFight })));
 import { getPlantio, actPlantio, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { fruitRewards } from '../../utils/claCredit';
+import portaIcone from '../../assets/soulmon/ui/icone-porta.webp';
 import stage0 from '../../assets/soulmon/plantio/plant-stage-0.png';
 import stage1 from '../../assets/soulmon/plantio/plant-stage-1.png';
 import stage2 from '../../assets/soulmon/plantio/plant-stage-2.png';
@@ -216,7 +217,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
               {unico.cena(<><ArvoreNaCena stage={v.stage} species={v.species} planted={v.planted} mature={v.mature} />{chuva && <ChuvaBosque reducedMotion={reducedMotion} />}</>)}
               {/* Entrar: so o icone, sem caixa em volta (regra do app). */}
               <button type="button" data-guild-bosque-entrar onClick={unico.onEntrar} aria-label={t('guild.bosque.entrar')} className="sm2-grove-cena-entrar">
-                <Icon name="arrow_forward" size={32} />
+                <img src={portaIcone} alt="" width={36} height={36} draggable={false} data-grove-porta style={{ objectFit: 'contain' }} />
               </button>
             </div>
           ) : (
@@ -249,6 +250,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
               </div>
               {!unico && !v.mature && <p className="sm2-lib-s sm2-num" style={{ margin: 0 }} data-plantio-dias>{v.progressDays} / {v.totalDays}</p>}
               {v.delayed && !v.mature && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-atrasada>{t('guild.plantio.atrasada')}</p>}
+
+              {(v.plantedByMe || v.plantedBy) && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-plantada-por>{v.plantedByMe ? t('guild.plantio.plantadaPorVoce') : t('guild.plantio.plantadaPor', { nome: v.plantedBy ?? '' })}</p>}
 
               {!v.mature && (
                 <>

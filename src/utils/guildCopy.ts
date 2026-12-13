@@ -179,6 +179,8 @@ export const GUILD_COPY = {
   'guild.plantio.defesa.perdeu': ['Não foi dessa vez. Pode tentar de novo, sem custo.', 'Not this time. You can try again, at no cost.'],
   'guild.plantio.protegido': ['Hoje a planta está protegida', 'The plant is guarded today'],
   'guild.plantio.colher': ['Colher o fruto', 'Harvest the fruit'],
+  'guild.plantio.plantadaPor': ['Plantada por {nome}', 'Planted by {nome}'],
+  'guild.plantio.plantadaPorVoce': ['Plantada por você', 'Planted by you'],
   'guild.plantio.crescimento': ['Crescimento da árvore', 'Tree growth'],
   'guild.plantio.colhido': ['Você já colheu esta semana', 'You already harvested this week'],
   'guild.plantio.ok.plantar': ['A planta da estação foi plantada.', 'The season’s plant is in the ground.'],

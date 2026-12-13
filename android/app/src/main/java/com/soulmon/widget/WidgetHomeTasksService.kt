@@ -54,6 +54,8 @@ class WidgetHomeTasksService : RemoteViewsService() {
 
         private fun taskView(item: WidgetHomeTasks.Item): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_home_task_item)
+            // D-133: o layout é reaproveitado entre as abas; sem isto o horário de um compromisso da Agenda vaza para a linha do To Do.
+            views.setViewVisibility(R.id.widget_home_time, android.view.View.GONE)
             views.setTextViewText(R.id.widget_home_task_name, struck(item.name, item.done))
             views.setTextViewTextSize(R.id.widget_home_task_name, TypedValue.COMPLEX_UNIT_SP, spec.taskSp)
             views.setTextColor(R.id.widget_home_task_name, if (item.done) DONE_TEXT else OPEN_TEXT)
