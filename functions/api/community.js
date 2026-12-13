@@ -251,11 +251,18 @@ async function putRank(env, season, id, rec) {
   // GM/admin luta e tem a linha (cota diária), mas NUNCA entra na ordem da season (`_rankAdmin.js`).
   if (!(await adminSaveIds(env)).has(id)) await indexarPontos(env, season, id, rec?.points);
 }
-/** Reroll dos 3 oponentes (27/10/2026): UM por intervalo entre combates. Chave própria (não toca o `rank:`: não cria linha
- *  no ranking nem corre contra o `putRank` de uma partida). Nasce no reroll, morre em `settleMatch`; TTL de 1 dia por segurança. */
+/** Reroll dos 3 oponentes (D-127): até `MAX_REROLLS` por intervalo entre combates. Chave própria (não toca o `rank:`: não cria linha
+ *  no ranking nem corre contra o `putRank` de uma partida). Guarda o contador; nasce no reroll, morre em `settleMatch` (o contador volta
+ *  a 0); TTL de 1 dia por segurança. Valor antigo `'1'` (uma troca só) = 1 usada. */
+const MAX_REROLLS = 3;
 const rerollKey = (id) => `reroll:${id}`;
-// Falha do KV PROPAGA (Antislop P1, item 13, §374): tratá-la como "não usado" liberava um 2º reroll entre combates.
-const rerollUsado = async (env, id) => !!(await kvOrThrow(env).get(rerollKey(id)));
+// Falha do KV PROPAGA (Antislop P1, item 13, §374): tratá-la como "não usado" liberava um reroll extra entre combates.
+const rerollsUsados = async (env, id) => {
+  const raw = await kvOrThrow(env).get(rerollKey(id));
+  if (!raw) return 0;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.min(MAX_REROLLS, Math.max(0, Math.floor(n))) : 1;
+};
 /** Orçamentos de subrequest do índice da season (`_rankIndex.js`): `get`s de preenchimento por leitura e linhas relidas. */
 const RANK_INDEX_BUDGET = 100;
 const RANK_SCAN_MAX = 150;
@@ -1082,10 +1089,14 @@ async function handleCommunity(context) {
     if (id) { const denied = await denyUnlessOwner(id); if (denied) return denied; }
     // Reroll (`reroll=1`, aditivo): sorteia de novo, mas só UMA vez entre combates — a trava vale AQUI, não no cliente.
     const quer = url.searchParams.get('reroll') === '1';
+    let usados = id ? await rerollsUsados(env, id) : 0;
     if (quer && id) {
-      if (await rerollUsado(env, id)) return json({ error: 'reroll used', rerolled: true }, 429);
-      await kvOrThrow(env).put(rerollKey(id), '1', { expirationTtl: 86400 });
+      if (usados >= MAX_REROLLS) return json({ error: 'reroll used', rerolled: true, rerollsLeft: 0 }, 429);
+      usados += 1;
+      await kvOrThrow(env).put(rerollKey(id), String(usados), { expirationTtl: 86400 });
     }
+    // O trio que está na tela (pids, `exclude=a,b,c`): o reroll não o repete. Só exclui; nada é decidido por ele.
+    const excluir = new Set(quer ? String(url.searchParams.get('exclude') || '').split(',').slice(0, 3) : []);
     const keys = await listPrefix(env, 'profile:', 300);
     const me = id;
     const pool = [];
@@ -1119,8 +1130,10 @@ async function handleCommunity(context) {
     const comPontos = await Promise.all(pool.map(async e => ({
       ...e, score: await pontosDaSeason(e.saveId), lifetime: e.profile.lifetimePoints ?? 0, stage: e.profile.stage,
     })));
+    // Sobrando 3 ou mais fora do trio atual, sorteia só entre eles; senão (pool minúsculo) aceita repetir.
+    const semRepetir = comPontos.filter(e => !(e.profile.pid && excluir.has(e.profile.pid)));
     const sorted = pickRankedOpponents(
-      comPontos,
+      semRepetir.length >= 3 ? semRepetir : comPontos,
       { score: myPoints, lifetime: myLifetime },
       () => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] / 4294967296; },
       undefined, undefined, meProfileRaw ? (JSON.parse(meProfileRaw).stage ?? null) : null,
@@ -1150,7 +1163,7 @@ async function handleCommunity(context) {
         duel: publicDuel(side),
       };
     }));
-    return json({ opponents, me: { duel: publicDuel(meSide) }, matchesLeft: Math.max(0, matchesLeft), ...(id ? { rerolled: quer || await rerollUsado(env, id) } : {}) });
+    return json({ opponents, me: { duel: publicDuel(meSide) }, matchesLeft: Math.max(0, matchesLeft), ...(id ? { rerolled: usados >= MAX_REROLLS, rerollsLeft: MAX_REROLLS - usados } : {}) });
   }
 
   /* Valida ator e oponente e devolve o contexto da partida. Compartilhado por
@@ -1596,6 +1609,15 @@ async function handleCommunity(context) {
       allPoints.sort((a, b) => (b.points - a.points) || (a.owner < b.owner ? -1 : a.owner > b.owner ? 1 : 0));
       const at = allPoints.findIndex(r => r.owner === meId);
       if (at >= 0) myPlace = at + 1;
+    }
+    // D-128: a FAIXA lê `lifetime` do PRÓPRIO jogador. A lista pública só leva o top 50 e o cliente a casava por saveId (a linha leva o pid),
+    // então quem estava fora do top 50 via a faixa parada na Madeira. O dono autenticado sempre recebe a própria linha (`me`).
+    if (!meRow && autenticado && !admins.has(meId)) {
+      const p = await getProfile(env, meId);
+      if (p) {
+        const rec = await getRank(env, season, meId);
+        meRow = { id: await ensurePid(env, p), points: rec.points, wins: rec.wins, losses: rec.losses, lifetime: p.lifetimePoints ?? 0 };
+      }
     }
     return json({ season, rank: publicas, ...(meRow ? { me: meRow } : {}), ...(myPlace ? { myPlace } : {}) });
   }
