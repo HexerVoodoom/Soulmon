@@ -188,16 +188,15 @@ describe('D-84: combinação de 4+ dá RODADA EXTRA (e vale para o inimigo)', ()
     expect(normal.extra).toBe(false);
     expect(normal.state.turns).toBe(1);
   });
-  it('teto: no máx. M3C_MAX_STREAK jogadas seguidas — a 3ª seguida passa a vez mesmo com 4+', () => {
-    expect(M3C_MAX_STREAK).toBe(3);
+  it('D-140: o jogador NÃO tem teto de rodadas extras — cada 4+ seguido dá outra, sem passar a vez nem contar turno', () => {
     const c0 = novo();
     const seg = (streak: number) => playTurn(c0, [passo([0, 0, 0, 0], 1, true)], tab(), mulberry32(1), streak);
-    expect(seg(1).extra).toBe(true);
-    expect(seg(2).extra).toBe(true);
-    const terceira = seg(3);
-    expect(terceira.extra).toBe(false);
-    expect(terceira.state.turns).toBe(1);
-    expect(terceira.enemyMoves.length).toBeGreaterThanOrEqual(1);
+    for (const streak of [1, 2, 3, 4, 7, 20]) {
+      const ex = seg(streak);
+      expect(ex.extra).toBe(true);
+      expect(ex.state.turns).toBe(0);
+      expect(ex.enemyMoves).toEqual([]);
+    }
   });
   it('o inimigo que forma 4+ joga de novo, e nunca passa do teto de jogadas seguidas (sem loop)', () => {
     let achou = false;

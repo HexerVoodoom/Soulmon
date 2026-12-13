@@ -1954,7 +1954,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `M3Element` (type) — id de elemento (string) das peças e dos inimigos.
-- `M3C_MAX_STREAK` (const) — 3: máximo de jogadas seguidas de um lado (combinação de 4+ dá vez extra).
+- `M3C_MAX_STREAK` (const) — 3: máximo de jogadas seguidas do INIMIGO (4+ dá vez extra); o jogador não tem teto (D-140).
 - `M3C_ENEMY_DMG_FACTOR` (const) — 0,2: alavanca de equilíbrio; dano dos combos do inimigo = fórmula do jogador × este fator.
 - `m3ElementMult` (function) — multiplicador de dano por vantagem elemental (mesma da Arena/Duelo): `1/elementHits(adv)` (≈×1,111 vantagem, ×0,909 desvantagem).
 - `m3BoardAdvantage` (function) — selo da tela: vantagem líquida (-1/0/1) das peças do jogador contra o inimigo ativo; mesmo cálculo do dano.
