@@ -82,6 +82,9 @@ describe('D-97: golpe do companheiro', () => {
   it('cada turno a menos anima o golpe; o ultimo segura a saida ate o golpe acabar', () => {
     vi.useFakeTimers();
     const { container, rerender } = render(<SummonLayer summons={[{ side: 'me', creature: 'lobo', turns: 2 }]} me={me} foes={foes} reduced={false} />);
+    // D-139: entrar em cena JA e um golpe (o companheiro ataca no turno da invocacao)
+    expect(container.querySelector('[data-stage-summon-attack="melee"]')).not.toBeNull();
+    act(() => { vi.advanceTimersByTime(SUMMON_ATK_MS + 10); });
     expect(container.querySelector('[data-stage-summon-attack]')).toBeNull();
     rerender(<SummonLayer summons={[{ side: 'me', creature: 'lobo', turns: 1 }]} me={me} foes={foes} reduced={false} />);
     expect(container.querySelector('[data-stage-summon-attack="melee"]')).not.toBeNull();
