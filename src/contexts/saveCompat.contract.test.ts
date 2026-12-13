@@ -51,6 +51,7 @@ const GAME_STATE = 'soulmon_state_v1';
  * aqui no mesmo PR (e daí em diante também não pode sumir).
  */
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
+  'soulmon-grove-colheita-convite', // 13/12/2026: D-137, visto do dia do convite da Lilia (só aparelho)
   'soulmon-catalogo-remoto', // 07/12/2026: D-48, último manifesto válido do catálogo remoto (skins/cenários)
   'soulmon-catalogo-remoto-molduras', // 07/12/2026: D-48, idem das molduras grátis do widget
   'soulmon-ritual-pendente', // 07/12/2026: D-31, ritual do oráculo a retomar quando o app fechou com o pop-up do Soul Link aberto
