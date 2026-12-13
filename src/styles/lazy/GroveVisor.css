@@ -8,3 +8,12 @@
 /* D-137: frutos pendurados na árvore (alvo de toque 44px); o figure é pointer-events:none, o botão não. */
 .sm2-grove-fruto { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .sm2-grove-fruto img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); pointer-events: none; }
+
+/* Outer glow pulsante nos frutos colhíveis (só CSS; sem pulso em reduced-motion, fica o brilho fixo). */
+.sm2-grove-fruto img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(255,226,120,.85)); animation: sm2-fruto-glow 2.2s ease-in-out infinite; }
+@keyframes sm2-fruto-glow {
+  0%, 100% { filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 3px rgba(255,226,120,.55)); }
+  50% { filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 4px rgba(255,240,170,1)) drop-shadow(0 0 11px rgba(255,226,120,.95)); }
+}
+@media (prefers-reduced-motion: reduce) { .sm2-grove-fruto img { animation: none; } }
+[data-reduced-motion="true"] .sm2-grove-fruto img { animation: none; }

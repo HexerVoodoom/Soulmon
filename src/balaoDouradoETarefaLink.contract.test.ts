@@ -117,7 +117,7 @@ describe('§333 balões de dica: fiação', () => {
   });
   it('uma consulta ao servidor serve os dois sinais do Grove', () => {
     expect(hook).toContain('export function useGroveEstado');
-    expect(app).toContain('const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel } = useGroveEstado(');
+    expect(app).toContain('const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel, colhivel: bosqueColhivel } = useGroveEstado(');
   });
 });
 

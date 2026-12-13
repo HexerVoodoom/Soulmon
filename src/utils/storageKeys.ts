@@ -87,6 +87,8 @@ export const STORAGE_KEYS = {
   EVO_RECAP_SNAPSHOT: 'soulmon-evo-recap-v1',
   /** Balão de aviso acionável já mostrado hoje: `<dia>|<chave>,<chave>` (REGISTRO §56). */
   NOTICE_TOAST_SEEN: 'soulmon-notice-toast-seen',
+  /** Convite da Lilia para colher já mostrado hoje: `<saveId>|<dia do jogador>` (D-137). */
+  GROVE_COLHEITA_CONVITE: 'soulmon-grove-colheita-convite',
   /** Balões de UMA vez na vida já mostrados (`termos`), `<chave>,<chave>` (REGISTRO §56). */
   NOTICE_TOAST_ONCE: 'soulmon-notice-toast-once',
   RUB_HINT_SHOWN: 'soulmon-rub-hint-shown',
