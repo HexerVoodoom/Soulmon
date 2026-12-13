@@ -7681,3 +7681,6 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/markKitchen.ts` (10/12/2026, D-115)
 **Dono de:** os ingredientes do sapo e do grilo e os dois reforços dos pratos deles (`GameState.markKitchen`): `sanitizeMarkKitchen`, `payMarkIngredient`, `refundMarkIngredient`, `withFrogXpBonus`, `grantMarkBuff`, `MARK_STOCK_CAP`, tipos `MarkKitchen`, `MarkWindow`, `MarkState`. **Régua:** `src/utils/markKitchen.test.ts`, `functions/api/markKitchen.parity.test.js`.
+
+### `src/utils/listaCompras.ts` (D-134, widget Lista)
+**Dono de:** a lista de compras (puro): `LISTA_MAX_ITEMS`, `LISTA_MAX_NAME`, `ListaItem`, `normalizeLista`, `newListaId`, `addLista`, `renameLista`, `toggleLista`, `setListaDone`, `removeLista`, `clearLista`. Usado por `ListaSheet`.

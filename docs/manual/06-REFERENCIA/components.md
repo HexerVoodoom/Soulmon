@@ -3413,6 +3413,10 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
 **Régua:** `src/components/DreamScene.render.test.tsx`.
 
+### `src/components/ListaSheet.tsx` (D-134, widget Lista)
+**Dono de:** a folha da lista de compras (novo item, marcar, editar, remover, limpar tudo com confirmação). Estado vem de fora: recebe `lista` e `onChange`; as regras puras ficam em `src/utils/listaCompras.ts`.
+**Exports:** `ListaSheet({ language, lista, onChange, onClose })`.
+
 ### `src/components/ValorFeitoModal.tsx`
 **Dono de:** o modal "quanto você fez?" do hábito com meta em número (SPEC-v5 §3b, PR3b), na fila `valorFeito` da `presentationQueue`. Grava o valor do dia em `HabitRhythm.valores` (`src/utils/habitRhythm.ts`); valor abaixo da meta conta para `diasSeguidosAbaixoDaMeta`. Registrado em `docs/FILA-DE-MODAIS.md`.
 
