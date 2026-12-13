@@ -684,7 +684,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
             />
             {panorama && (
               <Suspense fallback={null}>
-                <GroveFolha saveId={saveId} language={language} guild={g} mySprite={meuSprite} tz={tz.current} reducedMotion={reducedMotion} arvores={cla.arvores ?? {}} onPlantio={cla.onPlantio} onClose={() => setPanorama(false)} />
+                <GroveFolha saveId={saveId} language={language} guild={g} mySprite={meuSprite} tz={tz.current} reducedMotion={reducedMotion} arvores={cla.arvores ?? {}} onPlantio={cla.onPlantio} onReward={cla.onReward} onAnnounce={setAnuncio} onClose={() => setPanorama(false)} />
               </Suspense>
             )}
           </div>

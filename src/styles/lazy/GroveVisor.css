@@ -5,3 +5,6 @@
 .sm2-grove-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; min-width: 44px; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 5px rgba(0,0,0,.85)); }
 .sm2-grove-seta-e { left: 0; }
 .sm2-grove-seta-d { right: 0; }
+/* D-137: frutos pendurados na árvore (alvo de toque 44px); o figure é pointer-events:none, o botão não. */
+.sm2-grove-fruto { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.sm2-grove-fruto img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); pointer-events: none; }
