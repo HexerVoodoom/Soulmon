@@ -5,6 +5,7 @@ import { useHexOverrides } from '../hooks/useHexOverrides';
 import { lotIconArt, lotIconName } from '../utils/lotIcons';
 import { hexFamily, hexIdentity } from '../utils/hexsmith';
 import type { CSSProperties, ReactNode } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { useBackLayer } from '../utils/backStack';
 import { RewardLine } from './ui/RewardLine';
 import { STAIRS_ICON, ENERGY_ICON, rewardItemLabel } from '../utils/rewardIcons';
@@ -78,7 +79,7 @@ import { deixarPocoes, devolverPocoes, pocoesDoJogador, potionsTotal, recolherPo
 import { combatSceneBgDaCamada } from '../utils/combatArt';
 import { preloadImages } from '../utils/preloadImage';
 import { jeitoDaProfissao, fraseDaProfissao, jeitoParaPve } from '../utils/profissaoMasmorra';
-import { useGameStateOptional } from '../contexts/GameStateContext';
+import { useGameStateOptional, type GameState } from '../contexts/GameStateContext';
 import { companheiroDoEstado } from '../utils/companheiroInvocado';
 import { summonsDoGrupo } from './games/SummonLayer';
 import { soulCombatant, type SoulXPState } from '../utils/soulXP';
@@ -260,6 +261,8 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   /** O que a ausência rendeu (a descida seguiu sozinha) — o cartão que abre ao voltar. */
   const [awayReport, setAwayReport] = useState<AwayReport | null>(null);
   const awaySettledRef = useRef(false);
+  /** Ausência menor que isto não rende nada: é só a cena retomando. */
+  const AWAY_MIN_MS = 5_000;
   const [enemies, setEnemies] = useState<DungeonEnemy[]>([]);
   const [enemyIdx, setEnemyIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>('intro');
@@ -295,7 +298,9 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   /** A confirmação de sair está aberta: a luta espera. */
   const [pausadoConfirm, setPausado] = useState(false);
   /* Sem botão de Pausar (dono, 15/10/2026, REGISTRO §71): só a pausa de sistema (confirmação de sair aberta) segura a luta. */
-  const pausado = pausadoConfirm;
+  /** O app saiu da frente (home/trocar app/tela apagada): o Android congela os timers, então a cena para e a conta fica com o `dungeonAway`. */
+  const [fora, setFora] = useState(false);
+  const pausado = pausadoConfirm || fora;
   /** Por que a descida acabou: HP zerado, energia acabou, o portão do Vínculo fechou, ou o teto de camadas do Lv. */
   const [endReason, setEndReason] = useState<'hp' | 'energy' | 'deep' | 'portal'>('hp');
   /** O RESUMO da descida (REGISTRO §31): o que ela rendeu, contado aqui e mostrado no fim. */
@@ -759,16 +764,18 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     ctx?.setGameState(prev => devolverPocoes({ ...prev, dungeonAway: undefined, dungeonHp: gravarHpOuMorte(hpCarryRef.current, Date.now()) }));
     onExit();
   };
-  // 🏠 AO ENTRAR: se a descida seguiu sozinha enquanto o jogador estava fora, acerta a conta (UMA vez) e mostra o que rendeu.
-  useEffect(() => {
-    if (awaySettledRef.current || !ctx || !gs?.dungeonAway) return;
-    awaySettledRef.current = true;
-    const antes = gs.dungeonAway;
-    const r = settleDungeonAwayNow(gs, ctx.setGameState, Date.now(), false);
+  const gsVivoRef = useRef(gs);
+  gsVivoRef.current = gs;
+  /** 🏠 A ÚNICA conta de quem ficou fora (mount e volta do app): liquida o `dungeonAway` de `base` até agora e põe a tela no ponto novo.
+      `recolher`: só no mount (o jogador acabou de entrar); na volta do app as poções deixadas seguem no estoque da descida. */
+  const liquidarAway = (base: GameState, recolher: boolean) => {
+    if (!ctx || !base.dungeonAway) return;
+    const antes = base.dungeonAway;
+    const r = settleDungeonAwayNow(base, ctx.setGameState, Date.now(), false);
     if (!r) return;
     const { report, away, hp } = r;
     // As poções deixadas já foram usadas pela conta de fora; o que sobrou volta ao inventário (o jogador está na tela e decide de novo ao sair).
-    ctx.setGameState(prev => recolherPocoes(prev));
+    if (recolher) ctx.setGameState(prev => recolherPocoes(prev));
     resumoRef.current = {
       layers: report.layers, enemies: report.enemies, bits: report.bits, hearts: report.hearts, glitchtama: report.glitchtama,
       fragments: report.fragments, energy: report.energy, recordFrom: report.recordFrom, recordTo: report.recordTo, essences: [],
@@ -791,6 +798,42 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       setAwayReport(report);
       setPhase('away'); // o cartão "enquanto você esteve fora" — a luta espera o "Ver a descida"
     }
+  };
+  // 🏠 AO ENTRAR: se a descida seguiu sozinha enquanto o jogador estava fora, acerta a conta (UMA vez) e mostra o que rendeu.
+  useEffect(() => {
+    if (awaySettledRef.current || !ctx || !gs?.dungeonAway) return;
+    awaySettledRef.current = true;
+    liquidarAway(gs, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // 🌙 O APP SAI DA FRENTE com a Fenda montada: grava onde a descida está (since = agora) e para a cena; ao voltar, a MESMA conta do mount
+  // rende o tempo fora (teto 8 h, poções só as deixadas no modal). `foraRef` é a trava: um par hidden→visible liquida uma única vez.
+  const foraRef = useRef(false);
+  const sair = () => {
+      const ph = phaseRef.current;
+      if (foraRef.current || !ctx || !gsVivoRef.current?.dungeonAway) return;
+      if (ph !== 'fight' && ph !== 'enemy-down' && ph !== 'floor-clear') return;
+      foraRef.current = true;
+      const idx = enemyIdxRef.current;
+      gravarAway(enemiesRef.current[0]?.floor ?? floor, ph === 'floor-clear' ? DUNGEON_FIGHTS_PER_FLOOR : ph === 'enemy-down' ? idx + 1 : idx);
+      setFora(true);
+    };
+  const voltar = () => {
+      if (!foraRef.current) return;
+      foraRef.current = false;
+      setFora(false);
+      const base = gsVivoRef.current;
+      const since = base?.dungeonAway?.since ?? Date.now();
+      if (!base?.dungeonAway || Date.now() - since < AWAY_MIN_MS) return; // foi só um piscar: a cena segue de onde parou
+      liquidarAway(base, false);
+    };
+  const foraFns = useRef({ sair, voltar });
+  foraFns.current = { sair, voltar }; // sempre os closures do render atual (o efeito abaixo roda 1×)
+  useEffect(() => {
+    const onVis = () => (document.visibilityState === 'hidden' ? foraFns.current.sair() : foraFns.current.voltar());
+    document.addEventListener('visibilitychange', onVis);
+    const h = CapApp.addListener('appStateChange', ({ isActive }) => (isActive ? foraFns.current.voltar() : foraFns.current.sair()));
+    return () => { document.removeEventListener('visibilitychange', onVis); void Promise.resolve(h).then(x => x?.remove()).catch(() => {}); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const verDescida = () => {
