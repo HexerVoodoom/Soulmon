@@ -137,6 +137,8 @@ export interface PresentationContext {
   shown?: ReadonlySet<PresentationId>;
   /** O Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra. */
   holdDayStart?: boolean;
+  /** Celebrações nascidas de GESTO nesta sessão (D-125: o level-up de uma tarefa feita no meio do dia): fora do teto de 3, que é só da abertura. */
+  live?: ReadonlySet<PresentationId>;
 }
 
 const NO_SHOWN: ReadonlySet<PresentationId> = new Set();
@@ -192,7 +194,7 @@ function eligible(id: PresentationId, ready: PresentationReady, failed: Readonly
   // "Hoje" é UM modal: o compromisso sozinho só entra quando não há o "Hoje" completo pedindo ou já visto
   if (id === 'checkIn' && !already && (ready.dayGoals === true && !failed.has('dayGoals') || shown.has('dayGoals'))) return false;
   // celebração: só se sobrar vaga no teto de 3
-  if (CELEBRATION_IDS.includes(id) && !already && countedModals(shown) >= START_OF_DAY_MODAL_CAP) return false;
+  if (CELEBRATION_IDS.includes(id) && !already && !ctx.live?.has(id) && countedModals(shown) >= START_OF_DAY_MODAL_CAP) return false;
   // convite/configuração: fora do início de dia
   if (INVITE_IDS.includes(id) && !already) {
     for (const d of [...DAY_START_IDS, ...CELEBRATION_IDS]) {

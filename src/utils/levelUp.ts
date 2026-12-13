@@ -53,6 +53,15 @@ export function levelUpPending(
   return to > from ? { from, to } : null;
 }
 
+/**
+ * D-125: um level-up que nasce com o display ABERTO (ou que já estava na tela quando o seguinte chegou) não
+ * dispara `onShow` de novo (o item da fila continua o mesmo). Quando o display fecha com um evento novo
+ * pendente, é este o evento a mostrar em seguida; `null` = nada a encadear.
+ */
+export function levelUpToChain(shown: LevelUpEvent | null, pending: LevelUpEvent | null, isCurrent: boolean): LevelUpEvent | null {
+  return isCurrent && shown === null ? pending : null;
+}
+
 export interface LevelUpGains {
   /** Pontos de talento novos (1 por Vínculo, até o teto de `talentPointsFor`). */
   talentPoints: number;
