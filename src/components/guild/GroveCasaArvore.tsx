@@ -24,6 +24,7 @@ export function GroveCasaArvore({ language, casa }: { language: Language; casa: 
       <p className="sm2-grove-line" style={{ margin: 0 }}>{t(`guild.casa.linha.${casa.nivel}` as GuildKey)}</p>
       {p && (
         <>
+          <p className="sm2-lib-s" style={{ margin: 0, textAlign: 'center' }} data-grove-casa-barra-rotulo>{t('guild.casa.seiva')}</p>
           <EvoBar data-grove-casa-barra role="progressbar" aria-valuemin={0} aria-valuemax={p.meta} aria-valuenow={p.atual} aria-label={t('guild.casa.arvore.aria')} style={{ width: '100%' }}>
             <div className="sm2-evo-recap-fill" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: `${Math.round((p.atual / p.meta) * 100)}%`, borderRadius: 2 }} />
           </EvoBar>

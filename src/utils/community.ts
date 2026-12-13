@@ -196,6 +196,8 @@ export interface Opponent {
   duel?: { level: number } | null;
   /** Nome do especial que o jogador escolheu (já filtrado no servidor); ausente = nome padrão. */
   especialNome?: string;
+  /** D-126: ID da faixa de pontos do oponente (`madeira`..`diamante`); só o id, nunca os pontos. Ausente em servidor antigo. */
+  tier?: string;
   /** §321: nome do clã (ausente = sem clã). */
   guildName?: string;
 }

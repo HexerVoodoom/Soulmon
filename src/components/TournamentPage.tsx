@@ -296,6 +296,8 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   const [rankFailed, setRankFailed] = useState(false);
   const [fighting, setFighting] = useState<string | null>(null);
   const [result, setResult] = useState<MatchResult | null>(null);
+  /** D-126: a faixa antes e depois da partida, para a tela de resultado dizer se o rank mudou. */
+  const [tierChange, setTierChange] = useState<{ from: string; to: string } | null>(null);
   /** Duelo fantasma em andamento (a luta animada antes do servidor decidir). */
   const [duel, setDuel] = useState<{ opp: Opponent; seed: number; me: DuelSide; oppSide: DuelSide } | null>(null);
   /** O level com que o servidor diz que VOCÊ luta (já com o teto S1); a ficha inteira vem em `duelStart`. */
@@ -558,6 +560,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         ? await playMatchComRetry(saveId, opp.id, taps, seed)
         : await playMatch(saveId, opp.id, taps, forfeit);
       setResult(r);
+      setTierChange({ from: getTierStanding(myLifetime).tier.id, to: getTierStanding(typeof r.lifetime === 'number' ? r.lifetime : myLifetime).tier.id });
       // Dex de elementos: vitória sobre um oponente cujo elemento a ficha publicada diz (fora do updater; idempotente no App).
       if (r.won && !r.draw && foeElement) onElementsDefeated?.([foeElement]);
       // `?? matchesLeft`: resposta sem o campo não pode zerar o contador nem
@@ -843,6 +846,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         <p data-torneio-rank style={{ ...sm2Text, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, margin: 0, fontWeight: 500 }}>
           {standing && <TierMark id={standing.tier.id} size={24} state="current" place={standing.place} />}
           Rank
+          {standing && <span data-torneio-rank-nome style={{ ...sm2Hint, margin: 0 }}>{isPt ? standing.tier.namePt : standing.tier.nameEn}</span>}
         </p>
         {/* 18/11/2026 (dono): o tempo da temporada mora NESTA linha (Rank · faltam N dias · Honra), para ganhar espaço no topo. */}
         <span data-torneio-temporada style={{ ...sm2Hint, flex: 1, minWidth: 0, margin: 0, textAlign: 'right' }}>{fechado
@@ -1056,7 +1060,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               <EscolhaLinha
                 key={o.id}
                 // A criatura do amigo no estágio REAL, num mini-visor 64 (ícone-ficha 64² da linha, D-J13; ou o sprite a 0,25×) — sem faixa, sem rank (J1, veto 3b).
-                lead={<RetratoRedondo size={64} frameId={o.frameId}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></RetratoRedondo>}
+                lead={<span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+                  <RetratoRedondo size={64} frameId={o.frameId}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></RetratoRedondo>
+                  {/* D-126 (dono): o rank do oponente no canto do avatar. */}
+                  {o.tier && TIER_INSIGNIA_ART[o.tier] && <span data-opp-tier={o.tier} style={{ position: 'absolute', top: -4, left: -4 }}><TierMark id={o.tier} size={24} state="current" /></span>}
+                </span>}
                 // §321: o clã embaixo do nome do oponente.
                 title={<PlayerName name={o.name} guildName={o.guildName} isPt={isPt} />}
                 sub={<><EstagioMarca forma={o.stage} isPt={isPt} />{o.petName} · {getStageLevel(o.stage)}</>}
@@ -1379,6 +1387,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           isPt={isPt}
           petStage={petStage}
           petLine={petLine}
+          tierChange={tierChange}
           onClose={() => { setResult(null); loadOpponents(); }}
         />
       )}
@@ -1394,12 +1403,18 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
  * "Emblems +N" com o número em serifa dourada 20; "Continue" primário nos
  * dois — a saída não muda de cor com o resultado (D-J8).
  */
-function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: MatchResult; isPt: boolean; petStage: string; petLine?: string; onClose: () => void }) {
+function ResultDialog({ result, isPt, petStage, petLine, tierChange, onClose }: { result: MatchResult; isPt: boolean; petStage: string; petLine?: string; tierChange: { from: string; to: string } | null; onClose: () => void }) {
   const draw = result.draw === true;
   const petSpriteSrc = getSpriteForStage(petStage, petLine, 256);
   const petScale = usePetScale(petStage, petSpriteSrc);
   /* Vitória que rendeu 0 (ou menos que o cheio) de ponto de faixa: diz o porquê (só leitura; a regra é do servidor). */
   const motivo = result.won && !draw ? motivoSemPontosTexto(result.gainReason, result.gain ?? 0, isPt) : null;
+  const tierName = (id: string) => { const t = TOURNAMENT_LADDER.find(x => x.id === id); return t ? (isPt ? t.namePt : t.nameEn) : id; };
+  const rankLinha = tierChange
+    ? (tierChange.from !== tierChange.to
+        ? `${tierName(tierChange.from)} → ${tierName(tierChange.to)}`
+        : `${tierName(tierChange.to)} ${tx('(sem mudança)', '(unchanged)')}`)
+    : null;
   const title = draw ? tx('Empate', 'Draw') : result.won ? tx('Vitória', 'Victory') : tx('Derrota', 'Defeat');
   return (
     <ResultScreen
@@ -1418,6 +1433,7 @@ function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: Ma
       strip={draw ? undefined : [
         { key: 'pts', label: tx('Pontos da temporada', 'Season points'), value: `${result.points} pts` },
         ...(typeof result.gain === 'number' && result.won ? [{ key: 'tier', label: tx('Pontos da faixa', 'Tier points'), value: `+${result.gain}` }] : []),
+        ...(rankLinha ? [{ key: 'rank', label: 'Rank', value: rankLinha }] : []),
       ]}
       ledger={draw ? [] : [
         { key: 'honor', kind: 'honor', value: result.won ? EMBLEMS_PER_WIN : EMBLEMS_PER_LOSS },
