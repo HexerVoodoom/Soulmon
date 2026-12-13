@@ -24,6 +24,11 @@ object WidgetEventQueue {
     const val KIND_APPT_UNDONE = "appt_undone"
     private fun isAppt(kind: String) = kind == KIND_APPT_DONE || kind == KIND_APPT_UNDONE
 
+    /** Lista (D-134): pôr/tirar o risco do item. Não paga nada; o app aplica com `setListaDone`. */
+    const val KIND_LIST_DONE = "list_done"
+    const val KIND_LIST_UNDONE = "list_undone"
+    private fun isList(kind: String) = kind == KIND_LIST_DONE || kind == KIND_LIST_UNDONE
+
     /** O evento de cada tipo de linha da lista ([WidgetHomeTasks.Item.kind]). */
     fun eventKindFor(itemKind: String): String? = when (itemKind) {
         WidgetHomeTasks.KIND_TASK -> KIND_TASK_DONE
@@ -46,6 +51,7 @@ object WidgetEventQueue {
         if (!isValidRef(ev.ref)) return events
         // Compromisso marca e desmarca: o último toque substitui o anterior do mesmo item.
         if (isAppt(ev.kind)) return (events.filterNot { isAppt(it.kind) && it.ref == ev.ref } + ev).takeLast(MAX_EVENTS)
+        if (isList(ev.kind)) return (events.filterNot { isList(it.kind) && it.ref == ev.ref } + ev).takeLast(MAX_EVENTS)
         if (events.any { it.kind == ev.kind && it.ref == ev.ref }) return events
         return (events + ev).takeLast(MAX_EVENTS)
     }
@@ -70,6 +76,10 @@ object WidgetEventQueue {
     /** Compromissos com toque pendente DE HOJE: id -> feito? (o widget mostra assim até o app drenar). */
     fun pendingAppt(events: List<Event>, dayKey: String): Map<String, Boolean> =
         events.filter { isAppt(it.kind) && it.dayKey == dayKey }.associate { it.ref to (it.kind == KIND_APPT_DONE) }
+
+    /** Itens da Lista com toque pendente: id -> feito? (vale qualquer dia; o widget mostra assim até o app drenar). */
+    fun pendingList(events: List<Event>): Map<String, Boolean> =
+        events.filter { isList(it.kind) }.associate { it.ref to (it.kind == KIND_LIST_DONE) }
 
     /** Leitura/escrita em SharedPreferences (org.json: só no aparelho, fora do JUnit). */
     object Store {

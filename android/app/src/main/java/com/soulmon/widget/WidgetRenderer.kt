@@ -502,8 +502,10 @@ object WidgetRenderer {
         val fresh = WidgetHomeTasks.isFresh(System.currentTimeMillis(), if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null)
         val tab = homeTab(context, appWidgetId)
         val agendaTab = tab == WidgetAgenda.TAB_AGENDA
+        val listTab = tab == WidgetLista.TAB_LIST
         val empty = context.getString(
             when {
+                listTab -> R.string.widget_home_list_empty
                 !fresh -> R.string.widget_home_empty_stale
                 agendaTab -> R.string.widget_home_agenda_empty
                 else -> R.string.widget_home_empty_today
@@ -541,6 +543,7 @@ object WidgetRenderer {
             for ((viewId, t, label) in listOf(
                 Triple(R.id.widget_home_tab_todo, WidgetAgenda.TAB_TODO, R.string.widget_home_tab_todo),
                 Triple(R.id.widget_home_tab_agenda, WidgetAgenda.TAB_AGENDA, R.string.widget_home_tab_agenda),
+                Triple(R.id.widget_home_tab_list, WidgetLista.TAB_LIST, R.string.widget_home_tab_list),
             )) {
                 val on = t == tab
                 views.setInt(viewId, "setBackgroundResource", if (on) R.drawable.widget_home_tab_on else 0)
@@ -569,6 +572,15 @@ object WidgetRenderer {
                 )
                 views.setOnClickPendingIntent(R.id.widget_home_empty, plan)
                 views.setOnClickPendingIntent(R.id.widget_home_footer, plan)
+            }
+            // Lista vazia: o toque abre a Lista no jogo (deep link), onde ela é montada.
+            if (listTab) {
+                val abre = PendingIntent.getActivity(
+                    context, 2,
+                    Intent(Intent.ACTION_VIEW, Uri.parse(WidgetLista.EDIT_URL)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                views.setOnClickPendingIntent(R.id.widget_home_empty, abre)
             }
             if (scrollTo > 0) views.setScrollPosition(R.id.widget_home_list, scrollTo)
             return views
@@ -616,6 +628,12 @@ object WidgetRenderer {
         return WidgetAgenda.withPending(items, WidgetEventQueue.pendingAppt(WidgetEventQueue.Store.read(context), agendaDay(context)))
     }
 
+    /** Aba List: `lista_json` do app (sem dia), com o toque ainda na fila valendo até o app drenar. */
+    fun homeListItems(context: Context): List<WidgetHomeTasks.Item> {
+        val items = WidgetLista.sanitize(WidgetLista.Json.parse(prefsOf(context).getString("lista_json", null)))
+        return WidgetLista.withPending(items, WidgetEventQueue.pendingList(WidgetEventQueue.Store.read(context)))
+    }
+
     /** O dia dos checks da Agenda: o `playerDayIso` que o app mandou; sem ele (APK/app velho), a data do aparelho. */
     fun agendaDay(context: Context): String =
         prefsOf(context).getString("agenda_day", null)?.takeIf { WidgetAgenda.isDay(it) } ?: java.time.LocalDate.now().toString()
@@ -624,7 +642,9 @@ object WidgetRenderer {
 
     /** As linhas da aba (com títulos de seção). */
     fun homeRows(context: Context, tab: String): List<WidgetAgenda.Row> =
-        if (tab == WidgetAgenda.TAB_AGENDA) {
+        if (tab == WidgetLista.TAB_LIST) {
+            WidgetLista.rows(homeListItems(context))
+        } else if (tab == WidgetAgenda.TAB_AGENDA) {
             WidgetAgenda.agendaRows(homeAgendaItems(context), nowMin(), R.string.widget_home_section_earlier, R.string.widget_home_section_next)
         } else WidgetAgenda.todoRows(homeTaskItems(context), R.string.widget_home_section_tasks, R.string.widget_home_section_habits)
 
