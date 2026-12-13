@@ -45,7 +45,7 @@ export const M3C_DMG_PER_TILE = 10;
  * fórmula do dano do jogador (`M3C_DMG_PER_TILE` × multiplicador da cascata). Como o inimigo escolhe sempre a melhor troca, o HP do jogador
  * subiu de 330 para `M3C_PLAYER_HP` e o dano dele leva o fator `M3C_ENEMY_DMG_FACTOR` (régua: `match3Combat.test.ts`, balanço).
  */
-/** D-84: um lado joga no máximo este número de jogadas SEGUIDAS (uma combinação de 4+ dá a vez extra; sem loop infinito). */
+/** D-84: o INIMIGO joga no máximo este número de jogadas SEGUIDAS (uma combinação de 4+ dá a vez extra; sem loop infinito). D-140: o jogador não tem teto. */
 export const M3C_MAX_STREAK = 3;
 /** A alavanca de equilíbrio da D-83: o dano dos combos do inimigo = a fórmula do jogador × este fator (o inimigo escolhe SEMPRE a melhor troca; sem o fator o jogador comum nunca vencia). */
 export const M3C_ENEMY_DMG_FACTOR = 0.2;
@@ -301,7 +301,7 @@ export interface M3Exchange {
 
 /**
  * Uma jogada VÁLIDA do jogador inteira. `board` = o tabuleiro já resolvido pela jogada dele; `streak` = quantas jogadas SEGUIDAS ele já fez
- * contando esta (1 na primeira). O dano do jogador entra; a vitória acaba ali. Combinação de 4+ com `streak < M3C_MAX_STREAK` = RODADA EXTRA
+ * contando esta (1 na primeira; só informativo). O dano do jogador entra; a vitória acaba ali. Combinação de 4+ = RODADA EXTRA, SEM teto (D-140, dono 12/12: o teto era só do jogador; o do inimigo, `enemyPhase`, segue)
  * (sem resposta do inimigo e SEM consumir turno: `turns` só conta jogadas que passam a vez). Senão conta o turno e o inimigo joga (`enemyPhase`).
  * Ao chegar a `M3C_MAX_TURNS` sem fim, a rodada acaba como derrota sem custo.
  */
@@ -312,7 +312,7 @@ export function playTurn(state: M3Combat, steps: readonly Step[], board: Board, 
   if (state.outcome !== 'playing') return { state, board, extra: false, enemyMoves: [] };
   let s = applyPlayerSteps(state, steps, opts.mult);
   if (s.outcome !== 'playing') return { state: { ...s, turns: s.turns + 1 }, board, extra: false, enemyMoves: [] };
-  if (!opts.noExtra && grantsExtraTurn(steps) && streak < M3C_MAX_STREAK) return { state: s, board, extra: true, enemyMoves: [] };
+  if (!opts.noExtra && grantsExtraTurn(steps)) return { state: s, board, extra: true, enemyMoves: [] };
   s = { ...s, turns: s.turns + 1 };
   const ph = enemyPhase(s, board, boardRng, opts.rules);
   s = ph.state;
