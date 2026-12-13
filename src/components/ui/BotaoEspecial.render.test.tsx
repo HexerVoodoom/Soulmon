@@ -67,12 +67,12 @@ describe('BotaoEspecial (botão de compra, 18/11/2026)', () => {
 
 describe('D-142: "Entrar no Rift" variante D + raio turquesa', () => {
   const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
-  it('rótulo escuro, número preto, ícone turquesa; travado cinza legível', () => {
-    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \{[^}]*color: #06231F/);
-    expect(css).toMatch(/\[data-especial-variant="rift"\] \[data-energy-cost\] \{ color: #000; \}/);
-    expect(css).toMatch(/\[data-especial-variant="rift"\] \[data-energy-cost\] img \{ filter: brightness\(0\) invert\(\.5\) sepia\(1\)[^}]*hue-rotate/);
-    expect(css).toMatch(/\[data-especial-variant="rift"\]:disabled \[data-energy-cost\] \{ color: inherit; \}/);
-    expect(css).toMatch(/\[data-especial-variant="rift"\]:disabled \[data-energy-cost\] img \{ filter: brightness\(0\) invert\(\.58\)/);
+  it('rótulo, número e ícone brancos; travado cinza claro legível', () => {
+    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \{ color: #F2FFFB; text-shadow: 1px 1px 0/);
+    expect(css).toMatch(/\[data-especial-variant="rift"\] \[data-energy-cost\] \{ color: #fff; \}/);
+    expect(css).toMatch(/\[data-especial-variant="rift"\] \[data-energy-cost\] img \{ filter: brightness\(0\) invert\(1\); \}/);
+    expect(css).toMatch(/\[data-especial-variant="rift"\]:disabled \{ color: #C9D6D3; \}/);
+    expect(css).toMatch(/\[data-especial-variant="rift"\]:disabled \[data-energy-cost\] img \{ filter: brightness\(0\) invert\(\.8\)/);
     expect(css).not.toMatch(/#8A2F12|#B5503A/);
   });
 });
