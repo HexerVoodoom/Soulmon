@@ -53,7 +53,7 @@ import { applyFocusLoot, rollFocusLoot, rollPlanLoot, type FocusLootRequest } fr
 import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
-import { readyFor } from './utils/presentationQueue';
+import { readyFor, type PresentationId } from './utils/presentationQueue';
 import { markCoachSeen, marcarSeTutorial, marcarTutorialNestaAbertura } from './utils/coachSeen';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
@@ -182,7 +182,7 @@ import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeI
 import { MEAL_KIND_CODE, MEAL_KEYS, markMealDone, openInvite, pickMicroAction, skipMeal } from './utils/mealRhythm';
 import type { MealInviteKind } from './utils/mealRhythm';
 import { awardBondXP, awardStepXP, bondLevelFor, unclaimedBondRewards, applyBondRewards } from './utils/bond';
-import { levelUpPending, levelUpBaseline, applyLevelUpCelebrated } from './utils/levelUp';
+import { levelUpPending, levelUpBaseline, applyLevelUpCelebrated, levelUpToChain } from './utils/levelUp';
 import { sanitizeTalentPicks } from './utils/talents';
 import { soulLevel, soulLevelLine, soulCombatant, nextStatFloor } from './utils/soulXP';
 import { ROGUE_PER_FLOOR, type RogueRun } from './utils/rogueDungeonSave';
@@ -2606,6 +2606,17 @@ export default function App() {
   const [levelUpShown, setLevelUpShown] = useState<NonNullable<typeof levelUpEvent> | null>(null);
   const [areaIntroShown, setAreaIntroShown] = useState<AreaId | null>(null);
   const levelUpOpen = Boolean(levelUpEvent) || levelUpShown !== null;
+  /* D-125: o teto de 3 modais é da ABERTURA do app. Um level-up de gesto (XP ganho DEPOIS da abertura) fica fora dele — antes, com 3 telas já vistas
+     na sessão, todo level-up do resto do dia era adiado em silêncio até reabrir o app. */
+  const bondNaAbertura = useRef(levelUpBaseline(gameState.totalXP));
+  const levelUpAoVivo = levelUpEvent !== null && levelUpEvent.to > bondNaAbertura.current;
+  const presentationLive = useMemo(() => (levelUpAoVivo ? new Set<PresentationId>(['levelUp']) : undefined), [levelUpAoVivo]);
+  const mostrarLevelUp = (ev: NonNullable<typeof levelUpEvent>) => {
+    setLevelUpShown(ev);
+    handleLevelUpDone(ev.to);
+    const abertos = buildingsUnlockedBetween(ev.from, ev.to);
+    if (abertos.length > 0) setUnlockToastIds(abertos);
+  };
   /* 14/10/2026 (dono): prédio desbloqueado NÃO abre modal — vira um balãozinho ("<Prédio> desbloqueado em <local>", todos os do
      MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A intro com o NPC grande (`AreaIntro`)
      é por ÁREA, na 1ª visita (`areaIntrosSeen`). */
@@ -2759,6 +2770,7 @@ export default function App() {
   const presentation = usePresentationQueue({
     // enquanto o Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra (a fila decide)
     holdDayStart: dayWakePending,
+    live: presentationLive,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
     ready: readyFor(demo || !hasCompletedOnboarding, {
       welcomeTour: welcomeTourOpen,
@@ -2800,10 +2812,7 @@ export default function App() {
     onShow: id => {
       marcarSeTutorial(id);
       if (id === 'levelUp' && levelUpEvent) {
-        setLevelUpShown(levelUpEvent);
-        handleLevelUpDone(levelUpEvent.to);
-        const abertos = buildingsUnlockedBetween(levelUpEvent.from, levelUpEvent.to);
-        if (abertos.length > 0) setUnlockToastIds(abertos);
+        mostrarLevelUp(levelUpEvent);
       } else if (id === 'feiraEvento' && feiraLoja) {
         // a feira de verdade: "visto" ao MOSTRAR (a oferta é do dia; a sala da Feira não a reabre, ela some quando o dia vira)
         writeLocal(STORAGE_KEYS.FEIRA_EVENTO_VISTO, feiraLojaShownKey(feiraLoja), { silent: true });
@@ -2911,6 +2920,9 @@ export default function App() {
   });
   /** Quem está na tela agora (`'welcome'` = nenhum intersticial). */
   const interstitial = presentation.current;
+  /* D-125: o display fechou com um level-up novo pendente (chegou com o anterior aberto): o item da fila não "entra" de novo, então encadeia aqui. */
+  const levelUpEncadeado = levelUpToChain(levelUpShown, levelUpEvent, presentation.current === 'levelUp');
+  useEffect(() => { if (levelUpEncadeado) mostrarLevelUp(levelUpEncadeado); }, [levelUpEncadeado]); // eslint-disable-line react-hooks/exhaustive-deps
   // Os gestos do tutorial que são ESTADO de tela (o "+" aberto; as Configurações abertas pela foto).
   useEffect(() => { if (createChoiceOpen) avisarCoach('plus'); }, [createChoiceOpen, coach?.step, avisarCoach]);
   useEffect(() => { if (currentView === 'page:settings') avisarCoach('avatar'); }, [currentView, coach?.step, avisarCoach]);

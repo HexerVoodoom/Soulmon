@@ -254,7 +254,7 @@ describe('a intro do prédio tem POSIÇÃO na fila e monta UMA vez', () => {
     expect((app.match(/markAreaIntroSeen\(/g) ?? [])).toHaveLength(1);
   });
   it('desbloqueio de prédio vira BALÃO (`unlockToast`), com os prédios do mesmo level-up juntos, gravado ao mostrar o level-up', () => {
-    expect(app).toContain('buildingsUnlockedBetween(levelUpEvent.from, levelUpEvent.to)');
+    expect(app).toContain('buildingsUnlockedBetween(ev.from, ev.to)'); // dentro de `mostrarLevelUp`, que o `onShow` e o encadeamento (D-125) usam
     expect(app).toContain('unlockToast: unlockToastIds.length > 0,');
     expect((app.match(/<UnlockToast /g) ?? [])).toHaveLength(1);
   });
@@ -279,7 +279,7 @@ describe('o level up tem POSIÇÃO na fila e monta UMA vez', () => {
     // REGISTRO §31: a gravação é a função pura `applyLevelUpCelebrated` (que também restaura energia/HP), UMA vez, em `handleLevelUpDone`.
     expect((app.match(/applyLevelUpCelebrated\(prev, celebrated\)/g) ?? [])).toHaveLength(1);
     expect(app).not.toMatch(/lastCelebratedLevel: Math\.max\(/);
-    expect(app).toMatch(/setLevelUpShown\(levelUpEvent\);\s*handleLevelUpDone\(levelUpEvent\.to\);/);
+    expect(app).toMatch(/setLevelUpShown\(ev\);\s*handleLevelUpDone\(ev\.to\);/);
     expect(app).toContain('onDone={() => setLevelUpShown(null)}');
   });
   it('o overlay fica ACIMA da fila, sem timer de saída', () => {

@@ -52,12 +52,15 @@ const post = async (env, action, body) => {
 };
 
 describe('reroll dos oponentes', () => {
-  it('o 2º reroll sem combate é recusado (429); depois de um combate volta a valer', async () => {
+  it('D-127: até 3 rerolls sem combate; o 4º é recusado (429); depois de um combate o contador volta a 3', async () => {
     const env = mkEnv();
     expect((await opponents(env)).json.rerolled).toBe(false);
-    const r1 = await opponents(env, '&reroll=1');
-    expect(r1.status).toBe(200);
-    expect(r1.json.rerolled).toBe(true);
+    for (const left of [2, 1, 0]) {
+      const r = await opponents(env, '&reroll=1');
+      expect(r.status).toBe(200);
+      expect(r.json.rerollsLeft).toBe(left);
+      expect(r.json.rerolled).toBe(left === 0);
+    }
     const r2 = await opponents(env, '&reroll=1');
     expect(r2.status).toBe(429);
     expect(r2.json.rerolled).toBe(true);
@@ -66,8 +69,29 @@ describe('reroll dos oponentes', () => {
     // um combate termina
     const ini = await post(env, 'duelStart', { opponentId: PID[OPP] });
     await post(env, 'match', { opponentId: PID[OPP], taps: [], seed: ini.json.seed });
-    expect((await opponents(env)).json.rerolled).toBe(false);
+    const depois = await opponents(env);
+    expect(depois.json.rerolled).toBe(false);
+    expect(depois.json.rerollsLeft).toBe(3);
     expect((await opponents(env, '&reroll=1')).status).toBe(200);
+  });
+
+  it('D-127: o reroll não repete o trio que está na tela (exclude), havendo outros no pool', async () => {
+    const kvSeed = {};
+    const ids = Array.from({ length: 8 }, (_, i) => String.fromCharCode(98 + i).repeat(32));
+    const pidOf = i => String.fromCharCode(106 + i).repeat(24);
+    kvSeed[`profile:${ME}`] = perfil(ME);
+    ids.forEach((id, i) => {
+      kvSeed[`profile:${id}`] = JSON.stringify({ id, name: `n${i}`, petName: 'B', stage: 'rookie', pvpEnabled: true, pid: pidOf(i) });
+      kvSeed[`pid:${pidOf(i)}`] = id;
+    });
+    const env = { DIGIAPP_SAVES: fakeKV(kvSeed) };
+    for (let k = 0; k < 20; k++) {
+      const a = (await opponents(env)).json.opponents.map(o => o.id);
+      const b = (await opponents(env, `&reroll=1&exclude=${a.join(',')}`)).json.opponents.map(o => o.id);
+      expect(b).toHaveLength(3);
+      expect(b.filter(x => a.includes(x))).toEqual([]);
+      await env.DIGIAPP_SAVES.delete(`reroll:${ME}`);
+    }
   });
 
   it('sem `reroll` nada muda (cliente antigo): resposta sem a trava e sem efeito colateral', async () => {
