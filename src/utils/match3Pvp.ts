@@ -67,6 +67,11 @@ export function tileElementName(id: string, isPt: boolean): string {
   return essenceEn(id) ?? CURATED_ELEMENT_NAMES[id]?.en ?? id;
 }
 
+/** D-141 (dono, 12/12): no PVP o 6º elemento das peças (id `luz`) aparece como "Lightning", em PT e EN. Só o NOME mostrado muda; o id e o ícone seguem. */
+export function pvpElementName(id: string, isPt: boolean): string {
+  return id === 'luz' ? 'Lightning' : tileElementName(id, isPt);
+}
+
 /** Um candidato a oponente como a rota `opponents` devolve (só o que o pareamento lê). */
 export interface PvpCandidate { duel?: { level: number } | null }
 

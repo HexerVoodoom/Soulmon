@@ -151,7 +151,8 @@ describe('opt-out da lista pública — o servidor respeita a flag por conta', (
     expect(meu.rank.map(x => x.name)).not.toContain(SEGREDO);
     // consulta de outra pessoa / anônima não recebe `me` dele
     const alheio = await (await get(env, 'rank', { season: SEASON, id: ALICE })).json();
-    expect(alheio.me).toBeUndefined();
+    expect(alheio.me?.hidden).toBeUndefined(); // D-128: ela recebe a PRÓPRIA linha, nunca a dele
+    expect(alheio.me).not.toMatchObject({ points: 99 });
     expect((await (await get(env, 'rank', { season: SEASON })).json()).me).toBeUndefined();
   });
 

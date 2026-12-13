@@ -46,11 +46,20 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
   const ocultas = ocultasDaForma(formasAlt, formId, new Set([...ALL_ELEMENT_IDS, ...CURATED_ELEMENT_IDS]).size);
   const equipadaEf = equipada ?? itens[0]?.elemento;
   const [elemento, setElemento] = useState<string | null>(null);
+  /** D-144: tocar na thumbnail de uma forma desbloqueada abre a imagem grande, como em Bebê/Rookie (`EvolutionPath`). */
+  const [zoom, setZoom] = useState<{ nome: string; sprite: string } | null>(null);
   const nomeEl = (el: string) => (el === ALT_ORIGINAL || el === '__atual' ? tx('Original', 'Original') : (isPt ? elementoNomeDe(el).pt : elementoNomeDe(el).en));
   const fraseModo = modo === 'degenerar' ? tx('Degenerar para…', 'Degenerate to…') : tx('Formas alternativas', 'Alternate forms');
   const titulo = nomeDoEstagio || fraseModo;
   /* A ficha do elemento, a mesma do Drive (spec 24.6), TOMA o lugar do diálogo: empilhar as duas camadas abria a ficha atrás na pele com moldura. Destrancados aqui = os das formas vividas. */
   if (elemento) return <ElementModal sobreTelas id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} />;
+  if (zoom) {
+    return (
+      <RitualDialog label={zoom.nome} title={zoom.nome} onClose={() => setZoom(null)} zIndex={130} closeLabel={tx('Fechar', 'Close')} closeOnBackdrop>
+        <img data-testid="sm-forma-zoom" src={zoom.sprite} alt={zoom.nome} style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain', imageRendering: 'pixelated' }} />
+      </RitualDialog>
+    );
+  }
   return (
     <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={tx('Fechar', 'Close')} closeOnBackdrop>
       <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto', overflowX: 'hidden', paddingInline: 4 }}>
@@ -65,7 +74,8 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
           const eq = modo === 'equipar' && ehAtual && (it.elemento === equipadaEf || (!equipadaEf && i === 0));
           return (
             <div key={it.elemento} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }} data-testid={`sm-forma-alt-${it.elemento}`}>
-              <SoulNode slot={slotDaForma(formId)} visual={eq ? 'current' : 'reached'} sprite={it.sprite} label={`${nomeDaForma} — ${nomeEl(it.elemento)}`} title={nomeEl(it.elemento)} />
+              <SoulNode slot={slotDaForma(formId)} visual={eq ? 'current' : 'reached'} sprite={it.sprite} label={`${nomeDaForma} — ${nomeEl(it.elemento)}`} title={nomeEl(it.elemento)}
+                onClick={it.sprite ? () => setZoom({ nome: it.elemento === ALT_ORIGINAL || it.elemento === '__atual' ? nomeDaForma : `${nomeDaForma} ${nomeEl(it.elemento)}`, sprite: it.sprite! }) : undefined} />
               <div style={{ flex: '1 1 0', minWidth: 'calc(var(--sm2-space-6) * 4)' }}>
                 {/* Nome da variante em NEGRITO (forma + elemento; a original leva só o nome da forma) e, embaixo, ícone + elemento. */}
                 <p style={{ ...sm2Text, fontWeight: 700, margin: 0, overflowWrap: 'normal', wordBreak: 'keep-all', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} data-testid="sm-forma-alt-nome">

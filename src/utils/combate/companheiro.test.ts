@@ -62,14 +62,23 @@ describe('regra', () => {
 });
 
 describe('motor 1v1 (fight)', () => {
-  it('especial de ATAQUE: o companheiro ataca nos 3 turnos (contador 3, 2, 1) e nao faz mais nada', () => {
+  it('especial de ATAQUE: o companheiro ataca nos 3 turnos de QUEM INVOCOU (contador 2 ja no cast, depois 1 e 0) e nao faz mais nada', () => {
     const r = jogar(lado(10, 'direct', 'balanced', true), alvo(10), 7);
     const iCast = r.events.findIndex((e) => e.kind === 'cast' && e.side === 0);
     expect(iCast).toBeGreaterThan(-1);
-    expect(r.fx[iCast][0].comp).toBe(3);
+    expect(r.fx[iCast][0].comp).toBe(2); // D-139: o 1o golpe sai NO turno da invocacao
     const apos = r.fx.slice(iCast).map((p) => p[0].comp ?? 0);
     expect(apos.includes(2) && apos.includes(1)).toBe(true);
-    expect(r.events.filter((e) => e.kind === 'tick' && e.side === 0).length).toBeGreaterThanOrEqual(1);
+    expect(r.events.filter((e) => e.kind === 'tick' && e.side === 0).length).toBeGreaterThanOrEqual(3);
+  });
+  it('D-139: o golpe do companheiro sai no turno do EVOCADOR (mesmo instante do cast), nunca no de quem apanha', () => {
+    const r = jogar(lado(10, 'direct', 'balanced', true), alvo(10), 7);
+    const iCast = r.events.findIndex((e) => e.kind === 'cast' && e.side === 0);
+    const cast = r.events[iCast];
+    expect(r.events[iCast + 1]).toMatchObject({ kind: 'tick', side: 0, t: cast.t });
+    // nenhum golpe do companheiro (tick do lado 0) cai num instante em que so o lado 1 age: todo tick do lado 0 coincide com um golpe/cast do lado 0
+    const ticks0 = r.events.filter((e) => e.kind === 'tick' && e.side === 0);
+    for (const tk of ticks0.slice(0, 3)) expect(r.events.some((e) => e.side === 0 && e.t === tk.t && e.kind !== 'tick')).toBe(true);
   });
   it('funcao MISTA: o efeito sai no turno 1 (contador 2 logo apos o cast) e os 2 turnos seguintes atacam', () => {
     const r = jogar(lado(10, 'atkBuff', 'balanced', true), alvo(10), 11);
