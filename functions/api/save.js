@@ -106,6 +106,22 @@ function clampCaderno(raw) {
   return out;
 }
 
+/** Lista de compras do widget (D-134): só a forma; mesmos tetos de `src/utils/listaCompras.ts` (100 x 60). */
+function clampLista(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const vistos = new Set();
+  for (const e of raw) {
+    if (out.length >= 100) break;
+    if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(e.id) || vistos.has(e.id)) continue;
+    const name = typeof e.name === 'string' ? e.name.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    if (!name) continue;
+    vistos.add(e.id);
+    out.push({ id: e.id, name, done: e.done === true });
+  }
+  return out;
+}
+
 /**
  * Molduras de avatar (R8, 04/10/2026) — COSMÉTICA. O servidor só garante a FORMA: `equippedFrame` é um id
  * do catálogo fechado (`_frames.js`) ou `null`; `ownedFrames` é uma lista de ids no formato, sem repetição, com teto. Nunca valida
@@ -502,6 +518,7 @@ async function onRequestBruto({ request, env }) {
     if ('caderno' in state) state.caderno = clampCaderno(state.caderno);
     // Agenda do dia (06/12/2026): dado sensível como o Caderno. Só a forma (`_agenda.js`, espelho de `utils/agendaSave.ts`); nunca lida nem enviada a IA/métricas.
     if ('agenda' in state) state.agenda = normalizeAgenda(state.agenda);
+    if ('lista' in state) state.lista = clampLista(state.lista);
     if ('agendaSeeded' in state && state.agendaSeeded !== true) delete state.agendaSeeded;
     // Recibos da jornada do foco já creditados (§247): só a forma. Quem paga é `/api/focus-journey` (razão `fjd:`).
     if ('journeyCredited' in state) {

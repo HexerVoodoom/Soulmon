@@ -119,7 +119,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
-import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetVoiceJson, WIDGET_PLAN_DAY_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
+import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
@@ -424,6 +424,7 @@ import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
 import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds, markInDayPlan } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
+import type { ListaItem } from './utils/listaCompras';
 import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, adotarHabitoAgenda, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog, catalogIfLoaded } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
@@ -646,6 +647,7 @@ const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
+const ListaSheet = lazy(() => import('./components/ListaSheet').then(m => ({ default: m.ListaSheet })));
 const AgendaSheet = lazy(() => import('./components/AgendaSheet').then(m => ({ default: m.AgendaSheet })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
 const CatalogOnboardingFlow = lazy(() => import('./components/catalog/CatalogOnboardingFlow').then(m => ({ default: m.CatalogOnboardingFlow })));
@@ -3154,6 +3156,7 @@ export default function App() {
       tasksJson: JSON.stringify(widgetTaskList(gameState, new Date())),
       agendaJson: JSON.stringify(widgetAgendaList(gameState, new Date())),
       agendaDay: widgetAgendaDay(gameState, new Date()),
+      listaJson: JSON.stringify(widgetListaList(gameState)),
       dayEndsAtMs: widgetDayEndsAt(new Date()),
       // Moldura do widget V-Pet: o escolhido SE ainda é do jogador, senão '' (casco padrão). Arquivo ausente no APK = padrão também.
       vpetFrame: resolveWidgetFrame(gameState.widgetFrame, effectiveOwnedFrames(gameState.widgetFramesOwned, paidWidgetFrames)),
@@ -3167,7 +3170,7 @@ export default function App() {
       gameState.healthPoints, gameState.maxHealthPoints, gameState.energyPoints,
       gameState.poopEventsShown, gameState.poopEventsCompleted, dailyDone, dailyTotal,
       gameState.habitRhythms, gameState.totalXP, gameState.soulmonMeta, grove,
-      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.playerDayTz,
+      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.lista, gameState.playerDayTz,
       gameState.widgetFrame, gameState.widgetFramesOwned, paidWidgetFrames,
       soulmonCharacter.archetype, gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
 
@@ -7503,9 +7506,17 @@ export default function App() {
      feito 1×/dia quando a pessoa confirma ("Plano ok"; criar/apagar não marca, PD-9): o gatilho `agenda` do check automático (mesmo pagamento do toque
      manual, sem bônus). Adoção padrão UMA vez por conta (`agendaSeeded`): removido, nunca volta; aviso único, remoção em 1 toque. */
   const [agendaOpen, setAgendaOpen] = useState(false);
+  // D-134: a Lista (3ª aba do widget). Abre pelo botão da Agenda ou por `soulmon://lista` (aba List vazia no widget).
+  const [listaOpen, setListaOpen] = useState(false);
+  const handleLista = useCallback((f: (l: ListaItem[]) => ListaItem[]) => {
+    setGameState(prev => ({ ...prev, lista: f(prev.lista ?? []) }));
+  }, [setGameState]);
   // Widget da Home (08/12/2026): agenda vazia/encerrada abre aqui por `soulmon://planejar-dia` (app fechado ou já aberto).
   useEffect(() => {
-    const abre = (url?: string) => { if (url?.startsWith(WIDGET_PLAN_DAY_URL)) setAgendaOpen(true); };
+    const abre = (url?: string) => {
+      if (url?.startsWith(WIDGET_PLAN_DAY_URL)) setAgendaOpen(true);
+      else if (url?.startsWith(WIDGET_LIST_URL)) setListaOpen(true);
+    };
     void CapApp.getLaunchUrl().then(r => abre(r?.url)).catch(() => {});
     const h = CapApp.addListener('appUrlOpen', e => abre(e.url));
     return () => { void h.then(x => x.remove()).catch(() => {}); };
@@ -11379,7 +11390,12 @@ export default function App() {
       {agendaOpen && (
         <Suspense fallback={null}>
           <AgendaSheet language={language} todayIso={playerDayIso(new Date(), gameState.playerDayTz)} agenda={gameState.agenda ?? EMPTY_AGENDA}
-            onChange={handleAgenda} onConfirm={confirmarAgenda} onClose={() => setAgendaOpen(false)} />
+            onChange={handleAgenda} onConfirm={confirmarAgenda} onClose={() => setAgendaOpen(false)} onOpenLista={() => setListaOpen(true)} />
+        </Suspense>
+      )}
+      {listaOpen && (
+        <Suspense fallback={null}>
+          <ListaSheet language={language} lista={gameState.lista ?? []} onChange={handleLista} onClose={() => setListaOpen(false)} />
         </Suspense>
       )}
       {/* REAFIRMAR O DIA — o modal centralizado de caixas (desmarcadas) com o que já está cadastrado; só o marcado vai para o Hoje (REGISTRO §66). */}
