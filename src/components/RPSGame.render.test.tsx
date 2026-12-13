@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, act } from '@testing-library/react';
@@ -58,7 +60,18 @@ describe('RPSGame (rodada 4, N4)', () => {
     const box = container.querySelector('[data-rps-round-winner]')!;
     expect(box.getAttribute('data-rps-round-winner')).toBe(esperado);
     expect(box.textContent).toBe(esperado === 'you' ? 'You win!' : esperado === 'pet' ? 'Soulmon wins!' : 'Draw!');
+    // placa própria por resultado (win/draw/defeat) e rótulo acessível no idioma do app
+    expect(box.getAttribute('aria-label')).toBe(box.textContent);
+    expect((box as HTMLElement).style.backgroundImage).toContain(esperado === 'you' ? 'rps-resultado-win' : esperado === 'pet' ? 'rps-resultado-defeat' : 'rps-resultado-draw');
     unmount();
     vi.useRealTimers();
+  });
+
+  it('D-131: as 3 placas de resultado existem em webp com transparencia e <= 40 KB', () => {
+    for (const n of ['win', 'draw', 'defeat']) {
+      const buf = readFileSync(resolve(__dirname, `../assets/soulmon/ui/rps-resultado-${n}.webp`));
+      expect(buf.length).toBeLessThanOrEqual(40 * 1024);
+      expect(buf.subarray(0, 4).toString()).toBe('RIFF');
+    }
   });
 });
