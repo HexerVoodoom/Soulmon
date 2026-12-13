@@ -305,3 +305,23 @@ describe('D-52: a Lilia avisa por carta quando a árvore cresce', () => {
     expect((await caixa(e, A)).find(c => c.mid.endsWith(':4')).titlePt).toBe('A árvore do clã amadureceu');
   });
 });
+
+describe('D-135: ninguém planta sozinho e fica visível quem plantou', () => {
+  it('árvore madura não replanta sozinha; a vista mostra quem plantou depois que alguém escolhe', async () => {
+    const e = env(); const g = grupo(); const ini = '2026-04-01';
+    await plantar(e, g, A, ini, 'pinheiro');
+    for (let n = 0; n < PLANTIO_DIAS; n++) {
+      const d = dia(ini, n);
+      await regar(e, g, reganteDe(g, d), d); await proteger(e, g, protetorDe(g, d), d);
+    }
+    const fim = dia(ini, 70); // estação seguinte: a madura sai de cena e NINGUÉM foi plantado
+    const vazia = await vistaDoPlantio(e, g, B, fim);
+    expect(vazia).toMatchObject({ planted: false, canPlant: true });
+    expect(await lerPlanta(e, 'g1')).toMatchObject({ by: A, species: 'pinheiro' }); // a antiga segue gravada; nada novo
+    await plantar(e, g, B, fim, 'cacto');
+    const nomes = { [B]: 'Bia' };
+    const v = await vistaDoPlantio(e, g, A, fim, async s => nomes[s] ?? null);
+    expect(v).toMatchObject({ planted: true, plantedBy: 'Bia', plantedByMe: false, species: 'cacto' });
+    expect(await vistaDoPlantio(e, g, B, fim)).toMatchObject({ plantedByMe: true });
+  });
+});
