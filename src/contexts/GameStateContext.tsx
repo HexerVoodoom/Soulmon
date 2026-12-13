@@ -1312,6 +1312,12 @@ export function hydrateRest(v: unknown, anchor?: PlayerDayAnchor): RestState {
         .filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].length > 0));
       return Object.keys(d).length ? { dreamDates: d } : {};
     })(),
+    // `lastDream`: só {id,dayKey} string não vazias; senão some (dreamOfNight cai no dreamDates).
+    ...(() => {
+      const l = obj<unknown>(raw.lastDream);
+      return typeof l.id === 'string' && l.id && typeof l.dayKey === 'string' && l.dayKey
+        ? { lastDream: { id: l.id, dayKey: l.dayKey } } : {};
+    })(),
     // `hideMetrics` é switch de apresentação: só o `true` explícito o liga.
     ...(raw.hideMetrics === true ? { hideMetrics: true } : {}),
     // D-24: horário de dormir confirmado pela pessoa. Save antigo sem o campo = false (migração idempotente).

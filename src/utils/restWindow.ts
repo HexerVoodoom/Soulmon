@@ -108,6 +108,8 @@ export interface RestState {
   /** WP4.10 — quando cada sonho foi coletado (dia do JOGADOR). Ausente em save
    *  antigo: a coleção continua inteira, só sem data. */
   dreamDates?: Record<string, string>;
+  /** O sonho da ÚLTIMA noite coletada (dia do jogador). `dreamDates` guarda só a PRIMEIRA data, então sonho repetido nunca casava com a noite de hoje. */
+  lastDream?: { id: string; dayKey: string };
   /** O switch "não quero ver métricas" — esconde números, preserva prêmios. */
   hideMetrics?: boolean;
   /**
@@ -601,10 +603,14 @@ export function rollDream(
  */
 export function collectDream(state: RestState, dreamId: string, dayKey?: string): RestState {
   if (!DREAM_CATALOG.some((d) => d.id === dreamId)) return state;
-  if (state.dreams.includes(dreamId)) return state;
+  const last = dayKey ? { lastDream: { id: dreamId, dayKey } } : null;
+  if (state.dreams.includes(dreamId)) {
+    return last && (state.lastDream?.id !== dreamId || state.lastDream.dayKey !== dayKey) ? { ...state, ...last } : state;
+  }
   const dates = state.dreamDates ?? {};
   return {
     ...state,
+    ...last,
     dreams: [...state.dreams, dreamId],
     dreamDates: dayKey && !dates[dreamId] ? { ...dates, [dreamId]: dayKey } : dates,
   };

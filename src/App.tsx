@@ -7134,7 +7134,8 @@ export default function App() {
         rest: collectDream(
           prev.rest ?? createRestState(),
           dreamId,
-          playerDayKey(new Date(), prev.playerDayTz),
+          // mesma âncora do portão da cena (`nightmareDayKey`) — `lastDream.dayKey` tem de casar com ela
+          playerDayKey(new Date(), prev.rest?.playerDayTz ?? prev.playerDayTz),
         ),
         /* F2 (dono, 01/10/2026): o sonho DÁ a decoração gêmea da cena (o
            sofá do "Esparramado no sofá"). Idempotente — quem já tem não ganha
