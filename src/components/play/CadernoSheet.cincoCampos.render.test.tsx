@@ -41,24 +41,26 @@ describe('Caderno: cinco campos', () => {
     expect(m.lista[0].formato).toBe('importa');
   });
 
-  it('gratidão: prefixo fixo em turquesa, fora do campo editável, e vai junto no texto guardado', () => {
+  it('gratidão: prefixo pré-escrito DENTRO da caixa; salva só o que a pessoa digitou (sem duplicar)', () => {
     const m = montar();
     fireEvent.click(screen.getByText('Gratidão'));
-    const prefixo = m.container.querySelector('[data-caderno-prefixo]') as HTMLElement;
-    expect(prefixo.textContent).toBe('Eu sou grato por');
-    expect(prefixo.style.color).toBe('var(--sm2-primary-ink)');
     const campo = m.container.querySelector('[data-caderno-texto]') as HTMLTextAreaElement;
-    expect(campo.value).toBe('');
+    expect(m.container.querySelector('[data-caderno-prefixo]')).toBeNull();
+    expect(campo.value).toBe('Eu sou grato por ');
     expect((m.container.querySelector('[data-caderno-guardar]') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(campo, { target: { value: 'um dia de sol' } });
+    fireEvent.change(campo, { target: { value: 'Eu sou grato por um dia de sol' } });
+    expect(campo.value).toBe('Eu sou grato por um dia de sol');
     fireEvent.click(m.container.querySelector('[data-caderno-guardar]')!);
-    expect(m.lista[0].text).toBe('Eu sou grato por um dia de sol');
+    expect(m.lista[0].text).toBe('um dia de sol');
+    // apagar além do prefixo não corrompe: volta ao prefixo vazio
+    fireEvent.change(campo, { target: { value: 'Eu sou grato' } });
+    expect(campo.value).toBe('Eu sou grato por ');
   });
 
-  it('EN: prefixo e rótulos em inglês', () => {
+  it('EN: prefixo pré-escrito em inglês dentro da caixa', () => {
     const m = montar('en-US');
     fireEvent.click(screen.getByText('Gratitude'));
-    expect(m.container.querySelector('[data-caderno-prefixo]')!.textContent).toBe('I am grateful for');
+    expect((m.container.querySelector('[data-caderno-texto]') as HTMLTextAreaElement).value).toBe('I am grateful for ');
     expect(screen.getByText('What matters today')).toBeTruthy();
   });
 

@@ -200,8 +200,8 @@ export interface Opponent {
   guildName?: string;
 }
 /** `reroll` sorteia os 3 de novo; o servidor só aceita UM entre combates (429 `reroll used`). `rerolled` = já usado. */
-export const getOpponents = (id: string, reroll = false) =>
-  call<{ opponents: Opponent[]; me?: { duel: { level: number } | null }; matchesLeft: number; rerolled?: boolean }>('opponents', { params: reroll ? { id, reroll: '1' } : { id } });
+export const getOpponents = (id: string, reroll = false, exclude: string[] = []) =>
+  call<{ opponents: Opponent[]; me?: { duel: { level: number } | null }; matchesLeft: number; rerolled?: boolean; rerollsLeft?: number }>('opponents', { params: reroll ? { id, reroll: '1', ...(exclude.length ? { exclude: exclude.join(',') } : {}) } : { id } });
 
 export interface MatchResult {
   won: boolean;

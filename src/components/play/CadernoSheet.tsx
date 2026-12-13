@@ -41,7 +41,7 @@ const GUIA_IMPORTA = {
   en: ['What asks for my attention today?', 'Which value do I want to honor today?', 'What small step brings me closer to it?'],
 };
 
-/** Prefixo fixo da gratidão: não editável, em turquesa; vai junto no texto guardado. */
+/** Prefixo da gratidão: texto pré-escrito dentro da caixa, só guia visual (não vai no texto guardado; dono 12/12). */
 const PREFIXO_GRATIDAO = { pt: 'Eu sou grato por', en: 'I am grateful for' };
 
 /** Texto-guia de cada campo da escrita livre por nível (SPEC-v4 §6); valores usam o `GUIA_IMPORTA`. */
@@ -49,6 +49,11 @@ const GUIA_LIVRE = {
   pt: ['Escreva sem parar, sem corrigir…', 'Uma ideia que quero guardar…', 'Um próximo passo para ela…'],
   en: ['Write without stopping or fixing…', 'One idea I want to keep…', 'A next step for it…'],
 };
+
+/** Gratidão: o prefixo é texto pré-escrito DENTRO da caixa (só guia visual): o estado guarda só o que a pessoa digita. */
+const comPrefixo = (pre: string, v: string) => `${pre} ${v}`;
+const semPrefixo = (pre: string, raw: string, atual: string) =>
+  raw.startsWith(`${pre} `) ? raw.slice(pre.length + 1) : raw.length < pre.length + 1 ? '' : atual;
 
 const fallbackDay = (): string => {
   const d = new Date();
@@ -94,7 +99,7 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
     ? (completo ? preenchidos.map(v => formato === 'gratidao' ? `${prefixo} ${v}` : v).join('\n') : '')
     : listas
     ? linhas.filter(l => l.trim()).join('\n')
-    : formato === 'gratidao' ? (texto.trim() ? `${prefixo} ${texto.trim()}` : '') : texto;
+    : texto;
   const sofrimento = useMemo(() => sinaisDeSofrimento(rascunho), [rascunho]);
   const mostraApoio = sofrimento || sinalSalvo;
 
@@ -139,16 +144,16 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
         </label>
         {nCampos > 0
           ? porCampo.slice(0, nCampos).map((v, i) => {
+            const gr = formato === 'gratidao';
             const guia = formato === 'importa' ? (isPt ? GUIA_IMPORTA.pt : GUIA_IMPORTA.en)[i]
               : formato === 'livre' ? (isPt ? GUIA_LIVRE.pt : GUIA_LIVRE.en)[i] : undefined;
             return (
               <div key={i} data-caderno-campo style={{ ...areaStyle, minHeight: 0, display: 'flex', gap: 'var(--sm2-space-2)', alignItems: 'flex-start' }}>
-                {formato === 'gratidao' && <span aria-hidden style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-primary-ink)', flex: 'none' }}>{prefixo}</span>}
                 <textarea
-                  id={`caderno-campo-${i}`} data-caderno-texto value={v} placeholder={guia} rows={3}
+                  id={`caderno-campo-${i}`} data-caderno-texto value={gr ? comPrefixo(prefixo, v) : v} placeholder={guia} rows={3}
                   aria-label={`${guia ?? prefixo}, ${tx('campo', 'field')} ${i + 1}`}
-                  maxLength={Math.floor(MAX_CHARS / nCampos) - (formato === 'gratidao' ? prefixo.length + 1 : 0)}
-                  onChange={e => { const n = [...porCampo]; n[i] = e.target.value; setPorCampo(n); mudou(); }}
+                  maxLength={Math.floor(MAX_CHARS / nCampos) + (gr ? prefixo.length + 1 : 0)}
+                  onChange={e => { const n = [...porCampo]; n[i] = gr ? semPrefixo(prefixo, e.target.value, v) : e.target.value; setPorCampo(n); mudou(); }}
                   style={{ ...areaStyle, minHeight: 72, padding: 0, border: 'none', flex: 1 }}
                 />
               </div>
@@ -170,12 +175,10 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
                   {(isPt ? GUIA_IMPORTA.pt : GUIA_IMPORTA.en).map(q => <li key={q}>{q}</li>)}
                 </ul>
               )}
-              {formato === 'gratidao' && (
-                <span data-caderno-prefixo style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-primary-ink)' }}>{prefixo}</span>
-              )}
             <textarea
-              id="caderno-campo-0" data-caderno-texto value={texto} maxLength={MAX_CHARS - (formato === 'gratidao' ? prefixo.length + 1 : 0)}
-              onChange={e => { setTexto(e.target.value); mudou(); }}
+              id="caderno-campo-0" data-caderno-texto value={formato === 'gratidao' ? comPrefixo(prefixo, texto) : texto}
+              maxLength={MAX_CHARS + (formato === 'gratidao' ? prefixo.length + 1 : 0)}
+              onChange={e => { setTexto(formato === 'gratidao' ? semPrefixo(prefixo, e.target.value, texto) : e.target.value); mudou(); }}
               style={areaStyle}
             />
             </>
