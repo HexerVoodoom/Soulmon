@@ -272,13 +272,22 @@ export function* groupFightSteps(
    * §334 (dono, 13/11/2026): o começo do golpe de `me`. Cada DoT que ele carrega tica (o escudo absorve metade, §327) e depois cada
    * cura contínua pulsa; cada um gasta 1 turno. Devolve `true` quando o tick o derrubou: aí ele NÃO golpeia neste turno.
    */
+  /** D-139: um golpe do companheiro invocado, dado pelo evocador no turno dele (mesmo dano de um tick de DoT). */
+  const strikeComp = (me: G, v: G, d: GDot) => {
+    d.left--;
+    if (v.hp > EPS) hit(me, v, (d.share / DOT_TICKS) * me.mult() / hitsOn(me, v), 'tick', 'tick');
+  };
   const tickOwnTurn = (me: G): boolean => {
-    if (me.hp <= EPS || (!me.dots.length && !me.hots.length)) return false;
+    const compsMeus = (): Array<{ v: G; d: GDot }> => all.flatMap((v) => (v === me ? [] : v.dots.filter((d) => d.comp && d.src === me).map((d) => ({ v, d }))));
+    if (me.hp <= EPS || (!me.dots.length && !me.hots.length && !compsMeus().length)) return false;
     for (const d of me.dots) {
+      if (d.comp) continue; // D-139: o golpe do companheiro é do turno de QUEM INVOCOU (abaixo), não do de quem apanha
       d.left--; // antes do golpe: o evento do tick já mostra os ticks que FALTAM (o contador real do selo)
       if (me.hp > EPS) hit(d.src, me, (d.share / DOT_TICKS) * d.src.mult() / hitsOn(d.src, me), 'tick', 'tick');
     }
     me.dots = me.dots.filter((d) => d.left > 0);
+    for (const { v, d } of compsMeus()) strikeComp(me, v, d);
+    for (const v of all) v.dots = v.dots.filter((d) => d.left > 0);
     for (const h of me.hots) {
       h.left--;
       me.nHot--;
@@ -320,7 +329,12 @@ export function* groupFightSteps(
       }
       const shareAtaque = isArea ? (plano.ataqueE * (opts.areaEfficiency ?? areaEff)) / spread.length : plano.ataqueE;
       const single = spread.length === 1 && me === pl;
-      for (const v of spread) v.dots.push({ src: me, share: shareAtaque, single, left: plano.turnosAtaque, comp: true });
+      for (const v of spread) {
+        const golpe: GDot = { src: me, share: shareAtaque, single, left: plano.turnosAtaque, comp: true };
+        v.dots.push(golpe);
+        // D-139: no especial de ataque o companheiro já golpeia NO TURNO DA INVOCAÇÃO; no misto o 1º turno é o do efeito
+        if (plano.papel === 'ataque') strikeComp(me, v, golpe);
+      }
       return;
     }
     switch (sp.family) {
