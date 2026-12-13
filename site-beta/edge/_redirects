@@ -62,3 +62,10 @@
 /privacidade/ /pt/privacidade/ 301
 /press /pt/press/ 301
 /press/ /pt/press/ 301
+
+# D-143: codigos do app (es-419, ja-JP, zh-Hans, zh-Hant) e "zh" solto levam a pagina do idioma. "zh" e ambiguo: 302 para o simplificado.
+/es-419 /es/ 301
+/ja-jp /ja/ 301
+/zh /zh-hans/ 302
+/zh-cn /zh-hans/ 301
+/zh-tw /zh-hant/ 301

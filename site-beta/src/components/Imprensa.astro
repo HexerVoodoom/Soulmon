@@ -5,101 +5,17 @@ import Base from '../layouts/Base.astro';
 import { b } from '../lib/base';
 import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 import { TEXTOS, CONTATO, type Lang } from '../i18n/textos';
+import { META, alternativas } from '../i18n/langs';
+import { IMPRENSA, D } from '../i18n/paginas';
 import { PLAY_ABERTA, PLAY_URL } from '../lib/fase';
 import NPCS from '../content/npcs.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = TEXTOS[lang]; const pt = lang === 'pt';
-const aqui = b(pt ? '/pt/press/' : '/en/press/'); const outra = b(pt ? '/en/press/' : '/pt/press/');
-const L = pt ? {
-  titulo: 'Imprensa e criadores', desc: 'Logo, criaturas, textos e ficha do Soulmon para cobertura.',
-  intro: 'Material do Soulmon para matérias, vídeos e transmissões. Pode usar para falar do jogo.',
-  fichaH: 'Ficha', ficha: [
-    ['Nome', 'Soulmon'], ['Responsável', 'Mateus Sperandio'],
-    ['Android', 'Acesso antecipado a partir de 01/12/2026; lançamento oficial em 01/01/2027 (Play Store)'],
-    ['Windows', 'Versão Steam prevista para o início de 2027'], ['Idiomas', 'Português, inglês, espanhol (América Latina), japonês, chinês simplificado, chinês tradicional e russo'],
-    ['Preço', 'Entrar não custa nada. O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura gerada pelo Oráculo e as evoluções fazem parte de uma compra única; há outras compras opcionais com dinheiro real'],
-    ['IA', 'A imagem e as falas da criatura são geradas por inteligência artificial'], ['Idade', '18+'],
-  ],
-  curtaH: 'Descrição curta', curta: 'Uma criatura que nasce das suas respostas e muda de forma com o seu dia.',
-  longaH: 'Descrição longa', longa: [
-    'Soulmon é um jogo em que a sua criatura nasce das suas respostas e muda de forma com o que você faz.',
-    'Você responde ao Oráculo, e a linha de formas da criatura é gerada a partir das respostas. Do outro lado da tela, o seu dia é o que dá corpo a ela: tarefas e hábitos reais viram energia e uma inclinação entre três caminhos, Poder, Harmonia e Benevolência. Quando o caminho está pronto, é você quem toca para ela mudar de forma.',
-    'Dá para cuidar da criatura, conversar com ela e pedir pela conversa que ela crie uma tarefa ou um hábito. Fora da rotina, há exploração, duelos, jogos, guilda, mercado e decoração.',
-    'O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura só sua, gerada pelo Oráculo, e as evoluções seguintes são parte de uma compra única.',
-  ],
-  logosH: 'Logos', logoNomes: ['Logo completo', 'Logo compacto'], baixar: 'Baixar PNG', zipLogos: 'Baixar os logos (ZIP)',
-  arvH: 'Criaturas e evoluções', arv: 'Quatro linhas completas: a forma inicial, os três caminhos e a forma final, que exige os três caminhos no topo. São criaturas de exemplo. Toque em uma para baixar.', zipArv: 'Baixar todas (ZIP, PNG transparente)',
-  linhas: { fogo: 'Fogo', fada: 'Fada', planta: 'Planta', noturno: 'Noturno' } as Record<string, string>,
-  npcH: 'Personagens (NPCs)', npc: 'Quem atende em cada lugar do jogo. Toque em um para baixar.', zipNpc: 'Baixar todos os NPCs (ZIP, PNG transparente)',
-  feitoH: 'O que dá para fazer', feitos: [
-    ['Tarefas e hábitos', 'Os seus, do mundo real, pesados pelo esforço, com catálogo de atividades.'],
-    ['Pedir pelo chat', 'Peça uma tarefa ou um hábito ao seu Soulmon; ele propõe e você confirma.'],
-    ['Evolução', 'Três caminhos e uma forma final; a mudança acontece quando você toca.'],
-    ['Oráculo', 'Suas respostas geram a criatura e a linha de formas.'],
-    ['Check-in e diário', 'Check-in da manhã e diário de aventuras.'],
-    ['Forja', 'Foco, Caderno, Refúgio, Soulsmith e Hexsmith.'],
-    ['Respiração e sono', 'Respirar com o Soulmon, sonhos e Pesadelo.'],
-    ['Exploração', 'Passeio, Fenda Sem Fim e Calabouço.'],
-    ['Arena', 'Torneio, Arena livre e Guerra de clãs.'],
-    ['Jogos', 'Corrida com obstáculos, Fusão Elemental, Pedra · Papel · Tesoura, Chuva de Almas, Eco do Pet e Trilha do Pet.'],
-    ['Missões', 'Objetivos para cumprir no jogo.'],
-    ['Guilda', 'Entre por código ou procure um grupo que aceite pedidos; sem mensagens livres.'],
-    ['Mercado', 'Itens, decoração e fundos.'],
-    ['Widget Android', 'A criatura na tela inicial do celular.'],
-  ],
-  recH: 'Recursos para criadores', rec: 'Tudo separado por categoria: vídeos, imagens, criaturas e logo.',
-  vidH: 'Vídeos', imgH: 'Imagens (capturas do jogo)',
-  widH: 'Widgets', wid: 'O Soulmon na tela inicial do Android. Cada widget aparece sozinho e dentro de um celular.',
-  widNomes: ['V-Pet (tela retrô)', 'Limpo (sobre o papel de parede)'], widCel: 'Os widgets num celular',
-  steamH: 'Soulmon na Steam', steam: 'O jogo aberto no computador, com o Soulmon andando pela tela, falando e reagindo às tarefas.',
-  contatoH: 'Contato', contato: 'Imprensa e criadores:', play: 'Ficha na Play Store', breve: 'Disponível em breve na Google Play.', voltar: 'Voltar ao site',
-} : {
-  titulo: 'Press and creators', desc: 'Soulmon logo, creatures, texts and fact sheet for coverage.',
-  intro: 'Soulmon material for articles, videos and streams. Feel free to use it when covering the game.',
-  fichaH: 'Fact sheet', ficha: [
-    ['Name', 'Soulmon'], ['Developer', 'Mateus Sperandio'],
-    ['Android', 'Early access from December 1st, 2026; official launch on January 1st, 2027 (Play Store)'],
-    ['Windows', 'Steam version planned for early 2027'], ['Languages', 'Portuguese, English, Spanish (Latin America), Japanese, Simplified Chinese, Traditional Chinese and Russian'],
-    ['Price', 'Free to join. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and further evolutions are part of a one-time purchase; there are other optional real-money purchases'],
-    ['AI', 'The creature image and lines are generated by artificial intelligence'], ['Age', '18+'],
-  ],
-  curtaH: 'Short description', curta: 'A creature born from your answers. It takes new forms as your days do.',
-  longaH: 'Long description', longa: [
-    'Soulmon is a game in which your creature is born from your answers and takes new forms from what you do.',
-    'You answer the Oracle, and the creature’s line of forms is generated from those answers. On the other side of the screen, your day is what gives it a body: real tasks and habits become energy and a leaning between three paths, Power, Harmony and Benevolence. When the path is ready, you are the one who taps for it to change.',
-    'You can care for your creature, talk to it and ask it in the chat to create a task or a habit. Beyond your routine there is exploration, duels, games, guilds, a market and decoration.',
-    'Free mode goes from the egg to the first stage, with a demo character. A creature of your own, generated by the Oracle, and the further evolutions are part of a one-time purchase.',
-  ],
-  logosH: 'Logos', logoNomes: ['Full logo', 'Compact logo'], baixar: 'Download PNG', zipLogos: 'Download the logos (ZIP)',
-  arvH: 'Creatures and evolutions', arv: 'Four complete lines: the starting form, the three paths and the final form, which requires all three paths at the top. These are example creatures. Tap one to download it.', zipArv: 'Download all (ZIP, transparent PNG)',
-  linhas: { fogo: 'Fire', fada: 'Fairy', planta: 'Plant', noturno: 'Noturno' } as Record<string, string>,
-  npcH: 'Characters (NPCs)', npc: 'The characters you meet around the game. Tap one to download it.', zipNpc: 'Download all NPCs (ZIP, transparent PNG)',
-  feitoH: 'What you can do', feitos: [
-    ['Tasks and habits', 'Your own, from real life, weighted by effort, with an activity catalog.'],
-    ['Ask in the chat', 'Ask your Soulmon for a task or a habit; it proposes and you confirm.'],
-    ['Evolution', 'Three paths and a final form; the change happens when you tap.'],
-    ['Oracle', 'Your answers generate the creature and its line of forms.'],
-    ['Check-in and diary', 'A morning check-in and an adventure diary.'],
-    ['Forge', 'Focus, Journal, Refuge, Soulsmith and Hexsmith.'],
-    ['Breathing and sleep', 'Breathe with your Soulmon, dreams and Nightmare.'],
-    ['Exploration', 'Stroll, Endless Rift and Dungeon.'],
-    ['Arena', 'Tournament, Open Arena and Clan War.'],
-    ['Games', 'Obstacle Run, Elemental Fusion, Rock · Paper · Scissors, Soul Barrage, Pet’s Echo and Pet Trail.'],
-    ['Missions', 'In-game goals to complete.'],
-    ['Guild', 'Join by code or find a group that accepts requests; no free-text messages.'],
-    ['Market', 'Items, decor and backgrounds.'],
-    ['Android widget', 'Your creature on the phone home screen.'],
-  ],
-  recH: 'Resources for creators', rec: 'Everything sorted by category: videos, images, creatures and logo.',
-  vidH: 'Videos', imgH: 'Images (in-game screenshots)',
-  widH: 'Widgets', wid: 'Soulmon on the Android home screen. Each widget on its own and inside a phone.',
-  widNomes: ['V-Pet (retro screen)', 'Clear (on the wallpaper)'], widCel: 'The widgets on a phone',
-  steamH: 'Soulmon on Steam', steam: 'The game open on the computer, with Soulmon walking across the screen, talking and reacting to tasks.',
-  contatoH: 'Contact', contato: 'Press and creators:', play: 'Play Store page', breve: 'Coming soon to Google Play.', voltar: 'Back to the site',
-};
+const t = TEXTOS[lang]; const midia = META[lang].midia;
+const aqui = META[lang].press;
+const L = IMPRENSA[lang];
 const LOGOS = ['soulmon-logo-completo', 'soulmon-logo-compacto'];
-const VIDEOS = [`trailer-${lang}`, `combate-${lang}`, `loop-${lang}`];
+const VIDEOS = [`trailer-${midia}`, `combate-${midia}`, `loop-${midia}`];
 const PRINTS = ['home', 'combate', 'mapa', 'hall', 'rift', 'jogos'];
 const WIDGETS = ['widget-vpet', 'widget-limpo'];
 const arq = (n: string) => b(`/imprensa/soulmons/${n}.png`);
@@ -108,11 +24,11 @@ const FM = ['rookie', 'champion', 'ultimate', 'mega', 'ultra'];
 const ver = (lin: string, n: number, cm?: string) => b(`${cm ? sprite(lin, cm, FM[n - 1]) : `/sprites/${lin}-${FM[n - 1]}`}-128.webp`);
 const nomes = t.ciclo.nomes;
 ---
-<Base lang={lang} alternativa={outra} aqui={aqui} titulo={`${L.titulo} | Soulmon`} desc={L.desc}>
+<Base lang={lang} pagina="press" aqui={aqui} titulo={`${L.titulo} | Soulmon`} desc={L.desc}>
   <div class="legal imprensa">
     <div class="hero-barra">
       <a href={t.home} class="logo"><img src={b('/site/logo-240.webp')} width="240" height="252" alt={t.logoAlt} /></a>
-      <a class="idioma" href={outra} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a>
+      <nav class="idiomas" aria-label={D[lang].nav.idioma}>{alternativas('press').filter((a) => a.lang !== lang).map((a) => <a class="idioma" href={a.href} hreflang={a.hreflang} lang={META[a.lang].html}>{META[a.lang].nome}</a>)}</nav>
     </div>
     <main>
       <h1>{L.titulo}</h1>
@@ -124,7 +40,7 @@ const nomes = t.ciclo.nomes;
         {VIDEOS.map((v) => <figure><video controls playsinline preload="none" src={b(`/video/${v}.mp4`)}></video><figcaption><a href={b(`/video/${v}.mp4`)} download>{v}.mp4</a></figcaption></figure>)}
       </section>
       <section id="imagens"><h3>{L.imgH}</h3>
-        <ul class="im-telas">{PRINTS.map((p) => <li><a href={b(`/print/${p}-${lang}-720.webp`)} download><img src={b(`/print/${p}-${lang}-240.webp`)} alt={p} loading="lazy" width="240" height="520" /></a></li>)}</ul>
+        <ul class="im-telas">{PRINTS.map((p) => <li><a href={b(`/print/${p}-${midia}-720.webp`)} download><img src={b(`/print/${p}-${midia}-240.webp`)} alt={p} loading="lazy" width="240" height="520" /></a></li>)}</ul>
       </section>
       <section id="criaturas"><h3>{L.arvH}</h3><p>{L.arv}</p>
         <p><a class="botao contorno" href={b('/imprensa/soulmon-evolucoes.zip')} download>{L.zipArv}</a></p>

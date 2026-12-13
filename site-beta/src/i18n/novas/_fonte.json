@@ -1,0 +1,613 @@
+{
+ "t": {
+  "ogAlt": "Soulmon: creatures on floating islands covered in leaves and turquoise crystals",
+  "pular": "Skip to content",
+  "logoAlt": "Soulmon",
+  "logoTopo": "Soulmon, back to top",
+  "vb": {
+   "tocar": "Talk to your Soulmon",
+   "falas": [
+    "One step at a time. Today counts.",
+    "You already started. Keep going.",
+    "Consistency beats intensity.",
+    "Done is better than perfect.",
+    "Rest is part of the path too.",
+    "Every task you finish makes me stronger.",
+    "It does not have to be a lot. It has to be today.",
+    "I grow when you show up.",
+    "Rough day? Do the minimum. It still counts.",
+    "We are growing together."
+   ]
+  },
+  "video": {
+   "alt": "Soulmon trailer, 59 seconds, with music and no narration."
+  },
+  "jogo": {
+   "tocar": "Play video"
+  },
+  "ciclo": {
+   "nomes": [
+    "Awakened",
+    "Ascendant",
+    "Transcendent",
+    "Apotheosis",
+    "Zenith"
+   ],
+   "alt": "Soulmon,",
+   "fechar": "Close",
+   "tarefas": [
+    "Wash the dishes",
+    "Answer that email",
+    "Read ten pages",
+    "Water the plants"
+   ]
+  },
+  "form": {
+   "h2": "Your Soulmon is waiting.",
+   "ovo": "Crystal with your Soulmon inside"
+  },
+  "soul": {
+   "h2": "Your Soulmon is yours alone",
+   "frase": "Born from a personality test; its element shapes its body and its fights.",
+   "num": "20",
+   "numTx": "base elements",
+   "num2Pre": "more than",
+   "num2": "200",
+   "num2Tx": "combinations",
+   "arvoreH": "What you do shapes the result",
+   "caminhos": [
+    "Power",
+    "Harmony",
+    "Benevolence"
+   ],
+   "arvoreRotulo": "Evolution tree with all three paths",
+   "descobrir": "To discover",
+   "estagio": "Stage",
+   "ramoFechar": "Close",
+   "ramoModal": "Soulmon details",
+   "linhas": [
+    "Plant",
+    "Fairy",
+    "Fire"
+   ],
+   "linhaNoturno": "Noturno",
+   "linhaAnt": "Previous line",
+   "linhaProx": "Next line"
+  },
+  "colete": {
+   "h2": "Collect every form",
+   "frase": "Every form has a version for each element. Collect them all.",
+   "falta": "Form to discover",
+   "nomes": {
+    "agua": "Water",
+    "industrial": "Industrial",
+    "chama_azul": "Blue flame",
+    "brinquedo": "Wind-up toy",
+    "raiz_profunda": "Deep root"
+   }
+  },
+  "universo": {
+   "els": {
+    "agua": "Water",
+    "ar": "Air",
+    "arcano": "Arcane",
+    "eletricidade": "Electricity",
+    "espaco": "Space",
+    "fada": "Fairy",
+    "fogo": "Fire",
+    "gravidade": "Gravity",
+    "industrial": "Industrial",
+    "luz": "Light",
+    "marcial": "Martial",
+    "morte": "Death",
+    "planta": "Plant",
+    "som": "Sound",
+    "sombra": "Shadow",
+    "tempo": "Time",
+    "terra": "Earth",
+    "vida": "Life",
+    "vigor": "Vigor",
+    "vileza": "Vileness"
+   }
+  },
+  "faq": {
+   "privLink": "Full privacy policy"
+  },
+  "rodape": {
+   "priv": "Privacy",
+   "termos": "App terms",
+   "contato": "Contact",
+   "nota": "Soulmon, early access for Android.",
+   "copy": "© 2026 Soulmon"
+  }
+ },
+ "x": {
+  "titulo": "Soulmon: early access for Android",
+  "desc": "Raise a creature born from your personality, complete real-life activities and evolve your Soulmon. Early access for Android.",
+  "cta": "PLAY NOW!",
+  "como": {
+   "h2": "How Soulmon works",
+   "passos": [
+    [
+     "Take action in real life",
+     "Complete your daily activities and build better habits."
+    ],
+    [
+     "Help your Soulmon evolve",
+     "Your progress fuels your companion's growth and evolution."
+    ],
+    [
+     "Explore a world together",
+     "Discover new places, collect forms and challenge other players."
+    ]
+   ],
+   "demoH": "Try it: finish your day",
+   "demoRotulo": "Sample tasks",
+   "hoje": "Today",
+   "missao": "Mission",
+   "progresso": "{n} of {total} tasks",
+   "demoFim": "Day complete. That is how it reached its last form.",
+   "recomecar": "Start over"
+  },
+  "skins": {
+   "h2": "Customise your app's look",
+   "alts": [
+    "Soulmon home screen with the default teal skin",
+    "Home screen with the pink skin",
+    "Home screen with the e-girl skin, in black and magenta",
+    "Home screen with the retro beige PC skin",
+    "Home screen with the badass skin, with a wolf and flames"
+   ]
+  },
+  "meet": {
+   "h2": "No two Soulmon are alike.",
+   "p": "Your personality shapes the creature you awaken. Its element influences its appearance, abilities and evolution paths.",
+   "gerar": "Generate my Soulmon",
+   "outro": "Generate another"
+  },
+  "mundo": {
+   "h2": "A world to explore",
+   "p": "Explore, collect, battle and grow alongside other players.",
+   "alts": {
+    "explorar": "Cover art of the Endless Rift, Soulmon's endless descent.",
+    "batalhar": "Cover art of the Soulmon Arena.",
+    "social": "The Clan Hall, in Soulmon's Hall."
+   },
+   "pilares": [
+    [
+     "explorar",
+     "Explore",
+     "Strolls, the Endless Rift and the Dungeon: a descent with no floor limit."
+    ],
+    [
+     "batalhar",
+     "Battle",
+     "Duels in the Tournament and the Arena, against players (PvP) and against the game (PvE)."
+    ],
+    [
+     "social",
+     "Grow with friends",
+     "Share your progress, help your friends and have a House and clan missions."
+    ]
+   ]
+  },
+  "acao": {
+   "h2": "See it in action",
+   "p": "Real app screens and the game trailer.",
+   "telasH": "Game screens",
+   "printAlt": {
+    "combate": "Soulmon Arena combat: your Soulmon against an opponent, with health bars.",
+    "mapa": "Soulmon central map, with Market, Games, Exploration, Arena, Hall and Laboratory around the crystal.",
+    "home": "Soulmon Home: your creature in its room and the day's task and habit list."
+   }
+  },
+  "fundador": {
+   "eyebrow": "EARLY ACCESS · ANDROID",
+   "h2": "Be part of Soulmon's beginning.",
+   "p": "Join the first generation of Soulmon Trainers. Discover the game before its public launch, share your experience and help shape the world as it grows.",
+   "itens": [
+    "Early access to the game",
+    "New features before the public release",
+    "Help influence future improvements"
+   ],
+   "nota": "Android only · 18+ · Free to join."
+  },
+  "faq": {
+   "h2": "FAQ",
+   "itens": [
+    [
+     "What does it cost?",
+     "Joining costs nothing. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and the evolutions are part of a one-time purchase. There are other optional real-money purchases, including cosmetics."
+    ],
+    [
+     "Do I need to play every day?",
+     "No daily play schedule is required. Explore Soulmon at your own pace; any feedback helps improve the game."
+    ],
+    [
+     "Does it work on iPhone?",
+     "No. It is Android only for now."
+    ],
+    [
+     "Who can join?",
+     "Anyone 18 or older with an Android phone that has the Play Store."
+    ],
+    [
+     "When will I get access?",
+     "Now: just install it from the Play Store."
+    ],
+    [
+     "What do I do after installing?",
+     "Create your Soulmon and play at your own pace. Your feedback helps shape the launch."
+    ],
+    [
+     "Will my progress be saved?",
+     "Yes, your progress is saved to your Soulmon account and carries on when you update the app. Because this is early access, glitches can happen; if something gets lost, let us know."
+    ],
+    [
+     "Can I leave whenever I want?",
+     "Yes. Account deletion is under Settings, Your data."
+    ],
+    [
+     "Do I need to report bugs?",
+     "No, it is optional. After your first session we will ask one quick question; any feedback helps improve the game."
+    ],
+    [
+     "Are there in-app purchases?",
+     "Yes. A one-time purchase unlocks the Oracle-generated creature and the evolutions. The shop also has optional real-money purchases, including cosmetics."
+    ],
+    [
+     "What comes after early access?",
+     "The official launch, on January 1st. We will let participants know."
+    ],
+    [
+     "What happens to my data?",
+     "The site measures visits and clicks without cookies and does not ask for your email. If you signed up before, you can ask for removal by writing from that address to soulmon.revisor@gmail.com."
+    ]
+   ]
+  }
+ },
+ "prod": {
+  "entrar": {
+   "h2": "How to join",
+   "frase": "Install from the Play Store and start.",
+   "play": "Get it on Google Play"
+  },
+  "breve": {
+   "frase": "Early access opens through the Play Store.",
+   "play": "Coming soon to Google Play",
+   "quando": "Soon: early access opens through the Play Store.",
+   "steam": "Early access is coming soon on Android."
+  },
+  "ea": {
+   "h2": "Early access rewards",
+   "p": "Four exclusive, cosmetic-only rewards for everyone who plays in December. Every day you complete at least one task or activity counts, from December 1st to 31st, 2026 (Brasília time), even if the days are not in a row. Tap a reward to see the art in large size.",
+   "ver": "View large",
+   "itens": [
+    [
+     "fundo",
+     "First Light Background",
+     "3 active days",
+     "An exclusive background, earned by consistency in December’s early access.",
+     "/premios/ea-fundo.webp",
+     1200,
+     648
+    ],
+    [
+     "moldura",
+     "First Light Frame",
+     "7 active days",
+     "An exclusive frame for your portrait.",
+     "/premios/ea-moldura.webp",
+     192,
+     192
+    ],
+    [
+     "widget",
+     "First Light widget skin",
+     "14 active days",
+     "An exclusive skin for your Soulmon widget.",
+     "/premios/ea-widget.webp",
+     576,
+     384
+    ],
+    [
+     "farol",
+     "First Light Beacon",
+     "21 active days",
+     "Animated and always lit. Fits any floor spot.",
+     "/premios/ea-farol.webp",
+     168,
+     168
+    ]
+   ]
+  },
+  "steam": {
+   "eyebrow": "PLAY STORE JAN 1ST, 2027 · STEAM IN EARLY 2027",
+   "h2": "Your Soulmon on your computer too.",
+   "p": "The Steam version for Windows will bring your Soulmon to your desktop.",
+   "itens": [
+    "Your Soulmon walks along the Windows taskbar",
+    "The app opens in a phone-shaped window",
+    "Take it for a stroll or send it home"
+   ],
+   "nota": "Early access is open now on Android.",
+   "faq": [
+    "Is there a computer version?",
+    "The Steam version, for Windows, is planned for early 2027."
+   ]
+  }
+ },
+ "d": {
+  "h1": "Evolve your life. Evolve your game.",
+  "quiz": "Take the personality quiz and discover which Soulmon awakens in you.",
+  "gratis": "Free: from the egg to the first stage, with a demo character. One-time purchase: your Oracle creature and the evolutions.",
+  "nav": {
+   "rotulo": "Navigation",
+   "menu": "Sections",
+   "idioma": "Language",
+   "secoes": [
+    [
+     "como-funciona",
+     "How it works"
+    ],
+    [
+     "seu-soulmon",
+     "Your Soulmon"
+    ],
+    [
+     "universo",
+     "World"
+    ],
+    [
+     "recursos",
+     "In action"
+    ],
+    [
+     "steam",
+     "Steam"
+    ],
+    [
+     "premios",
+     "Rewards"
+    ],
+    [
+     "perguntas",
+     "FAQ"
+    ],
+    [
+     "sobre",
+     "About me"
+    ]
+   ]
+  },
+  "press": "Press release",
+  "imprensa": "Press",
+  "escolha": "Choose your language"
+ },
+ "sobre": {
+  "h2": "About me",
+  "eu": [
+   "I'm a solo developer from Brazil, a psychologist with an interest in performance and ADHD, and I've been a designer for more than 12 years.",
+   "Soulmon started as a personal project. It helped me a lot, so over the years I kept expanding and refining the idea to help more people and bring this universe to life. It is inspired by Digimon, Pokémon, and Eastern and Indigenous meditative practices."
+  ],
+  "marcas": "Digimon and Pokémon are trademarks of their owners. Soulmon is independent and not affiliated with them.",
+  "h3": "About the use of AI",
+  "ia": [
+   "I'm also a researcher in art, technology and innovation, and Soulmon is a place to explore ways of using AI in favor of mental health and leisure. It sits at the core of the game: it is what lets every player have a character made just for them.",
+   "That character comes from your answers and your birth details. Your full name and your date, time and place of birth stay on your device and are not sent to our servers or to the AI. Your account keeps your questionnaire answers and the character that was created.",
+   "The idea has been with me for more than 6 years. Since I work alone, AI let me speed up and refine the product, and I took care to go through the whole project to avoid AI slop.",
+   "I'm not in favor of AI replacing the work of artists and developers. Still, I did use AI massively to review my project and create assets. Once Soulmon pays off financially, I want to build a human team to take what already exists further, authentically and with the quality I dream of."
+  ],
+  "priv": "App privacy policy"
+ },
+ "imprensa": {
+  "titulo": "Press and creators",
+  "desc": "Soulmon logo, creatures, texts and fact sheet for coverage.",
+  "intro": "Soulmon material for articles, videos and streams. Feel free to use it when covering the game.",
+  "fichaH": "Fact sheet",
+  "ficha": [
+   [
+    "Name",
+    "Soulmon"
+   ],
+   [
+    "Developer",
+    "Mateus Sperandio"
+   ],
+   [
+    "Android",
+    "Early access from December 1st, 2026; official launch on January 1st, 2027 (Play Store)"
+   ],
+   [
+    "Windows",
+    "Steam version planned for early 2027"
+   ],
+   [
+    "Languages",
+    "Portuguese, English, Spanish (Latin America), Japanese, Simplified Chinese, Traditional Chinese and Russian"
+   ],
+   [
+    "Price",
+    "Free to join. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and further evolutions are part of a one-time purchase; there are other optional real-money purchases"
+   ],
+   [
+    "AI",
+    "The creature image and lines are generated by artificial intelligence"
+   ],
+   [
+    "Age",
+    "18+"
+   ]
+  ],
+  "curtaH": "Short description",
+  "curta": "A creature born from your answers. It takes new forms as your days do.",
+  "longaH": "Long description",
+  "longa": [
+   "Soulmon is a game in which your creature is born from your answers and takes new forms from what you do.",
+   "You answer the Oracle, and the creature’s line of forms is generated from those answers. On the other side of the screen, your day is what gives it a body: real tasks and habits become energy and a leaning between three paths, Power, Harmony and Benevolence. When the path is ready, you are the one who taps for it to change.",
+   "You can care for your creature, talk to it and ask it in the chat to create a task or a habit. Beyond your routine there is exploration, duels, games, guilds, a market and decoration.",
+   "Free mode goes from the egg to the first stage, with a demo character. A creature of your own, generated by the Oracle, and the further evolutions are part of a one-time purchase."
+  ],
+  "logosH": "Logos",
+  "logoNomes": [
+   "Full logo",
+   "Compact logo"
+  ],
+  "baixar": "Download PNG",
+  "zipLogos": "Download the logos (ZIP)",
+  "arvH": "Creatures and evolutions",
+  "arv": "Four complete lines: the starting form, the three paths and the final form, which requires all three paths at the top. These are example creatures. Tap one to download it.",
+  "zipArv": "Download all (ZIP, transparent PNG)",
+  "linhas": {
+   "fogo": "Fire",
+   "fada": "Fairy",
+   "planta": "Plant",
+   "noturno": "Noturno"
+  },
+  "npcH": "Characters (NPCs)",
+  "npc": "The characters you meet around the game. Tap one to download it.",
+  "zipNpc": "Download all NPCs (ZIP, transparent PNG)",
+  "feitoH": "What you can do",
+  "feitos": [
+   [
+    "Tasks and habits",
+    "Your own, from real life, weighted by effort, with an activity catalog."
+   ],
+   [
+    "Ask in the chat",
+    "Ask your Soulmon for a task or a habit; it proposes and you confirm."
+   ],
+   [
+    "Evolution",
+    "Three paths and a final form; the change happens when you tap."
+   ],
+   [
+    "Oracle",
+    "Your answers generate the creature and its line of forms."
+   ],
+   [
+    "Check-in and diary",
+    "A morning check-in and an adventure diary."
+   ],
+   [
+    "Forge",
+    "Focus, Journal, Refuge, Soulsmith and Hexsmith."
+   ],
+   [
+    "Breathing and sleep",
+    "Breathe with your Soulmon, dreams and Nightmare."
+   ],
+   [
+    "Exploration",
+    "Stroll, Endless Rift and Dungeon."
+   ],
+   [
+    "Arena",
+    "Tournament, Open Arena and Clan War."
+   ],
+   [
+    "Games",
+    "Obstacle Run, Elemental Fusion, Rock · Paper · Scissors, Soul Barrage, Pet’s Echo and Pet Trail."
+   ],
+   [
+    "Missions",
+    "In-game goals to complete."
+   ],
+   [
+    "Guild",
+    "Join by code or find a group that accepts requests; no free-text messages."
+   ],
+   [
+    "Market",
+    "Items, decor and backgrounds."
+   ],
+   [
+    "Android widget",
+    "Your creature on the phone home screen."
+   ]
+  ],
+  "recH": "Resources for creators",
+  "rec": "Everything sorted by category: videos, images, creatures and logo.",
+  "vidH": "Videos",
+  "imgH": "Images (in-game screenshots)",
+  "widH": "Widgets",
+  "wid": "Soulmon on the Android home screen. Each widget on its own and inside a phone.",
+  "widNomes": [
+   "V-Pet (retro screen)",
+   "Clear (on the wallpaper)"
+  ],
+  "widCel": "The widgets on a phone",
+  "steamH": "Soulmon on Steam",
+  "steam": "The game open on the computer, with Soulmon walking across the screen, talking and reacting to tasks.",
+  "contatoH": "Contact",
+  "contato": "Press and creators:",
+  "play": "Play Store page",
+  "breve": "Coming soon to Google Play.",
+  "voltar": "Back to the site"
+ },
+ "priv": {
+  "blocos": [
+   [
+    "Who looks after the data",
+    [
+     "Mateus Sperandio, who runs the Soulmon project. Contact: soulmon.revisor@gmail.com."
+    ]
+   ],
+   [
+    "What the site measures",
+    [
+     "This site asks for no sign-up and no email.",
+     "We count, added up per day: visits, scrolling, time on page, sections seen and clicks on the main buttons, with language, device type, country, referrer category and campaign source (UTM). These counters carry no personal identifier.",
+     "Our own statistics tool records each event (page, clicks with the destination or button text, sections, time, scrolling and interaction with embedded content) with date and time, language, referring domain, UTM, country, device type, browser, screen width range, the session number, a page view number and the daily code described below.",
+     "To count visits it uses a session number kept in your browser, which disappears when the tab is closed, and a daily code computed from your IP address, your browser and a key that changes every day. The IP address and browser identification are not stored; the daily code and the keys used are kept in the database."
+    ]
+   ],
+   [
+    "What for",
+    [
+     "To learn which parts of the site work and where visits come from. We do not sell this data or use it for advertising."
+    ]
+   ],
+   [
+    "Who processes it",
+    [
+     "Cloudflare: hosting, database and cookieless visit statistics."
+    ]
+   ],
+   [
+    "How long",
+    [
+     "Statistics records, daily counters and daily keys are deleted after 13 months."
+    ]
+   ],
+   [
+    "If you signed up before",
+    [
+     "If you signed up through the old form, we keep your Google account email and a code derived from it (to avoid duplicates), language, visit source, policy version, sign-up and acceptance dates, the wave number and the invite, install, test opt-in and last use dates.",
+     "These sign-ups are deleted 12 months after the sign-up, or sooner if you ask. They may exist for up to 7 days in the automatic database backup."
+    ]
+   ],
+   [
+    "Your rights",
+    [
+     "To request access, correction or removal, write to soulmon.revisor@gmail.com; for a sign-up, use the signed-up address."
+    ]
+   ],
+   [
+    "Cookies",
+    [
+     "This site sets no cookies of its own."
+    ]
+   ],
+   [
+    "The game",
+    [
+     "This policy covers only the site. Using the app follows the app terms and policy."
+    ]
+   ]
+  ],
+  "titulo": "Site privacy",
+  "resumo": "What data the Soulmon site measures.",
+  "versao": "Version 2, 2026."
+ }
+}

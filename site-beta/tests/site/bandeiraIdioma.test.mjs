@@ -11,12 +11,13 @@ describe('D-60 bandeira no site', () => {
     expect(bandeira('pt')).toMatch(/^<svg[^>]*class="bandeira"[\s\S]*#009c3b/);
     expect(bandeira('en', 'a')).toContain('id="a"');
     expect(bandeira('en', 'a')).not.toBe(bandeira('en', 'b'));
+    const todas = ['pt', 'en', 'es', 'ja', 'zh-hans', 'zh-hant', 'ru'].map((l) => bandeira(l));
+    expect(new Set(todas).size).toBe(7);
+    expect(todas.every((s) => s.startsWith('<svg'))).toBe(true);
   });
-  it('gate: botão PT e EN levam a bandeira renderizada', () => {
-    const pt = gate.match(/<a[^>]*data-lingua="pt"[^>]*>[\s\S]*?<\/a>/)[0];
-    const en = gate.match(/<a[^>]*data-lingua="en"[^>]*>[\s\S]*?<\/a>/)[0];
-    expect(pt).toContain("bandeira('pt')");
-    expect(en).toContain("bandeira('en'");
+  it('gate: um botão por idioma (LANGS), cada um com a bandeira dele', () => {
+    expect(gate).toMatch(/LANGS\.map\(\(l\) => <a class="botao primario" href=\{META\[l\]\.home\} data-lingua=\{l\}/);
+    expect(gate).toContain('bandeira(l,');
   });
   it('dropdown: bandeira do idioma atual antes do select', () => {
     expect(gate.indexOf('idioma-bandeira')).toBeGreaterThan(-1);
@@ -25,11 +26,11 @@ describe('D-60 bandeira no site', () => {
 });
 
 describe('idioma padrão = inglês (dono, 12/12)', () => {
-  it('gate e seletor: EN em / e PT em /pt/', () => {
-    expect(gate).toMatch(/href=\{b\('\/pt\/'\)\} data-lingua="pt"/);
-    expect(gate).toMatch(/href=\{b\('\/'\)\} data-lingua="en"/);
-    expect(gate).toMatch(/<option value=\{b\('\/pt\/'\)\} data-lingua="pt"/);
-    expect(gate).toMatch(/<option value=\{b\('\/'\)\} data-lingua="en"/);
+  it('gate e seletor: EN em / e PT em /pt/ (META), demais idiomas em /<idioma>/', async () => {
+    const { META } = await import('../../src/i18n/langs');
+    expect(META.en.home).toBe('/');
+    expect(META.pt.home).toBe('/pt/');
+    expect(gate).toContain('<option value={META[l].home} data-lingua={l} selected={l === lang}>');
   });
   it('redirects: URLs PT antigas vão para /pt/ e a raiz nunca é redirecionada', () => {
     const r = readFileSync('edge/_redirects', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));

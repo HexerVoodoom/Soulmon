@@ -17,6 +17,8 @@ import Sobre from './Sobre.astro';
 import midia from '../content/midia.json';
 import assets from '../content/assets.json';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
+import { LANGS, META } from '../i18n/langs';
+import { D } from '../i18n/paginas';
 import { TEXTOS_B, PRODUCAO } from '../i18n/textosB';
 import { PLAY_ABERTA, PLAY_PUBLICA, PLAY_URL } from '../lib/fase';
 import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
@@ -24,11 +26,9 @@ interface Props { lang: Lang; principal?: boolean }
 const { lang, principal = false } = Astro.props;
 const t = TEXTOS[lang]; const x = TEXTOS_B[lang];
 const c = t.ciclo; const s = t.soul; const u = t.universo; const e = t.entrar; const f = t.form; const mo = t.modal;
-const H1 = { pt: 'Evolua sua vida. Evolua seu jogo.', en: 'Evolve your life. Evolve your game.' }[lang];
-const QUIZ = { pt: 'Faça o quiz de personalidade e descubra qual Soulmon desperta em você.', en: 'Take the personality quiz and discover which Soulmon awakens in you.' }[lang];
-// Dono, 30/11: dizer na própria página o que é grátis e o que é compra única.
-const GRATIS = { pt: 'Grátis: do ovo ao primeiro estágio, com um personagem de demonstração. Compra única: a sua criatura do Oráculo e as evoluções.', en: 'Free: from the egg to the first stage, with a demo character. One-time purchase: your Oracle creature and the evolutions.' }[lang];
-const trailerSlot = (midia as unknown as { trailer?: Record<string, { ativo?: boolean }> }).trailer?.[lang];
+const d = D[lang]; const H1 = d.h1; const QUIZ = d.quiz; const GRATIS = d.gratis;
+const mid = META[lang].midia; // prints e vídeos do app só existem em pt e en
+const trailerSlot = (midia as unknown as { trailer?: Record<string, { ativo?: boolean }> }).trailer?.[mid];
 const trailer = trailerSlot?.ativo;
 const heroArte = assets.heroArte as { desktop: string | null; celular: string | null; larguras?: { desktop: number[]; celular: number[] } };
 const hset = (base: string, ws: number[], ext: string) => ws.map((w) => `${b(base)}-${w}.${ext} ${w}w`).join(', ');
@@ -41,7 +41,7 @@ const NOTURNO = c.formas.slice(1).every((fm) => temForma('noturno', fm));
 const LINHAS_B = ['arcano','espaco','fada','fogo','morte','noturno','planta','sombra','vigor','vileza'];
 const LINHA_DEMO = c.formas.every((fm) => temForma('noturno', fm)) ? 'noturno' : 'fogo';
 const LINHAS = [['planta', s.linhas[0]], ['fada', s.linhas[1]], ['fogo', s.linhas[2]], ...(NOTURNO ? [['noturno', s.linhaNoturno]] : [])] as [string, string][];
-const printSrc = (id: string, ext: string) => [240, 480, 720].map((w) => `${b(`/print/${id}-${lang}-${w}.${ext}`)} ${w}w`).join(', ');
+const printSrc = (id: string, ext: string) => [240, 480, 720].map((w) => `${b(`/print/${id}-${mid}-${w}.${ext}`)} ${w}w`).join(', ');
 const cen = (n: string) => `--cen-m:image-set(url(${b(`/dono/${n}-800.avif`)}) type("image/avif"), url(${b(`/dono/${n}-800.webp`)}) type("image/webp"));--cen-d:image-set(url(${b(`/dono/${n}-1400.avif`)}) type("image/avif"), url(${b(`/dono/${n}-1400.webp`)}) type("image/webp"))`;
 const capaJogo = (id: string, w: 400 | 800 = 400) => b(`/jogos/capa-${id}-${w}`);
 const IMG_PILAR: Record<string, string> = { explorar: 'rift', batalhar: 'arena' };
@@ -53,10 +53,7 @@ const TAREFAS_DEMO = c.tarefas.slice(0, 3);
 const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="m9.5 16.2-4-4 1.6-1.6 2.4 2.4 7.4-7.4 1.6 1.6-9 9Z"/></svg>';
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
 // D-96: menu do topo com as seções da página (âncoras).
-const NAV = {
-  pt: { rotulo: 'Navegação', menu: 'Seções', idioma: 'Idioma', secoes: [['como-funciona', 'Como funciona'], ['seu-soulmon', 'Seu Soulmon'], ['universo', 'Mundo'], ['recursos', 'Em ação'], ['steam', 'Steam'], ['premios', 'Prêmios'], ['perguntas', 'Perguntas'], ['sobre', 'Sobre mim']] },
-  en: { rotulo: 'Navigation', menu: 'Sections', idioma: 'Language', secoes: [['como-funciona', 'How it works'], ['seu-soulmon', 'Your Soulmon'], ['universo', 'World'], ['recursos', 'In action'], ['steam', 'Steam'], ['premios', 'Rewards'], ['perguntas', 'FAQ'], ['sobre', 'About me']] },
-}[lang];
+const NAV = d.nav;
 const prod = PRODUCAO[lang];
 const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
 const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => { const [p, r] = prod.faq[q] ?? [q, a]; return !PLAY_ABERTA && (q === 'Quando vou ter acesso?' || q === 'When will I get access?') ? [p, prod.breve.quando] : [p, r]; }), prod.steam.faq] : x.faq.itens;
@@ -67,17 +64,16 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   ultimate: { poder: [['/sprites/colete/ultimate/chama_azul.webp', t.colete.nomes.chama_azul], ['/sprites/colete/ultimate/brinquedo.webp', t.colete.nomes.brinquedo], ['/sprites/colete/ultimate/raiz_profunda.webp', t.colete.nomes.raiz_profunda]] },
 };
 ---
-<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={principal ? t.outraHome : t.outraRamo + 'd/'} aqui={principal ? t.home : t.ramo + 'd/'} canonico={t.home} preload>
+<Base lang={lang} titulo={x.titulo} desc={x.desc} pagina={principal ? 'home' : undefined} alternativa={principal ? undefined : t.outraRamo + 'd/'} aqui={principal ? t.home : t.ramo + 'd/'} canonico={t.home} preload>
   <a class="pular" href="#conteudo">{t.pular}</a>
 
   <!-- D-96: na primeira visita o idioma vem antes do resto (escolha fica em localStorage) -->
   <div class="lingua-gate" data-lingua-gate hidden role="dialog" aria-modal="true" aria-labelledby="lingua-h">
     <div class="lingua-caixa">
       <img src={b('/marca/logo-160.webp')} width="160" height="120" alt="" />
-      <h2 id="lingua-h"><span lang="en">Choose your language</span><br /><span lang="pt-BR">Escolha o idioma</span></h2>
+      <h2 id="lingua-h"><span lang="en">Choose your language</span>{lang !== 'en' && <><br /><span lang={META[lang].html}>{d.escolha}</span></>}</h2>
       <div class="lingua-ops">
-        <a class="botao primario" href={b('/pt/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR"><Fragment set:html={bandeira('pt')} /> Português</a>
-        <a class="botao primario" href={b('/')} data-lingua="en" hreflang="en" lang="en"><Fragment set:html={bandeira('en', 'bq-gate')} /> English</a>
+        {LANGS.map((l) => <a class="botao primario" href={META[l].home} data-lingua={l} hreflang={META[l].hreflang} lang={META[l].html}><Fragment set:html={bandeira(l, `bq-gate-${l}`)} /> {META[l].nome}</a>)}
       </div>
     </div>
   </div>
@@ -86,15 +82,14 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
     <nav class="topo-nav" aria-label={NAV.rotulo}>
-      <a class="topo-aba" href={b(lang === 'pt' ? '/pt/press/' : '/en/press/')}>Press release</a>
+      <a class="topo-aba" href={META[lang].press}>{d.press}</a>
       <details class="topo-menu">
         <summary class="topo-aba">{NAV.menu}</summary>
         <ul>{NAV.secoes.map(([id, txt]) => <li><a href={`#${id}`}>{txt}</a></li>)}</ul>
       </details>
-      <span class="idioma-bandeira"><Fragment set:html={bandeira(lang === 'pt' ? 'pt' : 'en', 'bq-topo')} /></span>
+      <span class="idioma-bandeira"><Fragment set:html={bandeira(lang, 'bq-topo')} /></span>
       <select class="idioma-sel" data-idioma aria-label={NAV.idioma}>
-        <option value={b('/pt/')} data-lingua="pt" selected={lang === 'pt'}>PT · Português</option>
-        <option value={b('/')} data-lingua="en" selected={lang === 'en'}>EN · English</option>
+        {LANGS.map((l) => <option value={META[l].home} data-lingua={l} selected={l === lang}>{META[l].rotulo}</option>)}
       </select>
     </nav>
   </header>
@@ -310,7 +305,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
               <span class="sr">{t.jogo.tocar}: {t.video.alt}</span>
               <span class="trailer-play" aria-hidden="true"><svg viewBox="0 0 16 16" width="40" height="40"><path fill="currentColor" d="M5 2v12l9-6z"/></svg></span>
             </button>
-            <video data-trailer data-h={b(`/video/trailer-${lang}-h.mp4`)} hidden controls playsinline preload="none" aria-label={t.video.alt}></video>
+            <video data-trailer data-h={b(`/video/trailer-${mid}-h.mp4`)} hidden controls playsinline preload="none" aria-label={t.video.alt}></video>
           </div>
         </figure>
       )}
@@ -320,7 +315,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
             <figure class="aparelho mini">
               <div class="casca"><div class="tela"><picture>
                 <source type="image/avif" srcset={printSrc(id, 'avif')} sizes="(min-width: 1024px) 220px, 200px" />
-                <img src={b(`/print/${id}-${lang}-480.webp`)} srcset={printSrc(id, 'webp')} sizes="(min-width: 1024px) 220px, 200px" width="1170" height="2532" alt={x.acao.printAlt[id]} loading="lazy" decoding="async" />
+                <img src={b(`/print/${id}-${mid}-480.webp`)} srcset={printSrc(id, 'webp')} sizes="(min-width: 1024px) 220px, 200px" width="1170" height="2532" alt={x.acao.printAlt[id]} loading="lazy" decoding="async" />
               </picture></div></div>
             </figure>
           </li>
@@ -469,11 +464,13 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       {PLAY_PUBLICA && PLAY_ABERTA && <li><a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-sa="d-rodape-play">Google Play</a></li>}
       <li><a href="https://www.youtube.com/@Soulmon-n5g" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-yt">YouTube</a></li>
       <li><a href="https://www.instagram.com/soulmon.game/" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-ig">Instagram</a></li>
-      {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/pt/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
+      {PLAY_PUBLICA && <li><a href={META[lang].press}>{d.imprensa}</a></li>}
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
-      <li><a href={principal ? t.outraHome : t.outraRamo + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
+      {principal
+        ? LANGS.filter((l) => l !== lang).map((l) => <li><a href={META[l].home} hreflang={META[l].hreflang} lang={META[l].html}>{META[l].nome}</a></li>)
+        : <li><a href={t.outraRamo + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>}
     </ul>
     <p class="copy">{t.rodape.copy}</p>
   </footer>

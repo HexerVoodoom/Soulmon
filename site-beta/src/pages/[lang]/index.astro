@@ -1,0 +1,8 @@
+---
+// D-143: home das linguas novas (es, ja, zh-hans, zh-hant, ru). pt e en seguem em rotas proprias (pages/pt, pages/en, index).
+import LandingD from '../../components/LandingD.astro';
+import { NOVAS } from '../../i18n/langs';
+export const getStaticPaths = () => NOVAS.map((lang) => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props;
+---
+<LandingD lang={lang} principal />
