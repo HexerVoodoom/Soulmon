@@ -65,12 +65,13 @@ describe('BotaoEspecial (botão de compra, 18/11/2026)', () => {
   });
 });
 
-describe('D-142: custo de energia do "Entrar no Rift" é preto', () => {
+describe('D-142: custo de energia do "Entrar no Rift" é branco', () => {
   const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
-  it('número e ícone pretos (ativo e travado), sem o vermelho-tijolo antigo', () => {
-    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \[data-energy-cost\] \{ color: #000000; \}/);
-    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \[data-energy-cost\] img \{ filter: brightness\(0\); \}/);
+  it('rótulo, número e ícone brancos (ativo e travado), sem o vermelho-tijolo antigo', () => {
+    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \[data-energy-cost\] \{ color: inherit; \}/);
+    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \[data-energy-cost\] img \{ filter: brightness\(0\) invert\(1\); \}/);
     expect(css).not.toMatch(/data-especial-variant="rift"\]:disabled \[data-energy-cost\]/);
+    expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \{[^}]*color: #F2FFFB/);
     expect(css).not.toMatch(/#8A2F12|#B5503A/);
   });
 });
