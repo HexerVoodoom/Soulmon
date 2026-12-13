@@ -7369,13 +7369,16 @@ html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:di
 /* Botões da folha do Rift (P3, 23/11/2026): arte 1080x232, altura 72 px (escala 0,31). Enter: ponta 200 -> 62 px; Sec: ponta 150 -> 47 px. NÃO herdam 56/40 do base. */
 .sm2-especial[data-especial-variant="rift"], .sm2-especial[data-especial-variant="rift-sec"] { height: 72px; min-height: 48px; }
 @media (max-height: 780px) { .sm2-especial[data-especial-variant="rift"], .sm2-especial[data-especial-variant="rift-sec"] { height: 60px; } } /* telas baixas (360x740): a folha do Rift cabe sem esconder as linhas de Bits */
-.sm2-especial[data-especial-variant="rift"] { border-width: 0 62px; border-image-slice: 0 200 0 200 fill; border-image-width: 0 62px; color: #F2FFFB; text-shadow: none; }
+.sm2-especial[data-especial-variant="rift"] { border-width: 0 62px; border-image-slice: 0 200 0 200 fill; border-image-width: 0 62px; color: #06231F; text-shadow: none; }
 .sm2-especial[data-especial-variant="rift-sec"] { border-width: 0 47px; border-image-slice: 0 150 0 150 fill; border-image-width: 0 47px; color: #F2FFFB; }
 .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled) { transform: translateY(2px); }
 .sm2-especial[data-especial-variant="rift"]:disabled { color: #8A9895; text-shadow: none; }
-/* D-142 (dono, 13/12): o custo de energia do "Entrar no Rift" é BRANCO (rótulo, ícone e número; dono pediu branco, 13/12, revertendo o preto do #1793); travado só o rótulo/custo seguem #8A9895 via :disabled. */
-.sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: inherit; }
-.sm2-especial[data-especial-variant="rift"] [data-energy-cost] img { filter: brightness(0) invert(1); }
+/* D-142 (dono, 13/12): variante D + raio turquesa: rótulo #06231F (como antes), número do custo preto, ÍCONE de energia turquesa #9FF3E3 (filter). Travado: rótulo/número/ícone em cinza #8A9895 (legível sobre a arte -off). */
+.sm2-especial[data-especial-variant="rift"] { color: #06231F; }
+.sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #000; }
+.sm2-especial[data-especial-variant="rift"] [data-energy-cost] img { filter: brightness(0) invert(.5) sepia(1) saturate(1.1) hue-rotate(120deg) brightness(1.45); }
+.sm2-especial[data-especial-variant="rift"]:disabled [data-energy-cost] { color: inherit; }
+.sm2-especial[data-especial-variant="rift"]:disabled [data-energy-cost] img { filter: brightness(0) invert(.58); }
 .sm2-especial[data-cta-button] .sm2-especial-label { margin: 0 -10px; } /* CTA: rótulo longo ocupa as pontas lisas em 320 px */
 .sm2-especial-label { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
 .sm2-especial[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
