@@ -18,21 +18,22 @@ function montar(formatoInicial: CadernoFormato, campos?: number, language: 'pt-B
 }
 
 describe('Caderno: campos do nível do hábito', () => {
-  it('gratidão LV2: 2 campos com o prefixo dentro, nome acessível por campo', () => {
+  it('gratidão LV2: 2 campos com o prefixo pré-escrito DENTRO da caixa, nome acessível por campo', () => {
     const m = montar('gratidao', 2);
     expect(m.areas()).toHaveLength(2);
+    expect(m.areas().map(a => a.value)).toEqual(['Eu sou grato por ', 'Eu sou grato por ']);
     expect(screen.getByRole('textbox', { name: 'Eu sou grato por, campo 2' })).toBeTruthy();
   });
 
   it('Guardar fica aria-disabled com o motivo até TODOS os campos estarem preenchidos', () => {
     const m = montar('gratidao', 2);
-    fireEvent.change(m.areas()[0], { target: { value: 'café quente' } });
+    fireEvent.change(m.areas()[0], { target: { value: 'Eu sou grato por café quente' } });
     expect(m.guardar().getAttribute('aria-disabled')).toBe('true');
     const motivo = document.getElementById(m.guardar().getAttribute('aria-describedby')!)!;
     expect(motivo.textContent).toBe('Preencha os 2 campos para guardar.');
     fireEvent.click(m.guardar());
     expect(m.onChange).not.toHaveBeenCalled();
-    fireEvent.change(m.areas()[1], { target: { value: 'o sol' } });
+    fireEvent.change(m.areas()[1], { target: { value: 'Eu sou grato por o sol' } });
     expect(m.guardar().getAttribute('aria-disabled')).toBe('false');
     fireEvent.click(m.guardar());
     expect(m.lista[0].text).toBe('Eu sou grato por café quente\nEu sou grato por o sol');
@@ -58,6 +59,6 @@ describe('Caderno: campos do nível do hábito', () => {
   it('sem nível (Caderno aberto direto) segue o campo único de antes', () => {
     const m = montar('gratidao');
     expect(m.areas()).toHaveLength(1);
-    expect(m.container.querySelector('[data-caderno-prefixo]')).toBeTruthy();
+    expect(m.areas()[0].value).toBe('Eu sou grato por ');
   });
 });
