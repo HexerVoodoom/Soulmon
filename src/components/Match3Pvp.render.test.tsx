@@ -14,7 +14,7 @@ vi.mock('../utils/community', async () => {
 });
 
 import { Match3Game } from './Match3Game';
-import { M3_TILE_ELEMENTS } from '../utils/match3';
+import { M3_TILE_ELEMENTS, M3_PVP_ELEMENTS } from '../utils/match3';
 
 const SEED = 31337;
 beforeEach(() => {
@@ -76,7 +76,7 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
     expect(enemies.length).toBe(1);
     expect(enemies[0].getAttribute('data-m3-pvp-level')).toBe('11');
     expect(document.body.innerHTML).not.toMatch(/Fulano|Sicrana|Beltrano|Zeca|Bianca|Leonardo/);
-    expect(document.querySelector('[data-m3-board]')!.getAttribute('data-m3-elements')).toBe(M3_TILE_ELEMENTS.join(','));
+    expect(document.querySelector('[data-m3-board]')!.getAttribute('data-m3-elements')).toBe(M3_PVP_ELEMENTS.join(','));
     expect(Math.max(...kinds())).toBeLessThan(6);
   });
 
@@ -89,8 +89,8 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
       const rotulos = Array.from(document.querySelectorAll('[data-m3-cell],[data-m3-enemy]')).map(el => el.getAttribute('aria-label') ?? '').join('|');
       const visivel = document.body.textContent + '|' + rotulos;
       expect(rotulos).toContain('Lightning');
-      expect(visivel).not.toMatch(/Luz/);
-      expect(visivel).not.toMatch(/Light/);
+      expect(visivel).not.toMatch(/\bLuz\b/);
+      expect(visivel).not.toMatch(/\bLight\b/);
       cleanup();
     }
   });

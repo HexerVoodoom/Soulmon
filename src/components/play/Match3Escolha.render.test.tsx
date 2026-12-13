@@ -20,7 +20,7 @@ import { MinigameModeGate } from './MinigameModeGate';
 import { Match3Game } from '../Match3Game';
 import { adventureElementPool, type M3Choice } from '../../utils/match3Escolha';
 import { isBossMatch } from '../../utils/match3Boss';
-import { M3_TILE_ELEMENTS } from '../../utils/match3';
+import { M3_TILE_ELEMENTS, M3_PVP_ELEMENTS } from '../../utils/match3';
 
 const settle = async () => { await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };
 const OPPS = [
@@ -190,7 +190,7 @@ describe('Match3Game com a escolha', () => {
     expect(document.querySelectorAll('[data-m3-enemy]').length).toBe(1);
     expect(e.getAttribute('data-m3-foe-kind')).toBe('player');
     expect(e.getAttribute('data-m3-pvp-level')).toBe('12');
-    expect(document.querySelector('[data-m3-board]')!.getAttribute('data-m3-elements')).toBe(M3_TILE_ELEMENTS.join(','));
+    expect(document.querySelector('[data-m3-board]')!.getAttribute('data-m3-elements')).toBe(M3_PVP_ELEMENTS.join(','));
     expect(getOpponents).not.toHaveBeenCalled();
   });
 });

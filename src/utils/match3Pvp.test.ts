@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { mulberry32 } from './combate/rng';
 import { elementIconIds } from './elementIconArt';
-import { M3_KINDS, M3_TILE_ELEMENTS, type Step } from './match3';
+import { M3_KINDS, M3_TILE_ELEMENTS, M3_PVP_ELEMENTS, type Step } from './match3';
 import { M3C_ADVENTURE_ENEMY_HP, M3C_ENEMY_HP, M3C_PLAYER_HP, M3C_PVP_ENEMY_HP, M3C_PVP_PLAYER_HP, M3C_PVP_PLAYER_HP_BONUS, M3C_PVE_PLAYER_HP, applyPlayerSteps, newCombat, newPvpCombat } from './match3Combat';
 import { ARENA_FIGHT_BITS } from './arena';
 import { EMBLEMS_PER_LOSS, EMBLEMS_PER_WIN } from './currencies';
@@ -192,10 +192,12 @@ describe('Aventura — o time de 4 com elementos misturados', () => {
 });
 
 describe('D-141: nome do elemento no PVP', () => {
-  it('luz vira Lightning em PT e EN; os demais seguem o nome de sempre', () => {
-    expect(pvpElementName('luz', true)).toBe('Lightning');
-    expect(pvpElementName('luz', false)).toBe('Lightning');
-    for (const id of M3_TILE_ELEMENTS.filter(e => e !== 'luz')) {
+  it('o PVP troca luz por eletricidade (Lightning em PT e EN); os demais seguem o nome de sempre', () => {
+    expect(M3_PVP_ELEMENTS).not.toContain('luz');
+    expect([...M3_PVP_ELEMENTS]).toEqual(['fogo', 'agua', 'terra', 'vida', 'ar', 'eletricidade']);
+    expect(pvpElementName('eletricidade', true)).toBe('Lightning');
+    expect(pvpElementName('eletricidade', false)).toBe('Lightning');
+    for (const id of M3_PVP_ELEMENTS.filter(e => e !== 'eletricidade')) {
       expect(pvpElementName(id, true)).toBe(tileElementName(id, true));
       expect(pvpElementName(id, false)).toBe(tileElementName(id, false));
     }
