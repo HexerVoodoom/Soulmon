@@ -3413,6 +3413,10 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
 **Régua:** `src/components/DreamScene.render.test.tsx`.
 
+### `src/components/DreamSceneViewer.tsx` (11/12/2026, D-123)
+**Dono de:** o visualizador do sonho salvo: Laboratório > Perfil > Arquivo, tocar num sonho reabre só a cena em tela cheia (panorama com rolagem horizontal nativa), sem Soulmon, item, Honra nem fase de "pegar". × e Escape fecham.
+**Exports:** `DreamSceneViewer({ dreamId, label, onClose })` (também `export default`).
+
 ### `src/components/ValorFeitoModal.tsx`
 **Dono de:** o modal "quanto você fez?" do hábito com meta em número (SPEC-v5 §3b, PR3b), na fila `valorFeito` da `presentationQueue`. Grava o valor do dia em `HabitRhythm.valores` (`src/utils/habitRhythm.ts`); valor abaixo da meta conta para `diasSeguidosAbaixoDaMeta`. Registrado em `docs/FILA-DE-MODAIS.md`.
 
