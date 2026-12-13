@@ -138,6 +138,10 @@ android {
 // só avisar (foi o que quebrou toda build de CI por um bom tempo). Valida
 // o conteúdo, não só a existência do arquivo.
 def hasMatchingClient = false
+// O login Google nativo usa `default_web_client_id`, que o plugin google-services só gera quando o client do app tem
+// `oauth_client` com `client_type: 3` (cliente WEB). Sem ele a string fica no valor do plugin do Capacitor
+// ("WILL_BE_OVERRIDDEN") e o login falha no aparelho com erro genérico, mesmo com SHA e cliente Android certos.
+def hasWebClientId = false
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
@@ -145,6 +149,10 @@ try {
         hasMatchingClient = parsed.client?.any { c ->
             c.client_info?.android_client_info?.package_name == android.defaultConfig.applicationId
         }
+        hasWebClientId = parsed.client?.any { c ->
+            c.client_info?.android_client_info?.package_name == android.defaultConfig.applicationId &&
+                c.oauth_client?.any { o -> o.client_type == 3 }
+        } ?: false
     }
     if (hasMatchingClient) {
         apply plugin: 'com.google.gms.google-services'
@@ -160,5 +168,8 @@ try {
 gradle.taskGraph.whenReady { graph ->
     if (!hasMatchingClient && graph.allTasks.any { it.path == ':app:bundleRelease' }) {
         throw new GradleException("bundleRelease exige android/app/google-services.json com client '${android.defaultConfig.applicationId}'.")
+    }
+    if (hasMatchingClient && !hasWebClientId && graph.allTasks.any { it.path == ':app:bundleRelease' }) {
+        throw new GradleException("google-services.json sem oauth_client WEB (client_type 3) para '${android.defaultConfig.applicationId}': o login Google do APK falharia. Ative o provedor Google no Firebase Auth, baixe o JSON de novo e atualize o secret GOOGLE_SERVICES_JSON.")
     }
 }

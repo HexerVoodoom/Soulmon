@@ -305,6 +305,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `auth.popupBloqueado.test.ts`, `auth.redirect.test.ts`, `auth.sessao.test.ts`
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `async function idTokenGoogleSemSessao(): Promise<{ ok: true; idToken: string } | { ok: false; erro: AuthErro }>` — função; login Google do desktop: abre um `initializeAuth` à parte (`desktop-login`, persistência só em memória) e devolve `{ ok: true, idToken }` ou `{ ok: false, erro }`; `erro: 'desconhecido'` se o auth não está configurado.
+**Diagnóstico do login Google no APK (12/12/2026):**
+- `function traduzErroNativo(code: string, message: string): AuthErro` — o plugin `@capacitor-firebase/authentication` só manda `code` para `FirebaseAuthException`; Credential Manager e Google Sign-In chegam só como texto (10/DEVELOPER_ERROR, 12500, 12501, NoCredential, Play Services, rede). `AuthErro` ganhou `google-config`, `google-12500`, `google-sem-conta`, `google-servicos`, `google-credencial`, `google-sem-token`, `plugin-ausente`, `restauracao`, `beta-fechado`.
+- `function codigoErroAuth(erro: AuthErro): string` — código curto da tela de erro do portão (`E-G10`, `E-G12500`, `E-G-NOC`, `E-G-PLAY`, `E-G-IDP`, `E-G-TOK`, `E-G-PLG`, `E-NET`, `E-RST`, `E-BETA`, `E-G0`...). `function detalheErroAuth(): string` — começo (60 caracteres, sem e-mail) do texto cru do plugin, mostrado só quando nada casou. Telemetria: evento `gate_login_vc` (`outcome` 0..14 + `build` = versionCode), derivado em `functions/api/metrics.js` como `gate_login.vc_<build>.outcome_<n>`.
 
 ### `src/utils/backgrounds.ts`
 **Dono de:** Catálogo de cenários (`PetBackground`) comprados na loja.

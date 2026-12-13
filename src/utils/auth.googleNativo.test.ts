@@ -109,7 +109,7 @@ describe('entrarComGoogle — APK (nativo)', () => {
 
     const r = await entrarComGoogle();
 
-    expect(r).toEqual({ ok: false, erro: 'desconhecido' });
+    expect(r).toEqual({ ok: false, erro: 'plugin-ausente' });
     expect(signInWithRedirect).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
       '[auth] entrarComGoogle (nativo) falhou',
@@ -168,5 +168,23 @@ describe('entrarComGoogle — navegador (web)', () => {
     const { signOut } = await import('./auth');
     await signOut();
     expect(pluginSignOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('entrarComGoogle — APK: erro do plugin sem code', () => {
+  it('Developer error vira google-config', async () => {
+    nativo.valor = true;
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle.mockRejectedValue(new Error('10: Developer console is not set up correctly.'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await entrarComGoogle()).toEqual({ ok: false, erro: 'google-config' });
+  });
+  it('Firebase recusa o idToken: google-credencial, nunca "e-mail ou senha"', async () => {
+    nativo.valor = true;
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle.mockResolvedValue({ user: null, credential: { idToken: 'tok' } });
+    signInWithCredential.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/invalid-credential' }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await entrarComGoogle()).toEqual({ ok: false, erro: 'google-credencial' });
   });
 });
