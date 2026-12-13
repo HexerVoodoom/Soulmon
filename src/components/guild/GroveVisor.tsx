@@ -62,9 +62,9 @@ export const SPRITE_PANORAMA = { own: 96, other: 64 } as const;
 /** Cada uma das 3 faixas de profundidade desce isto (em % da altura): a mais funda pisa em `CRIATURA_Y`. */
 export const FAIXA_Y = 2.5;
 
-/** D-137: posições (em % da caixa da árvore) dos até 3 frutos pendurados. */
-export const FRUTOS_POS = [{ x: 30, y: 38 }, { x: 68, y: 32 }, { x: 50, y: 58 }] as const;
-/** Frutos a colher na árvore da `estacao`: cada toque colhe UM (teto 3). */
+/** D-137: posições (em % da caixa da árvore) dos até 12 frutos pendurados (1 por membro; os 3 primeiros são os de sempre). */
+export const FRUTOS_POS = [{ x: 30, y: 38 }, { x: 68, y: 32 }, { x: 50, y: 58 }, { x: 18, y: 56 }, { x: 82, y: 54 }, { x: 50, y: 22 }, { x: 38, y: 72 }, { x: 64, y: 74 }, { x: 14, y: 30 }, { x: 86, y: 30 }, { x: 40, y: 48 }, { x: 60, y: 46 }] as const;
+/** Frutos a colher na árvore da `estacao`: 1 por membro da guilda (teto 12); cada toque colhe UM e todos somem só para quem colheu. */
 export interface FrutosNaCena { estacao: EstacaoBosque; qtd: number; especie: PlantSpecies }
 
 export interface GroveVisorProps {
@@ -174,7 +174,7 @@ export function GroveVisor({ language, guild, mySprite, niveis, reducedMotion, l
                 ) : (
                   <span className="sm2-grove-vazio" aria-hidden="true" />
                 )}
-                {nv > 0 && frutos?.estacao === e && onColher && FRUTOS_POS.slice(0, Math.min(3, frutos.qtd)).map((p, i) => (
+                {nv > 0 && frutos?.estacao === e && onColher && FRUTOS_POS.slice(0, Math.min(FRUTOS_POS.length, frutos.qtd)).map((p, i) => (
                   <button key={i} type="button" data-grove-fruto aria-label={rotuloColher} onClick={onColher} className="sm2-grove-fruto" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
                     <img src={FRUIT_ART[frutos.especie]} alt="" draggable={false} />
                   </button>

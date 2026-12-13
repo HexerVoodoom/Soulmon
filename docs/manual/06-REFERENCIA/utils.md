@@ -5626,6 +5626,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 **Régua:** `src/utils/strollHomeTask.test.ts`, `src/components/DailyRituals.stroll.render.test.tsx`.
 
+### `src/utils/groveColheitaConvite.ts`
+**Dono de:** QUANDO e com que texto a Lilia convida a colher (D-137): fruto colhível (`bosqueColhivel`), onboarding feito, fora da demo, no máx. 1×/dia por jogador (chave local `<saveId>|<dia>`).
+**Exports:** `shouldShowGroveColheitaConvite`, `lerGroveColheitaConvite`, `marcarGroveColheitaConvite`, `groveColheitaConviteCopy`, `GroveColheitaConviteInput`.
+**Chamado por:** `src/App.tsx`, `GroveColheitaConviteModal.tsx`
+**Régua:** `src/components/groveColheitaConvite.render.test.tsx`.
+
 ### `src/utils/weekendInvite.ts`
 **Dono de:** QUANDO e com que texto aparece o convite do fim de semana (06/12/2026): sábado do DIA DO JOGADOR, onboarding feito, fora da demo, uma vez na vida (`grants['weekend-invite']`, gravado ao MOSTRAR).
 **Exports:** `WEEKEND_INVITE_GRANT`, `WEEKEND_DAYS`, `isSaturdayIso`, `shouldShowWeekendInvite`, `weekendInviteCopy`. · `WEEKEND_SUGGESTIONS` (8 chips PT/EN) · `weekendMoreCopy` ("Criar outra?")

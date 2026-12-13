@@ -599,10 +599,10 @@ O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 PRESENTATION_ORDER = ['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats',
   'elementoNovo', 'bbDemora', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding',
   'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'vescaSurvey',
-  'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
+  'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
 
-Ordem conferida em `src/utils/presentationQueue.ts` em 09/12/2026 (33 ids). **Mudou desde `34c8a1b0`** (a lista anterior neste bloco estava defasada desde 16/11/2026): entraram `homeCoach`, `skinCoach`, `valorFeito`, `bbDemora`, `fundador`, `earlyAccess`, `vescaSurvey`, `diaAtipico` e `weekendInvite`; `buildingIntro` virou `areaIntro` (mesma vaga, §4.28); ⚰️ `restSetup` saiu (o horário de dormir virou passo do onboarding, §4.23). `INVITE_IDS` encolheu para `['catalogLevelInvite']`; `stepsInvite`, `weekendInvite` e `vescaSurvey` não são mais "convite fora do início de dia": entram DEPOIS dele, sem gastar o teto, e só o Soulmon dormindo (`HELD_WHILE_ASLEEP`) os segura.
+Ordem conferida em `src/utils/presentationQueue.ts` em 09/12/2026 (34 ids; `groveColheita` entrou em 13/12/2026, depois de `weekendInvite`). **Mudou desde `34c8a1b0`** (a lista anterior neste bloco estava defasada desde 16/11/2026): entraram `homeCoach`, `skinCoach`, `valorFeito`, `bbDemora`, `fundador`, `earlyAccess`, `vescaSurvey`, `diaAtipico` e `weekendInvite`; `buildingIntro` virou `areaIntro` (mesma vaga, §4.28); ⚰️ `restSetup` saiu (o horário de dormir virou passo do onboarding, §4.23). `INVITE_IDS` encolheu para `['catalogLevelInvite']`; `stepsInvite`, `weekendInvite` e `vescaSurvey` não são mais "convite fora do início de dia": entram DEPOIS dele, sem gastar o teto, e só o Soulmon dormindo (`HELD_WHILE_ASLEEP`) os segura.
 
 **Os ids da fila de apresentação que nascem fora do início de dia (09/12/2026; tudo `não percorrida`).** "Pronto" é o que o `App.tsx` passa em `readyFor(...)`; o "visto" é gravado AO MOSTRAR; a saída pelo voltar do Android é o `onDismiss` do id.
 

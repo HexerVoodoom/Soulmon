@@ -2372,6 +2372,12 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Chamado por:** `src/App.tsx` (aceitar abre o `CreateModal` com `presetWeekDays`).
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
 
+### `src/components/GroveColheitaConviteModal.tsx`
+**Dono de:** o modal da Lilia que convida a colher o fruto do Grove (D-137), intersticial `groveColheita`: modal de NPC (`ModalSheet moldura="dono"` + `npcArt`), fala PT/EN, CTA "Colher" e "Agora não" só texto; ✕ = "Agora não".
+**Exports:** `GroveColheitaConviteModal`, `GroveColheitaConviteModalProps`.
+**Chamado por:** `src/App.tsx` (aceitar chama `requestGoToBuilding('hall.grove')`).
+**Régua:** `src/components/groveColheitaConvite.render.test.tsx`.
+
 ### `src/components/StepsInviteModal.tsx`
 **O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render (mesmo motivo do `StepGoalModal`: "Daily step goal" em inglês na tela PT). Cabe a 360x640 com fonte 1,3x (print em `E:\Soulmon-assets\prints-qa\O4-STEPS2`).
 **Dono de:** o convite curto da contagem de passos (REGISTRO §283), intersticial `stepsInvite` da fila central: pergunta sim/não do MESMO peso, meta escolhível, sem X.

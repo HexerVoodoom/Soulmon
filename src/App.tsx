@@ -176,6 +176,7 @@ import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
 import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
+import { shouldShowGroveColheitaConvite, lerGroveColheitaConvite, marcarGroveColheitaConvite } from './utils/groveColheitaConvite';
 import { WEEKEND_DAYS, WEEKEND_INVITE_GRANT, shouldShowWeekendInvite } from './utils/weekendInvite';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
 import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeInvite } from './utils/refugio/convite';
@@ -645,6 +646,7 @@ const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m =
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
+const GroveColheitaConviteModal = lazy(() => import('./components/GroveColheitaConviteModal').then(m => ({ default: m.GroveColheitaConviteModal })));
 const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const ListaSheet = lazy(() => import('./components/ListaSheet').then(m => ({ default: m.ListaSheet })));
@@ -2743,6 +2745,13 @@ export default function App() {
     && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);
   const [surveyAutoOpen, setSurveyAutoOpen] = useState(false);
   const closeSurveyAuto = useCallback(() => setSurveyAutoOpen(false), []);
+  const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel, colhivel: bosqueColhivel } = useGroveEstado({ saveId, playerDayTz: gameState.playerDayTz, enabled: !demo, reler: currentView === 'home' });
+  /* O CONVITE DA LILIA PARA COLHER (D-137, `utils/groveColheitaConvite.ts`): com fruto colhível e no máx. 1×/dia; o "visto" do dia é gravado ao MOSTRAR. */
+  const [groveColheitaOpen, setGroveColheitaOpen] = useState(false);
+  const diaColheita = playerDayIso(new Date(), gameState.playerDayTz);
+  const groveColheitaEligible = shouldShowGroveColheitaConvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, colhivel: bosqueColhivel, visto: lerGroveColheitaConvite(), saveId, dia: diaColheita })
+    && currentView === 'home' && !showIntro;
+  useEffect(() => { if (groveColheitaEligible) setGroveColheitaOpen(true); }, [groveColheitaEligible]);
   /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
   const [weekendOpen, setWeekendOpen] = useState(false);
   const [weekendPreset, setWeekendPreset] = useState(false);
@@ -2807,6 +2816,7 @@ export default function App() {
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
       weekendInvite: weekendOpen,
+      groveColheita: groveColheitaOpen,
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
@@ -2829,6 +2839,8 @@ export default function App() {
         // "visto" ao MOSTRAR (`areaIntrosSeen`)
         setAreaIntroShown(areaIntroPendente);
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
+      } else if (id === 'groveColheita') {
+        marcarGroveColheitaConvite(saveId, diaColheita);
       } else if (id === 'weekendInvite') {
         setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [WEEKEND_INVITE_GRANT]: true as const } }));
       } else if (id === 'vescaSurvey') {
@@ -2912,6 +2924,7 @@ export default function App() {
         case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
+        case 'groveColheita': setGroveColheitaOpen(false); break; // voltar do Android = "Agora não"
         case 'weekendInvite': setWeekendOpen(false); setWeekendMore(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
@@ -5014,7 +5027,6 @@ export default function App() {
   /* ── BALÕES DOURADOS (beta12 §G, `utils/balaoDourado.ts`) ──────────────────────────────────────────────────────────────────────
      Condições: Bosque sob ataque (`useGroveAtaque`: o `underAttack` do servidor, sem exigir tarefa feita); Soulmon na Fenda; encontro
      da volta ainda fechado. UM visível, por prioridade; o dispensado do DIA (gravado no SAVE ao tocar e ser direcionado) libera o próximo. */
-  const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel } = useGroveEstado({ saveId, playerDayTz: gameState.playerDayTz, enabled: !demo, reler: currentView === 'home' });
   const diaBalao = playerDayIso(new Date(), gameState.playerDayTz);
   const balaoTipo: BalaoTipo | null = escolherBalao({ grove: bosqueDefendivel({ atacado: bosqueAtacado, cuidavel: bosqueCuidavel }, fioMetaCumprida), rift: naMasmorra, achado: achadoPendente !== null }, gameState.balaoDourado, diaBalao);
   const dispensarBalao = useCallback((tipo: BalaoTipo) => {
@@ -11268,6 +11280,17 @@ export default function App() {
             initialGoal={sanitizeStepGoal(gameState.stepGoal)}
             onAccept={handleStepsInviteAccept}
             onDecline={handleStepsInviteDecline}
+          />
+        </PresentationSlot>
+      )}
+
+      {/* O CONVITE DA LILIA: "Colher" abre o Grove (o mesmo caminho do balão dourado); "Agora não" fecha sem custo. */}
+      {interstitial === 'groveColheita' && (
+        <PresentationSlot id="groveColheita" onFail={() => presentation.fail('groveColheita')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <GroveColheitaConviteModal
+            language={language}
+            onAccept={() => { setGroveColheitaOpen(false); requestGoToBuilding('hall.grove'); }}
+            onDecline={() => setGroveColheitaOpen(false)}
           />
         </PresentationSlot>
       )}

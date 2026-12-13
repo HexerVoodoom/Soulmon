@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** D-137: os frutos ficam na CENA do Grove (GroveFolha), até 3 pelo tier; tocar colhe UM e vai para a mochila (onReward). O modal não tem frutos. */
+/** D-137: os frutos ficam na CENA do Grove (GroveFolha), 1 por MEMBRO da guilda (teto 12); tocar colhe UM e vai para a mochila (onReward). O modal não tem frutos. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, waitFor, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
@@ -16,24 +16,25 @@ vi.mock('../../utils/claApi', async orig => ({ ...(await orig<typeof import('../
 import { GroveFolha } from './GroveFolha';
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
-const guild = { size: 1, members: [], bosque: { stage: null, stageIndex: 0, perto: false, tide: { key: 'T1', size: null }, ornaments: [] } } as never;
-const montar = (onReward = vi.fn(), onAnnounce = vi.fn()) => render(<GroveFolha saveId="save-12345678" language="pt-BR" guild={guild} mySprite="" reducedMotion arvores={{}} onReward={onReward} onAnnounce={onAnnounce} onClose={() => {}} />);
+const guildN = (n: number) => ({ size: n, members: Array.from({ length: n }, (_, i) => ({ id: `m${i}`, name: `M${i}`, sprite: '' })), bosque: { stage: null, stageIndex: 0, perto: false, tide: { key: 'T1', size: null }, ornaments: [] } }) as never;
+const montar = (onReward = vi.fn(), onAnnounce = vi.fn(), n = 3) => render(<GroveFolha saveId="save-12345678" language="pt-BR" guild={guildN(n)} mySprite="" reducedMotion arvores={{}} onReward={onReward} onAnnounce={onAnnounce} onClose={() => {}} />);
 const frutos = () => document.querySelectorAll('[data-grove-fruto]');
 
 describe('D-137: frutos na cena do Grove', () => {
-  it.each([[0, 1], [1, 1], [2, 2], [3, 3], [9, 3]])('tier %i -> %i fruto(s) pendurado(s) (mín. 1, teto 3)', async (tier, qtd) => {
-    mocks.getPlantio.mockResolvedValue(view(tier));
-    montar();
+  it.each([[1, 1], [3, 3], [7, 7], [20, 12]])('%i membro(s) -> %i fruto(s) pendurado(s) (1 por membro, teto 12), qualquer tier', async (n, qtd) => {
+    mocks.getPlantio.mockResolvedValue(view(1));
+    montar(vi.fn(), vi.fn(), n);
     await waitFor(() => expect(frutos()).toHaveLength(qtd));
     expect(document.querySelector(`[data-grove-slot="${EST}"]`)!.contains(frutos()[0])).toBe(true);
   });
   it('sem direito de colher (já colheu na semana): nenhum fruto', async () => {
     mocks.getPlantio.mockResolvedValue(view(3, false));
-    montar();
+    montar(); // estado vazio: sem fruto e sem texto de erro
     await waitFor(() => expect(document.querySelector(`[data-grove-slot="${EST}"]`)).toBeTruthy());
     expect(frutos()).toHaveLength(0);
+    expect(document.querySelector('[role="alert"]')).toBeNull();
   });
-  it('tocar colhe UM (claColher 1x), entrega à mochila e avisa', async () => {
+  it('tocar colhe UM (claColher 1x), entrega à mochila, avisa e TODOS os frutos somem (só para mim)', async () => {
     mocks.getPlantio.mockResolvedValue(view(3));
     mocks.actPlantio.mockResolvedValue({ plantio: view(3, false), fruit: { id: ESPECIE_DA_ESTACAO[EST], tier: 3, bits: 10, receipt: 'r1' } });
     const onReward = vi.fn(), onAnnounce = vi.fn();

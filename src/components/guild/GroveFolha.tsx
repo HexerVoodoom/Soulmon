@@ -53,8 +53,8 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
     return Object.fromEntries(ESTACOES_BOSQUE.map(e => [e, nivelDaArvore(efetivo, e)])) as Record<EstacaoBosque, number>;
   }, [arvores, view, tz]);
 
-  /** Frutos pendurados: o tier do fruto (mín. 1, teto 3) quando a árvore está madura e eu posso colher esta semana. */
-  const frutos = view && onReward && view.mature && view.canHarvest ? { estacao: ESTACAO_DA_ESPECIE[view.species], qtd: Math.min(3, Math.max(1, view.tier ?? 1)), especie: view.species } : undefined;
+  /** Frutos pendurados: 1 por membro da guilda (mín. 1); somem todos quando EU já colhi na semana (canHarvest=false), sem texto. */
+  const frutos = view && onReward && view.mature && view.canHarvest ? { estacao: ESTACAO_DA_ESPECIE[view.species], qtd: Math.max(1, guild.members.length || guild.size), especie: view.species } : undefined;
   const colher = async () => {
     const r = await agir(() => actPlantio('claColher', saveId, tz));
     if (!r) return;
