@@ -2373,7 +2373,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
 
 ### `src/components/GroveColheitaConviteModal.tsx`
-**Dono de:** o modal da Lilia que convida a colher o fruto do Grove (D-137), intersticial `groveColheita`: busto + fala curta PT/EN, "Ir colher" / "Agora não", sem X.
+**Dono de:** o modal da Lilia que convida a colher o fruto do Grove (D-137), intersticial `groveColheita`: modal de NPC (`ModalSheet moldura="dono"` + `npcArt`), fala PT/EN, CTA "Colher" e "Agora não" só texto; ✕ = "Agora não".
 **Exports:** `GroveColheitaConviteModal`, `GroveColheitaConviteModalProps`.
 **Chamado por:** `src/App.tsx` (aceitar chama `requestGoToBuilding('hall.grove')`).
 **Régua:** `src/components/groveColheitaConvite.render.test.tsx`.

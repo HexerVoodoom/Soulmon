@@ -35,15 +35,15 @@ export const marcarGroveColheitaConvite = (saveId: string, dia: string): void =>
 export function groveColheitaConviteCopy(isPt: boolean) {
   return isPt
     ? {
-      title: 'Os frutos amadureceram',
+      title: 'Frutos maduros',
       line: 'Os frutos do bosque estão maduros. Vem colher o seu!',
-      yes: 'Ir colher',
+      yes: 'Colher',
       later: 'Agora não',
     }
     : {
-      title: 'The fruit is ripe',
+      title: 'Ripe fruit',
       line: 'The grove fruit is ripe. Come pick yours!',
-      yes: 'Go pick',
+      yes: 'Harvest',
       later: 'Not now',
     };
 }

@@ -29,10 +29,13 @@ describe('shouldShowGroveColheitaConvite', () => {
 });
 
 describe('GroveColheitaConviteModal', () => {
-  it.each([['pt-BR', 'Ir colher', 'Agora não'], ['en-US', 'Go pick', 'Not now']] as const)('%s: Lilia, dois botões, aceitar e recusar', (lang, yes, no) => {
+  it.each([['pt-BR', 'Colher', 'Agora não'], ['en-US', 'Harvest', 'Not now']] as const)('%s: Lilia em modal de NPC, CTA e texto, aceitar e recusar', (lang, yes, no) => {
     const onAccept = vi.fn(); const onDecline = vi.fn();
     render(<GroveColheitaConviteModal language={lang} onAccept={onAccept} onDecline={onDecline} />);
-    expect(document.querySelector('[data-grove-colheita-lilia] img')).toBeTruthy();
+    expect(document.querySelector('[data-modal-npc]')).toBeTruthy();
+    expect(document.querySelector('.sm2-moldura-modal--dono')).toBeTruthy();
+    const decl = document.querySelector<HTMLElement>('[data-grove-colheita="decline"]')!;
+    expect(decl.style.border === '0px' || decl.style.border === '0').toBe(true); expect(decl.style.background).toBe('none');
     fireEvent.click(screen.getByRole('button', { name: no })); expect(onDecline).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: yes })); expect(onAccept).toHaveBeenCalledTimes(1);
   });

@@ -25,7 +25,8 @@ const VETADO = /guild|coop|roda\b|bosque|grove/i;
  * do resgate da Feira (`soulmon-guild-claimed`) — o KV é eventualmente consistente, e é essa lista
  * que impede o segundo crédito de Emblemas. São exatamente DUAS chaves admitidas, e nenhuma outra.
  */
-const CHAVES_DE_CONVENIENCIA = new Set(['soulmon-guild-last-stage', 'soulmon-guild-claimed']);
+const CHAVES_DE_CONVENIENCIA = new Set(['soulmon-guild-last-stage', 'soulmon-guild-claimed', 'soulmon-grove-colheita-convite'])
+// + D-137: o "visto do dia" do convite da Lilia (só aparelho, nunca save; não é dado da guilda, só casa com o /grove/ do veto).;
 
 function membrosDe(file: ts.SourceFile, nome: string): string[] {
   const out: string[] = [];
@@ -65,7 +66,7 @@ describe('a guilda não entra no save nem no localStorage', () => {
     expect(valores.length).toBeGreaterThan(20); // o guard enxerga o alvo
     const daGuilda = valores.filter(v => VETADO.test(v));
     expect(daGuilda.filter(v => !CHAVES_DE_CONVENIENCIA.has(v))).toEqual([]);
-    expect(daGuilda.sort()).toEqual(['soulmon-guild-claimed', 'soulmon-guild-last-stage']);
+    expect(daGuilda.sort()).toEqual(['soulmon-grove-colheita-convite', 'soulmon-guild-claimed', 'soulmon-guild-last-stage']);
   });
 
   it('o cliente da guilda não grava em localStorage direto (só storageKeys/safeStorage)', () => {

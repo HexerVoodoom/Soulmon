@@ -11283,7 +11283,7 @@ export default function App() {
         </PresentationSlot>
       )}
 
-      {/* O CONVITE DA LILIA: "Ir colher" abre o Grove (o mesmo caminho do balão dourado); "Agora não" fecha sem custo. */}
+      {/* O CONVITE DA LILIA: "Colher" abre o Grove (o mesmo caminho do balão dourado); "Agora não" fecha sem custo. */}
       {interstitial === 'groveColheita' && (
         <PresentationSlot id="groveColheita" onFail={() => presentation.fail('groveColheita')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <GroveColheitaConviteModal
