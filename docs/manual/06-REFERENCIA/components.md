@@ -1555,7 +1555,7 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 
 ### `src/components/RPSGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** Bits da partida por `bitsForLevel(MATCH_POINTS, level)`; "jogar de novo" com a arte do prédio.
-**Dono de:** o minijogo Pedra-Papel-Tesoura contra o pet — melhor de 5 (primeiro a 3 vitórias de rodada).
+**Dono de:** o minijogo Pedra-Papel-Tesoura contra o pet — melhor de 5 (primeiro a 3 vitórias de rodada). Setas do triângulo (D-131b, 13/12/2026): arte P2 (metal turquesa, borda de cobre, circuito) em `src/assets/soulmon/rps/seta-*.webp`, 3 `<img data-rps-arrow>`; ⚰️ as setas em SVG.
 **Props principais:** props inline (sem interface nomeada) — `language`, `onEarnPoints`, `onExit`; `evolutionStage` e `demoCharacterId?` SEGUEM no tipo (assinatura comum dos minijogos, o `AreaView` ainda passa) mas não são lidos — desde o canvas Jogos o pet não aparece na cena, e o visor vem do kit `games/GameKit.tsx`.
 **Exports:** `RPSGame(props)` · `MATCH_POINTS` (5, Bits por partida vencida) · `WINS_NEEDED` (3) — exportados na minimal-ui F5 para `play/PlaySheets.tsx`.
 **Estado/efeitos relevantes:** `useState` (`playerWins`, `petWins`, `playerHand`, `petHand`, `thinking`, `roundMsg`, `matchOver`); `useRef`/`useEffect` limpam o timer da IA ao desmontar; toca `playTaskComplete` (`src/utils/sounds.ts`). Delta `ae366480..5edfcfba` (C-11): ⚰️ o `playTaskComplete` ao vencer a partida saiu — `onEarnPoints(MATCH_POINTS)` e `setMatchOver('won')` sem som (vencer não é concluir tarefa, R-CAT); a frase "toca `playTaskComplete`" acima não vale mais.

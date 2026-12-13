@@ -37,6 +37,9 @@ import { tx } from '../utils/i18n';
 import placaWin from '../assets/soulmon/ui/rps-resultado-win.webp';
 import placaDraw from '../assets/soulmon/ui/rps-resultado-draw.webp';
 import placaDefeat from '../assets/soulmon/ui/rps-resultado-defeat.webp';
+import setaPapelPedra from '../assets/soulmon/rps/seta-papel-pedra.webp';
+import setaPedraTesoura from '../assets/soulmon/rps/seta-pedra-tesoura.webp';
+import setaTesouraPapel from '../assets/soulmon/rps/seta-tesoura-papel.webp';
 
 /* As tres jogadas sao os 3 TIPOS do jogo, desenhados como brasao (`BrasaoAtributo`). Mapeamento: 0 Poder = pedra,
    1 Benevolencia = papel, 2 Harmonia = tesoura. Ciclo: Harmonia > Benevolencia > Poder > Harmonia.
@@ -47,8 +50,12 @@ const HANDS = [
   { attr: 'benevolence', pt: 'Benevolência', en: 'Benevolence', pos: { left: 0, top: 128 } },
   { attr: 'harmony', pt: 'Harmonia', en: 'Harmony', pos: { left: 176, top: 128 } },
 ] as const;
-/** Setas do triângulo (caixa 264×216): L→topo, topo→R, R→L. */
-const SETAS = ['M40 122 Q44 58 84 38', 'M180 38 Q220 58 224 122', 'M172 184 Q132 204 94 186'];
+/** Setas do triângulo (caixa 264×216), arte P2 (D-131b: metal turquesa, borda de cobre): L→topo, topo→R, R→L. */
+const SETAS = [
+  { src: setaPapelPedra, left: 28, top: 52, w: 55, h: 70 },
+  { src: setaPedraTesoura, left: 184, top: 52, w: 60, h: 70 },
+  { src: setaTesouraPapel, left: 93, top: 172, w: 78, h: 32 },
+];
 /** D-131 (a): tamanho dos sigilos jogados em cada plataforma (era 80). */
 export const SIGIL = 112;
 export const MATCH_POINTS = 5;
@@ -271,14 +278,10 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
                   <svg data-rps-legend role="img" width={264} height={216} viewBox="0 0 264 216" fill="none"
                     aria-label={tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
                     style={{ position: 'absolute', inset: 0, color: 'var(--sm2-viewport-ink)', filter: 'drop-shadow(0 1px 2px #04211f)' }}>
-                    <defs>
-                      <marker id="rps-ponta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
-                        <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
-                      </marker>
-                    </defs>
-                    {SETAS.map(d => <path key={d} data-rps-arrow d={d} stroke="currentColor" strokeWidth={4} strokeLinecap="round" markerEnd="url(#rps-ponta)" />)}
                     <text x={132} y={134} textAnchor="middle" fill="currentColor" style={{ fontSize: 'var(--sm2-text-sm)' }}>{tx('vence', 'beats')}</text>
                   </svg>
+                  {SETAS.map(a => <img key={a.src} data-rps-arrow src={a.src} alt="" aria-hidden width={a.w} height={a.h}
+                    style={{ position: 'absolute', left: a.left, top: a.top, pointerEvents: 'none', filter: 'drop-shadow(0 1px 2px #04211f)' }} />)}
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);
                     return (
