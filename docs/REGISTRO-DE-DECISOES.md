@@ -7672,3 +7672,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Risco aceito:** `forma@<elemento>` aceita qualquer texto, então cliente adulterado de conta paga pode gastar até o teto global do dia.
 - **Cosméticos:** Cherry Grove vira grátis e entra junto ao equipar a Cotton Candy; Fiação com Musgo passa da parede para o canto esquerdo (save migra na carga); nível da Cotton Candy rosa com contorno preto.
 - **Rollback:** reverter o PR.
+
+## §POCAO-CRISTAL — Poção de elemento passa pelo cristal (14/12/2026, dono)
+- **Decisão:** confirmar a poção põe o Soulmon no cristal na Home; a cerimônia só toca com a forma desenhada. `pocaoEmCurso` persiste e retoma no boot; a poção só sai no commit; falha ou Cancelar devolvem.
+- **Escolhas conservadoras (dono não decidiu):** o cristal da poção não fecha prédios; bloqueia evoluir e 2ª poção.
+- **Rollback:** reverter o PR (o campo novo é ignorado).

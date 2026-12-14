@@ -13,6 +13,12 @@
 > - **Feito:** aba List do widget grande ganhou o botão Editar/Edit embaixo (abre `soulmon://lista`, onde se adiciona e remove); a Lista no jogo usa a mesma capa de couro e papel da Agenda (`CadernoCapa.tsx`).
 > - **Não verificado:** em aparelho; o botão exige APK novo. O widget em si não ganhou papel (a aba Agenda dele também não tem).
 
+
+
+> ## 14/12/2026 — Poção de elemento no cristal (`feat/pocao-crisalida`)
+> - **Feito:** ver `§POCAO-CRISTAL`.
+> - **Não verificado:** visual na Home, geração real, aparelho.
+>
 > ## 14/12/2026 — Geração sem teto por conta + Cotton Candy/Cherry Grove/Fiação (`feat/gen-sem-teto-cherry`)
 > - **Feito:** ver `§GEN-SEM-TETO`.
 > - **Não verificado:** geração real em produção; aparelho.

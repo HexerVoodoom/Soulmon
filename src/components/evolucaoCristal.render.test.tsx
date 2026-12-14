@@ -114,7 +114,7 @@ describe('fiação do cristal (contrato no fonte)', () => {
     expect(APP).toMatch(/evolutionCrystal: cristalNovo/);
     expect(APP).toMatch(/crystalFormId: cristalKey,/); // a chave da forma-destino (forma alternativa = forma@elemento, 05/11/2026)
     expect(APP).toMatch(/const cristalKey = crystalSpriteKey\(gameState, spriteAcervo\);/);
-    expect(APP).toMatch(/emCristal=\{cristalFase\}/);
+    expect(APP).toMatch(/emCristal=\{cristalFase \?\? /);
     expect(APP).toMatch(/evolutionCrystal: undefined,/);
   });
   it('o AreaView recusa os prédios do cristal com o aviso', () => {

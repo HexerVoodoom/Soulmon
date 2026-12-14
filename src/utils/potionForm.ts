@@ -17,6 +17,7 @@ export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-ar
 export type PotionFormState = FormaState & {
   foodInventory: Record<string, number>;
   evolutionCrystal?: EvolutionCrystal;
+  pocaoEmCurso?: PocaoEmCurso;
   elementoJornada?: ElementoJornada;
   formasAlt?: FormasAlt;
   formaAltEquipada?: FormaAltEquipada;
@@ -24,6 +25,23 @@ export type PotionFormState = FormaState & {
   currentBranch?: string;
   unlockedEvolutions?: string[];
 };
+
+/** Poção confirmada e ainda não commitada: o Soulmon está no cristal. Persistida; a poção só sai do inventário no commit. */
+export interface PocaoEmCurso { formKey: string; element: string; formId: string; since: string }
+
+/** Só vale no estágio em que começou. */
+export const pocaoAtiva = (s: { pocaoEmCurso?: PocaoEmCurso; evolutionStage: string }): PocaoEmCurso | null =>
+  s.pocaoEmCurso && s.pocaoEmCurso.formId === s.evolutionStage ? s.pocaoEmCurso : null;
+
+/** Lê o campo do save sem confiar nele. */
+export function sanitizePocaoEmCurso(raw: unknown): PocaoEmCurso | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const { formKey, element, formId, since } = raw as Record<string, unknown>;
+  if (typeof formKey !== 'string' || typeof element !== 'string' || typeof formId !== 'string' || typeof since !== 'string') return undefined;
+  if (!formaTemAlternativas(formId) || potionElementOfKey(potionKey(element)) !== element) return undefined;
+  if (formKey !== formId && formKey !== `${formId}@${element}`) return undefined;
+  return { formKey, element, formId, since };
+}
 
 export interface PotionFormPlan {
   element: string;
@@ -43,7 +61,7 @@ export function planPotionForm(s: PotionFormState, key: string, canDraw: boolean
   if (!element || (s.foodInventory[key] ?? 0) <= 0) return { refused: 'no-stock' };
   const formId = s.evolutionStage;
   if (!formaTemAlternativas(formId)) return { refused: 'no-stage' };
-  if (activeCrystal(s)) return { refused: 'crystal' };
+  if (activeCrystal(s) || pocaoAtiva(s)) return { refused: 'crystal' };
   if (!canDraw) return { refused: 'no-own-art' };
   const salva = s.formasAlt?.[formId];
   const natural = salva?.[0] ?? elementoDaForma(s.elementoJornada, formId);
@@ -68,9 +86,10 @@ export function planPotionForm(s: PotionFormState, key: string, canDraw: boolean
 export function applyPotionForm<T extends PotionFormState>(prev: T, formKey: string, element: string, entry?: SpriteEntry): T | null {
   const key = potionKey(element);
   // Com a arte na mão o teto/referência já não importam: planeja sobre o acervo que JÁ a contém.
+  const semCurso: T = { ...prev, pocaoEmCurso: undefined }; // o commit é o fim do cristal da poção
   const comArte: T = entry
-    ? { ...prev, spriteLibrary: recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), entry, { adopt: 'now' }) }
-    : prev;
+    ? { ...semCurso, spriteLibrary: recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), entry, { adopt: 'now' }) }
+    : semCurso;
   const plano = planPotionForm(comArte, key, true);
   if ('refused' in plano || plano.formKey !== formKey || !plano.hasArt) return null;
   const foodInventory = { ...prev.foodInventory, [key]: prev.foodInventory[key] - 1 };

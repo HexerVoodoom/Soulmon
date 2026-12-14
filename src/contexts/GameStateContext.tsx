@@ -12,6 +12,7 @@ import { sanitizeFunSession } from '../utils/funSession';
 import { sanitizeFunTickets, type FunTickets } from '../utils/funTickets';
 import { normalizeGuildMission } from '../utils/guildMission';
 import { sanitizeCrystal } from '../utils/evolutionCrystal';
+import { sanitizePocaoEmCurso } from '../utils/potionForm';
 import { sanitizeFormaSnapshots, forcarOriginal } from '../utils/formaSnapshot';
 import { sanitizeFormasAlt, sanitizeFormaAltEquipada, spriteVisorOf } from '../utils/formasAlternativas';
 import { sanitizeRogueRun, type RogueRun } from '../utils/rogueDungeonSave';
@@ -429,6 +430,8 @@ export interface GameState {
   incubation?: import('../utils/spriteTrigger').Incubation;
   /** O CRISTAL da evolução (31/10/2026, `utils/evolutionCrystal.ts`): o jogador tocou Evoluir e a forma nova está sendo desenhada. */
   evolutionCrystal?: import('../utils/evolutionCrystal').EvolutionCrystal;
+  /** Poção de elemento confirmada, no cristal até a arte chegar (`utils/potionForm.ts`). */
+  pocaoEmCurso?: import('../utils/potionForm').PocaoEmCurso;
   /** FORMAS ALTERNATIVAS (05/11/2026, `utils/formasAlternativas.ts`): por forma, os elementos já desbloqueados (o 1º é a original). */
   formasAlt?: import('../utils/formasAlternativas').FormasAlt;
   /** Qual forma alternativa está equipada em cada forma (ausente = a original). Cosmético. */
@@ -1824,6 +1827,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         hexPetRenames: typeof loadedState.hexPetRenames === 'number' && Number.isFinite(loadedState.hexPetRenames) ? loadedState.hexPetRenames : undefined,
         evolutionLocked: loadedState.evolutionLocked === true,
         evolutionCrystal: sanitizeCrystal(loadedState.evolutionCrystal),
+        pocaoEmCurso: sanitizePocaoEmCurso(loadedState.pocaoEmCurso),
         formasAlt: sanitizeFormasAlt(loadedState.formasAlt),
         formaAltEquipada: sanitizeFormaAltEquipada(loadedState.formaAltEquipada),
         formaSnapshots: sanitizeFormaSnapshots(loadedState.formaSnapshots),

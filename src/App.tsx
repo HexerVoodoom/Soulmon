@@ -540,10 +540,10 @@ import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
-import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
+import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada, pocaoAtiva, type PocaoEmCurso } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
 import { registrarCompra, ritualPendente, ritualConcluido, haRitualPendente } from './utils/avisoCompra';
-import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
+import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS, potionKey } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
 const VescaFlaskIntro = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaFlaskIntro })));
@@ -1344,62 +1344,76 @@ export default function App() {
     setFecharMochilaSignal(n => n + 1); // o modal de itens fecha; o pop-up de confirmação assume
     setPocaoPedida(key);
   };
-  /* A CENA (dono 02/12/2026): ao confirmar, a cerimônia de evolução apresenta a forma alternativa (cosmético, mesma regra). Enquanto a arte
-     é desenhada o cristal trinca em laço (`esperando`); falhou = a cena fecha e nada é consumido. O commit é `concluirPocao` (onEvolved). */
-  type PocaoCena = { formKey: string; element: string; formId: string; fromUrl?: string; toUrl?: string; esperando: boolean };
+  /* A POÇÃO NO CRISTAL (14/12/2026, dono): confirmar põe o Soulmon no cristal na Home (`gameState.pocaoEmCurso`, sobrevive a fechar o
+     app); o desenho corre por baixo e a cerimônia só toca com a forma desenhada. A poção só é consumida no commit (`concluirPocao`). */
+  type PocaoCena = { formKey: string; element: string; formId: string; fromUrl?: string; toUrl?: string };
   const [pocaoCena, setPocaoCena] = useState<PocaoCena | null>(null);
   const pocaoCenaRef = useRef<PocaoCena | null>(null);
-  const pocaoEntryRef = useRef<Parameters<typeof applyPotionForm>[3]>(undefined);
-  /* Uma ficha por tentativa: cancelar (ou nova tentativa) a invalida e o resultado atrasado de uma tentativa velha NÃO mexe na cena nova nem consome a poção. */
-  const pocaoTentativaRef = useRef(0);
   const abrirCena = (c: PocaoCena) => { pocaoCenaRef.current = c; setPocaoCena(c); };
   const fecharCena = () => { pocaoCenaRef.current = null; setPocaoCena(null); };
+  const largarPocao = () => setGameState(prev => ({ ...prev, pocaoEmCurso: undefined }));
+  const avisoPocaoMudou = () => toast(tx('O estado do Soulmon mudou. A poção continua com você.', 'Your Soulmon changed meanwhile. The potion is still yours.'));
   const concluirPocao = () => {
     const c = pocaoCenaRef.current;
-    const entry = pocaoEntryRef.current;
     if (!c) return;
-    if (!applyPotionForm(gameStateRef.current, c.formKey, c.element, entry)) {
-      if (entry) { updateSpriteLibrary(prev => recordSprite(prev, entry, { adopt: 'now' })); }
-      toast(tx('O estado do Soulmon mudou. A forma nova ficou guardada e a poção continua com você.', 'Your Soulmon changed meanwhile. The new form is saved and the potion is still yours.'));
+    if (!applyPotionForm(gameStateRef.current, c.formKey, c.element)) {
+      largarPocao();
+      avisoPocaoMudou();
       fecharCena();
       return;
     }
-    setGameState(prev => applyPotionForm(prev, c.formKey, c.element, entry) ?? prev);
+    setGameState(prev => applyPotionForm(prev, c.formKey, c.element) ?? prev);
     playEvolve();
   };
-  const usarPocao = async (key: string) => {
+  const usarPocao = (key: string) => {
     setPocaoPedida(null);
-    if (pocaoCenaRef.current) return; // toque duplo / já há uma cena em curso
-    const minha = ++pocaoTentativaRef.current;
-    const atual = () => pocaoTentativaRef.current === minha;
-    const isPt = language === 'pt-BR';
     const p = planPotionForm(gameStateRef.current, key, temArtePropria);
-    if ('refused' in p) { toast(potionRefusalText(p.refused, isPt)); return; }
-    pocaoEntryRef.current = undefined;
-    const base = { formKey: p.formKey, element: p.element, formId: p.formId, fromUrl: displaySprite(spriteVisor, p.formId)?.url };
-    if (p.hasArt) { abrirCena({ ...base, toUrl: spriteAcervo.sprites[p.formKey]?.url, esperando: false }); return; }
-    const gs = gameStateRef.current;
-    const stage = descritoresCarregados()
-      ? stagesComElemento(gs.soulmonStages, gs.elementoJornada, { [fichaStageOf(p.formId)]: p.element }, gs.soulmonMeta?.dominantElement)?.find(st => creatureFormId(st) === p.formId)
-      : undefined;
-    if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
-    abrirCena({ ...base, esperando: true });
-    const r = await pedirPocaoComRetomada(() => spriteGen.potion(p.formKey, stage, p.referencia), {
+    if ('refused' in p) { toast(potionRefusalText(p.refused, language === 'pt-BR')); return; }
+    const curso: PocaoEmCurso = { formKey: p.formKey, element: p.element, formId: p.formId, since: new Date().toISOString() };
+    setGameState(prev => (pocaoAtiva(prev) || prev.evolutionStage !== p.formId ? prev : { ...prev, pocaoEmCurso: curso }));
+  };
+  const pocao = pocaoAtiva(gameState);
+  const pocaoArte = pocao ? spriteAcervo.sprites[pocao.formKey]?.url : undefined;
+  /** `since` do pedido em voo (um por cristal); cancelar tira o `since` do save e o resultado atrasado não mexe em nada. */
+  const pocaoPedindoRef = useRef<string | null>(null);
+  const [pocaoRepete, setPocaoRepete] = useState(0);
+  // Pede o desenho: na confirmação e, se o app fechou no meio, de novo no boot.
+  useEffect(() => {
+    const c = gameState.pocaoEmCurso;
+    if (!c) return;
+    if (c.formId !== gameState.evolutionStage) { largarPocao(); avisoPocaoMudou(); return; }
+    if (pocaoArte !== undefined || pocaoPedindoRef.current === c.since || !descritoresCarregados() || spriteGen.generating.length) return;
+    const isPt = language === 'pt-BR';
+    const falhar = (texto: string) => { largarPocao(); toast(texto); };
+    const p = planPotionForm({ ...gameState, pocaoEmCurso: undefined }, potionKey(c.element), temArtePropria);
+    if ('refused' in p) { falhar(potionRefusalText(p.refused, isPt)); return; }
+    const stage = stagesComElemento(gameState.soulmonStages, gameState.elementoJornada, { [fichaStageOf(c.formId)]: c.element }, gameState.soulmonMeta?.dominantElement)
+      ?.find(st => creatureFormId(st) === c.formId);
+    if (p.formKey !== c.formKey || !stage) { falhar(potionDrawFailText('error', isPt)); return; }
+    pocaoPedindoRef.current = c.since;
+    const atual = () => gameStateRef.current.pocaoEmCurso?.since === c.since;
+    void pedirPocaoComRetomada(() => spriteGen.potion(c.formKey, stage, p.referencia), {
       agora: Date.now, limiteMs: POCAO_TIMEOUT_MS, atual,
       // App suspenso/rede caída: espera voltar a ficar visível e dá um respiro antes de pedir de novo.
       esperar: async () => {
         while (document.visibilityState === 'hidden') await new Promise<void>(res => { const f = () => { document.removeEventListener('visibilitychange', f); res(); }; document.addEventListener('visibilitychange', f); });
         await new Promise(res => setTimeout(res, 3000));
       },
+    }).then(r => {
+      // A arte paga vai ao acervo mesmo se o jogador desistiu.
+      if (!('reason' in r)) { updateSpriteLibrary(prev => recordSprite(prev, r.entry, { adopt: 'now' })); return; }
+      if (!atual()) return;
+      // Outro desenho ocupando o gerador: o cristal espera e pede de novo.
+      if (r.reason === 'busy') { setTimeout(() => { pocaoPedindoRef.current = null; setPocaoRepete(n => n + 1); }, 5000); return; }
+      falhar(potionDrawFailText(r.reason, isPt));
     });
-    // Desistiu (ou começou outra tentativa) durante a espera: a arte já paga vai ao acervo e a poção fica; falha velha é ignorada.
-    if (!atual()) { if (!('reason' in r)) { const e = r.entry; updateSpriteLibrary(prev => recordSprite(prev, e, { adopt: 'now' })); } return; }
-    if ('reason' in r) { if (pocaoCenaRef.current) { fecharCena(); toast(potionDrawFailText(r.reason, isPt)); } return; }
-    pocaoEntryRef.current = r.entry;
-    const pronto = { ...base, toUrl: r.entry.url, esperando: false };
-    pocaoCenaRef.current = pronto;
-    setPocaoCena(pronto);
-  };
+  }, [gameState.pocaoEmCurso, gameState.evolutionStage, pocaoArte, descritoresTick, spriteGen.generating, pocaoRepete]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Forma desenhada → a cerimônia abre sozinha na Home ou no Centro de Evolução, como no cristal da evolução.
+  useEffect(() => {
+    if (!pocao || pocaoArte === undefined || pocaoCena || evolutionCeremony || !cristalNaTela) return;
+    abrirCena({ formKey: pocao.formKey, element: pocao.element, formId: pocao.formId, fromUrl: displaySprite(spriteVisor, pocao.formId)?.url, toUrl: pocaoArte });
+  }, [pocao, pocaoArte, pocaoCena, evolutionCeremony, cristalNaTela]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cancelarPocao = () => { largarPocao(); setBackpackSignal(1); /* a poção volta à mochila (dono 06/12/2026) */ };
   const handleTuneVisor = useCallback((formId: string) => spriteGen.tune(chaveDe(formId)), [spriteGen, chaveDe]);
   /* O botao "Tentar de novo" do card de falha de credencial. Nasceu INERTE no
      commit 60b0c89b: `onRetrySprite` e opcional, entao a prop faltando nao
@@ -4418,6 +4432,7 @@ export default function App() {
     if (next === evolutionStage) return;
     /* 💎 O TOQUE põe o Soulmon NO CRISTAL (31/10/2026): a forma nova começa a ser desenhada agora e a cerimônia só toca quando ela fica
        pronta (efeito abaixo). Já no cristal e pronto, o toque abre a cerimônia; no meio da geração, nada. */
+    if (pocaoAtiva(gameState)) { toast(tx('A poção ainda está agindo. Evolua depois dela.', 'The potion is still at work. Evolve after it.')); return; }
     const noCristal = activeCrystal(gameState);
     if (noCristal) {
       if (cristalFaseRef.current === 'pronto') setEvolutionCeremony({ from: noCristal.from, to: noCristal.to, spent: gaugeGoalFor(evolutionStage, unlockedEvolutions) });
@@ -4432,12 +4447,13 @@ export default function App() {
       const cristalNovo = startCrystalFrozen({ ...prev, elementoJornada: jornada }, libraryOf(prev), next, nextBranch, toque);
       return { ...prev, elementoJornada: jornada, evolutionCrystal: cristalNovo };
     });
-  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, gameState.aguardaRookiePropria, gameState.spriteLibrary, abrirParede, veladoOn]);
+  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, gameState.pocaoEmCurso, gameState.aguardaRookiePropria, gameState.spriteLibrary, abrirParede, veladoOn]);
 
   const handleEvolve = useCallback(() => {
     setGameState(prev => {
       // Evolution padlock (Evolution page): while locked, never evolve.
       if (prev.evolutionLocked) return prev;
+      if (pocaoAtiva(prev)) return prev; // no cristal da poção: não evolui
       // Evolução manual: só evolui com o GAUGE de evolução cheio (11/10/2026;
       // a regra é de `utils/evolutionGauge.ts`, aqui só se delega).
       if (!gaugeFull(prev.evolutionPoints, prev.evolutionStage, prev.unlockedEvolutions, prev.totalXP)) return prev;
@@ -6294,6 +6310,7 @@ export default function App() {
          um relógio que pertencia a formas que não existem mais. */
       incubation: emptyIncubation(),
       evolutionCrystal: undefined,
+      pocaoEmCurso: undefined,
     }));
   }, []);
 
@@ -9631,7 +9648,8 @@ export default function App() {
                    segue na arte de reserva, que nunca é erro. */
                 ownSpriteUrl={bbNoCristal ? undefined : displaySprite(spriteVisor, gameState.evolutionStage)?.url}
                 chocando={petChocando}
-                emCristal={cristalFase}
+                emCristal={cristalFase ?? (pocao ? 'gerando' : null)}
+                onCristalCancelar={pocao && !pocaoCena ? cancelarPocao : undefined}
                 onCristalRetry={cristal && canManualRetry(spriteAcervo, cristal.to) ? handleCristalRetry : undefined}
                 onCristalSeguir={handleCristalSeguir}
                 healthPoints={gameState.healthPoints}
@@ -9649,7 +9667,7 @@ export default function App() {
                 fullSignal={fullSignal}
                 perfectDays={gameState.perfectDays}
                 onEvolve={handleEvolve}
-                canEvolve={(() => {
+                canEvolve={!pocao && (() => {
                   // Início BB (17/11/2026): travado pelo pagamento, o botão APARECE quando a barra enche — o toque abre o convite.
                   const paga = evolucaoPaga(veladoOn, gameState);
                   // Inicial não evolui; o PAGO com inicial vê o botão (barra cheia) e o toque abre o ritual de revelação.
@@ -10796,8 +10814,8 @@ export default function App() {
         title={potionConfirmTitle(language === 'pt-BR', elementLabel(pocaoPedida?.replace(/^potion:/, '') ?? '', language === 'pt-BR'))}
         message={potionConfirmText(language === 'pt-BR')}
         confirmLabel={tx('Dar a poção', 'Give potion')}
-        onClose={() => { setPocaoPedida(null); setBackpackSignal(1); /* cancelar volta à mochila, como o Cancelar da espera */ }}
-        onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
+        onClose={() => { setPocaoPedida(null); setBackpackSignal(1); /* cancelar volta à mochila, como o Cancelar do cristal */ }}
+        onConfirm={() => { if (pocaoPedida) usarPocao(pocaoPedida); }}
       />
       <ConfirmDialog
         isOpen={douradoConflito !== null}
@@ -10826,9 +10844,8 @@ export default function App() {
             demoCharacterId={petLine}
             fromSpriteUrl={pocaoCena.fromUrl}
             toSpriteUrl={pocaoCena.toUrl}
-            esperando={pocaoCena.esperando}
+            esperando={false}
             elementoRotulo={elementLabel(pocaoCena.element, language === 'pt-BR')}
-            onCancelar={() => { pocaoTentativaRef.current++; fecharCena(); setBackpackSignal(1); /* a poção volta à mochila (dono 06/12/2026) */ }}
             onEvolved={concluirPocao}
             onClose={fecharCena}
           />

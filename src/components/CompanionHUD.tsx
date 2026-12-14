@@ -197,6 +197,8 @@ interface CompanionHUDProps {
   emCristal?: 'gerando' | 'falhou' | 'pronto' | null;
   /** Falhou: tenta desenhar de novo (ausente = o teto não deixa). */
   onCristalRetry?: () => void;
+  /** Cristal da poção: desistir da espera sem gastar a poção. */
+  onCristalCancelar?: () => void;
   /** Falhou: segue a evolução com a arte de reserva — o cristal nunca prende. */
   onCristalSeguir?: () => void;
   /** Pose do sprite (Configurações → "Virar Soulmon" / "Voar"). Sem ela: chão, sem espelho. */
@@ -369,6 +371,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   chocando,
   emCristal = null,
   onCristalRetry,
+  onCristalCancelar,
   onCristalSeguir,
   spritePose,
   healthPoints,
@@ -2118,6 +2121,11 @@ export const CompanionHUD = memo(function CompanionHUD({
               {tx('Evoluir assim', 'Evolve anyway')}
             </button>
           </div>
+        )}
+        {onCristalCancelar && (
+          <button type="button" data-cristal-cancelar onClick={onCristalCancelar} style={{ ...sm2Button('outline', false, 'sm'), position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)', whiteSpace: 'nowrap', background: 'var(--sm2-surface)' }}>
+            {tx('Cancelar', 'Cancel')}
+          </button>
         )}
         {canEvolve && !isSleeping && (
           /* B3 (02/10/2026): CENTRALIZADO no ALTO da área do pet, com
