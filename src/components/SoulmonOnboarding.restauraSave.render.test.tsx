@@ -89,7 +89,7 @@ describe('login Google em conta existente', () => {
     renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
     await act(async () => {});
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' })); });
-    await waitFor(() => { expect(screen.queryByText(/No connection right now/)).not.toBeNull(); });
+    await waitFor(() => { expect(screen.queryByText(/couldn't read your save/)).not.toBeNull(); });
     expect(recarregar).not.toHaveBeenCalled();
     expect(localStorage.getItem(STORAGE_KEYS.GAME_STATE)).toBeNull();
     expect(screen.queryByText('Before we start')).toBeNull();
@@ -108,7 +108,7 @@ describe('login Google em conta existente', () => {
     nuvem.sessao = 'antiga@exemplo.com';
     nuvem.status = 503;
     renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
-    await waitFor(() => { expect(screen.queryByText(/No connection right now/)).not.toBeNull(); });
+    await waitFor(() => { expect(screen.queryByText(/couldn't read your save/)).not.toBeNull(); });
     expect(screen.queryByText('Before we start')).toBeNull();
     expect(recarregar).not.toHaveBeenCalled();
   });

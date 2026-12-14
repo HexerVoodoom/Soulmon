@@ -82,7 +82,50 @@ export type AuthErro =
    * daqui não se sabe qual é: a janela pode ter sido fechada, ou pode estar
    * aberta e a pessoa ainda digitando.
    */
-  | 'sem-resposta';
+  | 'sem-resposta'
+  /** Só no APK (o plugin quase nunca manda `code`; ver `traduzErroNativo`). */
+  | 'google-config'      // ApiException 10 / DEVELOPER_ERROR: SHA ou cliente OAuth não batem com o app
+  | 'google-12500'       // SIGN_IN_FAILED genérico do Google Sign-In
+  | 'google-sem-conta'   // NoCredentialException: sem conta Google no aparelho (ou config recusada)
+  | 'google-servicos'    // Google Play Services ausente, desatualizado ou desligado
+  | 'google-credencial'  // o Firebase recusou o idToken do Google (provedor/clientId do projeto não batem)
+  | 'google-sem-token'   // o seletor respondeu sem idToken
+  | 'plugin-ausente'     // UNIMPLEMENTED: APK sem o plugin
+  /** Não vêm do Firebase: quem produz é o portão, DEPOIS do login do Google ter dado certo. */
+  | 'restauracao'        // não deu para ler/gravar o save da conta (5xx, 401, rede, storage)
+  | 'beta-fechado';      // o servidor respondeu 403 beta-closed
+
+/** Código curto que o jogador repete para o suporte. Só categoria, nunca texto livre. */
+const CODIGO_ERRO: Record<AuthErro, string> = {
+  'email-invalido': 'E-MAIL', 'senha-fraca': 'E-PWD', 'credencial-invalida': 'E-CRED',
+  'email-em-uso': 'E-USO', 'nao-encontrado': 'E-404', 'muitas-tentativas': 'E-RATE',
+  'rede': 'E-NET', 'popup-fechado': 'E-CAN', 'popup-bloqueado': 'E-POP',
+  'dominio-nao-autorizado': 'E-DOM', 'provedor-desligado': 'E-PRV', 'desconhecido': 'E-G0',
+  'sem-resposta': 'E-TMO', 'google-config': 'E-G10', 'google-12500': 'E-G12500',
+  'google-sem-conta': 'E-G-NOC', 'google-servicos': 'E-G-PLAY', 'google-sem-token': 'E-G-TOK', 'google-credencial': 'E-G-IDP',
+  'plugin-ausente': 'E-G-PLG', 'restauracao': 'E-RST', 'beta-fechado': 'E-BETA',
+};
+export function codigoErroAuth(erro: AuthErro): string { return CODIGO_ERRO[erro]; }
+
+/**
+ * O plugin nativo (`@capacitor-firebase/authentication` 8.x) só preenche `code` quando a exceção é
+ * `FirebaseAuthException` (`FirebaseAuthenticationHelper.createErrorCode`). Toda falha do Credential Manager
+ * (`GetCredentialException`) e do Google Sign-In (`ApiException`) chega com `code` vazio e o motivo SÓ no texto.
+ * Aqui o texto vira categoria. A ordem importa: o mais específico primeiro.
+ */
+export function traduzErroNativo(code: string, message: string): AuthErro {
+  if (code.startsWith('auth/')) return traduzErroAuth(code);
+  if (code === 'nativo/sem-id-token') return 'google-sem-token';
+  if (code === 'UNIMPLEMENTED' || /not implemented|plugin .*not (found|available)/i.test(message)) return 'plugin-ausente';
+  if (/developer.?error|developer console|(^|\D)10:\s/i.test(message)) return 'google-config';
+  if (/(^|\D)12501/.test(message)) return 'popup-fechado';
+  if (/(^|\D)12500|sign_in_failed/i.test(message)) return 'google-12500';
+  if (/cancel/i.test(message)) return 'popup-fechado';
+  if (/no credential/i.test(message)) return 'google-sem-conta';
+  if (/play services|SERVICE_(MISSING|INVALID|DISABLED|VERSION_UPDATE)/i.test(message)) return 'google-servicos';
+  if (/network|timeout|timed out|unable to resolve|unavailable|(^|\D)7:\s/i.test(message)) return 'rede';
+  return 'desconhecido';
+}
 
 export function traduzErroAuth(code: string): AuthErro {
   switch (code) {
@@ -250,6 +293,13 @@ function entrarComGoogleDesktop(ponte: DesktopAuthBridge): Promise<ResultadoAuth
   });
 }
 
+let detalhe = '';
+/** Início do texto cru do plugin, para a tela de erro quando NADA casou. Fica só no aparelho; sem e-mail. */
+function guardarDetalhe(raw: string): void {
+  detalhe = raw.replace(/\S+@\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+export function detalheErroAuth(): string { return detalhe; }
+
 /** Cria a sessão do SDK web a partir de um idToken do Google obtido FORA do SDK (APK ou navegador do sistema). */
 async function entrarComGoogleViaToken(origem: 'nativo' | 'desktop', obterIdToken: () => Promise<string>): Promise<ResultadoAuth> {
   try {
@@ -269,10 +319,13 @@ async function entrarComGoogleViaToken(origem: 'nativo' | 'desktop', obterIdToke
     // No nativo o plugin rejeita muitas vezes SEM `code` (só a mensagem do
     // Credential Manager), então a mensagem vai junto.
     console.warn(`[auth] entrarComGoogle (${origem}) falhou`, { code, message });
-    // O Credential Manager não tem código para "a pessoa fechou o seletor": a
-    // exceção é `GetCredentialCancellationException` e chega só como texto.
-    if (!code && /cancel/i.test(message)) return { ok: false, erro: 'popup-fechado' };
-    return { ok: false, erro: traduzErroAuth(code) };
+    // Credential Manager/Google Sign-In chegam sem `code`: o motivo está só no texto (ver `traduzErroNativo`).
+    // Desktop usa `desktop/sem-id-token` e `auth/*`; o texto dele nunca casa com os padrões do Android.
+    let erro = origem === 'nativo' ? traduzErroNativo(code, message) : traduzErroAuth(code);
+    // Aqui não há senha: "credencial inválida" no login Google é o Firebase recusando o idToken.
+    if (erro === 'credencial-invalida') erro = 'google-credencial';
+    if (erro === 'desconhecido') guardarDetalhe(message || code);
+    return { ok: false, erro };
   }
 }
 
