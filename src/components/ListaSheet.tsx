@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CheckRow, Field, ModalSheet, sm2Button, sm2Hint } from './form/FormKit';
+import { CheckRow, Field, sm2Button, sm2Hint } from './form/FormKit';
+import { Capa } from './CadernoCapa';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 import {
@@ -7,7 +8,7 @@ import {
 } from '../utils/listaCompras';
 
 /**
- * LISTA (D-134): a lista de compras que a 3ª aba do widget mostra. Só NOME: sem categoria, horário nem opção extra. Adiciona, edita,
+ * LISTA (D-134), no mesmo caderno da Agenda (capa de couro + papel, dono 14/12/2026): a lista de compras que a 3ª aba do widget mostra. Só NOME: sem categoria, horário nem opção extra. Adiciona, edita,
  * marca (risca), remove e limpa tudo (com confirmação), mesmo com itens já salvos. Quem grava é o pai.
  */
 export function ListaSheet({ language, lista, onChange, onClose }: {
@@ -34,7 +35,7 @@ export function ListaSheet({ language, lista, onChange, onClose }: {
     setEditando(null);
   };
   return (
-    <ModalSheet open title={tx('Lista', 'List')} onClose={onClose} language={language} dismissOnBackdrop={false} zIndex={130}
+    <Capa title={tx('Lista', 'List')} onClose={onClose} language={language} dismissOnBackdrop={false} zIndex={130}
       info={{ label: tx('Lista', 'List'), content: tx('Itens só com nome. Marque no jogo ou no widget (aba List): marcar risca o item, e dá para desmarcar.', 'Items with a name only. Check them in the game or in the widget (List tab): checking strikes the item through, and you can uncheck it.') }}
       footer={lista.length > 0 && (limpando ? (
         <div role="group" aria-label={tx('Limpar a lista', 'Clear the list')} style={{ display: 'grid', gap: 8, width: '100%' }}>
@@ -45,7 +46,7 @@ export function ListaSheet({ language, lista, onChange, onClose }: {
       ) : (
         <button type="button" data-lista-limpar onClick={() => setLimpando(true)} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Limpar lista', 'Clear list')}</button>
       ))}>
-      <div data-lista style={{ display: 'grid', gap: 8 }}>
+      <div data-lista className="sm2-capa-rola sm2-caderno-ficha" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
         <form onSubmit={e => { e.preventDefault(); adicionar(); }} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <Field data-lista-novo aria-label={tx('Novo item', 'New item')} value={novo} maxLength={LISTA_MAX_NAME} autoComplete="off"
             placeholder={tx('ex.: leite', 'e.g. milk')} onChange={e => setNovo(e.target.value)} />
@@ -73,6 +74,6 @@ export function ListaSheet({ language, lista, onChange, onClose }: {
           </div>
         ))}
       </div>
-    </ModalSheet>
+    </Capa>
   );
 }

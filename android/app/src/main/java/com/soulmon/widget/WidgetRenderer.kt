@@ -573,7 +573,10 @@ object WidgetRenderer {
                 views.setOnClickPendingIntent(R.id.widget_home_empty, plan)
                 views.setOnClickPendingIntent(R.id.widget_home_footer, plan)
             }
-            // Lista vazia: o toque abre a Lista no jogo (deep link), onde ela é montada.
+            // Aba List: botão "Editar" embaixo (mesmo rodapé da Agenda). Sempre escreve texto/fundo porque o launcher reaplica a view.
+            views.setInt(R.id.widget_home_footer, "setBackgroundResource", if (listTab) R.drawable.widget_home_tab_on else 0)
+            views.setTextViewText(R.id.widget_home_footer, context.getString(if (listTab) R.string.widget_home_list_edit else R.string.widget_home_agenda_over))
+            // Lista (botão Editar ou lista vazia): o toque abre a Lista no jogo (deep link), onde ela é montada.
             if (listTab) {
                 val abre = PendingIntent.getActivity(
                     context, 2,
@@ -581,6 +584,8 @@ object WidgetRenderer {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
                 views.setOnClickPendingIntent(R.id.widget_home_empty, abre)
+                views.setViewVisibility(R.id.widget_home_footer, android.view.View.VISIBLE)
+                views.setOnClickPendingIntent(R.id.widget_home_footer, abre)
             }
             if (scrollTo > 0) views.setScrollPosition(R.id.widget_home_list, scrollTo)
             return views
