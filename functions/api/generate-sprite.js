@@ -749,8 +749,11 @@ async function onRequestPostBruto({ request, env }) {
       // "Gerar Soulmon" (teste fechado, 23/10/2026): `regenerate: true` pula o resultado em cache e pede desenho NOVO.
       // Só chega aqui quem já passou pela autorização do save e pelo `tierOk` (conta paga/admin/beta-full);
       // o lock, o teto vitalício por conta e o teto por forma seguem valendo.
-      const regenerar = corpo.regenerate === true || regenPago;
+      // 14/12/2026: sem teto por forma, o `regenerate` do cliente só vale para forma que o servidor ainda não contou como desenhada
+      // (ou liberada pelo `sprite-admin`); redesenho de verdade custa Créditos (`regenPaid`).
+      let regenerar = regenPago;
       try {
+        if (!regenerar && corpo.regenerate === true) regenerar = !((await readEntitlement(env, id)).aiForms?.[formId] >= 1);
         pronta = regenerar ? null : await kvOrThrow(env).get(cacheKey(id, formId));
         // Cache gravado com o id de forma ANTIGO (antes de 29/09/2026): só leitura.
         const antigo = legacyFormIdOf(formId);

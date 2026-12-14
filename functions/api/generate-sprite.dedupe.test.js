@@ -1,3 +1,4 @@
+import { usarTetosDeSpriteDeProducao } from '../../src/test/tetosSprite.js';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { onRequestPost } from './generate-sprite.js';
 import { onRequestGet as spriteImage } from './sprite-image.js';
@@ -73,6 +74,8 @@ beforeEach(() => {
   responderCom(geminiOk);
 });
 afterEach(() => { vi.unstubAllGlobals(); });
+
+usarTetosDeSpriteDeProducao(); // prova a máquina do teto; o vigente não trava por conta
 
 describe('dedupe: a MESMA forma nunca é gerada duas vezes', () => {
   it('renomeio de 29/09/2026: cache gravado com o id ANTIGO da forma ainda é acerto — zero IA', async () => {

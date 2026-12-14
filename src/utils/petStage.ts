@@ -123,6 +123,7 @@ export function itemCabeNoSlot(item: { slot?: SlotId; slotsPermitidos?: 'chao' }
 }
 
 const CAIXA_CONQUISTA: Record<string, { w: number; h: number }> = {
+  'furn-ruinas-fiacao-com-musgo': { w: 56, h: 40 }, // arte 56×40 apoiada no chão do canto esquerdo
   'conq-vitrine': { w: 38, h: 66 }, 'conq-lampada': { w: 30, h: 70 }, 'conq-tapete': { w: 104, h: 19 }, 'conq-portal': { w: 54, h: 47 },
 };
 

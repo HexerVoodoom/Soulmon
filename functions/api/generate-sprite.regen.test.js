@@ -53,8 +53,8 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('regeração paga: os números e a regra', () => {
-  it('50 Créditos, 1 por forma por mês — e AI_LIMITS.sprite segue com a forma de produção (a 1ª geração gratuita não mudou)', () => {
-    expect(SPRITE_REGEN).toEqual({ costCredits: 50, perFormPerMonth: 1 });
+  it('50 Créditos, sem limite (14/12/2026) — e AI_LIMITS.sprite segue com a forma de produção (a 1ª geração gratuita não mudou)', () => {
+    expect(SPRITE_REGEN).toEqual({ costCredits: 50 });
     expect(AI_LIMITS.sprite).toEqual({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 });
   });
 });
@@ -178,15 +178,13 @@ describe('regeração paga: o débito VOLTA quando a geração falha (idempotent
   });
 });
 
-describe('regeração paga: 1 por forma por MÊS', () => {
-  it('a 2ª no mesmo mês é 429 regen-monthly-limit, sem cobrar nem gerar', async () => {
+describe('regeração paga: sem limite, só o saldo', () => {
+  it('a 2ª no mesmo mês também gera e cobra (dono, 14/12/2026)', async () => {
     const env = fakeEnv();
     expect((await onRequestPost({ request: req(), env })).status).toBe(200);
-    const res = await onRequestPost({ request: req({ opId: OP2 }), env });
-    expect(res.status).toBe(429);
-    expect((await res.json()).error).toBe('regen-monthly-limit');
-    expect(entDe(env).credits).toBe(70);
-    expect(chamadasDeIA).toHaveLength(1);
+    expect((await onRequestPost({ request: req({ opId: OP2 }), env })).status).toBe(200);
+    expect(entDe(env).credits).toBe(20);
+    expect(chamadasDeIA).toHaveLength(2);
   });
 
   it('outra forma no mesmo mês é livre; a mesma forma no mês seguinte também', async () => {
@@ -200,11 +198,6 @@ describe('regeração paga: 1 por forma por MÊS', () => {
     expect(entDe(env).credits).toBe(50);
   });
 
-  it('a cota do mês sobrevive a "apagar o save": ela mora no ent do servidor, não no save do cliente', async () => {
-    const env = fakeEnv({ aiRegen: { [FORM]: '2026-08' } });
-    const res = await onRequestPost({ request: req(), env });
-    expect(res.status).toBe(429);
-  });
 
   it('exige uma 1ª geração da forma (a regeração não é um jeito de pagar pela gratuita)', async () => {
     const env = fakeEnv({ aiForms: {} });

@@ -370,6 +370,8 @@ export function normalizeSpriteLibrary(raw: unknown): SpriteLibrary {
     for (const [formId, f] of Object.entries(r.failures)) {
       if (!f || typeof f !== 'object') continue;
       const v = f as SpriteFormFailure;
+      // 14/12/2026: os tetos por conta saíram; a recusa terminal gravada antes não pode continuar travando (o bb mantém o 409 dele).
+      if (v.terminal === 'lifetime-cap' || (v.terminal === 'form-cap' && formId !== 'bb')) continue;
       lib.failures[formId] = {
         attempts: Number.isFinite(v.attempts) ? Math.max(0, v.attempts) : 0,
         manual: Number.isFinite(v.manual) ? Math.max(0, v.manual) : 0,

@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 14/12/2026 — Geração sem teto por conta + Cotton Candy/Cherry Grove/Fiação (`feat/gen-sem-teto-cherry`)
+> - **Feito:** ver `§GEN-SEM-TETO`.
+> - **Não verificado:** geração real em produção; aparelho.
+
 > ## 10/12/2026 — D-115: sapo OU grilos, ingredientes e pratos (`feat/d115-sapo-grilo`)
 > - **Feito:** 1 sapo ou até 3 grilos (quadro abaixo da lista do "Hoje"); concluir o marcado dá o ingrediente (`markKitchen` no save, espelho `functions/api/_markKitchen.js`); Sapo Assado e Espetinho de Grilo no Restaurante, usados por Arquivos, 12 h.
 > - **Em aberto:** o dono APROVA A RECEITA antes do merge (`MARK_DISHES` em `utils/restaurantMenu.ts`); manual não sincronizado; sem teste em aparelho.

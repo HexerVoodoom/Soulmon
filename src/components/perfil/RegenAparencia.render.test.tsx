@@ -23,7 +23,7 @@ describe('RegenAparencia', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('EN: diz que é um novo sorteio sem garantia, o preço, que cobra antes e devolve se não sair, 1 por forma por mês', () => {
+  it('EN: diz que é um novo sorteio sem garantia, o preço, que cobra antes e devolve se não sair', () => {
     const { container } = render(<RegenAparencia language="en-US" state={base()} />);
     const t = container.textContent ?? '';
     expect(t).toMatch(/fresh draw/i);
@@ -31,7 +31,7 @@ describe('RegenAparencia', () => {
     expect(t).toMatch(/50 Diamonds/);
     expect(t).toMatch(/charged up front/i);
     expect(t).toMatch(/returned automatically/i);
-    expect(t).toMatch(/One per form each month/i);
+    expect(t).not.toMatch(/each month/i);
   });
 
   it('PT: o mesmo, com "Créditos"', () => {
@@ -41,7 +41,7 @@ describe('RegenAparencia', () => {
     expect(t).toMatch(/50 Diamantes/);
     expect(t).toMatch(/cobrados antes/i);
     expect(t).toMatch(/devolvidos sozinhos/i);
-    expect(t).toMatch(/Um por forma a cada mês/i);
+    expect(t).not.toMatch(/a cada mês/i);
   });
 
   it('o 1º toque só pede confirmação (não gera): ask; o 2º confirma', () => {

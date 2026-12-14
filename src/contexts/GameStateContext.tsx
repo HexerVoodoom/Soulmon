@@ -1260,6 +1260,11 @@ function hydrateDecor(v: unknown): Partial<Record<SlotId, string>> {
   for (const [slot, id] of Object.entries(obj<unknown>(v))) {
     if (typeof id === 'string') out[slot as SlotId] = id;
   }
+  // 14/12/2026: a Fiação com Musgo saiu da parede para o canto esquerdo.
+  if (out.wall === 'furn-ruinas-fiacao-com-musgo') {
+    delete out.wall;
+    out['floor-left'] ??= 'furn-ruinas-fiacao-com-musgo';
+  }
   return out;
 }
 
@@ -1748,11 +1753,11 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           },
         ),
         friends: strArr(loadedState.friends),
-        // 'bg-room' is free — always owned, even for saves from before it existed.
+        // 'bg-room' e o Cherry Grove são grátis — sempre na posse, mesmo em save antigo.
         // `arr()` e não `?? []`: um `ownedBackgrounds` NÃO-array fazia o spread
         // LANÇAR, o try/catch do inicializador caía para `freshGameState()` e o
         // jogador perdia o save inteiro em silêncio.
-        ownedBackgrounds: Array.from(new Set([...strArr(loadedState.ownedBackgrounds), 'bg-room'])),
+        ownedBackgrounds: Array.from(new Set([...strArr(loadedState.ownedBackgrounds), 'bg-room', 'bg-cerejeira-bosque-de-cerejeiras'])),
         equippedBackground: str(loadedState.equippedBackground) ?? null,
         ownedFurniture: strArr(loadedState.ownedFurniture),
         // `migrateDecor` devolve `loaded.equippedDecor` CRU quando ele existe —
@@ -2100,7 +2105,7 @@ function freshGameState(): GameState {
       pvpEnabled: true,
       trophies: [],
       friends: [],
-      ownedBackgrounds: ['bg-room'],
+      ownedBackgrounds: ['bg-room', 'bg-cerejeira-bosque-de-cerejeiras'],
       equippedBackground: null,
       ownedFurniture: [],
       equippedDecor: {},

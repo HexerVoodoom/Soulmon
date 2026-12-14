@@ -49,10 +49,10 @@ describe('20 decorações novas, lanterna refeita e prism', () => {
     expect(total).toBeLessThanOrEqual(700 * 1024); // ~0,43 MB hoje
   }, 60_000);
 
-  it('slots seguem o código: asfalto é tapete (13:2), fiação é parede, elementos alternam esquerdo/direito', () => {
+  it('slots seguem o código: asfalto é tapete (13:2), fiação é canto esquerdo, elementos alternam esquerdo/direito', () => {
     const slot = (id: string) => COSMETICOS_PLANEJADOS.find(p => p.id === id)!.slot;
     expect(slot('furn-ruinas-asfalto-rachado')).toBe('rug');
-    expect(slot('furn-ruinas-fiacao-com-musgo')).toBe('wall');
+    expect(slot('furn-ruinas-fiacao-com-musgo')).toBe('floor-left');
     expect(slot('furn-ruinas-carro-engolido')).toBe('floor-left');
     expect(slot('furn-ruinas-placa-torta')).toBe('floor-right');
   });

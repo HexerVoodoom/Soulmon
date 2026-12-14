@@ -127,7 +127,9 @@ export const AI_LIMITS = {
   // GLOBAL DIÁRIO 100 (Higgsfield; era 40 até 01/12/2026) além do mensal de 800.
   // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
   // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
-  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 },
+  // 14/12/2026 (dono): "desligue todos os bloqueios de geração por conta" — os contadores continuam gravando, só o teto por conta saiu.
+  // Ficam os tetos GLOBAIS (dia/mês) e o por ip-hash. Redesenhar forma já desenhada segue exigindo recurso (`generate-sprite.js`).
+  sprite: { perAccount: Infinity, perAccountLifetime: Infinity, perFormLifetime: Infinity, globalMonth: 800, globalDay: 100 },
 };
 
 const day = (now = new Date()) => now.toISOString().slice(0, 10);
