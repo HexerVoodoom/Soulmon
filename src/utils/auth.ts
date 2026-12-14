@@ -89,6 +89,7 @@ export type AuthErro =
   | 'google-sem-conta'   // NoCredentialException: sem conta Google no aparelho (ou config recusada)
   | 'google-servicos'    // Google Play Services ausente, desatualizado ou desligado
   | 'google-credencial'  // o Firebase recusou o idToken do Google (provedor/clientId do projeto não batem)
+  | 'google-cm'          // aparelho sem Credential Manager, mesmo após repetir com o Google Sign-In antigo
   | 'google-sem-token'   // o seletor respondeu sem idToken
   | 'plugin-ausente'     // UNIMPLEMENTED: APK sem o plugin
   /** Não vêm do Firebase: quem produz é o portão, DEPOIS do login do Google ter dado certo. */
@@ -102,7 +103,7 @@ const CODIGO_ERRO: Record<AuthErro, string> = {
   'rede': 'E-NET', 'popup-fechado': 'E-CAN', 'popup-bloqueado': 'E-POP',
   'dominio-nao-autorizado': 'E-DOM', 'provedor-desligado': 'E-PRV', 'desconhecido': 'E-G0',
   'sem-resposta': 'E-TMO', 'google-config': 'E-G10', 'google-12500': 'E-G12500',
-  'google-sem-conta': 'E-G-NOC', 'google-servicos': 'E-G-PLAY', 'google-sem-token': 'E-G-TOK', 'google-credencial': 'E-G-IDP',
+  'google-sem-conta': 'E-G-NOC', 'google-servicos': 'E-G-PLAY', 'google-sem-token': 'E-G-TOK', 'google-cm': 'E-G-CM', 'google-credencial': 'E-G-IDP',
   'plugin-ausente': 'E-G-PLG', 'restauracao': 'E-RST', 'beta-fechado': 'E-BETA',
 };
 export function codigoErroAuth(erro: AuthErro): string { return CODIGO_ERRO[erro]; }
@@ -122,6 +123,7 @@ export function traduzErroNativo(code: string, message: string): AuthErro {
   if (/(^|\D)12500|sign_in_failed/i.test(message)) return 'google-12500';
   if (/cancel/i.test(message)) return 'popup-fechado';
   if (/no credential/i.test(message)) return 'google-sem-conta';
+  if (/credential manager/i.test(message)) return 'google-cm';
   if (/play services|SERVICE_(MISSING|INVALID|DISABLED|VERSION_UPDATE)/i.test(message)) return 'google-servicos';
   if (/network|timeout|timed out|unable to resolve|unavailable|(^|\D)7:\s/i.test(message)) return 'rede';
   return 'desconhecido';
@@ -270,7 +272,14 @@ export async function entrarComGoogle(): Promise<ResultadoAuth> {
 function entrarComGoogleNativo(): Promise<ResultadoAuth> {
   return entrarComGoogleViaToken('nativo', async () => {
     const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
-    const nativo = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+    let nativo;
+    try {
+      nativo = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+    } catch (err) {
+      // Aparelho sem Credential Manager: repete UMA vez com o Google Sign-In antigo.
+      if (!/credential manager/i.test(String((err as { message?: string })?.message ?? ''))) throw err;
+      nativo = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true, useCredentialManager: false });
+    }
     const idToken = nativo.credential?.idToken;
     if (!idToken) throw Object.assign(new Error('sem idToken'), { code: 'nativo/sem-id-token' });
     return idToken;

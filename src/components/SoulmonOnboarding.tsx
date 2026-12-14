@@ -378,6 +378,7 @@ export function gateLoginOutcome(erro?: AuthErro): number {
     case 'google-12500': return 9;
     case 'google-sem-conta': return 10;
     case 'google-servicos': return 11;
+    case 'google-cm': return 15;
     case 'google-sem-token': case 'plugin-ausente': case 'google-credencial': return 12;
     case 'restauracao': return 13;
     case 'beta-fechado': return 14;
@@ -1414,6 +1415,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       'google-sem-conta': 'Não achamos uma conta Google neste aparelho. Adicione uma em Configurações > Contas e tente de novo.',
       'google-servicos': 'Os Serviços do Google Play estão ausentes ou desatualizados. Atualize-os na Play Store e tente de novo.',
       'google-credencial': 'O Soulmon não aceitou a conta do Google. Mande o código abaixo para o suporte.',
+      'google-cm': 'Este aparelho não conseguiu entrar com Google. Atualize os Serviços do Google Play e tente de novo; se repetir, mande o código abaixo para o suporte.',
       'google-sem-token': 'O Google não devolveu a confirmação da conta. Tente de novo.',
       'plugin-ausente': 'Esta versão do app não consegue entrar com Google. Atualize o app na Play Store.',
       'restauracao': 'Você entrou, mas não deu para ler o seu save agora. Toque de novo em instantes.',
@@ -1438,6 +1440,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       'google-sem-conta': 'No Google account found on this device. Add one in Settings > Accounts and try again.',
       'google-servicos': 'Google Play Services is missing or out of date. Update it in the Play Store and try again.',
       'google-credencial': "Soulmon didn't accept the Google account. Send the code below to support.",
+      'google-cm': "This device couldn't sign in with Google. Update Google Play Services and try again; if it repeats, send the code below to support.",
       'google-sem-token': "Google didn't return the account confirmation. Please try again.",
       'plugin-ausente': "This app version can't sign in with Google. Update the app in the Play Store.",
       'restauracao': "You're signed in, but we couldn't read your save right now. Tap again in a moment.",

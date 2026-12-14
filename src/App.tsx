@@ -7881,6 +7881,7 @@ export default function App() {
       // O e-mail vira a identidade de sync — mesmo mecanismo do login manual em
       // Configurações (saveId = hash do e-mail).
       const { emailToSaveId, consultarContaNaNuvem, adoptCloudSave } = await import('./utils/cloudSave');
+      const { saveTemProgresso } = await import('./utils/backupRing');
       const newSaveId = await emailToSaveId(normalizedEmail);
       writeLocal(STORAGE_KEYS.USER_EMAIL, normalizedEmail);
 
@@ -7892,7 +7893,7 @@ export default function App() {
       // Só recarrega se o save da nuvem REALMENTE ficou gravado. Falhou =
       // segue o ritual normal com o progresso local, em vez de recarregar num
       // id que não tem dado nenhum por trás.
-      if (consulta.estado === 'existente' && adoptCloudSave(newSaveId, consulta.state, normalizedEmail) === 'ok') {
+      if (consulta.estado === 'existente' && saveTemProgresso(consulta.state) && adoptCloudSave(newSaveId, consulta.state, normalizedEmail) === 'ok') {
         window.location.reload();
         return;
       }

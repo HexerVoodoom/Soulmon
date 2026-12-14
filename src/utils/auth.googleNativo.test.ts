@@ -85,6 +85,29 @@ describe('entrarComGoogle — APK (nativo)', () => {
     expect(signInWithRedirect).not.toHaveBeenCalled();
   });
 
+  it('aparelho sem Credential Manager: repete 1x com useCredentialManager:false e entra', async () => {
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle
+      .mockRejectedValueOnce(new Error("Your device doesn't support credential manager"))
+      .mockResolvedValueOnce({ user: null, credential: { idToken: 'tok-cm' } });
+    signInWithCredential.mockResolvedValue({ user: { email: 'a@b.com' } });
+
+    expect(await entrarComGoogle()).toEqual({ ok: true, email: 'a@b.com' });
+    expect(signInWithGoogle).toHaveBeenCalledTimes(2);
+    expect(signInWithGoogle).toHaveBeenLastCalledWith({ skipNativeAuth: true, useCredentialManager: false });
+  });
+
+  it('sem Credential Manager e o repeat também falha: google-cm (E-G-CM)', async () => {
+    const { entrarComGoogle, codigoErroAuth } = await import('./auth');
+    signInWithGoogle.mockRejectedValue(new Error("Your device doesn't support credential manager"));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const r = await entrarComGoogle();
+    expect(r).toEqual({ ok: false, erro: 'google-cm' });
+    expect(signInWithGoogle).toHaveBeenCalledTimes(2);
+    expect(codigoErroAuth('google-cm')).toBe('E-G-CM');
+  });
+
   it('pessoa fechou o seletor: volta ao portão como popup-fechado, sem redirect', async () => {
     const { entrarComGoogle } = await import('./auth');
     signInWithGoogle.mockRejectedValue(new Error('activity is cancelled by the user.'));

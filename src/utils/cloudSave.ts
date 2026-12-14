@@ -728,8 +728,13 @@ export async function restaurarContaNoLogin(email: string): Promise<RestauracaoN
     registrarRestauracao('nao-chamada', id);
     const r = await lerNuvem(id);
     if (r.estado === 'indeterminado' || r.estado === 'excluida') resultado = 'indeterminado';
-    else if (r.estado === 'vazio') resultado = 'sem-save';
-    else resultado = adoptCloudSave(id, r.state, norm, { revision: r.revision }) === 'ok' ? 'restaurada' : 'storage';
+    else if (r.estado === 'vazio') {
+      resultado = 'sem-save';
+      // Conta nova passa JÁ para o id do e-mail: comprar no meio do onboarding com o UUID aleatório amarrava o recibo a um id
+      // abandonado (`account-mismatch` para sempre, 14/12/2026). Com save local de OUTRA conta não mexe (D-23).
+      const dono = readLocal(STORAGE_KEYS.USER_EMAIL)?.trim().toLowerCase();
+      if ((!dono || dono === norm) && !writeLocal(STORAGE_KEYS.SAVE_ID, id)) resultado = 'storage';
+    } else resultado = adoptCloudSave(id, r.state, norm, { revision: r.revision }) === 'ok' ? 'restaurada' : 'storage';
   } catch {
     resultado = 'indeterminado';
   }
