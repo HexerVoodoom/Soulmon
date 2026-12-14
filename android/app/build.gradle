@@ -26,8 +26,9 @@ android {
         // 07/12/2026: 33/1.4.0-ea1 → 34/1.4.0-ea2 (teste interno dos widgets D-47, D-56 e D-48).
         // 10/12/2026: 34/1.4.0-ea2 → 35/1.4.0-ea3 (miniaturas dos widgets, brasões, Feira, Hexsmith).
         // 11/12/2026: 35 → 36/1.4.0-ea4 (o 35 saiu sem google-services.json e caía no registro do push).
-        versionCode 36
-        versionName "1.4.0-ea4"
+        // 13/12/2026: 36 → 38/1.4.0-ea6 (o 37/ea5 saiu sem o guard do google-services; AAB sem assinatura).
+        versionCode 38
+        versionName "1.4.0-ea6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
