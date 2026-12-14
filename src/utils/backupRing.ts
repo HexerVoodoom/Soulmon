@@ -32,6 +32,13 @@ export function saveTemProgresso(state: unknown): boolean {
     || (typeof s.totalXP === 'number' && s.totalXP > 0);
 }
 
+/** O save padrão de fábrica: nenhuma criatura nasceu e nada foi usado. Ausente/ilegível = `false` (não mexe em nada). */
+export function nascimentoNaoGravado(state: unknown): boolean {
+  if (!ehObjeto(state) || saveTemProgresso(state)) return false;
+  const vazio = (v: unknown) => !Array.isArray(v) || v.length === 0;
+  return state.evolutionStage === 'rookie' && vazio(state.tasks) && vazio(state.soulmonStages);
+}
+
 /** Leitura tolerante: ausente/ilegível/formato estranho = lista vazia. Nunca lança. */
 export function lerAnel(): CopiaDoAnel[] {
   try {

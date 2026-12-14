@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { bbExclusivoPendente, identidadeDoBB, type BBNascimento } from '../utils/inicioBB';
 import { gerarBBPeloPipeline } from '../utils/bbNascimento';
+import { BB_GENERICO } from '../utils/sprites';
 import { escolherBBGenerico, fetchEntitlement } from '../utils/entitlements';
 import { readNumber, writeLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -49,7 +50,6 @@ export function useBBExclusivo(args: {
   isPt: boolean;
   adotar: (url: string) => void;
   doPool: () => Promise<string | null>;
-  desistir: () => void;
   /** O servidor registrou a escolha do genérico: gravar no save (`aplicarBBGenerico`). */
   escolheuGenerico: (dourado: boolean) => void;
 }): { demorando: boolean; oferta: { dourado: boolean; entregue: boolean }; escolhendo: boolean; esperar: () => void; pegarGenerico: () => void } {
@@ -150,9 +150,8 @@ export function useBBExclusivo(args: {
     const peloPool = async () => {
       encerrado.current = chave;
       if (!ref.current.noCristalSemArte) return;
-      const url = await ref.current.doPool();
-      if (url) ref.current.adotar(url);
-      else ref.current.desistir();
+      // Pool indisponível (rede/chunk): nasce o bebê genérico. Sem BB a Home mostraria o cristal para sempre.
+      ref.current.adotar(await ref.current.doPool() ?? BB_GENERICO);
     };
     void (async () => {
       try {

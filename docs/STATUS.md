@@ -3,6 +3,9 @@
 > ## 14/12/2026 — Geração sem teto por conta + Cotton Candy/Cherry Grove/Fiação (`feat/gen-sem-teto-cherry`)
 > - **Feito:** ver `§GEN-SEM-TETO`.
 > - **Não verificado:** geração real em produção; aparelho.
+> ## 14/12/2026 — grátis sempre nasce (`fix/nascimento-gratis`)
+> - **Feito:** "onboarding concluído" só é gravado junto do save do nascimento (antes: fechar o app no meio abria a Home com rookie pronto e o modal de metas); save preso nesse estado volta ao onboarding; BB sem arte = bebê genérico, nunca o inicial; todo grátis nasce do elemento das respostas; quem é dos 100 recebe o pop-up de parabéns (brinde mantido, decisão do dono).
+> - **Não verificado:** em aparelho. Conta que já usou o save preso (XP > 0) não volta sozinha. DEMO do portão (desligado) e guia (`VITE_INICIO_BB=false`) ainda entregam rookie pronto.
 
 > ## 10/12/2026 — D-115: sapo OU grilos, ingredientes e pratos (`feat/d115-sapo-grilo`)
 > - **Feito:** 1 sapo ou até 3 grilos (quadro abaixo da lista do "Hoje"); concluir o marcado dá o ingrediente (`markKitchen` no save, espelho `functions/api/_markKitchen.js`); Sapo Assado e Espetinho de Grilo no Restaurante, usados por Arquivos, 12 h.

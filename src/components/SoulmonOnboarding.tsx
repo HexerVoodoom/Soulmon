@@ -37,7 +37,7 @@ import { soulmonIntroLines } from '../utils/soulmonIntro';
 import { sizeNotice, sizeSeedOf } from '../utils/spriteScale';
 import { getPassive, rollPetPassive } from '../utils/passives';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
-import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
+import { ModalSheet, sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
 import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from '../utils/restSetup';
 import type { RestWindow } from '../utils/restWindow';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -1642,6 +1642,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     setAuthErro(r.erro ?? 'desconhecido');
   };
 
+  const [brindeAberto, setBrindeAberto] = useState(false);
+  const brindeVisto = useRef(false);
+  const fecharBrinde = () => { brindeVisto.current = true; setBrindeAberto(false); void finish(); };
+
   const finish = async () => {
     if (!canFinish) return;
     if (flow === 'demo' && !demoCharacterId) return;
@@ -1666,6 +1670,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         vagaEmVoo.current,
         new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
       ]));
+      // Dono, 14/12/2026: quem é dos 100 é avisado antes de entrar; o OK do pop-up retoma o `finish`.
+      if (temVaga && !brindeVisto.current) { setBrindeAberto(true); setSubmitting(false); return; }
       if (temVaga) {
         // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra e retoma em outra abertura.
         try {
@@ -1690,14 +1696,12 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         }
       }
       let receptaculo: { elemento: string } | undefined;
-      if (!temVaga && receptaculoAceito.current) {
+      // Dono, 14/12/2026: TODO grátis (com ou sem brinde, loja ou desktop) nasce do elemento das respostas, e o rookie pronto é o do mesmo bebê.
+      if (inicioBBLigado()) {
         // Leitura falhou: o elemento do inicial, o mesmo que o BB do pool usaria antes do D-27.
         const elemento = await lerOraculo(dadosDaLeitura(testAnswers)).then(x => x.r.dominantElement, () => elementoDoInicial(demoCharacterId));
         receptaculo = { elemento };
       }
-      // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
-      // seguinte retomar um portao que esta pessoa ja atravessou.
-      clearGateDraft();
       await onComplete({
         rookieExclusivo,
         receptaculo,
@@ -1716,8 +1720,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         // 01/10/2026: as 20 do teste deixam de ser descartadas no grátis.
         soulTestAnswers: testAnswers,
       });
-    } else if (result) {
+      // Só DEPOIS do nascimento gravado: app fechado no meio retoma daqui.
       clearGateDraft();
+    } else if (result) {
       await onComplete({
         mode: 'oracle',
         userName: nickname.trim(),
@@ -1737,6 +1742,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         soulTestAnswers: testAnswers,
         petPassive: introPassive,
       });
+      clearGateDraft();
     }
     // Nota: o caminho feliz normalmente recarrega a página (troca de saveId
     // pro derivado do e-mail) — não há necessidade de setSubmitting(false) aqui.
@@ -1798,8 +1804,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   /** Recusou o Soul Link sem vaga do brinde (D-27): o Mysterious Summon explica o receptáculo antes de seguir. */
   const [receptaculoAberto, setReceptaculoAberto] = useState(false);
-  /** Passou pelo diálogo: só então o save sai receptáculo (a demo do guia e o desktop não). */
-  const receptaculoAceito = useRef(false);
   const recusarSoulLink = () => { if (vaga) escolherGratis(); else { setCompraAberta(false); setReceptaculoAberto(true); } };
 
   /** A demo CONFIRMADA ("Sim"): a Ambra fala de novo e, ao fim dela, o app entra na demo (`finish`). */
@@ -2209,8 +2213,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                     tx('Não tem problema, vamos te dar um summon selvagem que funcionará como receptáculo até que você opte por usar o equipamento.', "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment."),
                     tx('Esse summon selvagem será do mesmo elemento que o Oráculo previu para você. Quando você quiser usar o Soul Link, o seu summon verdadeiro nascerá com o progresso salvo.', 'This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.'),
                   ].map(text => ({ speaker: tx('Summon misterioso', 'Mysterious Summon'), art: LOT_NPC_ART['laboratorio:perfil'], text }) satisfies NpcSequenceLine)}
-                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
-                  onFinish={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}
+                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
+                  onFinish={() => { setReceptaculoAberto(false); escolherGratis(); }}
                 />
               )}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
@@ -2244,6 +2248,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </button>
           </StepShell>
         )}
+
+        <ModalSheet open={brindeAberto} npcArt={FUNCTION_NPC_ART.onboarding} placement="center" titulo="inline" language={lang} title={tx('Parabéns!', 'Congratulations!')} maxWidth={420} onClose={fecharBrinde}
+          footer={<div className="sm2-acoes"><button type="button" data-brinde-ok style={sm2Button('primary')} onClick={fecharBrinde}>{tx('Continuar', 'Continue')}</button></div>}>
+          <p data-brinde style={{ ...sm2Text, margin: 0 }}>
+            {tx('Parabéns, você ganhou uma geração exclusiva de graça por acessar o jogo nos seus primeiros dias!', 'Congratulations, you earned a free exclusive generation for joining the game in its first days!')}
+          </p>
+        </ModalSheet>
 
         {step === CHOICE_STEP && !inicioBBLigado() && (
           <>

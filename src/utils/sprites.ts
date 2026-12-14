@@ -25,6 +25,7 @@ export { default as DUNGEON_SPIRIT_SPRITE } from '../assets/soulmon/dungeon-spir
 
 // 3 linhas completas de Soulmon (placeholder, até o Higgsfield gerar as do
 // usuário) — usadas como inimigos "de verdade" na masmorra, uma por tier.
+import bbGenerico from '../assets/soulmon/bb/bb-vida-01.png';
 import kaelenRookie from '../assets/soulmon/lines/kaelen-rookie.png';
 import kaelenChampion from '../assets/soulmon/lines/kaelen-champion-power.png';
 import kaelenUltimate from '../assets/soulmon/lines/kaelen-ultimate-power.png';
@@ -288,6 +289,7 @@ export function spriteUrlFacesLeft(url: string | undefined): boolean {
  */
 let ownSprites: Readonly<Record<string, string>> = {};
 let ownFallback: string | undefined;
+export const BB_GENERICO: string = bbGenerico;
 export function setOwnSprites(map: Readonly<Record<string, string>>, fallback?: string): void {
   ownSprites = map;
   ownFallback = fallback;
@@ -318,6 +320,8 @@ export function getSpriteForStage(stage: string, demoCharacterIdRaw?: string, si
   // O corvinho do administrador (`utils/corvoPet.ts`, dono único): uma arte
   // por forma. O 2º parâmetro é a LINHA de arte do save — `spriteLineOf`.
   if (demoCharacterId === CORVO_LINE) return corvoSpriteFor(key, size);
+  // O BB nunca é vestido de inicial pronto: sem a arte dele, o cristal ou o bebê genérico (dono, 14/12/2026).
+  if (key === 'bb') return ownSprites.bb ?? ownFallback ?? BB_GENERICO;
   // Os 5 iniciais: o MESMO sprite em todos os estágios (limitação declarada).
   // 21/10/2026 (dono): se o jogador já tem o sprite GERADO dele, ele vence o inicial de reserva (contas que mostravam o Meteoro),
   // mesmo que o jogador já tenha evoluído e só tenha a arte gerada de outra forma no acervo (`Object.values(ownSprites)[0]`).

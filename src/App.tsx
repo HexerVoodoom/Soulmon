@@ -422,6 +422,7 @@ import {
 } from './utils/habitRhythm';
 import { normalizeSchedule, weekDaysForSchedule, HABIT_WEIGHT, MAX_DAILY_FOCUS, cheerReached } from './types/taskModel';
 import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
+import { nascimentoNaoGravado } from './utils/backupRing';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
 import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds, markInDayPlan } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
@@ -1585,6 +1586,11 @@ export default function App() {
     });
   }, [language, emDemoLocal, setGameState]);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(() => {
+    // Cura quem ficou com a flag e sem criatura (bug até 14/12/2026): volta ao onboarding e nasce de verdade.
+    if (nascimentoNaoGravado(readJson<unknown>(STORAGE_KEYS.GAME_STATE, null))) {
+      removeLocal(STORAGE_KEYS.ONBOARDING_COMPLETE, { silent: true });
+      return false;
+    }
     return readFlag(STORAGE_KEYS.ONBOARDING_COMPLETE);
   });
   // Leitura do rookie grátis que falhou no onboarding: cada abertura tenta de novo, até o prazo. O registro só sai quando o
@@ -1972,7 +1978,6 @@ export default function App() {
       if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
       return obterBBDoSorteio({ elemento })?.url ?? null;
     },
-    desistir: () => { limparBBNascimento(); setBbNasc(null); },
   });
   const chocarAberto = hasCompletedOnboarding && prontoParaChocar(bbNasc, gameState.evolutionStage, spriteBB);
   const terminarChocar = useCallback(() => { limparBBNascimento(); setBbNasc(null); }, []);
@@ -7862,14 +7867,20 @@ export default function App() {
        o app ali ou se a adoção de um save da nuvem recarregasse a página. */
     // Os ids vêm da própria UI do catálogo; a marca NÃO espera o carregamento
     // (o catálogo é `import()`) — resolver os itens fica para mais abaixo.
-    if ((data.catalogChoice?.itemIds?.length ?? 0) > 0 || data.firstTask) {
-      writeFlag(STORAGE_KEYS.TUTORIAL_COMPLETE, true, { silent: true });
-      setHasCompletedTutorial(true);
-    }
-    // Fim do onboarding: perder isto refaz o ritual do zero. AVISA.
+    const tutorialFeito = (data.catalogChoice?.itemIds?.length ?? 0) > 0 || !!data.firstTask;
     writeLocal(STORAGE_KEYS.USER_NAME, data.userName);
-    writeFlag(STORAGE_KEYS.ONBOARDING_COMPLETE, true);
     setUserName(data.userName);
+    // 14/12/2026: "onboarding concluído" só é gravado JUNTO do save do nascimento. Gravado antes das idas à rede, fechar o app
+    // (ou um `import()` falhar) no meio abria a Home com o save vazio: um rookie pronto, sem cena de nascimento.
+    const concluirOnboarding = () => {
+      if (tutorialFeito) {
+        writeFlag(STORAGE_KEYS.TUTORIAL_COMPLETE, true, { silent: true });
+        setHasCompletedTutorial(true);
+      }
+      // Fim do onboarding: perder isto refaz o ritual do zero. AVISA.
+      writeFlag(STORAGE_KEYS.ONBOARDING_COMPLETE, true);
+      setHasCompletedOnboarding(true);
+    };
     // Início BB (17/11/2026): o jogo só abre DEPOIS de o save do nascimento existir (fim desta função). Antes, a Home
     // aparecia durante as idas à nuvem com o save vazio. O "visto" persistente segue gravado aqui (retomada/recarga).
 
@@ -7925,7 +7936,7 @@ export default function App() {
        então o tutorial de "crie sua 1ª tarefa" também não abre (a pergunta
        aberta de objetivo dele seria a terceira cópia da mesma pergunta). */
     // O onboarding já puxou o catálogo (mesmo chunk): a promessa resolve no mesmo tick.
-    const catalogById = (data.catalogChoice?.itemIds?.length ?? 0) > 0 ? await loadCatalog() : {};
+    const catalogById = (data.catalogChoice?.itemIds?.length ?? 0) > 0 ? await loadCatalog().catch(() => ({} as Awaited<ReturnType<typeof loadCatalog>>)) : {};
     const catalogItems = (data.catalogChoice?.itemIds ?? [])
       .map(id => catalogById[id])
       .filter((c): c is NonNullable<typeof c> => !!c);
@@ -8023,7 +8034,7 @@ export default function App() {
         // WP1.3 — o cartão dos três gestos nasce aqui e morre no fim do dia.
         firstDay: emptyFirstDay(playerDayKey(new Date(), prev.playerDayTz)),
       }));
-      setHasCompletedOnboarding(true);
+      concluirOnboarding();
       return;
     }
 
@@ -8094,7 +8105,7 @@ export default function App() {
       lastCheckInDate: playerDayKey(new Date(), prev.playerDayTz),
       firstDay: emptyFirstDay(playerDayKey(new Date(), prev.playerDayTz)),
     }));
-    setHasCompletedOnboarding(true);
+    concluirOnboarding();
   };
 
   // Segundo onboarding (GameTutorialFlow): uma atividade de entrada, com
