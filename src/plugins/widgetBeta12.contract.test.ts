@@ -181,9 +181,9 @@ describe('H › keep-awake nativo', () => {
 });
 
 describe('versão do APK', () => {
-  it('ea4 = versionCode 36 / 1.4.0-ea4', () => {
+  it('ea6 = versionCode 38 / 1.4.0-ea6', () => {
     const g = semComentarios(read('android/app/build.gradle'));
-    expect(g).toMatch(/versionCode 36\b/);
-    expect(g).toMatch(/versionName "1.4.0-ea4"/);
+    expect(g).toMatch(/versionCode 38\b/);
+    expect(g).toMatch(/versionName "1.4.0-ea6"/);
   });
 });
