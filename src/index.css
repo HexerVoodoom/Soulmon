@@ -4779,23 +4779,23 @@ button[style*="--sm2-btn: ghost"]:active {
    porque o miolo da arte é escuro/teal nos dois (contraste no PR #P7). */
 html:not([data-ui="minimal"]) { --sm2-btn-arte-ink: #FFFFFF; --sm2-btn-slice: 62; --sm2-btn-art-h: 169; /* geometria do 9-slice em UM lugar: arte sem gema (P6, #1261): ponta ~62px de 703x169 */ }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:primary"],
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"] { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-normal.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"] { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-normal); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:primary"]:active:not(:disabled),
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"]:active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"]:active:not(:disabled) { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-pressed); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:primary"]:disabled,
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"]:disabled { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-disabled.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"]:disabled { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-disabled); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:outline"],
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"] { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-normal.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"] { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-normal); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:outline"]:active:not(:disabled),
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"]:active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-pressed.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"]:active:not(:disabled) { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-pressed); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:outline"]:disabled,
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"]:disabled { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"]:disabled { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-disabled); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:danger"],
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"] { --arte: url('./assets/soulmon/ui/sm2/sm2-danger-normal.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"] { --arte: var(--sv-soulmon-ui-sm2-sm2-danger-normal); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:danger"]:active:not(:disabled),
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"]:active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-danger-pressed.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"]:active:not(:disabled) { --arte: var(--sv-soulmon-ui-sm2-sm2-danger-pressed); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:danger"]:disabled,
-html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"]:disabled { --arte: url('./assets/soulmon/ui/sm2/sm2-danger-disabled.webp'); }
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"]:disabled { --arte: var(--sv-soulmon-ui-sm2-sm2-danger-disabled); }
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: primary"],
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:primary"],
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: outline"],
@@ -4832,7 +4832,7 @@ html:not([data-ui="minimal"]) button[data-unlock-nudge]:not([style*="--sm2-btn-c
 /* Os convites do Centro de Evolução usam o card alto (dono, 01/12): cantos na metade da arte (46×80 → 23×40 px), só as retas esticam. */
 html:not([data-ui="minimal"]) button[data-unlock-nudge][data-convite-evo]:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"] {
   border-width: 14px 24px !important;
-  border-image: url('./assets/soulmon/ui/sm2/sm2-convite-card.webp') 46 80 fill / 23px 40px stretch !important;
+  border-image: var(--sv-soulmon-ui-sm2-sm2-convite-card) 46 80 fill / 23px 40px stretch !important;
   padding: var(--sm2-space-half, 2px) 0 !important;
   text-shadow: none; /* sem isto a sombra desenha o nome do glifo do ícone por trás do texto */
 }
@@ -4842,18 +4842,18 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
 }
 /* Inativo mas TOCÁVEL (Grove, 30/11): `aria-disabled` + o toque explica; veste o desabilitado da arte, sem o brilho. */
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[data-sm2-inativo][style*="--sm2-btn-kind"] {
-  --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp') !important;
+  --arte: var(--sv-soulmon-ui-sm2-sm2-outline-disabled) !important;
   color: rgb(255 255 255 / .6) !important;
   text-shadow: none;
   filter: grayscale(1) brightness(.75);
 }
 /* Grupo A (fase 4): os botões por CLASSE (`.sm2-kit-btn-primary|outline`, md/lg) ganham a MESMA arte 9-slice. `-sm` = chip (bordinha, sem arte); ghost/quiet sem arte. */
-html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-normal.webp'); }
-html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp'); }
-html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):disabled { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-disabled.webp'); }
-html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm) { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-normal.webp'); }
-html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-pressed.webp'); }
-html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm):disabled { --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp'); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm) { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-normal); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-pressed); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):disabled { --arte: var(--sv-soulmon-ui-sm2-sm2-primary-disabled); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm) { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-normal); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-pressed); }
+html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm):disabled { --arte: var(--sv-soulmon-ui-sm2-sm2-outline-disabled); }
 html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm),
 html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm) {
   --sm2-btn-h: 48px;
@@ -4879,7 +4879,7 @@ html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):disabled
 html:not([data-ui="minimal"]) .sm2-kit-btn-outline:not(.sm2-kit-btn-sm):disabled { color: rgb(255 255 255 / .72) !important; text-shadow: none; }
 /* Grupo B (fase 4): o VOLTAR (BackCircleButton, seta) ganha a arte do disco (`sm2-voltar`, aro de cobre liso, que já traz a seta; P6 #1270). A arte mora nestas duas variáveis: trocar
    as duas se a arte mudar. O glifo fica no DOM (aria-label, foco) e só some da vista; o voltar de destino "mapa" não leva a arte. */
-html:not([data-ui="minimal"]) { --sm2-voltar-arte: url('./assets/soulmon/ui/sm2/sm2-voltar.webp'); --sm2-voltar-press: url('./assets/soulmon/ui/sm2/sm2-voltar-press.webp'); }
+html:not([data-ui="minimal"]) { --sm2-voltar-arte: var(--sv-soulmon-ui-sm2-sm2-voltar); --sm2-voltar-press: var(--sv-soulmon-ui-sm2-sm2-voltar-press); }
 html:not([data-ui="minimal"]) .sm2-area-back[data-back-icon="arrow_back"] {
   background: var(--sm2-voltar-arte) center / contain no-repeat !important;
   border: 0 !important;
@@ -4889,7 +4889,7 @@ html:not([data-ui="minimal"]) .sm2-area-back[data-back-icon="arrow_back"]:active
 html:not([data-ui="minimal"]) .sm2-area-back[data-back-icon="arrow_back"] > * { opacity: 0; }
 /* Grupo C (fase 4): os botões de FECHAR ✕ (popup cristal/inline `.sm2-popup-fechar`, ✕ do `BackArrow icon="close"` `.sm2-ora-back`, ✕ de canto do ModalSheet/RitualDialog `[data-fechar]`) ganham o disco `sm2-fechar` (a arte já traz o ✕).
    A arte atual mora nestas 3 variáveis: trocar quando a P6 entregar a versão sem gema. O glifo fica no DOM (aria-label) e só some da vista. NÃO vale para o ✕ de busca nem para o medalhão de aço. */
-html:not([data-ui="minimal"]) { --sm2-fechar-arte: url('./assets/soulmon/ui/sm2/sm2-fechar.webp'); --sm2-fechar-press: url('./assets/soulmon/ui/sm2/sm2-fechar-press.webp'); --sm2-fechar-off: url('./assets/soulmon/ui/sm2/sm2-fechar-disabled.webp'); }
+html:not([data-ui="minimal"]) { --sm2-fechar-arte: var(--sv-soulmon-ui-sm2-sm2-fechar); --sm2-fechar-press: var(--sv-soulmon-ui-sm2-sm2-fechar-press); --sm2-fechar-off: var(--sv-soulmon-ui-sm2-sm2-fechar-disabled); }
 html:not([data-ui="minimal"]) .sm2-popup-fechar,
 html:not([data-ui="minimal"]) .sm2-ora-back,
 html:not([data-ui="minimal"]) [data-fechar] {
@@ -6298,13 +6298,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
 }
 .sm2-moldura-modal--aco .sm2-moldura-modal__fundo { top: calc(var(--u) * 5.7); }
 .sm2-moldura-modal--aco .sm2-moldura-modal__subfolha { top: calc(var(--u) * 5.7); padding-top: calc(var(--sm2-moldura-pad-t) - var(--u) * 5.7); }
-.sm2-moldura-modal--aco .sm2-moldura-modal__topo { height: calc(var(--u) * 22.78); background-image: url('./assets/soulmon/ui/hex-moldura/aco-topo.webp'); }
+.sm2-moldura-modal--aco .sm2-moldura-modal__topo { height: calc(var(--u) * 22.78); background-image: var(--sv-soulmon-ui-hex-moldura-aco-topo); }
 /* Base 720×136 (cantos de aço inteiros; a faixa do meio vai de y 83 a 122 e há 7 px de margem transparente embaixo, que fica para fora da tela).
    As laterais (z 2, antes no DOM) passam POR BAIXO do topo e da base. */
-.sm2-moldura-modal--aco .sm2-moldura-modal__base { bottom: calc(var(--u) * -0.9); height: calc(var(--u) * 18.89); background-image: url('./assets/soulmon/ui/hex-moldura/aco-base.webp'); }
+.sm2-moldura-modal--aco .sm2-moldura-modal__base { bottom: calc(var(--u) * -0.9); height: calc(var(--u) * 18.89); background-image: var(--sv-soulmon-ui-hex-moldura-aco-base); }
 .sm2-moldura-modal--aco .sm2-moldura-modal__lado { width: calc(var(--u) * 5.56); }
-.sm2-moldura-modal--aco .sm2-moldura-modal__lado--e { background-image: url('./assets/soulmon/ui/hex-moldura/aco-lado-e.webp'); }
-.sm2-moldura-modal--aco .sm2-moldura-modal__lado--d { background-image: url('./assets/soulmon/ui/hex-moldura/aco-lado-d.webp'); }
+.sm2-moldura-modal--aco .sm2-moldura-modal__lado--e { background-image: var(--sv-soulmon-ui-hex-moldura-aco-lado-e); }
+.sm2-moldura-modal--aco .sm2-moldura-modal__lado--d { background-image: var(--sv-soulmon-ui-hex-moldura-aco-lado-d); }
 .sm2-moldura-modal--aco .sm2-moldura-modal__placa { left: calc(var(--u) * 25); width: calc(var(--u) * 50); top: calc(var(--u) * 8.3); height: calc(var(--u) * 10.4); }
 .sm2-moldura-modal--aco .sm2-moldura-modal__titulo { color: var(--sm2-viewport-ink); letter-spacing: .08em; }
 /* O "i": SÓ o glifo, centrado no disco direito que a arte já desenha (sem botão/aro por cima, pedido do dono); alvo transparente ≥ 44 px.
@@ -7344,24 +7344,24 @@ button.sm2-hex-row {
   &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
   &:disabled { cursor: not-allowed; color: #C9D2D0; transform: none; }
 }
-html:not([data-ui="minimal"]) .sm2-especial { border-image: url('./assets/soulmon/ui/btn-especial.webp') 0 110 0 110 fill / 0 40px stretch; }
-html:not([data-ui="minimal"]) .sm2-especial:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-especial-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial:disabled { border-image-source: url('./assets/soulmon/ui/btn-especial-off.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"] { border-image-source: url('./assets/soulmon/ui/btn-pve.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pve-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pve-off.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"] { border-image-source: url('./assets/soulmon/ui/btn-pvp.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pvp-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pvp-off.webp'); filter: saturate(.35); } /* a faixa vermelha não pode ler como erro quando travado */
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"] { border-image-source: url('./assets/soulmon/ui/btn-ranking.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-ranking-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-ranking-off.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"] { border-image-source: url('./assets/soulmon/ui/btn-rift.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-off.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"] { border-image-source: url('./assets/soulmon/ui/btn-rift-sec.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-press.webp'); }
-html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial { border-image: var(--sv-soulmon-ui-btn-especial) 0 110 0 110 fill / 0 40px stretch; }
+html:not([data-ui="minimal"]) .sm2-especial:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-especial-press); }
+html:not([data-ui="minimal"]) .sm2-especial:disabled { border-image-source: var(--sv-soulmon-ui-btn-especial-off); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"] { border-image-source: var(--sv-soulmon-ui-btn-pve); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"][data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-pve-press); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:disabled { border-image-source: var(--sv-soulmon-ui-btn-pve-off); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"] { border-image-source: var(--sv-soulmon-ui-btn-pvp); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"][data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-pvp-press); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:disabled { border-image-source: var(--sv-soulmon-ui-btn-pvp-off); filter: saturate(.35); } /* a faixa vermelha não pode ler como erro quando travado */
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"] { border-image-source: var(--sv-soulmon-ui-btn-ranking); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"][data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-ranking-press); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:disabled { border-image-source: var(--sv-soulmon-ui-btn-ranking-off); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"] { border-image-source: var(--sv-soulmon-ui-btn-rift); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"][data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-rift-press); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:disabled { border-image-source: var(--sv-soulmon-ui-btn-rift-off); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"] { border-image-source: var(--sv-soulmon-ui-btn-rift-sec); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"][data-especial-state="pressed"]:not(:disabled) { border-image-source: var(--sv-soulmon-ui-btn-rift-sec-press); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:disabled { border-image-source: var(--sv-soulmon-ui-btn-rift-sec-off); }
 /* Texto dos botões de MODO/RANKING (pve/pvp/ranking, 18/11/2026, dono): o MESMO tamanho do CTA (`--sm2-text-lg`, 20 px) onde cabe; em tela estreita encolhe
    até `--sm2-text-md` (16 px) em vez de cortar, e o rótulo invade um pouco as pontas lisas da placa (margem negativa) para ocupar o espaço dela. */
 .sm2-especial[data-especial-variant="pve"], .sm2-especial[data-especial-variant="pvp"], .sm2-especial[data-especial-variant="ranking"], .sm2-especial[data-especial-variant="rift"], .sm2-especial[data-especial-variant="rift-sec"] { font-size: clamp(var(--sm2-text-md), 4.8vw, var(--sm2-text-lg)); }
@@ -7509,11 +7509,11 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 /* Pedra com runas (genérico/sem prédio): ladrilho, no máximo 2x2 repetições. */
 .sm2-moldura-modal--pedra .sm2-moldura-modal__fundo { background-size: 50% auto; background-repeat: repeat; background-position: top left; }
 .sm2-moldura-modal__lado { top: 0; bottom: 0; width: calc(var(--u) * 2.1); z-index: 2; background-repeat: repeat-y; background-size: 100% auto; }
-.sm2-moldura-modal__lado--e { left: 0; background-image: url('./assets/soulmon/ui/moldura/painel-lado-e.webp'); }
-.sm2-moldura-modal__lado--d { right: 0; background-image: url('./assets/soulmon/ui/moldura/painel-lado-d.webp'); }
+.sm2-moldura-modal__lado--e { left: 0; background-image: var(--sv-soulmon-ui-moldura-painel-lado-e); }
+.sm2-moldura-modal__lado--d { right: 0; background-image: var(--sv-soulmon-ui-moldura-painel-lado-d); }
 .sm2-moldura-modal__topo, .sm2-moldura-modal__base { left: 0; right: 0; z-index: 2; background-repeat: no-repeat; background-size: 100% 100%; }
-.sm2-moldura-modal__topo { top: 0; height: calc(var(--u) * 16.9); background-image: url('./assets/soulmon/ui/moldura/painel-topo.webp'); }
-.sm2-moldura-modal__base { bottom: 0; height: calc(var(--u) * 34.4); background-image: url('./assets/soulmon/ui/moldura/painel-base.webp'); }
+.sm2-moldura-modal__topo { top: 0; height: calc(var(--u) * 16.9); background-image: var(--sv-soulmon-ui-moldura-painel-topo); }
+.sm2-moldura-modal__base { bottom: 0; height: calc(var(--u) * 34.4); background-image: var(--sv-soulmon-ui-moldura-painel-base); }
 .sm2-moldura-modal__placa {
   position: absolute; z-index: 3; left: calc(var(--u) * 24); width: calc(var(--u) * 57); top: calc(var(--u) * 4.3); height: calc(var(--u) * 8.2);
   display: flex; align-items: center; justify-content: center; pointer-events: none;
@@ -7577,10 +7577,10 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 }
 .sm2-moldura-modal--dono .sm2-moldura-modal__fundo { inset: calc(var(--u) * 3) calc(var(--u) * 2.5) calc(var(--u) * 6) calc(var(--u) * 2.5); border-radius: calc(var(--u) * 3); }
 .sm2-moldura-modal--dono .sm2-moldura-modal__lado { width: calc(var(--u) * 2.78); }
-.sm2-moldura-modal--dono .sm2-moldura-modal__lado--e { background-image: url('./assets/soulmon/ui/moldura/npc-lado-e.webp'); }
-.sm2-moldura-modal--dono .sm2-moldura-modal__lado--d { background-image: url('./assets/soulmon/ui/moldura/npc-lado-d.webp'); }
-.sm2-moldura-modal--dono .sm2-moldura-modal__topo { height: calc(var(--u) * 36.4); background-image: url('./assets/soulmon/ui/moldura/npc-topo.webp'); }
-.sm2-moldura-modal--dono .sm2-moldura-modal__base { height: calc(var(--u) * 38.75); background-image: url('./assets/soulmon/ui/moldura/npc-base.webp'); }
+.sm2-moldura-modal--dono .sm2-moldura-modal__lado--e { background-image: var(--sv-soulmon-ui-moldura-npc-lado-e); }
+.sm2-moldura-modal--dono .sm2-moldura-modal__lado--d { background-image: var(--sv-soulmon-ui-moldura-npc-lado-d); }
+.sm2-moldura-modal--dono .sm2-moldura-modal__topo { height: calc(var(--u) * 36.4); background-image: var(--sv-soulmon-ui-moldura-npc-topo); }
+.sm2-moldura-modal--dono .sm2-moldura-modal__base { height: calc(var(--u) * 38.75); background-image: var(--sv-soulmon-ui-moldura-npc-base); }
 .sm2-moldura-modal--dono .sm2-moldura-modal__placa { left: calc(var(--u) * 25.1); width: calc(var(--u) * 54.1); top: calc(var(--u) * 4.7); height: calc(var(--u) * 7.7); padding: 0 calc(var(--u) * 1.5); box-sizing: border-box; }
 .sm2-moldura-modal--dono .sm2-moldura-modal__info { right: calc(var(--u) * 2.85); top: calc(var(--u) * 4.25); width: calc(var(--u) * 8.5); height: calc(var(--u) * 8.5); }
 .sm2-moldura-dono__fechar { position: absolute; z-index: 4; left: calc(var(--u) * 8.5); top: calc(var(--u) * 8.5); transform: translate(-50%, -50%); }
@@ -7618,11 +7618,11 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-moldura-card { position: relative; box-sizing: border-box; display: block; isolation: isolate; aspect-ratio: 100 / 126; /* não `min-height` em `--u`: o `cqw` do próprio contêiner resolveria contra o ancestral */ }
 .sm2-moldura-card__lado, .sm2-moldura-card__topo, .sm2-moldura-card__base { position: absolute; pointer-events: none; }
 .sm2-moldura-card__lado { top: 0; bottom: 0; width: calc(var(--u) * 6.7); z-index: 1; background-repeat: repeat-y; background-size: 100% auto; }
-html:not([data-ui="minimal"]) .sm2-moldura-card__lado--e { left: 0; background-image: url('./assets/soulmon/ui/moldura/card-lado-e.webp'); }
-html:not([data-ui="minimal"]) .sm2-moldura-card__lado--d { right: 0; background-image: url('./assets/soulmon/ui/moldura/card-lado-d.webp'); }
+html:not([data-ui="minimal"]) .sm2-moldura-card__lado--e { left: 0; background-image: var(--sv-soulmon-ui-moldura-card-lado-e); }
+html:not([data-ui="minimal"]) .sm2-moldura-card__lado--d { right: 0; background-image: var(--sv-soulmon-ui-moldura-card-lado-d); }
 .sm2-moldura-card__topo, .sm2-moldura-card__base { left: 0; right: 0; z-index: 2; background-repeat: no-repeat; background-size: 100% 100%; }
-html:not([data-ui="minimal"]) .sm2-moldura-card__topo { top: 0; height: calc(var(--u) * 38.5); background-image: url('./assets/soulmon/ui/moldura/card-topo.webp'); }
-html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(var(--u) * 61.5); background-image: url('./assets/soulmon/ui/moldura/card-base.webp'); }
+html:not([data-ui="minimal"]) .sm2-moldura-card__topo { top: 0; height: calc(var(--u) * 38.5); background-image: var(--sv-soulmon-ui-moldura-card-topo); }
+html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(var(--u) * 61.5); background-image: var(--sv-soulmon-ui-moldura-card-base); }
 /* Telas cheias: decoração solta (`components/ui/TelaMoldura.tsx`): fundo por baixo do conteúdo (z -1), moldura por cima, nada intercepta toque. */
 .sm2-moldura-tela.sm2-moldura-modal { display: contents; container-type: normal; --u: 1vw; background: none; min-height: 0; }
 .sm2-moldura-tela .sm2-moldura-modal__fundo, .sm2-moldura-tela .sm2-moldura-modal__lado, .sm2-moldura-tela .sm2-moldura-modal__topo,
@@ -7659,7 +7659,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
    laterais = metade do canto (o lado liso tem ~30% dele). Nada de `--sm2-moldura-pad-x` do padrão: este tem o próprio contrato.
    25/11/2026 (pedido do dono): SÓ A LINHA TURQUESA, sem quinas/cristais/cobre/vinha. CSS puro (borda `--sm2-cristal-linha` = 4 px + brilho interno); sem quinas o canto vira um valor fixo (26 px).
    PARA VOLTAR À ARTE: `--sm2-cristal-canto: clamp(52px, calc(var(--u) * 17.5), 120px)`, `::after` com `border: solid transparent; border-width: var(--sm2-cristal-canto);
-   border-image: url('./assets/soulmon/ui/moldura-cristal/popup-cristal-1024.webp') 225 / var(--sm2-cristal-canto) stretch`, e os multiplicadores antigos (pad-x .5, pad-b .8, cabeça .85, placa .12). Os arquivos de arte seguem no repo. */
+   border-image: var(--sv-soulmon-ui-moldura-cristal-popup-cristal-1024) 225 / var(--sm2-cristal-canto) stretch`, e os multiplicadores antigos (pad-x .5, pad-b .8, cabeça .85, placa .12). Os arquivos de arte seguem no repo. */
 .sm2-moldura-modal--cristal {
   --sm2-cristal-canto: 26px;
   --sm2-cristal-linha: 4px; /* TOKEN ÚNICO da espessura da linha (28/11/2026: 2 → 4 px, dono achou fina); tudo que depende dela abaixo deriva daqui */
@@ -7682,14 +7682,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
   left: 50%; width: auto; min-width: 52%; max-width: calc(100% - var(--sm2-cristal-canto) * 1.6); transform: translateX(-50%);
   top: calc(var(--sm2-cristal-canto) * .3); height: var(--sm2-cristal-placa-h); box-sizing: border-box;
   padding: 0 calc(var(--sm2-cristal-placa-h) * .55); z-index: 3;
-  background: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-meio.webp') center / 100% 100% no-repeat;
+  background: var(--sv-soulmon-ui-moldura-cristal-placa-titulo-meio) center / 100% 100% no-repeat;
 }
 .sm2-moldura-modal--cristal .sm2-moldura-modal__placa::before,
 .sm2-moldura-modal--cristal .sm2-moldura-modal__placa::after {
   content: ''; position: absolute; top: 0; bottom: 0; width: calc(var(--sm2-cristal-placa-h) * .311); background-repeat: no-repeat; background-size: 100% 100%;
 }
-.sm2-moldura-modal--cristal .sm2-moldura-modal__placa::before { left: 0; background-image: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-esq.webp'); }
-.sm2-moldura-modal--cristal .sm2-moldura-modal__placa::after { right: 0; background-image: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-dir.webp'); }
+.sm2-moldura-modal--cristal .sm2-moldura-modal__placa::before { left: 0; background-image: var(--sv-soulmon-ui-moldura-cristal-placa-titulo-esq); }
+.sm2-moldura-modal--cristal .sm2-moldura-modal__placa::after { right: 0; background-image: var(--sv-soulmon-ui-moldura-cristal-placa-titulo-dir); }
 .sm2-moldura-modal--cristal .sm2-moldura-modal__titulo { color: #2b160a; text-shadow: 0 1px 0 rgba(255, 214, 160, .45); position: relative; z-index: 1; font-size: var(--sm2-text-sm, .875rem); }
 /* o ✕/voltar (canto superior esquerdo, contrato `voltarFechar`) fica ABAIXO da placa (a placa tem largura de título; ✕ e (i) ao lado dela colidiriam). */
 .sm2-moldura-modal--cristal .sm2-moldura-modal__info { right: calc(var(--sm2-cristal-canto) * .55); top: calc(var(--sm2-cristal-canto) * .3); width: var(--sm2-cristal-placa-h); height: var(--sm2-cristal-placa-h); }
@@ -8398,3 +8398,60 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 /* Planejar o dia (PD-5): a hora clareia enquanto o dedo está nela; abre só ao soltar (AgendaSheet). */
 .sm2-agenda-hora:active { background: color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface)) !important; }
 
+/* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */
+:root {
+  --sv-soulmon-ui-btn-especial-off: url('./assets/soulmon/ui/btn-especial-off.webp');
+  --sv-soulmon-ui-btn-especial-press: url('./assets/soulmon/ui/btn-especial-press.webp');
+  --sv-soulmon-ui-btn-especial: url('./assets/soulmon/ui/btn-especial.webp');
+  --sv-soulmon-ui-btn-pve-off: url('./assets/soulmon/ui/btn-pve-off.webp');
+  --sv-soulmon-ui-btn-pve-press: url('./assets/soulmon/ui/btn-pve-press.webp');
+  --sv-soulmon-ui-btn-pve: url('./assets/soulmon/ui/btn-pve.webp');
+  --sv-soulmon-ui-btn-pvp-off: url('./assets/soulmon/ui/btn-pvp-off.webp');
+  --sv-soulmon-ui-btn-pvp-press: url('./assets/soulmon/ui/btn-pvp-press.webp');
+  --sv-soulmon-ui-btn-pvp: url('./assets/soulmon/ui/btn-pvp.webp');
+  --sv-soulmon-ui-btn-ranking-off: url('./assets/soulmon/ui/btn-ranking-off.webp');
+  --sv-soulmon-ui-btn-ranking-press: url('./assets/soulmon/ui/btn-ranking-press.webp');
+  --sv-soulmon-ui-btn-ranking: url('./assets/soulmon/ui/btn-ranking.webp');
+  --sv-soulmon-ui-btn-rift-off: url('./assets/soulmon/ui/btn-rift-off.webp');
+  --sv-soulmon-ui-btn-rift-press: url('./assets/soulmon/ui/btn-rift-press.webp');
+  --sv-soulmon-ui-btn-rift-sec-off: url('./assets/soulmon/ui/btn-rift-sec-off.webp');
+  --sv-soulmon-ui-btn-rift-sec-press: url('./assets/soulmon/ui/btn-rift-sec-press.webp');
+  --sv-soulmon-ui-btn-rift-sec: url('./assets/soulmon/ui/btn-rift-sec.webp');
+  --sv-soulmon-ui-btn-rift: url('./assets/soulmon/ui/btn-rift.webp');
+  --sv-soulmon-ui-hex-moldura-aco-base: url('./assets/soulmon/ui/hex-moldura/aco-base.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-d: url('./assets/soulmon/ui/hex-moldura/aco-lado-d.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-e: url('./assets/soulmon/ui/hex-moldura/aco-lado-e.webp');
+  --sv-soulmon-ui-hex-moldura-aco-topo: url('./assets/soulmon/ui/hex-moldura/aco-topo.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-dir: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-dir.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-esq: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-esq.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-meio: url('./assets/soulmon/ui/moldura-cristal/placa-titulo-meio.webp');
+  --sv-soulmon-ui-moldura-cristal-popup-cristal-1024: url('./assets/soulmon/ui/moldura-cristal/popup-cristal-1024.webp');
+  --sv-soulmon-ui-moldura-card-base: url('./assets/soulmon/ui/moldura/card-base.webp');
+  --sv-soulmon-ui-moldura-card-lado-d: url('./assets/soulmon/ui/moldura/card-lado-d.webp');
+  --sv-soulmon-ui-moldura-card-lado-e: url('./assets/soulmon/ui/moldura/card-lado-e.webp');
+  --sv-soulmon-ui-moldura-card-topo: url('./assets/soulmon/ui/moldura/card-topo.webp');
+  --sv-soulmon-ui-moldura-npc-base: url('./assets/soulmon/ui/moldura/npc-base.webp');
+  --sv-soulmon-ui-moldura-npc-lado-d: url('./assets/soulmon/ui/moldura/npc-lado-d.webp');
+  --sv-soulmon-ui-moldura-npc-lado-e: url('./assets/soulmon/ui/moldura/npc-lado-e.webp');
+  --sv-soulmon-ui-moldura-npc-topo: url('./assets/soulmon/ui/moldura/npc-topo.webp');
+  --sv-soulmon-ui-moldura-painel-base: url('./assets/soulmon/ui/moldura/painel-base.webp');
+  --sv-soulmon-ui-moldura-painel-lado-d: url('./assets/soulmon/ui/moldura/painel-lado-d.webp');
+  --sv-soulmon-ui-moldura-painel-lado-e: url('./assets/soulmon/ui/moldura/painel-lado-e.webp');
+  --sv-soulmon-ui-moldura-painel-topo: url('./assets/soulmon/ui/moldura/painel-topo.webp');
+  --sv-soulmon-ui-sm2-sm2-convite-card: url('./assets/soulmon/ui/sm2/sm2-convite-card.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-disabled: url('./assets/soulmon/ui/sm2/sm2-danger-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-normal: url('./assets/soulmon/ui/sm2/sm2-danger-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-pressed: url('./assets/soulmon/ui/sm2/sm2-danger-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-disabled: url('./assets/soulmon/ui/sm2/sm2-fechar-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-press: url('./assets/soulmon/ui/sm2/sm2-fechar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar: url('./assets/soulmon/ui/sm2/sm2-fechar.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-disabled: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-normal: url('./assets/soulmon/ui/sm2/sm2-outline-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-pressed: url('./assets/soulmon/ui/sm2/sm2-outline-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-disabled: url('./assets/soulmon/ui/sm2/sm2-primary-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-normal: url('./assets/soulmon/ui/sm2/sm2-primary-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-pressed: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar-press: url('./assets/soulmon/ui/sm2/sm2-voltar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar: url('./assets/soulmon/ui/sm2/sm2-voltar.webp');
+}
+/* sv:tokens:fim */

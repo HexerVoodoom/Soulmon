@@ -39,6 +39,15 @@ function* andar(dir) {
   }
 }
 
+/** Devolve os tokens --sv-* de src/index.css para url(...) (sem mexer nas linhas). */
+function expandirTokens(css) {
+  const ini = css.indexOf('/* sv:tokens:inicio'), fim = css.indexOf('/* sv:tokens:fim */');
+  if (ini < 0 || fim < 0) return css;
+  const raiz = css.slice(ini, fim).split('html[data-servidor')[0];
+  const mapa = new Map([...raiz.matchAll(/(--sv-[\w-]+):\s*(url\([^)]*\));/g)].map((m) => [m[1], m[2]]));
+  return css.slice(0, ini).replace(/var\((--sv-[\w-]+)\)/g, (x, n) => mapa.get(n) ?? x);
+}
+
 /** { arquivo → Set<"src/x.css:12"> } */
 export function inventario() {
   const refs = new Map();
@@ -52,7 +61,7 @@ export function inventario() {
     if (/\.test\.|\.spec\.|[\\/]skins[\\/]home[\\/]/.test(file)) continue;
     const ext = path.extname(file);
     if (!['.css', '.ts', '.tsx'].includes(ext)) continue;
-    const linhas = fs.readFileSync(file, 'utf8').split('\n');
+    const linhas = expandirTokens(fs.readFileSync(file, 'utf8')).split('\n');
     linhas.forEach((ln, i) => {
       const onde = `${rel(file)}:${i + 1}`;
       if (ext === '.css') {

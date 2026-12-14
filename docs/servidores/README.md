@@ -29,3 +29,7 @@ Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `regis
 2. Migrar as referências de molduras/botões/modais para tokens `--sv-*` lidos do registro (prints antes/depois idênticos na Soul Flame).
 3. Cotton Candy fora da Home: tokens e assets rosa nos modais, molduras e botões; o que falta fica marcado na planilha.
 4. Tela de escolha de servidor no lugar do carrossel de skin da Home.
+
+## Tokens `--sv-*` (PR 2)
+
+`node scripts/servidores-tokens.mjs` troca, em `src/index.css`, cada `url()` de moldura, botão e modal por `var(--sv-<slot>)` e escreve o bloco `sv:tokens` no fim do arquivo (`:root` = Soul Flame; `html[data-servidor="cotton-candy"]` só quando o registro tem arquivo próprio). Idempotente; `--check` falha se o CSS divergir. Os guards de contrato leem o CSS por `src/servidores/lerCss.ts`, que devolve os tokens a `url()`. Prova de Soul Flame idêntica: o CSS expandido é igual ao anterior.

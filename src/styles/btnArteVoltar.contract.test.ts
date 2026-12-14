@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+import { lerCss } from '../servidores/lerCss';
+const css = lerCss(resolve(process.cwd(), 'src/index.css'));
 const comp = readFileSync(resolve(process.cwd(), 'src/components/ui/BackCircleButton.tsx'), 'utf8');
 // O bloco B termina onde começa o bloco C (fechar ✕, `btnArteFechar.contract.test.ts`), que tem as suas próprias `url(`.
 const fimB = css.indexOf('Grupo C (fase 4)') > -1 ? css.indexOf('Grupo C (fase 4)') : css.indexOf('Drop-down de categoria do CreateModal');
