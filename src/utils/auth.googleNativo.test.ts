@@ -85,6 +85,29 @@ describe('entrarComGoogle — APK (nativo)', () => {
     expect(signInWithRedirect).not.toHaveBeenCalled();
   });
 
+  it('aparelho sem Credential Manager: repete 1x com useCredentialManager:false e entra', async () => {
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle
+      .mockRejectedValueOnce(new Error("Your device doesn't support credential manager"))
+      .mockResolvedValueOnce({ user: null, credential: { idToken: 'tok-cm' } });
+    signInWithCredential.mockResolvedValue({ user: { email: 'a@b.com' } });
+
+    expect(await entrarComGoogle()).toEqual({ ok: true, email: 'a@b.com' });
+    expect(signInWithGoogle).toHaveBeenCalledTimes(2);
+    expect(signInWithGoogle).toHaveBeenLastCalledWith({ skipNativeAuth: true, useCredentialManager: false });
+  });
+
+  it('sem Credential Manager e o repeat também falha: google-cm (E-G-CM)', async () => {
+    const { entrarComGoogle, codigoErroAuth } = await import('./auth');
+    signInWithGoogle.mockRejectedValue(new Error("Your device doesn't support credential manager"));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const r = await entrarComGoogle();
+    expect(r).toEqual({ ok: false, erro: 'google-cm' });
+    expect(signInWithGoogle).toHaveBeenCalledTimes(2);
+    expect(codigoErroAuth('google-cm')).toBe('E-G-CM');
+  });
+
   it('pessoa fechou o seletor: volta ao portão como popup-fechado, sem redirect', async () => {
     const { entrarComGoogle } = await import('./auth');
     signInWithGoogle.mockRejectedValue(new Error('activity is cancelled by the user.'));
@@ -109,7 +132,7 @@ describe('entrarComGoogle — APK (nativo)', () => {
 
     const r = await entrarComGoogle();
 
-    expect(r).toEqual({ ok: false, erro: 'desconhecido' });
+    expect(r).toEqual({ ok: false, erro: 'plugin-ausente' });
     expect(signInWithRedirect).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
       '[auth] entrarComGoogle (nativo) falhou',
@@ -168,5 +191,23 @@ describe('entrarComGoogle — navegador (web)', () => {
     const { signOut } = await import('./auth');
     await signOut();
     expect(pluginSignOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('entrarComGoogle — APK: erro do plugin sem code', () => {
+  it('Developer error vira google-config', async () => {
+    nativo.valor = true;
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle.mockRejectedValue(new Error('10: Developer console is not set up correctly.'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await entrarComGoogle()).toEqual({ ok: false, erro: 'google-config' });
+  });
+  it('Firebase recusa o idToken: google-credencial, nunca "e-mail ou senha"', async () => {
+    nativo.valor = true;
+    const { entrarComGoogle } = await import('./auth');
+    signInWithGoogle.mockResolvedValue({ user: null, credential: { idToken: 'tok' } });
+    signInWithCredential.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/invalid-credential' }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await entrarComGoogle()).toEqual({ ok: false, erro: 'google-credencial' });
   });
 });

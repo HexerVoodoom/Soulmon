@@ -14,6 +14,7 @@ import { habitCountsOn } from '../utils/habitRhythm';
 import { activityDoneOn } from '../hooks/useProgressTracking';
 import type { PlayerDayAnchor } from '../utils/playerDay';
 import { agendaDoDia, isDone, type AgendaState } from '../utils/agendaSave';
+import { normalizeLista, type ListaItem } from '../utils/listaCompras';
 import { playerDayIso } from '../utils/playerDay';
 import { voiceLinesFor, type PetVoiceKind } from '../utils/petVoice';
 import type { VoiceArchetype } from '../utils/soulmonCharacter';
@@ -204,6 +205,8 @@ export interface WidgetAgendaItem { id: string; name: string; start: number; end
 
 /** Deep link do widget para o Planejar o dia (intent-filter da MainActivity; o Kotlin usa o mesmo). */
 export const WIDGET_PLAN_DAY_URL = 'soulmon://planejar-dia';
+/** Deep link do widget (aba List vazia) para a Lista no jogo (D-134; o Kotlin usa o mesmo). */
+export const WIDGET_LIST_URL = 'soulmon://lista';
 
 /** O "hoje" da agenda: o MESMO dia do jogador que o app usa (`playerDayIso`); vai como `agendaDay` e o Kotlin grava os checks nele. */
 export const widgetAgendaDay = (state: Pick<WidgetTaskState, 'playerDayTz'>, now: Date): string => playerDayIso(now, state.playerDayTz);
@@ -217,6 +220,11 @@ export function widgetAgendaList(state: { agenda?: AgendaState; playerDayTz?: Pl
     id: i.id, name: i.name.replace(/\s+/g, ' ').trim().slice(0, WIDGET_TASK_LINE_MAX), start: i.start, end: i.end,
     done: isDone(ag, i.id, day),
   }));
+}
+
+/** `listaJson` do widget: a lista de compras (D-134), na ordem do jogo; só id, nome e check. Não é por dia. */
+export function widgetListaList(state: { lista?: unknown }): ListaItem[] {
+  return normalizeLista(state.lista);
 }
 
 /** A próxima meia-noite do aparelho: o mesmo dia de `useProgressTracking` (`toDateString`). */
@@ -295,6 +303,8 @@ export interface DigiWidgetData {
   agendaJson?: string;
   /** `YYYY-MM-DD` do jogador (`widgetAgendaDay`): o dia dos checks da Agenda. */
   agendaDay?: string;
+  /** Aba List do widget grande: `JSON.stringify(widgetListaList(...))`. Chave NOVA; APK antigo ignora; ausente = o plugin remove. */
+  listaJson?: string;
   /** Falas do widget pela personalidade: `widgetVoiceJson(...)`. Chave NOVA; APK antigo ignora; ausente = strings.xml. */
   voiceJson?: string;
 }

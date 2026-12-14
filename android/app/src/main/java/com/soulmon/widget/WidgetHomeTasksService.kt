@@ -54,12 +54,16 @@ class WidgetHomeTasksService : RemoteViewsService() {
 
         private fun taskView(item: WidgetHomeTasks.Item): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_home_task_item)
+            // D-133: o layout é reaproveitado entre as abas; sem isto o horário de um compromisso da Agenda vaza para a linha do To Do.
+            views.setViewVisibility(R.id.widget_home_time, android.view.View.GONE)
             views.setTextViewText(R.id.widget_home_task_name, struck(item.name, item.done))
             views.setTextViewTextSize(R.id.widget_home_task_name, TypedValue.COMPLEX_UNIT_SP, spec.taskSp)
             views.setTextColor(R.id.widget_home_task_name, if (item.done) DONE_TEXT else OPEN_TEXT)
             views.setImageViewResource(R.id.widget_home_check, if (item.done) R.drawable.widget_home_check_on else R.drawable.widget_home_check_off)
+            val lista = item.kind == WidgetHomeTasks.KIND_LIST
             views.setContentDescription(
                 R.id.widget_home_check_hit,
+                if (lista) context.getString(if (item.done) R.string.widget_home_list_unmark else R.string.widget_home_list_mark, item.name) else
                 context.getString(
                     when {
                         item.done -> R.string.widget_home_check_done
@@ -75,7 +79,7 @@ class WidgetHomeTasksService : RemoteViewsService() {
             views.setViewVisibility(R.id.widget_home_check_steps, if (progress) android.view.View.VISIBLE else android.view.View.GONE)
             views.setTextViewText(R.id.widget_home_check_steps, item.steps)
             views.setInt(R.id.widget_home_check, "setImageAlpha", if (item.lock && !progress) 90 else 255)
-            if (item.checkable) {
+            if (item.checkable || lista) {
                 views.setOnClickFillInIntent(
                     R.id.widget_home_check_hit,
                     Intent().putExtra(SoulmonWidgetHomeProvider.EXTRA_TASK_ID, item.id).putExtra(SoulmonWidgetHomeProvider.EXTRA_KIND, item.kind),

@@ -37,7 +37,8 @@ describe('cosméticos novos (temas e elementos, 04/11/2026)', () => {
     expect(COSMETICOS_NOVOS.length).toBeGreaterThan(0);
     for (const c of COSMETICOS_NOVOS) {
       expect(c.namePt && c.nameEn && c.descPt && c.descEn, c.id).toBeTruthy();
-      expect(c.price, c.id).toBeGreaterThan(0);
+      if (c.id === 'bg-cerejeira-bosque-de-cerejeiras') expect(c.price, c.id).toBe(0); // grátis
+      else expect(c.price, c.id).toBeGreaterThan(0);
     }
   });
   it('cenário: item na loja + PET_BACKGROUNDS com chão em 74% e baseColor; exclusivo de elemento carrega `element`', () => {
@@ -70,7 +71,8 @@ describe('cosméticos novos (temas e elementos, 04/11/2026)', () => {
       expect(item.slot, c.id).toBe(c.slot);
       expect(DECOR_ART[c.id], c.id).toBeTruthy();
       const slot = DECOR_SLOTS[c.slot!];
-      expect([c.box!.w, c.box!.h], `${c.id}: caixa do contrato = DECOR_SLOTS`).toEqual([slot.w, slot.h]);
+      // a Fiação com Musgo mora no canto esquerdo com a caixa 56×40 da arte (petStage.slotParaItem)
+      expect([c.box!.w, c.box!.h], `${c.id}: caixa do contrato = DECOR_SLOTS`).toEqual(c.id === 'furn-ruinas-fiacao-com-musgo' ? [56, 40] : [slot.w, slot.h]);
       const m = await sharp(path.join(A, 'decor', `${c.id}.webp`)).metadata();
       expect([m.width, m.height], c.id).toEqual([c.box!.w * DECOR_ART_SCALE(c.slot!), c.box!.h * DECOR_ART_SCALE(c.slot!)]);
       expect(m.hasAlpha, c.id).toBe(true);

@@ -1,5 +1,14 @@
 # Status do Soulmon — registro vivo
 
+> ## 14/12/2026 — Site em todos os idiomas do app (D-143, `feat/d-143-site-idiomas`)
+> - **Feito:** site-beta com `/es/`, `/ja/`, `/zh-hans/`, `/zh-hant/`, `/ru/` (home, imprensa, privacidade), seletor e sitemap (PR #1797).
+> - **Sem revisão nativa:** os textos ja/zh/ru (e es) entraram **sem revisão nativa**, por decisão do dono em modal (14/12/2026).
+> - **Depende:** o site só publica com deploy manual; prints/vídeos das línguas novas usam os de EN; analytics (`site-analytics`, `langFromPath`) ainda não conta os prefixos novos.
+
+> ## 14/12/2026 — Geração sem teto por conta + Cotton Candy/Cherry Grove/Fiação (`feat/gen-sem-teto-cherry`)
+> - **Feito:** ver `§GEN-SEM-TETO`.
+> - **Não verificado:** geração real em produção; aparelho.
+
 > ## 10/12/2026 — D-115: sapo OU grilos, ingredientes e pratos (`feat/d115-sapo-grilo`)
 > - **Feito:** 1 sapo ou até 3 grilos (quadro abaixo da lista do "Hoje"); concluir o marcado dá o ingrediente (`markKitchen` no save, espelho `functions/api/_markKitchen.js`); Sapo Assado e Espetinho de Grilo no Restaurante, usados por Arquivos, 12 h.
 > - **Em aberto:** o dono APROVA A RECEITA antes do merge (`MARK_DISHES` em `utils/restaurantMenu.ts`); manual não sincronizado; sem teste em aparelho.
@@ -5981,3 +5990,6 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 
 ## 09/12/2026 — D-110 vantagem por tipo no combate (branch `feat/d110-tipo`)
 - `src/utils/typeAdvantage.ts` + PvP (cliente `duel.ts`, servidor `_elementoBase.js`/`_duel.js`, paridade) + Arena, Combina 3 e `dungeonFight`. 2ª rodada (dono): em todo PvP tipo e elemento valem 0,09 golpe cada (revoga parte do §177), `dungeonAway`, ícone do tipo no inimigo PvE e traduções. Registro: `REGISTRO-DE-DECISOES.md` §D110.
+
+## 14/12/2026 — Login Google sem Credential Manager + motivo real do Restaurar (branch `fix/login-credential-manager-e-restore`)
+- `entrarComGoogleNativo` repete 1x com `useCredentialManager:false`; sem sucesso vira `E-G-CM` (atualizar Play Services / suporte). `restorePurchases` devolve o 1º motivo recusado do servidor e as UIs mostram texto por motivo (`restoreReasonText`). `verifyPlayPurchase` intacto.

@@ -21,8 +21,6 @@ import { legacyFormIdOf } from './_branchLegacy.js';
 export const SPRITE_REGEN = Object.freeze({
   /** Créditos cobrados por regeração. Espelho de `SPRITE_REGEN_COST_CREDITS` (`src/utils/spriteRegen.ts`), travado por `spriteRegen.parity.test.js`. */
   costCredits: 50,
-  /** Regerações pagas por forma por mês (UTC). */
-  perFormPerMonth: 1,
 });
 
 /** Mesmo formato do `opId` do `spendCredits`. */
@@ -88,7 +86,6 @@ async function reservar(env, saveId, formId, opId, now) {
   if (!temPrimeiraGeracao(ent, formId)) return { ok: false, status: 409, reason: 'regen-needs-first-generation' };
   const month = regenMonthOf(now);
   const usados = sanitizeRegenUsed(ent.aiRegen) ?? {};
-  if (usados[formId] === month) return { ok: false, status: 429, reason: 'regen-monthly-limit' };
   if (!(ent.credits >= SPRITE_REGEN.costCredits)) return { ok: false, status: 402, reason: 'insufficient-credits' };
   ent.credits -= SPRITE_REGEN.costCredits;
   ent.aiRegen = { ...usados, [formId]: month };

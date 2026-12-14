@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type TextareaHTMLAttributes } from 'react';
 import { Field, Segment, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { ModalInfo } from '../ui/InfoTip';
 import { Icon } from '../ui/Icon';
@@ -41,7 +41,7 @@ const GUIA_IMPORTA = {
   en: ['What asks for my attention today?', 'Which value do I want to honor today?', 'What small step brings me closer to it?'],
 };
 
-/** Prefixo fixo da gratidão: não editável, em turquesa; vai junto no texto guardado. */
+/** Prefixo da gratidão: texto pré-escrito DENTRO da caixa, em turquesa, e vai junto no texto guardado (dono 13/12: o PR #1783 tirou os dois). */
 const PREFIXO_GRATIDAO = { pt: 'Eu sou grato por', en: 'I am grateful for' };
 
 /** Texto-guia de cada campo da escrita livre por nível (SPEC-v4 §6); valores usam o `GUIA_IMPORTA`. */
@@ -49,6 +49,26 @@ const GUIA_LIVRE = {
   pt: ['Escreva sem parar, sem corrigir…', 'Uma ideia que quero guardar…', 'Um próximo passo para ela…'],
   en: ['Write without stopping or fixing…', 'One idea I want to keep…', 'A next step for it…'],
 };
+
+/** Gratidão: o estado guarda só o que a pessoa digita; o prefixo entra no valor da caixa e, ao guardar, no texto salvo. */
+const comPrefixo = (pre: string, v: string) => `${pre} ${v}`;
+const semPrefixo = (pre: string, raw: string, atual: string) =>
+  raw.startsWith(`${pre} `) ? raw.slice(pre.length + 1) : raw.length < pre.length + 1 ? '' : atual;
+
+/** Caixa da gratidão: o textarea tem texto transparente e um espelho por cima pinta o prefixo em turquesa (textarea não colore um trecho). */
+function CaixaGratidao({ prefixo, digitado, style, ...rest }: { prefixo: string; digitado: string; style: CSSProperties } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'style' | 'value'>) {
+  const espelho = useRef<HTMLDivElement>(null);
+  return (
+    <div style={{ position: 'relative', flex: 1, display: 'flex', minWidth: 0 }}>
+      <textarea {...rest} value={comPrefixo(prefixo, digitado)} onScroll={e => { if (espelho.current) espelho.current.scrollTop = e.currentTarget.scrollTop; }}
+        style={{ ...style, color: 'transparent', caretColor: 'var(--sm2-ink)' }} />
+      <div ref={espelho} aria-hidden data-caderno-prefixo
+        style={{ ...style, position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', background: 'transparent', borderColor: 'transparent', resize: 'none' }}>
+        <span style={{ color: 'var(--sm2-primary-ink)' }}>{prefixo}</span>{` ${digitado}`}
+      </div>
+    </div>
+  );
+}
 
 const fallbackDay = (): string => {
   const d = new Date();
@@ -139,18 +159,24 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
         </label>
         {nCampos > 0
           ? porCampo.slice(0, nCampos).map((v, i) => {
+            const gr = formato === 'gratidao';
             const guia = formato === 'importa' ? (isPt ? GUIA_IMPORTA.pt : GUIA_IMPORTA.en)[i]
               : formato === 'livre' ? (isPt ? GUIA_LIVRE.pt : GUIA_LIVRE.en)[i] : undefined;
             return (
               <div key={i} data-caderno-campo style={{ ...areaStyle, minHeight: 0, display: 'flex', gap: 'var(--sm2-space-2)', alignItems: 'flex-start' }}>
-                {formato === 'gratidao' && <span aria-hidden style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-primary-ink)', flex: 'none' }}>{prefixo}</span>}
-                <textarea
+                {gr ? <CaixaGratidao
+                  prefixo={prefixo} digitado={v} id={`caderno-campo-${i}`} data-caderno-texto rows={3}
+                  aria-label={`${prefixo}, ${tx('campo', 'field')} ${i + 1}`}
+                  maxLength={Math.floor(MAX_CHARS / nCampos) + prefixo.length + 1}
+                  onChange={e => { const n = [...porCampo]; n[i] = semPrefixo(prefixo, e.target.value, v); setPorCampo(n); mudou(); }}
+                  style={{ ...areaStyle, minHeight: 72, padding: 0, border: 'none', flex: 1 }}
+                /> : <textarea
                   id={`caderno-campo-${i}`} data-caderno-texto value={v} placeholder={guia} rows={3}
                   aria-label={`${guia ?? prefixo}, ${tx('campo', 'field')} ${i + 1}`}
-                  maxLength={Math.floor(MAX_CHARS / nCampos) - (formato === 'gratidao' ? prefixo.length + 1 : 0)}
+                  maxLength={Math.floor(MAX_CHARS / nCampos)}
                   onChange={e => { const n = [...porCampo]; n[i] = e.target.value; setPorCampo(n); mudou(); }}
                   style={{ ...areaStyle, minHeight: 72, padding: 0, border: 'none', flex: 1 }}
-                />
+                />}
               </div>
             );
           })
@@ -170,14 +196,11 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
                   {(isPt ? GUIA_IMPORTA.pt : GUIA_IMPORTA.en).map(q => <li key={q}>{q}</li>)}
                 </ul>
               )}
-              {formato === 'gratidao' && (
-                <span data-caderno-prefixo style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-primary-ink)' }}>{prefixo}</span>
-              )}
-            <textarea
-              id="caderno-campo-0" data-caderno-texto value={texto} maxLength={MAX_CHARS - (formato === 'gratidao' ? prefixo.length + 1 : 0)}
-              onChange={e => { setTexto(e.target.value); mudou(); }}
-              style={areaStyle}
-            />
+            {formato === 'gratidao'
+              ? <CaixaGratidao prefixo={prefixo} digitado={texto} id="caderno-campo-0" data-caderno-texto maxLength={MAX_CHARS + prefixo.length + 1}
+                  onChange={e => { setTexto(semPrefixo(prefixo, e.target.value, texto)); mudou(); }} style={areaStyle} />
+              : <textarea id="caderno-campo-0" data-caderno-texto value={texto} maxLength={MAX_CHARS}
+                  onChange={e => { setTexto(e.target.value); mudou(); }} style={areaStyle} />}
             </>
           )}
         {nCampos > 0

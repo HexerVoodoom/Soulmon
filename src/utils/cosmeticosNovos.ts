@@ -157,7 +157,7 @@ export const DECOR_ART_SCALE = (slot: SlotId): number => (slot === 'rug' ? 2 : 3
 function build(): CosmeticoNovo[] {
   const out: CosmeticoNovo[] = [];
   for (const [id, [pt, en, dPt, dEn]] of Object.entries(NOMES_BG)) {
-    out.push({ id, kind: 'bg', icon: temaDe(id).icon, namePt: pt, nameEn: en, descPt: dPt, descEn: dEn, price: temaDe(id).bg });
+    out.push({ id, kind: 'bg', icon: temaDe(id).icon, namePt: pt, nameEn: en, descPt: dPt, descEn: dEn, price: id === 'bg-cerejeira-bosque-de-cerejeiras' ? 0 : temaDe(id).bg }); // Cherry Grove é grátis (dono, 14/12/2026)
   }
   for (const [id, [pt, en]] of Object.entries(NOMES_FRAME)) {
     const t = temaDe(id);
@@ -172,7 +172,8 @@ function build(): CosmeticoNovo[] {
     out.push({ id: `bg-el-${el}`, kind: 'bg', icon, namePt: `Domínio de ${pt}`, nameEn: `${en} Realm`, descPt: dPt, descEn: dEn, price: 720, element: el });
   }
   const furn = (id: string, slotKey: string, icon: string, el?: string): CosmeticoNovo => {
-    const s = SLOT_FURN[slotKey];
+    // Fiação com Musgo (dono, 14/12/2026): canto esquerdo, mantendo a caixa 56×40 da arte.
+    const s = id === 'furn-ruinas-fiacao-com-musgo' ? { ...SLOT_FURN.wall, slot: 'floor-left' as const } : SLOT_FURN[slotKey];
     const [pt, en] = NOMES_FURN[id];
     const lado = s.slot === 'floor-left' ? ['o canto esquerdo', 'the left corner']
       : s.slot === 'floor-right' ? ['o canto direito', 'the right corner']

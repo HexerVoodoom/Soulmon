@@ -11,7 +11,7 @@ import { getOpponents } from '../utils/community';
 import { opponentSprite } from '../utils/opponentArt';
 import { Match3Escolha } from './play/Match3Escolha';
 import type { M3Choice } from '../utils/match3Escolha';
-import { pickPvpOpponent, mixedElementsForSeed, pvpRewards, simulatedFoe, tileElementName, type PvpFoe } from '../utils/match3Pvp';
+import { pickPvpOpponent, mixedElementsForSeed, pvpElementName, pvpRewards, simulatedFoe, tileElementName, type PvpFoe } from '../utils/match3Pvp';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { EarningGameProps } from './mente/types';
@@ -27,7 +27,7 @@ import { elementIcon } from '../utils/elementIconArt';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readNumber, writeLocal } from '../utils/safeStorage';
 import {
-  M3_COLS, M3_ROWS, M3_TILE_ELEMENTS, M3_TILE_NAMES, M3_POINTS_PER_BIT, M3_MAX_BITS,
+  M3_COLS, M3_ROWS, M3_TILE_ELEMENTS, M3_PVP_ELEMENTS, M3_TILE_NAMES, M3_POINTS_PER_BIT, M3_MAX_BITS,
   hasMoves, match3Bits, newRound, shuffleBoard, trySwap, type Board, type BoardRules, type Pos, type Rng, type Step, type Tile,
 } from '../utils/match3';
 import {
@@ -107,7 +107,8 @@ const ENEMY_SPRITE_COMPACT = 44;
 const key = (p: Pos) => p.r * M3_COLS + p.c;
 const same = (a: Pos | null, b: Pos | null) => !!a && !!b && a.r === b.r && a.c === b.c;
 const adjacent = (a: Pos, b: Pos) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
-const elementName = (el: M3Element, isPt: boolean): string => {
+const elementName = (el: M3Element, isPt: boolean, pvp = false): string => {
+  if (pvp) return pvpElementName(el, isPt); // D-141: Eletricidade aparece como Lightning no PVP
   const n = M3_TILE_NAMES[M3_TILE_ELEMENTS.indexOf(el as (typeof M3_TILE_ELEMENTS)[number])];
   return n ? (isPt ? n.pt : n.en) : tileElementName(el, isPt);
 };
@@ -166,7 +167,7 @@ function combatForBase(sd: number, playerLine: string | undefined, level?: numbe
   // BOSS: UM inimigo com o HP do jogador, os 6 elementos fixos (vale na Aventura e no PvP).
   if (boss) return { combat: newBossCombat(mulberry32(sd + 99), undefined, petElement), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
   // PVP (§473): os 6 elementos básicos FIXOS e UM inimigo com o HP do jogador.
-  if (pvp) return { combat: newPvpCombat(mulberry32(sd + 99), M3_TILE_ELEMENTS, pvp.roster, petElement, pvp.element), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
+  if (pvp) return { combat: newPvpCombat(mulberry32(sd + 99), M3_PVP_ELEMENTS, pvp.roster, petElement, pvp.element), rng: mulberry32(sd ^ 0x5eed), elements: M3_PVP_ELEMENTS };
   // Modo desafio do Calabouço: INTACTO (6 fixos, time de 3).
   if (challenge) return { combat: newCombat(mulberry32(sd + 99), LINES, playerLine, level, petElement), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
   // AVENTURA (§473): 6 elementos sorteados do pool inteiro (semente por partida) e o time de 4; §488: com a escolha, o time é do elemento escolhido.
@@ -361,7 +362,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   /** O aviso do turno: os golpes do jogador (por elemento) e a resposta do inimigo. Descreve; não julga. */
   const turnNote = useCallback((from: number, c: M3Combat): string => {
     const novos = c.log.slice(from);
-    const golpes = novos.filter(e => e.by === 'player').map(e => `${elementName(e.element, isPt)} ${e.dmg}`);
+    const golpes = novos.filter(e => e.by === 'player').map(e => `${elementName(e.element, isPt, !!pvp)} ${e.dmg}`);
     const resp = novos.filter(e => e.by === 'enemy');
     const a = golpes.length > 0 ? (isPt ? `Seu golpe: ${golpes.join(' · ')}.` : `Your strike: ${golpes.join(' · ')}.`) : tx('Sem golpe desta vez.', 'No strike this time.');
     const b = resp.length > 0 ? (isPt ? ` Resposta: ${resp.reduce((t, e) => t + e.dmg, 0)}.` : ` Reply: ${resp.reduce((t, e) => t + e.dmg, 0)}.`) : '';
@@ -723,7 +724,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const win = combat.outcome === 'win';
 
   const cellLabel = (t: Tile, r: number, c: number) => {
-    const nome = { pt: tileElementName(elements[t.k], true), en: tileElementName(elements[t.k], false) };
+    const nome = pvp ? { pt: pvpElementName(elements[t.k], true), en: pvpElementName(elements[t.k], false) } : { pt: tileElementName(elements[t.k], true), en: tileElementName(elements[t.k], false) };
     const extra = t.stone ? tx(', petrificada', ', petrified') : t.wild ? tx(', quartzo coringa', ', wildcard quartz') : '';
     const esp = extra + (t.sp === 'both' ? tx(', limpa a linha e a coluna', ', clears the row and the column') : t.sp === 'row' ? tx(', limpa a linha', ', clears the row') : t.sp === 'col' ? tx(', limpa a coluna', ', clears the column') : '');
     return isPt ? `${nome.pt}${esp}, linha ${r + 1}, coluna ${c + 1}` : `${nome.en}${esp}, row ${r + 1}, column ${c + 1}`;
@@ -842,7 +843,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           const isActive = combat.outcome === 'playing' && combat.active === i;
           const down = e.hp <= 0;
           const icon = elementIcon(e.element);
-          const nome = `${enemyName},${elementName(e.element, isPt)}${combat.tipoSeed !== undefined ? `,${tipoDoInimigo(e.roster) ? ATTR_LABEL[tipoDoInimigo(e.roster)!][isPt ? 'pt' : 'en'] : ''}` : ''}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
+          const nome = `${enemyName},${elementName(e.element, isPt, !!pvp)}${combat.tipoSeed !== undefined ? `,${tipoDoInimigo(e.roster) ? ATTR_LABEL[tipoDoInimigo(e.roster)!][isPt ? 'pt' : 'en'] : ''}` : ''}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
           const preAuraSrc = enemyAura && enemyAura.activeIndex === i ? fxFrame(enemyAura.element, 'aura') : undefined;
           const preAuraPx = Math.round(enemyPx * AURA_SCALE);
           const podeMirar = !pvp && combat.enemies.length > 1 && combat.outcome === 'playing' && !down;
@@ -967,7 +968,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
                 <span data-m3-tide={el} style={BOSS_CHIP}>
                   {tx('Maré', 'Tide')}
                   {ic && <img src={ic} alt="" aria-hidden="true" draggable={false} width={20} height={20} style={{ imageRendering: 'pixelated' }} />}
-                  <span>{elementName(el, isPt)} ×2</span>
+                  <span>{elementName(el, isPt, !!pvp)} ×2</span>
                 </span>
               );
             })()}

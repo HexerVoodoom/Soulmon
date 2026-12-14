@@ -24,7 +24,9 @@ export function dreamSceneArt(seed: number, dreamId?: string | null): string | u
 
 /** O sonho que a noite `dayKey` deixou na coleção (data gravada em `dreamDates`); `null` se a coleta ainda não aconteceu. */
 export function dreamOfNight(rest: RestState | undefined, dayKey: string): Dream | null {
-  const id = Object.entries(rest?.dreamDates ?? {}).find(([, d]) => d === dayKey)?.[0];
+  // `lastDream` cobre sonho repetido; `dreamDates` (só a 1ª data) é o fallback de saves antigos.
+  const id = rest?.lastDream?.dayKey === dayKey ? rest.lastDream.id
+    : Object.entries(rest?.dreamDates ?? {}).find(([, d]) => d === dayKey)?.[0];
   return DREAM_CATALOG.find((d) => d.id === id) ?? null;
 }
 

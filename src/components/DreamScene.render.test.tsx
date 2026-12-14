@@ -27,6 +27,15 @@ describe('DreamScene', () => {
     expect(document.querySelector('[data-dream-honor]')?.textContent).toBe('+3 de Honra');
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pegar' }));
+    expect(document.querySelector('[data-scene-reward]')).not.toBeNull();
+    expect(document.querySelector('[data-reward-label]')?.textContent).toBe(dream.labelPt);
+    expect(document.querySelector('[data-reward-honor] [data-reward-preview="honor"] img')).not.toBeNull(); // HonorIcon oficial
+    expect(document.querySelector('[data-reward-honor]')?.textContent).toContain('+3');
+    expect(document.querySelector('[data-scene-reward] [data-mini-glass] [data-reward-art]')).not.toBeNull(); // slot MiniGlass, não PNG solto
+    expect(document.querySelector('[data-dream-flash]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(onClaim).not.toHaveBeenCalled(); // a recompensa espera o OK
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(document.querySelector('[data-dream-flash]')).not.toBeNull();
     expect(onClaim).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1500); });
@@ -37,6 +46,7 @@ describe('DreamScene', () => {
     const onClaim = montar('en-US');
     act(() => { vi.advanceTimersByTime(2700); });
     fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     fireEvent.keyDown(window, { key: 'Escape' });
     act(() => { vi.advanceTimersByTime(1500); });
@@ -48,6 +58,7 @@ describe('DreamScene', () => {
     const onClaim = montar('en-US');
     act(() => { vi.advanceTimersByTime(10); });
     fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
     expect(document.querySelector<HTMLElement>('[data-dream-scene]')!.style.animation).toMatch(/dream-fade-out/);
     act(() => { vi.advanceTimersByTime(500); });
@@ -83,6 +94,12 @@ describe('utils/dreamScene', () => {
     expect(dreamOfNight(rest, '2026-12-05')).toBeNull();
     expect(dreamOfNight(undefined, '2026-12-06')).toBeNull();
   });
+  it('sonho REPETIDO na noite de hoje: lastDream casa mesmo com dreamDates antigo', () => {
+    let rest = collectDream(createRestState(), dream.id, '2026-12-01');
+    rest = collectDream(rest, dream.id, '2026-12-06');
+    expect(rest.dreamDates?.[dream.id]).toBe('2026-12-01');
+    expect(dreamOfNight(rest, '2026-12-06')?.id).toBe(dream.id);
+  });
   it('as duas cenas da P6 estão instaladas e a escolha é estável por semente', () => {
     expect(dreamSceneArt(0)).toBeTruthy();
     expect(dreamSceneArt(0)).not.toBe(dreamSceneArt(1));
@@ -112,6 +129,17 @@ describe('DreamScene — orientação', () => {
     expect(t.style.height).toBe('800px');
     expect(t.style.top).toBe('0px');
     expect(parseInt(t.style.width, 10)).toBeGreaterThan(360);
+  });
+});
+
+describe('DreamScene — recompensa', () => {
+  it('Escape na tela de recompensa colhe uma vez', () => {
+    vi.useFakeTimers();
+    const onClaim = montar('en-US');
+    act(() => { vi.advanceTimersByTime(2700); });
+    fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClaim).toHaveBeenCalledTimes(1);
   });
 });
 

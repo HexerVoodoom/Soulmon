@@ -27,8 +27,12 @@ export const bosqueCuidavel = (v: { planted: boolean; mature: boolean; canDraw: 
  *  "Cuidar"). Sem isso o jogador chegaria ao Bosque sem poder defender. Exportada para teste. */
 export const bosqueDefendivel = (e: { atacado: boolean; cuidavel: boolean }, metaCumprida: boolean): boolean => e.atacado && e.cuidavel && metaCumprida;
 
-export interface GroveEstado { atacado: boolean; cuidavel: boolean }
-const NADA: GroveEstado = { atacado: false, cuidavel: false };
+/** Há fruto para EU colher agora (D-137): árvore madura e `canHarvest` (some para quem já colheu na semana). Exportada para teste. */
+export const bosqueColhivel = (v: { planted: boolean; mature: boolean; canHarvest: boolean } | null | undefined): boolean =>
+  !!v && v.planted && v.mature && v.canHarvest;
+
+export interface GroveEstado { atacado: boolean; cuidavel: boolean; colhivel: boolean }
+const NADA: GroveEstado = { atacado: false, cuidavel: false, colhivel: false };
 
 /** Intervalo mínimo entre duas consultas (voltar à Home várias vezes não vira rajada de requisições). */
 export const GROVE_ATAQUE_MIN_MS = 60_000;
@@ -52,7 +56,8 @@ export function useGroveEstado({ saveId, playerDayTz, enabled = true, reler }: {
         if (!vivo) return;
         const atacado = bosqueSobAtaque(v);
         const cuidavel = bosqueCuidavel(v);
-        setEstado(prev => (prev.atacado === atacado && prev.cuidavel === cuidavel ? prev : { atacado, cuidavel }));
+        const colhivel = bosqueColhivel(v);
+        setEstado(prev => (prev.atacado === atacado && prev.cuidavel === cuidavel && prev.colhivel === colhivel ? prev : { atacado, cuidavel, colhivel }));
       } catch { /* sem rede / sem login / sem roda: sem balão */ }
     };
     void olhar();

@@ -286,9 +286,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   /** O sorteio dos 3 já foi refeito neste intervalo entre combates (a verdade é do servidor; volta a `false` depois de um combate). */
   const [rerolled, setRerolled] = useState(false);
   const [rerolling, setRerolling] = useState(false);
+  /** Quantos sorteios novos ainda restam neste intervalo entre combates (o servidor decide; 3 no início). */
+  const [rerollsLeft, setRerollsLeft] = useState(3);
   const [rank, setRank] = useState<RankRow[] | null>(null);
   /** Só vem quando a pessoa está fora da lista pública: o próprio lugar dela. */
-  const [meRank, setMeRank] = useState<{ lifetime?: number } | null>(null);
+  const [meRank, setMeRank] = useState<{ id?: string; lifetime?: number } | null>(null);
   /** R8: a posição REAL do jogador na season (`myPlace`, só do servidor novo) — é ela que decide Mestre/Grão-Mestre. */
   const [serverPlace, setServerPlace] = useState<number | null>(null);
   const [rankFailed, setRankFailed] = useState(false);
@@ -322,8 +324,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
      regra escrita da faixa é que acumular NUNCA rebaixa. Ela media o jogador
      contra ele mesmo e caía por motivo que não era dele. `lifetime` só soma;
      `points` continua sendo o do ranking e do troféu da season. */
-  const myLifetime = rank?.find(r => r.id === saveId)?.lifetime ?? meRank?.lifetime ?? 0;
-  const myIndex = rank ? rank.findIndex(r => r.id === saveId) : -1;
+  /* D-128: a linha do ranking leva o PID público, não o saveId — a comparação antiga nunca casava e a faixa ficava na Madeira.
+     `me` (sempre enviado ao dono) vale primeiro; `isMine` casa pelo pid dele (ou pelo saveId, servidor antigo). */
+  const isMine = (rid: string | null | undefined) => rid != null && (rid === saveId || (!!meRank?.id && rid === meRank.id));
+  const myLifetime = meRank?.lifetime ?? rank?.find(r => isMine(r.id))?.lifetime ?? 0;
+  const myIndex = rank ? rank.findIndex(r => isMine(r.id)) : -1;
   /* R8 — Mestre = top 100 e Grão-Mestre = top 20 da season (lugares, VIVOS: perdem-se ao sair do top; ver
      `tournamentTiers.ts`). Servidor antigo sem `myPlace`: cai para a lista pública (top 50 — serve ao Grão-Mestre). */
   const myPlace = resolveSeasonPlace(serverPlace, myIndex);
@@ -361,7 +366,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   const renderRankCard = (rows: Array<{ row: RankRow; place: number }>) => (
 <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 2, padding: '6px 8px' }}>
               {rows.map(({ row: r, place }) => {
-                const isMe = r.id === saveId;
+                const isMe = isMine(r.id);
                 return (
                   <div
                     key={r.id}
@@ -465,6 +470,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       .then(r => {
         setOpponents(r.opponents ?? []);
         setRerolled(r.rerolled === true);
+        setRerollsLeft(typeof r.rerollsLeft === 'number' ? r.rerollsLeft : (r.rerolled === true ? 0 : 3));
         setMyDuel(r.me?.duel ?? null);
         // A API já devolveu resposta SEM `matchesLeft`, e a tela imprimia
         // "undefined partida(s) restante(s) hoje" — literalmente a palavra
@@ -481,12 +487,13 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   const rerollOpponents = () => {
     if (rerolling || rerolled || fighting !== null) return;
     setRerolling(true);
-    getOpponents(saveId, true)
+    getOpponents(saveId, true, (opponents ?? []).map(o => o.id))
       .then(r => {
         setOpponents(r.opponents ?? []);
         setMyDuel(r.me?.duel ?? null);
         setMatchesLeft(typeof r.matchesLeft === 'number' ? r.matchesLeft : null);
-        setRerolled(true);
+        setRerolled(r.rerolled === true);
+        setRerollsLeft(typeof r.rerollsLeft === 'number' ? r.rerollsLeft : 0);
       })
       .catch(() => { setRerolled(true); })
       .finally(() => setRerolling(false));
@@ -1065,14 +1072,14 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             );
           })}
 
-          {/* Refresh dos 3: UMA vez entre combates. Usou, some; depois de um combate o servidor libera e ele volta. */}
+          {/* Refresh dos 3: até 3 vezes entre combates. Esgotou, some; depois de um combate o servidor libera e ele volta. */}
           {opponents && opponents.length > 0 && !rerolled && !loadFailed && (
             <SortearNovos
               buttonProps={{ 'data-torneio-reroll': true }}
               disabled={rerolling || fighting !== null}
               spinning={rerolling}
               onClick={rerollOpponents}
-              label={tx('Sortear outros 3 oponentes', 'Draw 3 new opponents')}
+              label={`${tx('Sortear outros 3 oponentes', 'Draw 3 new opponents')} (${rerollsLeft})`}
             />
           )}
         </div>

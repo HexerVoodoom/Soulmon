@@ -28,10 +28,9 @@ describe('regenAvailability', () => {
     expect(regenAvailability(input({ credits: 49 }))).toBe('no-credits');
     expect(regenAvailability(input({ credits: 50 }))).toBe('ok');
   });
-  it('mês usado trava e o mês seguinte destrava', () => {
+  it('mês já usado não trava (dono, 14/12/2026)', () => {
     const lib = markRegenUsed(comPrimeira(), F, '2026-10');
-    expect(regenAvailability(input({ library: lib }))).toBe('month-used');
-    expect(regenAvailability(input({ library: lib, now: Date.parse('2026-11-01T00:00:00Z') }))).toBe('ok');
+    expect(regenAvailability(input({ library: lib }))).toBe('ok');
   });
   it('geração em andamento trava', () => {
     expect(regenAvailability(input({ busy: true }))).toBe('busy');

@@ -11,7 +11,7 @@ import { tx } from '../../utils/i18n';
 /**
  * "GERAR DE NOVO" A APARÊNCIA (Laboratório › Centro de Evolução; nasceu no Perfil na rodada 5, Lane B, e mudou para cá em 27/10/2026, pedido do dono; REGISTRO §34b).
  *
- * Um sorteio PAGO da imagem da forma atual, com o mesmo prompt: 50 Créditos, 1 por forma por mês, só conta paga. A cópia diz a verdade antes do
+ * Um sorteio PAGO da imagem da forma atual, com o mesmo prompt: 50 Créditos, sem limite, só conta paga. A cópia diz a verdade antes do
  * toque (é um novo sorteio, sem garantia de resultado; cobra antes; devolve se não sair) e depois dele (a nova aparece ao lado da atual e a
  * pessoa escolhe). Voz de produto, sem cobrança nem culpa (`docs/NARRATIVA-E-UNIVERSO.md`): a frase nunca tem a pessoa como sujeito de um
  * veredito, e "manter a atual" é uma saída tão boa quanto a outra. Inglês primeiro, português ao lado.
@@ -32,8 +32,8 @@ const T = {
     pt: 'Um novo desenho desta forma, a partir do mesmo prompt. É um novo sorteio: o resultado não tem garantia de ser melhor, nem parecido.',
   },
   rules: {
-    en: `${SPRITE_REGEN_COST_CREDITS} Diamonds, charged up front and returned automatically if the drawing doesn't come out. One per form each month.`,
-    pt: `${SPRITE_REGEN_COST_CREDITS} Diamantes, cobrados antes e devolvidos sozinhos se o desenho não sair. Um por forma a cada mês.`,
+    en: `${SPRITE_REGEN_COST_CREDITS} Diamonds, charged up front and returned automatically if the drawing doesn't come out.`,
+    pt: `${SPRITE_REGEN_COST_CREDITS} Diamantes, cobrados antes e devolvidos sozinhos se o desenho não sair.`,
   },
   cta: { en: 'Generate again', pt: 'Gerar de novo' },
   ctaNoCredits: { en: 'Get Diamonds', pt: 'Ver os Diamantes' },

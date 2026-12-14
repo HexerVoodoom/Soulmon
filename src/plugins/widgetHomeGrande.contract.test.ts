@@ -54,7 +54,7 @@ describe('widget grande da Home (nativo)', () => {
     expect(provider + service).not.toMatch(/foodInventory|totalXP|gamePoints|awardBond/);
     // só item da lista de hoje, do mesmo tipo, aberto e sem etapas (adendo ao §478: hábitos)
     expect(provider).toMatch(/homeTaskItems\(context\)\.none \{ it\.id == id && it\.kind == kind && it\.checkable \}/);
-    expect(service).toMatch(/if \(item\.checkable\)/);
+    expect(service).toMatch(/if \(item\.checkable \|\| lista\)/); // D-134: a lista também desmarca
   });
 
   it('o resto do widget abre o jogo e entra no updateAll (atualiza com o estado e com o WidgetRefreshWorker)', () => {

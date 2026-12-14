@@ -119,7 +119,7 @@ function vagas() {
     if (estadoLeva !== 'espera') return;
     slot.hidden = false;
     const linha = $('[data-vagas-linha]'); if (linha) { linha.textContent = S.vagasEspera; linha.classList.add('espera'); }
-    $$('[data-cta]').forEach((a) => { a.textContent = S.ctaEspera; });
+    $$('[data-cta][href="#entrar"]').forEach((a) => { a.textContent = S.ctaEspera; });
     const tx = $('[data-enviar-tx]'); if (tx) tx.textContent = S.enviarEspera;
   });
 }

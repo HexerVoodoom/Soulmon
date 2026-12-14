@@ -61,7 +61,11 @@ object WidgetAgenda {
 
     const val PLAN_DAY_URL = "soulmon://planejar-dia"
 
-    fun normalizeTab(tab: String?): String = if (tab == TAB_AGENDA) TAB_AGENDA else TAB_TODO
+    fun normalizeTab(tab: String?): String = when (tab) {
+        TAB_AGENDA -> TAB_AGENDA
+        WidgetLista.TAB_LIST -> WidgetLista.TAB_LIST
+        else -> TAB_TODO
+    }
 
     fun hhmm(min: Int): String = "%02d:%02d".format(min / 60 % 24, min % 60)
 

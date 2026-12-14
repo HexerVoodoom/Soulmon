@@ -122,10 +122,10 @@ describe('Conquistas: tocar no cenário abre a MESMA folha de prévia da lojinha
 });
 
 describe('Preço dos cenários (dono, 04/11/2026): faixas ×2 / ×3 / ×5', () => {
-  it('bg-room segue grátis; todo cenário à venda em Bits custa pelo menos 300', () => {
+  it('bg-room e Cherry Grove são grátis; todo cenário à venda em Bits custa pelo menos 300', () => {
     const bgs = SHOP_ITEMS.filter(i => i.kind === 'bg');
     expect(bgs.find(i => i.id === 'bg-room')!.price).toBe(0);
-    for (const b of bgs.filter(i => i.id !== 'bg-room')) expect(b.price).toBeGreaterThanOrEqual(300);
+    for (const b of bgs.filter(i => i.id !== 'bg-room' && i.id !== 'bg-cerejeira-bosque-de-cerejeiras')) expect(b.price).toBeGreaterThanOrEqual(300);
     for (const b of bgs.filter(i => i.id.startsWith('bg-mission-'))) expect(b.price).toBe(1500);
   });
 });

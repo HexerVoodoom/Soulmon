@@ -7665,3 +7665,10 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Decisão:** no Pedra-papel-tesoura sai o visor com "VS"; a escolha de cada lado fica sobre as plataformas do fundo; as três jogadas são brasões em triângulo com setas (quem vence → quem perde) que são os botões. Brasão = arte v6 (`BrasaoAtributo`, `src/assets/soulmon/rps/`).
 - **Visual:** brasões v6 aprovados pelo dono.
 - **Rollback:** reverter o PR (nenhum save muda).
+
+## §GEN-SEM-TETO — Geração sem teto por conta, Cherry Grove grátis (14/12/2026, dono)
+- **Geração:** saem 6/dia, 15 vitalício, 1 por forma e o 1/mês do "Gerar de novo" (substitui §34/§34b nesses pontos). Os contadores continuam gravando. Ficam: tetos globais (800/mês, 100/dia), por ip-hash, tentativas do bebê (só em falha), `_freeGen`.
+- **Recurso:** forma já desenhada volta do cache; o `regenerate` do cliente não redesenha; redesenho custa 50 Diamantes.
+- **Risco aceito:** `forma@<elemento>` aceita qualquer texto, então cliente adulterado de conta paga pode gastar até o teto global do dia.
+- **Cosméticos:** Cherry Grove vira grátis e entra junto ao equipar a Cotton Candy; Fiação com Musgo passa da parede para o canto esquerdo (save migra na carga); nível da Cotton Candy rosa com contorno preto.
+- **Rollback:** reverter o PR.

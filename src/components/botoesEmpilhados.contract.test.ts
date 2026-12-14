@@ -93,6 +93,7 @@ const EXCECOES: Record<string, [number, string]> = {
   'components/GameTutorialFlow.tsx': [1, SEGMENTO],
   'components/IndicacaoCodigo.tsx': [1, ICONES],
   'components/LibraryPage.tsx': [1, LINHA],
+  'components/ListaSheet.tsx': [1, LINHA],
   'components/OraclePage.tsx': [1, 'ferramenta de criação, sem entrada na navegação'],
   'components/StepsCard.tsx': [1, 'consentimento de passos, mesmo peso de propósito (DESIGN-GUIDE §3.1)'],
   'components/TalentTree.tsx': [1, STEPPER],

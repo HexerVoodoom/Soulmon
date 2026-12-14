@@ -305,6 +305,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `auth.popupBloqueado.test.ts`, `auth.redirect.test.ts`, `auth.sessao.test.ts`
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `async function idTokenGoogleSemSessao(): Promise<{ ok: true; idToken: string } | { ok: false; erro: AuthErro }>` — função; login Google do desktop: abre um `initializeAuth` à parte (`desktop-login`, persistência só em memória) e devolve `{ ok: true, idToken }` ou `{ ok: false, erro }`; `erro: 'desconhecido'` se o auth não está configurado.
+**Diagnóstico do login Google no APK (12/12/2026):**
+- `function traduzErroNativo(code: string, message: string): AuthErro` — o plugin `@capacitor-firebase/authentication` só manda `code` para `FirebaseAuthException`; Credential Manager e Google Sign-In chegam só como texto (10/DEVELOPER_ERROR, 12500, 12501, NoCredential, Play Services, rede). `AuthErro` ganhou `google-config`, `google-12500`, `google-sem-conta`, `google-servicos`, `google-credencial`, `google-sem-token`, `plugin-ausente`, `restauracao`, `beta-fechado`.
+- `function codigoErroAuth(erro: AuthErro): string` — código curto da tela de erro do portão (`E-G10`, `E-G12500`, `E-G-NOC`, `E-G-PLAY`, `E-G-IDP`, `E-G-TOK`, `E-G-PLG`, `E-NET`, `E-RST`, `E-BETA`, `E-G0`...). `function detalheErroAuth(): string` — começo (60 caracteres, sem e-mail) do texto cru do plugin, mostrado só quando nada casou. Telemetria: evento `gate_login_vc` (`outcome` 0..14 + `build` = versionCode), derivado em `functions/api/metrics.js` como `gate_login.vc_<build>.outcome_<n>`.
 
 ### `src/utils/backgrounds.ts`
 **Dono de:** Catálogo de cenários (`PetBackground`) comprados na loja.
@@ -1954,7 +1957,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `M3Element` (type) — id de elemento (string) das peças e dos inimigos.
-- `M3C_MAX_STREAK` (const) — 3: máximo de jogadas seguidas de um lado (combinação de 4+ dá vez extra).
+- `M3C_MAX_STREAK` (const) — 3: máximo de jogadas seguidas do INIMIGO (4+ dá vez extra); o jogador não tem teto (D-140).
 - `M3C_ENEMY_DMG_FACTOR` (const) — 0,2: alavanca de equilíbrio; dano dos combos do inimigo = fórmula do jogador × este fator.
 - `m3ElementMult` (function) — multiplicador de dano por vantagem elemental (mesma da Arena/Duelo): `1/elementHits(adv)` (≈×1,111 vantagem, ×0,909 desvantagem).
 - `m3BoardAdvantage` (function) — selo da tela: vantagem líquida (-1/0/1) das peças do jogador contra o inimigo ativo; mesmo cálculo do dano.
@@ -2495,7 +2498,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevel.ts`
 **Dono de:** A sugestão (nunca aplicação automática) de subir/descer nível de um item do catálogo (docs/PLANO-CATALOGO-ATIVIDADES.md §4).
 **Exports:**
-- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
+- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% (janela de 21 dias; dia sem registro conta como perdido, desde o início do nível — `constanciaParaSubir`) e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
 - `applyLevelChange(currentLevel, direction)` — Aplica a mudança já aceita pelo jogador; clampa em [1,3].
 - `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_MISSED_DAYS`, `catalogLevelDownCopy` (textos `leve.*` + `toast`).
 **Chamado por:** (pendente de ligação em `EvolveTaskModal` — F4 do plano); hoje só `src/utils/catalogLevel.test.ts`.
@@ -5626,6 +5629,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 **Régua:** `src/utils/strollHomeTask.test.ts`, `src/components/DailyRituals.stroll.render.test.tsx`.
 
+### `src/utils/groveColheitaConvite.ts`
+**Dono de:** QUANDO e com que texto a Lilia convida a colher (D-137): fruto colhível (`bosqueColhivel`), onboarding feito, fora da demo, no máx. 1×/dia por jogador (chave local `<saveId>|<dia>`).
+**Exports:** `shouldShowGroveColheitaConvite`, `lerGroveColheitaConvite`, `marcarGroveColheitaConvite`, `groveColheitaConviteCopy`, `GroveColheitaConviteInput`.
+**Chamado por:** `src/App.tsx`, `GroveColheitaConviteModal.tsx`
+**Régua:** `src/components/groveColheitaConvite.render.test.tsx`.
+
 ### `src/utils/weekendInvite.ts`
 **Dono de:** QUANDO e com que texto aparece o convite do fim de semana (06/12/2026): sábado do DIA DO JOGADOR, onboarding feito, fora da demo, uma vez na vida (`grants['weekend-invite']`, gravado ao MOSTRAR).
 **Exports:** `WEEKEND_INVITE_GRANT`, `WEEKEND_DAYS`, `isSaturdayIso`, `shouldShowWeekendInvite`, `weekendInviteCopy`. · `WEEKEND_SUGGESTIONS` (8 chips PT/EN) · `weekendMoreCopy` ("Criar outra?")
@@ -7681,3 +7690,6 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/markKitchen.ts` (10/12/2026, D-115)
 **Dono de:** os ingredientes do sapo e do grilo e os dois reforços dos pratos deles (`GameState.markKitchen`): `sanitizeMarkKitchen`, `payMarkIngredient`, `refundMarkIngredient`, `withFrogXpBonus`, `grantMarkBuff`, `MARK_STOCK_CAP`, tipos `MarkKitchen`, `MarkWindow`, `MarkState`. **Régua:** `src/utils/markKitchen.test.ts`, `functions/api/markKitchen.parity.test.js`.
+
+### `src/utils/listaCompras.ts` (D-134, widget Lista)
+**Dono de:** a lista de compras (puro): `LISTA_MAX_ITEMS`, `LISTA_MAX_NAME`, `ListaItem`, `normalizeLista`, `newListaId`, `addLista`, `renameLista`, `toggleLista`, `setListaDone`, `removeLista`, `clearLista`. Usado por `ListaSheet`.

@@ -4,6 +4,7 @@ import {
   readEntitlement, writeEntitlement, applyVerifiedPurchase, grantAdReward, claimOrder,
 } from './_entitlements.js';
 import { guardAiRequest, AI_LIMITS } from './_aiGuard.js';
+import { usarTetosDeSpriteDeProducao } from '../../src/test/tetosSprite.js';
 
 // RETENÇÃO de `ent:` e `ord:` — item 3.1 do GUIA-DO-DONO.
 //
@@ -124,6 +125,7 @@ describe('retenção — `ord:`', () => {
 });
 
 describe('[NÃO PODE MUDAR] o teto vitalício dentro da janela', () => {
+  usarTetosDeSpriteDeProducao(); // prova a máquina do teto; o vigente não trava por conta (14/12/2026)
   it('o teto vitalício (perAccountLifetime) continua inteiro — TTL não é desconto de cota', async () => {
     const env = fakeEnv();
     const save = 'abcdefgh12345678';

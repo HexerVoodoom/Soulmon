@@ -187,7 +187,7 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
   const ordem = PRESENTATION_ORDER as readonly string[];
 
   it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → passos → ocioso (o sono virou passo do onboarding, 25/11/2026)', () => {
-    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'bbDemora', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'unlockToast', 'noticeToast', 'welcome']);
+    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'bbDemora', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', 'welcome']);
   });
 
   it('o marco vem DEPOIS do relatório e do check-in (celebração depois do início de dia) e ANTES dos convites (posições, não só presença)', () => {
@@ -254,7 +254,7 @@ describe('a intro do prédio tem POSIÇÃO na fila e monta UMA vez', () => {
     expect((app.match(/markAreaIntroSeen\(/g) ?? [])).toHaveLength(1);
   });
   it('desbloqueio de prédio vira BALÃO (`unlockToast`), com os prédios do mesmo level-up juntos, gravado ao mostrar o level-up', () => {
-    expect(app).toContain('buildingsUnlockedBetween(levelUpEvent.from, levelUpEvent.to)');
+    expect(app).toContain('buildingsUnlockedBetween(ev.from, ev.to)'); // dentro de `mostrarLevelUp`, que o `onShow` e o encadeamento (D-125) usam
     expect(app).toContain('unlockToast: unlockToastIds.length > 0,');
     expect((app.match(/<UnlockToast /g) ?? [])).toHaveLength(1);
   });
@@ -279,7 +279,7 @@ describe('o level up tem POSIÇÃO na fila e monta UMA vez', () => {
     // REGISTRO §31: a gravação é a função pura `applyLevelUpCelebrated` (que também restaura energia/HP), UMA vez, em `handleLevelUpDone`.
     expect((app.match(/applyLevelUpCelebrated\(prev, celebrated\)/g) ?? [])).toHaveLength(1);
     expect(app).not.toMatch(/lastCelebratedLevel: Math\.max\(/);
-    expect(app).toMatch(/setLevelUpShown\(levelUpEvent\);\s*handleLevelUpDone\(levelUpEvent\.to\);/);
+    expect(app).toMatch(/setLevelUpShown\(ev\);\s*handleLevelUpDone\(ev\.to\);/);
     expect(app).toContain('onDone={() => setLevelUpShown(null)}');
   });
   it('o overlay fica ACIMA da fila, sem timer de saída', () => {

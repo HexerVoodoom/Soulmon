@@ -392,7 +392,8 @@ describe('WP4.10 — o sonho guarda a data da PRIMEIRA coleta', () => {
     const primeiro = DREAM_CATALOG[0].id;
     const um = collectDream(createRestState(), primeiro, '2026-09-06');
     const dois = collectDream(um, primeiro, '2026-12-25');
-    expect(dois).toBe(um);
+    expect(dois.dreamDates).toBe(um.dreamDates);
+    expect(dois.lastDream).toEqual({ id: primeiro, dayKey: '2026-12-25' }); // a noite de hoje, para a cena
     expect(dois.dreams).toHaveLength(1);
   });
 

@@ -25,6 +25,7 @@ import { temaSpriteOf } from '../../utils/temaInimigosArt';
 const GroveRaidFight = lazy(() => import('./GroveRaidFight').then(m => ({ default: m.GroveRaidFight })));
 import { getPlantio, actPlantio, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { fruitRewards } from '../../utils/claCredit';
+import portaIcone from '../../assets/soulmon/ui/icone-porta.webp';
 import stage0 from '../../assets/soulmon/plantio/plant-stage-0.png';
 import stage1 from '../../assets/soulmon/plantio/plant-stage-1.png';
 import stage2 from '../../assets/soulmon/plantio/plant-stage-2.png';
@@ -216,7 +217,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
               {unico.cena(<><ArvoreNaCena stage={v.stage} species={v.species} planted={v.planted} mature={v.mature} />{chuva && <ChuvaBosque reducedMotion={reducedMotion} />}</>)}
               {/* Entrar: so o icone, sem caixa em volta (regra do app). */}
               <button type="button" data-guild-bosque-entrar onClick={unico.onEntrar} aria-label={t('guild.bosque.entrar')} className="sm2-grove-cena-entrar">
-                <Icon name="arrow_forward" size={32} />
+                <img src={portaIcone} alt="" width={36} height={36} draggable={false} data-grove-porta style={{ objectFit: 'contain' }} />
               </button>
             </div>
           ) : (
@@ -241,15 +242,16 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
             </>
           ) : (
             <>
-              {!unico && <>
-              <p className="sm2-stats-t" style={{ margin: 0 }} data-plantio-estagio>{t(`guild.plantio.estagio.${Math.min(4, v.stage)}` as GuildKey)}</p>
-              {/* o crescimento COLETIVO da planta: uma barra, sem razão nem texto de progresso */}
-              <div aria-hidden="true" data-plantio-barra style={{ height: 6, borderRadius: 3, background: 'var(--sm2-line, rgba(255,255,255,0.15))', overflow: 'hidden' }}>
+              {!unico && <p className="sm2-stats-t" style={{ margin: 0 }} data-plantio-estagio>{t(`guild.plantio.estagio.${Math.min(4, v.stage)}` as GuildKey)}</p>}
+              {/* D-136: o crescimento COLETIVO da planta, com rótulo (no card do Bosque ele não aparecia e a barra da seiva do clã era tomada por ele) */}
+              <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-barra-rotulo>{t('guild.plantio.crescimento')}</p>
+              <div role="progressbar" aria-label={t('guild.plantio.crescimento')} aria-valuemin={0} aria-valuemax={v.totalDays} aria-valuenow={v.progressDays} data-plantio-barra style={{ height: 6, borderRadius: 3, background: 'var(--sm2-line, rgba(255,255,255,0.15))', overflow: 'hidden' }}>
                 <div style={{ width: `${v.progress}%`, height: '100%', background: 'var(--sm2-primary, #6EFFFB)' }} />
               </div>
-              {!v.mature && <p className="sm2-lib-s sm2-num" style={{ margin: 0 }} data-plantio-dias>{v.progressDays} / {v.totalDays}</p>}
+              {!unico && !v.mature && <p className="sm2-lib-s sm2-num" style={{ margin: 0 }} data-plantio-dias>{v.progressDays} / {v.totalDays}</p>}
               {v.delayed && !v.mature && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-atrasada>{t('guild.plantio.atrasada')}</p>}
-              </>}
+
+              {(v.plantedByMe || v.plantedBy) && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-plantada-por>{v.plantedByMe ? t('guild.plantio.plantadaPorVoce') : t('guild.plantio.plantadaPor', { nome: v.plantedBy ?? '' })}</p>}
 
               {!v.mature && (
                 <>

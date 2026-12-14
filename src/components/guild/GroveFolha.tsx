@@ -11,14 +11,15 @@ import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '../../utils/backStack';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { getPlantio, type PlantioView } from '../../utils/claApi';
-import { ESTACOES_BOSQUE, nivelDaArvore, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
+import { getPlantio, actPlantio, type PlantioView } from '../../utils/claApi';
+import { ESTACOES_BOSQUE, ESTACAO_DA_ESPECIE, nivelDaArvore, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { guildText } from '../../utils/guildCopy';
 import { playerDayIso, type PlayerDayAnchor } from '../../utils/playerDay';
 import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
 import { GroveVisor, type GroveVisorProps } from './GroveVisor';
-import { useClaBuilding } from './claUi';
+import { useClaBuilding, type ClaOnReward } from './claUi';
+import { fruitRewards } from '../../utils/claCredit';
 import '../../styles/lazy/GroveFolha.css';
 
 export type OnPlantio = (v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'carriedYear'>) => void;
@@ -33,13 +34,16 @@ interface GroveFolhaProps {
   arvores: BosqueArvores;
   /** Guarda no save o que o plantio mostrou (idempotente). */
   onPlantio?: OnPlantio;
+  /** D-137: a colheita (1 fruto por toque) cai na mochila por aqui; sem isso a cena não oferece colher. */
+  onReward?: ClaOnReward;
+  onAnnounce?: (msg: string) => void;
   onClose: () => void;
 }
 
-export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotion, arvores, onPlantio, onClose }: GroveFolhaProps) {
+export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotion, arvores, onPlantio, onReward, onAnnounce, onClose }: GroveFolhaProps) {
   useBackLayer(true, onClose);
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
-  const { view } = useClaBuilding(() => getPlantio(saveId, tz));
+  const { view, setView, ocupado, agir } = useClaBuilding(() => getPlantio(saveId, tz));
 
   useEffect(() => { if (view) onPlantio?.(view); }, [view, onPlantio]);
 
@@ -49,6 +53,16 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
     return Object.fromEntries(ESTACOES_BOSQUE.map(e => [e, nivelDaArvore(efetivo, e)])) as Record<EstacaoBosque, number>;
   }, [arvores, view, tz]);
 
+  /** Frutos pendurados: 1 por membro da guilda (mín. 1); somem todos quando EU já colhi na semana (canHarvest=false), sem texto. */
+  const frutos = view && onReward && view.mature && view.canHarvest ? { estacao: ESTACAO_DA_ESPECIE[view.species], qtd: Math.max(1, guild.members.length || guild.size), especie: view.species } : undefined;
+  const colher = async () => {
+    const r = await agir(() => actPlantio('claColher', saveId, tz));
+    if (!r) return;
+    if (r.plantio) setView(r.plantio);
+    if (r.fruit) onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
+    onAnnounce?.(guildText(language, 'guild.plantio.ok.colher'));
+  };
+
   const titulo = guildText(language, 'guild.bosque.titulo');
   return createPortal(
     <div ref={dialogRef} className="sm2-grove-folha" role="dialog" aria-modal="true" aria-label={titulo} data-grove-folha>
@@ -56,7 +70,7 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
         <BackCircleButton overScene data-grove-fechar="" onClick={onClose} language={language === 'pt-BR' ? 'pt-BR' : 'en-US'} />
         <h2 className="sm2-grove-folha-titulo">{titulo}</h2>
       </div>
-      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} />
+      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} frutos={frutos} onColher={ocupado ? undefined : () => void colher()} rotuloColher={guildText(language, 'guild.plantio.colher')} />
     </div>,
     document.body,
   );

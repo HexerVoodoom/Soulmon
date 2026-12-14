@@ -299,6 +299,19 @@ export type RestoreResult =
   | { ok: true; ent: Entitlement }
   | { ok: false; reason: 'nothing-to-restore' | 'order-in-use' | string };
 
+/** Texto do motivo real de um restore recusado (PT/EN). `null` = motivo sem texto próprio, a UI usa o genérico. */
+export function restoreReasonText(reason: string, pt: boolean): string | null {
+  const t = (a: string, b: string) => (pt ? a : b);
+  if (reason === 'account-mismatch') return t('A Play registrou a compra para outro login do Soulmon. Entre com o e-mail usado na compra ou fale com o suporte.', 'Google Play tied this purchase to another Soulmon login. Sign in with the email used at purchase or contact support.');
+  if (reason === 'not-purchased' || reason === 'pending') return t('A compra ainda está pendente na Google Play. Quando ela for aprovada, toque de novo.', 'The purchase is still pending on Google Play. Tap again once it is approved.');
+  if (reason === 'beta-closed') return t('O teste está fechado para este e-mail.', 'The test is closed for this email.');
+  if (reason === 'already-consumed') return t('Esta compra já foi usada.', 'This purchase was already used.');
+  if (reason === 'no-save') return t('Entre na sua conta Soulmon para restaurar a compra.', 'Sign in to your Soulmon account to restore the purchase.');
+  if (reason === 'invalid-purchase' || reason === 'verification-failed') return t('A Google Play não confirmou a compra agora. Tente de novo em instantes; se repetir, fale com o suporte.', 'Google Play did not confirm the purchase right now. Try again shortly; if it repeats, contact support.');
+  if (/^http-5/.test(reason) || reason === 'error' || reason === 'network' || reason === 'billing-not-configured' || reason === 'billing-misconfigured') return t('O servidor não respondeu agora. Tente de novo em instantes.', 'The server did not respond. Please try again shortly.');
+  return null;
+}
+
 /**
  * Restaurar compras (botão MANTIDO pelo dono, REGISTRO §49) — reenvia ao servidor o que a conta Google possui.
  * Só RECONHECE o que a conta já comprou: o servidor concede uma vez por pedido, consumível já entregue/gasto
@@ -321,13 +334,13 @@ export async function restorePurchases(): Promise<RestoreResult> {
   try {
     const { purchases } = await plugin.getPurchases();
     let latest: Entitlement | null = null;
-    let blocked: string | null = null;
+    let blocked: string | null = null; // order-in-use tem prioridade; senão o 1º motivo recusado pelo servidor
     for (const p of purchases ?? []) {
       const verified = await verifyPurchase(p.productId, p.purchaseToken);
       if (verified.ok) {
         latest = verified.ent;
         await fecharNaPlay(plugin, p.purchaseToken, verified.consumeToken);
-      } else if (verified.reason === 'order-in-use') blocked = verified.reason;
+      } else if (verified.reason === 'order-in-use' || !blocked) blocked = verified.reason;
     }
     if (latest) return { ok: true, ent: latest };
     return { ok: false, reason: blocked ?? 'nothing-to-restore' };

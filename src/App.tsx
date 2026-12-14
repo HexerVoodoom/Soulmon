@@ -53,7 +53,7 @@ import { applyFocusLoot, rollFocusLoot, rollPlanLoot, type FocusLootRequest } fr
 import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
-import { readyFor } from './utils/presentationQueue';
+import { readyFor, type PresentationId } from './utils/presentationQueue';
 import { markCoachSeen, marcarSeTutorial, marcarTutorialNestaAbertura } from './utils/coachSeen';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
@@ -119,7 +119,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
-import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetVoiceJson, WIDGET_PLAN_DAY_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
+import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
@@ -176,13 +176,14 @@ import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
 import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
+import { shouldShowGroveColheitaConvite, lerGroveColheitaConvite, marcarGroveColheitaConvite } from './utils/groveColheitaConvite';
 import { WEEKEND_DAYS, WEEKEND_INVITE_GRANT, shouldShowWeekendInvite } from './utils/weekendInvite';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
 import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeInvite } from './utils/refugio/convite';
 import { MEAL_KIND_CODE, MEAL_KEYS, markMealDone, openInvite, pickMicroAction, skipMeal } from './utils/mealRhythm';
 import type { MealInviteKind } from './utils/mealRhythm';
 import { awardBondXP, awardStepXP, bondLevelFor, unclaimedBondRewards, applyBondRewards } from './utils/bond';
-import { levelUpPending, levelUpBaseline, applyLevelUpCelebrated } from './utils/levelUp';
+import { levelUpPending, levelUpBaseline, applyLevelUpCelebrated, levelUpToChain } from './utils/levelUp';
 import { sanitizeTalentPicks } from './utils/talents';
 import { soulLevel, soulLevelLine, soulCombatant, nextStatFloor } from './utils/soulXP';
 import { ROGUE_PER_FLOOR, type RogueRun } from './utils/rogueDungeonSave';
@@ -424,6 +425,7 @@ import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
 import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds, markInDayPlan } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
+import type { ListaItem } from './utils/listaCompras';
 import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, adotarHabitoAgenda, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog, catalogIfLoaded } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
@@ -644,8 +646,10 @@ const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m =
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
+const GroveColheitaConviteModal = lazy(() => import('./components/GroveColheitaConviteModal').then(m => ({ default: m.GroveColheitaConviteModal })));
 const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
+const ListaSheet = lazy(() => import('./components/ListaSheet').then(m => ({ default: m.ListaSheet })));
 const AgendaSheet = lazy(() => import('./components/AgendaSheet').then(m => ({ default: m.AgendaSheet })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
 const CatalogOnboardingFlow = lazy(() => import('./components/catalog/CatalogOnboardingFlow').then(m => ({ default: m.CatalogOnboardingFlow })));
@@ -2604,6 +2608,17 @@ export default function App() {
   const [levelUpShown, setLevelUpShown] = useState<NonNullable<typeof levelUpEvent> | null>(null);
   const [areaIntroShown, setAreaIntroShown] = useState<AreaId | null>(null);
   const levelUpOpen = Boolean(levelUpEvent) || levelUpShown !== null;
+  /* D-125: o teto de 3 modais é da ABERTURA do app. Um level-up de gesto (XP ganho DEPOIS da abertura) fica fora dele — antes, com 3 telas já vistas
+     na sessão, todo level-up do resto do dia era adiado em silêncio até reabrir o app. */
+  const bondNaAbertura = useRef(levelUpBaseline(gameState.totalXP));
+  const levelUpAoVivo = levelUpEvent !== null && levelUpEvent.to > bondNaAbertura.current;
+  const presentationLive = useMemo(() => (levelUpAoVivo ? new Set<PresentationId>(['levelUp']) : undefined), [levelUpAoVivo]);
+  const mostrarLevelUp = (ev: NonNullable<typeof levelUpEvent>) => {
+    setLevelUpShown(ev);
+    handleLevelUpDone(ev.to);
+    const abertos = buildingsUnlockedBetween(ev.from, ev.to);
+    if (abertos.length > 0) setUnlockToastIds(abertos);
+  };
   /* 14/10/2026 (dono): prédio desbloqueado NÃO abre modal — vira um balãozinho ("<Prédio> desbloqueado em <local>", todos os do
      MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A intro com o NPC grande (`AreaIntro`)
      é por ÁREA, na 1ª visita (`areaIntrosSeen`). */
@@ -2730,6 +2745,13 @@ export default function App() {
     && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);
   const [surveyAutoOpen, setSurveyAutoOpen] = useState(false);
   const closeSurveyAuto = useCallback(() => setSurveyAutoOpen(false), []);
+  const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel, colhivel: bosqueColhivel } = useGroveEstado({ saveId, playerDayTz: gameState.playerDayTz, enabled: !demo, reler: currentView === 'home' });
+  /* O CONVITE DA LILIA PARA COLHER (D-137, `utils/groveColheitaConvite.ts`): com fruto colhível e no máx. 1×/dia; o "visto" do dia é gravado ao MOSTRAR. */
+  const [groveColheitaOpen, setGroveColheitaOpen] = useState(false);
+  const diaColheita = playerDayIso(new Date(), gameState.playerDayTz);
+  const groveColheitaEligible = shouldShowGroveColheitaConvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, colhivel: bosqueColhivel, visto: lerGroveColheitaConvite(), saveId, dia: diaColheita })
+    && currentView === 'home' && !showIntro;
+  useEffect(() => { if (groveColheitaEligible) setGroveColheitaOpen(true); }, [groveColheitaEligible]);
   /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
   const [weekendOpen, setWeekendOpen] = useState(false);
   const [weekendPreset, setWeekendPreset] = useState(false);
@@ -2757,6 +2779,7 @@ export default function App() {
   const presentation = usePresentationQueue({
     // enquanto o Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra (a fila decide)
     holdDayStart: dayWakePending,
+    live: presentationLive,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
     ready: readyFor(demo || !hasCompletedOnboarding, {
       welcomeTour: welcomeTourOpen,
@@ -2793,15 +2816,13 @@ export default function App() {
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
       weekendInvite: weekendOpen,
+      groveColheita: groveColheitaOpen,
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
       marcarSeTutorial(id);
       if (id === 'levelUp' && levelUpEvent) {
-        setLevelUpShown(levelUpEvent);
-        handleLevelUpDone(levelUpEvent.to);
-        const abertos = buildingsUnlockedBetween(levelUpEvent.from, levelUpEvent.to);
-        if (abertos.length > 0) setUnlockToastIds(abertos);
+        mostrarLevelUp(levelUpEvent);
       } else if (id === 'feiraEvento' && feiraLoja) {
         // a feira de verdade: "visto" ao MOSTRAR (a oferta é do dia; a sala da Feira não a reabre, ela some quando o dia vira)
         writeLocal(STORAGE_KEYS.FEIRA_EVENTO_VISTO, feiraLojaShownKey(feiraLoja), { silent: true });
@@ -2818,6 +2839,8 @@ export default function App() {
         // "visto" ao MOSTRAR (`areaIntrosSeen`)
         setAreaIntroShown(areaIntroPendente);
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
+      } else if (id === 'groveColheita') {
+        marcarGroveColheitaConvite(saveId, diaColheita);
       } else if (id === 'weekendInvite') {
         setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [WEEKEND_INVITE_GRANT]: true as const } }));
       } else if (id === 'vescaSurvey') {
@@ -2901,6 +2924,7 @@ export default function App() {
         case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
+        case 'groveColheita': setGroveColheitaOpen(false); break; // voltar do Android = "Agora não"
         case 'weekendInvite': setWeekendOpen(false); setWeekendMore(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
@@ -2909,6 +2933,9 @@ export default function App() {
   });
   /** Quem está na tela agora (`'welcome'` = nenhum intersticial). */
   const interstitial = presentation.current;
+  /* D-125: o display fechou com um level-up novo pendente (chegou com o anterior aberto): o item da fila não "entra" de novo, então encadeia aqui. */
+  const levelUpEncadeado = levelUpToChain(levelUpShown, levelUpEvent, presentation.current === 'levelUp');
+  useEffect(() => { if (levelUpEncadeado) mostrarLevelUp(levelUpEncadeado); }, [levelUpEncadeado]); // eslint-disable-line react-hooks/exhaustive-deps
   // Os gestos do tutorial que são ESTADO de tela (o "+" aberto; as Configurações abertas pela foto).
   useEffect(() => { if (createChoiceOpen) avisarCoach('plus'); }, [createChoiceOpen, coach?.step, avisarCoach]);
   useEffect(() => { if (currentView === 'page:settings') avisarCoach('avatar'); }, [currentView, coach?.step, avisarCoach]);
@@ -3154,6 +3181,7 @@ export default function App() {
       tasksJson: JSON.stringify(widgetTaskList(gameState, new Date())),
       agendaJson: JSON.stringify(widgetAgendaList(gameState, new Date())),
       agendaDay: widgetAgendaDay(gameState, new Date()),
+      listaJson: JSON.stringify(widgetListaList(gameState)),
       dayEndsAtMs: widgetDayEndsAt(new Date()),
       // Moldura do widget V-Pet: o escolhido SE ainda é do jogador, senão '' (casco padrão). Arquivo ausente no APK = padrão também.
       vpetFrame: resolveWidgetFrame(gameState.widgetFrame, effectiveOwnedFrames(gameState.widgetFramesOwned, paidWidgetFrames)),
@@ -3167,7 +3195,7 @@ export default function App() {
       gameState.healthPoints, gameState.maxHealthPoints, gameState.energyPoints,
       gameState.poopEventsShown, gameState.poopEventsCompleted, dailyDone, dailyTotal,
       gameState.habitRhythms, gameState.totalXP, gameState.soulmonMeta, grove,
-      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.playerDayTz,
+      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.lista, gameState.playerDayTz,
       gameState.widgetFrame, gameState.widgetFramesOwned, paidWidgetFrames,
       soulmonCharacter.archetype, gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
 
@@ -4999,7 +5027,6 @@ export default function App() {
   /* ── BALÕES DOURADOS (beta12 §G, `utils/balaoDourado.ts`) ──────────────────────────────────────────────────────────────────────
      Condições: Bosque sob ataque (`useGroveAtaque`: o `underAttack` do servidor, sem exigir tarefa feita); Soulmon na Fenda; encontro
      da volta ainda fechado. UM visível, por prioridade; o dispensado do DIA (gravado no SAVE ao tocar e ser direcionado) libera o próximo. */
-  const { atacado: bosqueAtacado, cuidavel: bosqueCuidavel } = useGroveEstado({ saveId, playerDayTz: gameState.playerDayTz, enabled: !demo, reler: currentView === 'home' });
   const diaBalao = playerDayIso(new Date(), gameState.playerDayTz);
   const balaoTipo: BalaoTipo | null = escolherBalao({ grove: bosqueDefendivel({ atacado: bosqueAtacado, cuidavel: bosqueCuidavel }, fioMetaCumprida), rift: naMasmorra, achado: achadoPendente !== null }, gameState.balaoDourado, diaBalao);
   const dispensarBalao = useCallback((tipo: BalaoTipo) => {
@@ -7119,7 +7146,8 @@ export default function App() {
         rest: collectDream(
           prev.rest ?? createRestState(),
           dreamId,
-          playerDayKey(new Date(), prev.playerDayTz),
+          // mesma âncora do portão da cena (`nightmareDayKey`) — `lastDream.dayKey` tem de casar com ela
+          playerDayKey(new Date(), prev.rest?.playerDayTz ?? prev.playerDayTz),
         ),
         /* F2 (dono, 01/10/2026): o sonho DÁ a decoração gêmea da cena (o
            sofá do "Esparramado no sofá"). Idempotente — quem já tem não ganha
@@ -7503,9 +7531,17 @@ export default function App() {
      feito 1×/dia quando a pessoa confirma ("Plano ok"; criar/apagar não marca, PD-9): o gatilho `agenda` do check automático (mesmo pagamento do toque
      manual, sem bônus). Adoção padrão UMA vez por conta (`agendaSeeded`): removido, nunca volta; aviso único, remoção em 1 toque. */
   const [agendaOpen, setAgendaOpen] = useState(false);
+  // D-134: a Lista (3ª aba do widget). Abre pelo botão da Agenda ou por `soulmon://lista` (aba List vazia no widget).
+  const [listaOpen, setListaOpen] = useState(false);
+  const handleLista = useCallback((f: (l: ListaItem[]) => ListaItem[]) => {
+    setGameState(prev => ({ ...prev, lista: f(prev.lista ?? []) }));
+  }, [setGameState]);
   // Widget da Home (08/12/2026): agenda vazia/encerrada abre aqui por `soulmon://planejar-dia` (app fechado ou já aberto).
   useEffect(() => {
-    const abre = (url?: string) => { if (url?.startsWith(WIDGET_PLAN_DAY_URL)) setAgendaOpen(true); };
+    const abre = (url?: string) => {
+      if (url?.startsWith(WIDGET_PLAN_DAY_URL)) setAgendaOpen(true);
+      else if (url?.startsWith(WIDGET_LIST_URL)) setListaOpen(true);
+    };
     void CapApp.getLaunchUrl().then(r => abre(r?.url)).catch(() => {});
     const h = CapApp.addListener('appUrlOpen', e => abre(e.url));
     return () => { void h.then(x => x.remove()).catch(() => {}); };
@@ -7845,6 +7881,7 @@ export default function App() {
       // O e-mail vira a identidade de sync — mesmo mecanismo do login manual em
       // Configurações (saveId = hash do e-mail).
       const { emailToSaveId, consultarContaNaNuvem, adoptCloudSave } = await import('./utils/cloudSave');
+      const { saveTemProgresso } = await import('./utils/backupRing');
       const newSaveId = await emailToSaveId(normalizedEmail);
       writeLocal(STORAGE_KEYS.USER_EMAIL, normalizedEmail);
 
@@ -7856,7 +7893,7 @@ export default function App() {
       // Só recarrega se o save da nuvem REALMENTE ficou gravado. Falhou =
       // segue o ritual normal com o progresso local, em vez de recarregar num
       // id que não tem dado nenhum por trás.
-      if (consulta.estado === 'existente' && adoptCloudSave(newSaveId, consulta.state, normalizedEmail) === 'ok') {
+      if (consulta.estado === 'existente' && saveTemProgresso(consulta.state) && adoptCloudSave(newSaveId, consulta.state, normalizedEmail) === 'ok') {
         window.location.reload();
         return;
       }
@@ -11248,6 +11285,17 @@ export default function App() {
         </PresentationSlot>
       )}
 
+      {/* O CONVITE DA LILIA: "Colher" abre o Grove (o mesmo caminho do balão dourado); "Agora não" fecha sem custo. */}
+      {interstitial === 'groveColheita' && (
+        <PresentationSlot id="groveColheita" onFail={() => presentation.fail('groveColheita')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <GroveColheitaConviteModal
+            language={language}
+            onAccept={() => { setGroveColheitaOpen(false); requestGoToBuilding('hall.grove'); }}
+            onDecline={() => setGroveColheitaOpen(false)}
+          />
+        </PresentationSlot>
+      )}
+
       {/* O CONVITE DO FIM DE SEMANA: sim abre o criar-tarefa com sábado e domingo marcados; "Agora não" fecha sem custo. */}
       {interstitial === 'weekendInvite' && (
         <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
@@ -11379,7 +11427,12 @@ export default function App() {
       {agendaOpen && (
         <Suspense fallback={null}>
           <AgendaSheet language={language} todayIso={playerDayIso(new Date(), gameState.playerDayTz)} agenda={gameState.agenda ?? EMPTY_AGENDA}
-            onChange={handleAgenda} onConfirm={confirmarAgenda} onClose={() => setAgendaOpen(false)} />
+            onChange={handleAgenda} onConfirm={confirmarAgenda} onClose={() => setAgendaOpen(false)} onOpenLista={() => setListaOpen(true)} />
+        </Suspense>
+      )}
+      {listaOpen && (
+        <Suspense fallback={null}>
+          <ListaSheet language={language} lista={gameState.lista ?? []} onChange={handleLista} onClose={() => setListaOpen(false)} />
         </Suspense>
       )}
       {/* REAFIRMAR O DIA — o modal centralizado de caixas (desmarcadas) com o que já está cadastrado; só o marcado vai para o Hoje (REGISTRO §66). */}

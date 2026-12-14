@@ -126,7 +126,7 @@ describe('allowlist de eventos', () => {
       // Tempo de uso (docs/PLANO-METRICAS.md)
       'time_spent', 'minigame_start', 'minigame_end', 'task_done', 'task_skipped', 'day_close', 'session_end',
       // Portão de login
-      'gate_login',
+      'gate_login', 'gate_login_vc',
     ]);
     expect(sanitizeEvent('install')).toEqual({ e: 'install', d: telemetryDayKey() });
   });

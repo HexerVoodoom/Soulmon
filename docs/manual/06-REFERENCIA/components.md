@@ -1555,7 +1555,7 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 
 ### `src/components/RPSGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** Bits da partida por `bitsForLevel(MATCH_POINTS, level)`; "jogar de novo" com a arte do prédio.
-**Dono de:** o minijogo Pedra-Papel-Tesoura contra o pet — melhor de 5 (primeiro a 3 vitórias de rodada).
+**Dono de:** o minijogo Pedra-Papel-Tesoura contra o pet — melhor de 5 (primeiro a 3 vitórias de rodada). Setas do triângulo (D-131b, 13/12/2026): arte P2 (metal turquesa, borda de cobre, circuito) em `src/assets/soulmon/rps/seta-*.webp`, 3 `<img data-rps-arrow>`; ⚰️ as setas em SVG.
 **Props principais:** props inline (sem interface nomeada) — `language`, `onEarnPoints`, `onExit`; `evolutionStage` e `demoCharacterId?` SEGUEM no tipo (assinatura comum dos minijogos, o `AreaView` ainda passa) mas não são lidos — desde o canvas Jogos o pet não aparece na cena, e o visor vem do kit `games/GameKit.tsx`.
 **Exports:** `RPSGame(props)` · `MATCH_POINTS` (5, Bits por partida vencida) · `WINS_NEEDED` (3) — exportados na minimal-ui F5 para `play/PlaySheets.tsx`.
 **Estado/efeitos relevantes:** `useState` (`playerWins`, `petWins`, `playerHand`, `petHand`, `thinking`, `roundMsg`, `matchOver`); `useRef`/`useEffect` limpam o timer da IA ao desmontar; toca `playTaskComplete` (`src/utils/sounds.ts`). Delta `ae366480..5edfcfba` (C-11): ⚰️ o `playTaskComplete` ao vencer a partida saiu — `onEarnPoints(MATCH_POINTS)` e `setMatchOver('won')` sem som (vencer não é concluir tarefa, R-CAT); a frase "toca `playTaskComplete`" acima não vale mais.
@@ -2371,6 +2371,12 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Exports:** `WeekendInviteModal`, `WeekendInviteModalProps`.
 **Chamado por:** `src/App.tsx` (aceitar abre o `CreateModal` com `presetWeekDays`).
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
+
+### `src/components/GroveColheitaConviteModal.tsx`
+**Dono de:** o modal da Lilia que convida a colher o fruto do Grove (D-137), intersticial `groveColheita`: modal de NPC (`ModalSheet moldura="dono"` + `npcArt`), fala PT/EN, CTA "Colher" e "Agora não" só texto; ✕ = "Agora não".
+**Exports:** `GroveColheitaConviteModal`, `GroveColheitaConviteModalProps`.
+**Chamado por:** `src/App.tsx` (aceitar chama `requestGoToBuilding('hall.grove')`).
+**Régua:** `src/components/groveColheitaConvite.render.test.tsx`.
 
 ### `src/components/StepsInviteModal.tsx`
 **O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render (mesmo motivo do `StepGoalModal`: "Daily step goal" em inglês na tela PT). Cabe a 360x640 com fonte 1,3x (print em `E:\Soulmon-assets\prints-qa\O4-STEPS2`).
@@ -3412,6 +3418,14 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Exports:** `DreamSceneProps` (`petSprite?`, `dream: Dream | null` — `null` = brilho genérico —, `honor`, `seed`, `onClaim`) · `DreamScene(props)` (também `export default`).
 **Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
 **Régua:** `src/components/DreamScene.render.test.tsx`.
+
+### `src/components/ListaSheet.tsx` (D-134, widget Lista)
+**Dono de:** a folha da lista de compras (novo item, marcar, editar, remover, limpar tudo com confirmação). Estado vem de fora: recebe `lista` e `onChange`; as regras puras ficam em `src/utils/listaCompras.ts`.
+**Exports:** `ListaSheet({ language, lista, onChange, onClose })`.
+
+### `src/components/DreamSceneViewer.tsx` (11/12/2026, D-123)
+**Dono de:** o visualizador do sonho salvo: Laboratório > Perfil > Arquivo, tocar num sonho reabre só a cena em tela cheia (panorama com rolagem horizontal nativa), sem Soulmon, item, Honra nem fase de "pegar". × e Escape fecham.
+**Exports:** `DreamSceneViewer({ dreamId, label, onClose })` (também `export default`).
 
 ### `src/components/ValorFeitoModal.tsx`
 **Dono de:** o modal "quanto você fez?" do hábito com meta em número (SPEC-v5 §3b, PR3b), na fila `valorFeito` da `presentationQueue`. Grava o valor do dia em `HabitRhythm.valores` (`src/utils/habitRhythm.ts`); valor abaixo da meta conta para `diasSeguidosAbaixoDaMeta`. Registrado em `docs/FILA-DE-MODAIS.md`.

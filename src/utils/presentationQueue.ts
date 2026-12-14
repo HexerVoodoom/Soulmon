@@ -66,6 +66,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  * 13b. `stepsInvite` — o convite curto da contagem de passos (só no app Android com contador e SÓ depois do onboarding; REGISTRO §283): na PRIMEIRA entrada,
  *     mesmo com início de dia (spec do dono, 29/11/2026): entra depois dele, sem gastar o teto; só o Soulmon dormindo o segura;
  * 13c. `weekendInvite` — o convite do 1º sábado (`utils/weekendInvite.ts`, 06/12/2026): UMA vez na vida; mesma classe do `stepsInvite` (depois do início de dia, sem gastar o teto; só o Soulmon dormindo o segura);
+ * 13d. `groveColheita` — a Lilia convida a colher o fruto do Grove (D-137): só com fruto colhível para a pessoa, no máximo 1×/dia; mesma classe do `weekendInvite`;
  * 14. `unlockToast` — balãozinho NÃO bloqueante "<Prédio> desbloqueado no <local>" (nunca sticky: qualquer modal pronto o substitui);
  * 14b. `noticeToast` — balãozinho NÃO bloqueante de um aviso acionável (refeição, Refúgio, termos, triagem, recomeço), 1× por dia cada, o mais leve de todos;
  * 15. `welcome` — ocioso (o pedido de instalar/notificar decide sozinho se tem algo a dizer; não aparece no início de dia).
@@ -101,6 +102,7 @@ export const PRESENTATION_ORDER = [
   'catalogLevelInvite',
   'stepsInvite',
   'weekendInvite',
+  'groveColheita',
   'unlockToast',
   'noticeToast',
   PRESENTATION_IDLE,
@@ -129,7 +131,7 @@ export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTas
 export const INVITE_IDS: readonly PresentationId[] = ['catalogLevelInvite'];
 
 /** Quem o Soulmon dormindo (`holdDayStart`) segura: início de dia, celebrações e convites. O que nasce de GESTO (triagem, intro de prédio, mapa) e o onboarding não. */
-const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'vescaSurvey']);
+const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'groveColheita', 'vescaSurvey']);
 
 /** Contexto da fila (opcional: sem ele, a regra é a de sempre — sem teto, sem espera). */
 export interface PresentationContext {
@@ -137,6 +139,8 @@ export interface PresentationContext {
   shown?: ReadonlySet<PresentationId>;
   /** O Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra. */
   holdDayStart?: boolean;
+  /** Celebrações nascidas de GESTO nesta sessão (D-125: o level-up de uma tarefa feita no meio do dia): fora do teto de 3, que é só da abertura. */
+  live?: ReadonlySet<PresentationId>;
 }
 
 const NO_SHOWN: ReadonlySet<PresentationId> = new Set();
@@ -192,7 +196,7 @@ function eligible(id: PresentationId, ready: PresentationReady, failed: Readonly
   // "Hoje" é UM modal: o compromisso sozinho só entra quando não há o "Hoje" completo pedindo ou já visto
   if (id === 'checkIn' && !already && (ready.dayGoals === true && !failed.has('dayGoals') || shown.has('dayGoals'))) return false;
   // celebração: só se sobrar vaga no teto de 3
-  if (CELEBRATION_IDS.includes(id) && !already && countedModals(shown) >= START_OF_DAY_MODAL_CAP) return false;
+  if (CELEBRATION_IDS.includes(id) && !already && !ctx.live?.has(id) && countedModals(shown) >= START_OF_DAY_MODAL_CAP) return false;
   // convite/configuração: fora do início de dia
   if (INVITE_IDS.includes(id) && !already) {
     for (const d of [...DAY_START_IDS, ...CELEBRATION_IDS]) {

@@ -102,7 +102,6 @@ export const FEIRA_LOJA_CATALOGO = Object.freeze([
   // Cosméticos novos (temas, 04/11/2026): espelho de `COSMETICOS_NOVOS` sem exclusivo de elemento. Ao instalar mais peças, a paridade (feiraLoja.paridade.test.js) mostra as linhas que faltam.
   ['bg-lava-caldeira-viva', 'bg', 660, ''],
   ['bg-lava-jardim-de-cinzas', 'bg', 660, ''],
-  ['bg-cerejeira-bosque-de-cerejeiras', 'bg', 600, ''],
   ['bg-cerejeira-templo-das-petalas', 'bg', 600, ''],
   ['bg-mar-profundo-fossa-abissal', 'bg', 720, ''],
   ['bg-mar-profundo-recife-de-luz', 'bg', 720, ''],

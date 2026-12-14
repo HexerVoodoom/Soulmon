@@ -67,6 +67,11 @@ export function tileElementName(id: string, isPt: boolean): string {
   return essenceEn(id) ?? CURATED_ELEMENT_NAMES[id]?.en ?? id;
 }
 
+/** D-141 (dono, 13/12): o 6º elemento do PVP é `eletricidade` (ícone e regra próprios), mostrado como "Lightning" em PT e EN. */
+export function pvpElementName(id: string, isPt: boolean): string {
+  return id === 'eletricidade' ? 'Lightning' : tileElementName(id, isPt);
+}
+
 /** Um candidato a oponente como a rota `opponents` devolve (só o que o pareamento lê). */
 export interface PvpCandidate { duel?: { level: number } | null }
 
