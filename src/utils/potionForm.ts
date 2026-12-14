@@ -27,7 +27,14 @@ export type PotionFormState = FormaState & {
 };
 
 /** Poção confirmada e ainda não commitada: o Soulmon está no cristal. Persistida; a poção só sai do inventário no commit. */
-export interface PocaoEmCurso { formKey: string; element: string; formId: string; since: string }
+export interface PocaoEmCurso {
+  formKey: string; element: string; formId: string; since: string;
+  /** Falhas seguidas do desenho e próxima tentativa (epoch ms), como no cristal da evolução (`registrarFalhaCristal`). */
+  fails?: number; next?: number;
+}
+
+/** Recusa que repetir não cura: o cristal desfaz, avisa e a poção fica. O resto insiste. */
+export const potionDefinitiva = (reason: string): boolean => ['paid-required', 'form-cap', 'lifetime-cap', 'not-configured'].includes(reason);
 
 /** Só vale no estágio em que começou. */
 export const pocaoAtiva = (s: { pocaoEmCurso?: PocaoEmCurso; evolutionStage: string }): PocaoEmCurso | null =>
@@ -36,11 +43,13 @@ export const pocaoAtiva = (s: { pocaoEmCurso?: PocaoEmCurso; evolutionStage: str
 /** Lê o campo do save sem confiar nele. */
 export function sanitizePocaoEmCurso(raw: unknown): PocaoEmCurso | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const { formKey, element, formId, since } = raw as Record<string, unknown>;
+  const { formKey, element, formId, since, fails, next } = raw as Record<string, unknown>;
   if (typeof formKey !== 'string' || typeof element !== 'string' || typeof formId !== 'string' || typeof since !== 'string') return undefined;
   if (!formaTemAlternativas(formId) || potionElementOfKey(potionKey(element)) !== element) return undefined;
   if (formKey !== formId && formKey !== `${formId}@${element}`) return undefined;
-  return { formKey, element, formId, since };
+  const inteiro = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const f = Math.min(inteiro(fails), 1000); const n = inteiro(next);
+  return { formKey, element, formId, since, ...(f ? { fails: f } : {}), ...(n ? { next: n } : {}) };
 }
 
 export interface PotionFormPlan {

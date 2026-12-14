@@ -58,10 +58,10 @@ export const CRYSTAL_ATTEMPT_TIMEOUT_MS = 7 * 60 * 1000;
 export const CRYSTAL_RETRY_EVERY_MS = 10 * 60 * 1000;
 export const CRYSTAL_WARN_AFTER_FAILS = 2;
 
-export interface CrystalFailure { crystal: EvolutionCrystal; /** acabou de cruzar o limite: avisar o usuário e abrir o protocolo (uma vez) */ avisar: boolean }
+export interface CrystalFailure<T = EvolutionCrystal> { crystal: T; /** acabou de cruzar o limite: avisar o usuário e abrir o protocolo (uma vez) */ avisar: boolean }
 
 /** Registra uma falha da geração (`kind` = `SpriteFailKind`). Falhas 1..N-1: tenta de novo na hora; da N em diante: a cada 10 min. */
-export function registrarFalhaCristal(c: EvolutionCrystal, now: number): CrystalFailure {
+export function registrarFalhaCristal<T extends Pick<EvolutionCrystal, 'fails' | 'next'>>(c: T, now: number): CrystalFailure<T> {
   const fails = (c.fails ?? 0) + 1;
   const next = fails >= CRYSTAL_WARN_AFTER_FAILS ? now + CRYSTAL_RETRY_EVERY_MS : now;
   return { crystal: { ...c, fails, next }, avisar: fails === CRYSTAL_WARN_AFTER_FAILS };

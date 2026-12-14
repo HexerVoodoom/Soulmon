@@ -12,6 +12,7 @@ import { STORAGE_KEYS } from './utils/storageKeys';
 import { buildConsentRecord } from './utils/consent';
 import { emptySpriteLibrary, recordSprite } from './utils/spriteLibrary';
 import { applyPotionForm } from './utils/potionForm';
+import { SpriteGenError } from './utils/spriteGen';
 import { playerDayKey } from './utils/playerDay';
 
 const requestSprite = vi.fn(async () => ({ image: 'https://x.test/mega.png', provider: 'p' }));
@@ -112,5 +113,22 @@ describe('Poção no cristal (retomada no boot)', () => {
     await ate(() => salvo().formaAltEquipada?.['ultimate-harmony'] === 'fogo');
     expect(salvo().pocaoEmCurso).toBeUndefined();
     expect(salvo().foodInventory['potion:fogo']).toBeUndefined();
+  }, 60_000);
+
+  it('falha passageira: o cristal fica, insiste e só consome no commit', async () => {
+    requestSprite.mockClear();
+    for (let i = 0; i < 3; i++) requestSprite.mockImplementationOnce(async () => { throw new Error('offline'); });
+    bootComPocao();
+    await ate(() => salvo().pocaoEmCurso?.fails === 1);
+    expect(salvo().foodInventory['potion:fogo']).toBe(1);
+    await ate(() => salvo().formaAltEquipada?.['ultimate-harmony'] === 'fogo');
+    expect(requestSprite.mock.calls.length).toBeGreaterThanOrEqual(4);
+  }, 60_000);
+
+  it('falha definitiva (conta não paga): desfaz o cristal e a poção fica', async () => {
+    requestSprite.mockImplementationOnce(async () => { throw new SpriteGenError('paid-required', 402, 'x'); });
+    bootComPocao();
+    await ate(() => salvo().pocaoEmCurso === undefined);
+    expect(salvo().foodInventory['potion:fogo']).toBe(1);
   }, 60_000);
 });

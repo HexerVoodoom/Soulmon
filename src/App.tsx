@@ -76,7 +76,7 @@ import { GamePopups } from './components/GamePopups';
 import { useSpriteGeneration, libraryOf, POCAO_TIMEOUT_MS } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
 import { relatarFalhaGeracao, limparFalhaGeracao } from './utils/genFailReport';
-import { activeCrystal, registrarFalhaCristal, deveRelatarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
+import { activeCrystal, cristalPodeTentar, registrarFalhaCristal, deveRelatarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
@@ -540,7 +540,7 @@ import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
-import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada, pocaoAtiva, type PocaoEmCurso } from './utils/potionForm';
+import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada, pocaoAtiva, potionDefinitiva, type PocaoEmCurso } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
 import { registrarCompra, ritualPendente, ritualConcluido, haRitualPendente } from './utils/avisoCompra';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS, potionKey } from './utils/elementPotion';
@@ -1383,6 +1383,11 @@ export default function App() {
     if (!c) return;
     if (c.formId !== gameState.evolutionStage) { largarPocao(); avisoPocaoMudou(); return; }
     if (pocaoArte !== undefined || pocaoPedindoRef.current === c.since || !descritoresCarregados() || spriteGen.generating.length) return;
+    // Falhas seguidas: espera o horário marcado (10 min, persistido) em vez de insistir.
+    if (!cristalPodeTentar(c, Date.now())) {
+      const t = setTimeout(() => setPocaoRepete(n => n + 1), c.next! - Date.now());
+      return () => clearTimeout(t);
+    }
     const isPt = language === 'pt-BR';
     const falhar = (texto: string) => { largarPocao(); toast(texto); };
     const p = planPotionForm({ ...gameState, pocaoEmCurso: undefined }, potionKey(c.element), temArtePropria);
@@ -1401,11 +1406,21 @@ export default function App() {
       },
     }).then(r => {
       // A arte paga vai ao acervo mesmo se o jogador desistiu.
-      if (!('reason' in r)) { updateSpriteLibrary(prev => recordSprite(prev, r.entry, { adopt: 'now' })); return; }
+      if (!('reason' in r)) {
+        updateSpriteLibrary(prev => recordSprite(prev, r.entry, { adopt: 'now' }));
+        if (c.fails) void limparFalhaGeracao(c.formKey);
+        return;
+      }
       if (!atual()) return;
       // Outro desenho ocupando o gerador: o cristal espera e pede de novo.
       if (r.reason === 'busy') { setTimeout(() => { pocaoPedindoRef.current = null; setPocaoRepete(n => n + 1); }, 5000); return; }
-      falhar(potionDrawFailText(r.reason, isPt));
+      if (potionDefinitiva(r.reason)) { falhar(potionDrawFailText(r.reason, isPt)); return; }
+      // Como o cristal da evolução: fica, conta a falha e tenta de novo (a poção só sai no commit; Cancelar devolve).
+      const f = registrarFalhaCristal(gameStateRef.current.pocaoEmCurso!, Date.now());
+      pocaoPedindoRef.current = null;
+      setGameState(prev => (prev.pocaoEmCurso?.since === c.since ? { ...prev, pocaoEmCurso: f.crystal } : prev));
+      if (f.avisar) toast(tx('Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."));
+      if (deveRelatarFalhaCristal(r.reason, f.crystal.fails ?? 0)) void relatarFalhaGeracao(c.formKey, r.reason, f.crystal.fails ?? 0);
     });
   }, [gameState.pocaoEmCurso, gameState.evolutionStage, pocaoArte, descritoresTick, spriteGen.generating, pocaoRepete]); // eslint-disable-line react-hooks/exhaustive-deps
   // Forma desenhada → a cerimônia abre sozinha na Home ou no Centro de Evolução, como no cristal da evolução.
@@ -9311,7 +9326,7 @@ export default function App() {
                 unlockedElements={gameState.defeatedElements}
                 area={area}
                 naMasmorra={naMasmorra}
-                emCristal={!!cristal}
+                emCristal={!!cristal || !!pocao}
                 initialGame={area === 'jogos' ? (refugeLaunch ? 'respiracao' : arcadeGame ?? undefined) : undefined}
                 onInitialGameConsumed={() => { handleRefugeLaunchConsumed(); setArcadeGame(null); }}
                 returnHomeOnGameExit={arcadeFromHome}

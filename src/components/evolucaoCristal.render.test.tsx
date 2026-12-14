@@ -118,7 +118,7 @@ describe('fiação do cristal (contrato no fonte)', () => {
     expect(APP).toMatch(/evolutionCrystal: undefined,/);
   });
   it('o AreaView recusa os prédios do cristal com o aviso', () => {
-    expect(APP).toMatch(/emCristal=\{!!cristal\}/);
+    expect(APP).toMatch(/emCristal=\{!!cristal \|\| !!pocao\}/);
     expect(AREA).toMatch(/cristalBlocks\(l\.id\)\) return \{ \.\.\.l, mark: undefined, onOpen: \(\) => setLockNote\(crystalRefusalText/);
   });
 });

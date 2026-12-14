@@ -7674,6 +7674,6 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Rollback:** reverter o PR.
 
 ## §POCAO-CRISTAL — Poção de elemento passa pelo cristal (14/12/2026, dono)
-- **Decisão:** confirmar a poção põe o Soulmon no cristal na Home; a cerimônia só toca com a forma desenhada. `pocaoEmCurso` persiste e retoma no boot; a poção só sai no commit; falha ou Cancelar devolvem.
-- **Escolhas conservadoras (dono não decidiu):** o cristal da poção não fecha prédios; bloqueia evoluir e 2ª poção.
+- **Decisão:** confirmar a poção põe o Soulmon no cristal na Home; a cerimônia só toca com a forma desenhada. `pocaoEmCurso` persiste e retoma no boot; a poção só sai no commit; Cancelar devolve.
+- **Dono (modal):** o cristal da poção fecha os mesmos prédios do cristal da evolução; falha no desenho (inclusive offline) não desfaz o cristal, que insiste a cada 10 min (`registrarFalhaCristal`). Só recusa definitiva (conta não paga, teto, desenho desligado) avisa e devolve. Evoluir e 2ª poção seguem bloqueados.
 - **Rollback:** reverter o PR (o campo novo é ignorado).
