@@ -2,9 +2,9 @@ import { payMarkIngredient, type MarkState } from './markKitchen';
 import type { ActivityCategory } from '../types/attributes';
 import { isDemoMode } from './demoMode';
 import { CATEGORY_ATTRIBUTES } from '../types/attributes';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
+import { FOOD_BY_CATEGORY, fruitOfKey } from '../constants/labels';
 import { MAX_STAGE_REQUIREMENT } from '../types/progression';
-import { eat, HUNGER_PER_FOOD, type HungerRecord, type EnergyClock } from './hunger';
+import { eat, setEnergy, HUNGER_PER_FOOD, type HungerRecord, type EnergyClock } from './hunger';
 import { GULOSO_BONUS_ATTR, hasPassive, rubDailyCap } from './passives';
 import { isHaunted as isHauntedTask, effortOf, nextOccurrence } from './taskTriage';
 import { premiumDropFor, withPremiumDrop, type PremiumRecord } from './premiumFood';
@@ -83,7 +83,7 @@ export function feedsLeft(feedTimes: number[], now: number): number {
 }
 
 /**
- * Alimenta com uma comida COMUM (as do `FOOD_BY_CATEGORY`).
+ * Alimenta com uma comida COMUM (as do `FOOD_BY_CATEGORY` e os frutos do Grove, `FRUIT_FOOD`).
  *
  * Itens especiais da loja (chip, coraçãozinho, glitchtama) NÃO passam por aqui:
  * eles têm efeitos próprios e não contam no limite de 5/hora — quem trata é o
@@ -109,26 +109,29 @@ export function feedFood<T extends CareState>(
   if (foodInventory[foodEmoji] === 0) delete foodInventory[foodEmoji];
 
   const foodDef = Object.values(FOOD_BY_CATEGORY).find(f => f.emoji === foodEmoji);
+  const fruit = fruitOfKey(foodEmoji);
   const base = foodDef
     ? CATEGORY_ATTRIBUTES[foodDef.category]
-    : { power: 0, harmony: 0, benevolence: 0 };
+    : fruit?.attrs ?? { power: 0, harmony: 0, benevolence: 0 };
 
   // Guloso: cada refeição rende um ponto a mais, no atributo que a comida já
   // favorece (empate vai pro dado, que é o meio-termo da árvore).
   const attrs = { ...base };
-  if (hasPassive(state.petPassive, 'guloso') && foodDef) {
+  if (hasPassive(state.petPassive, 'guloso') && (foodDef || fruit)) {
     const top = Math.max(base.power, base.harmony, base.benevolence);
     if (base.power === top) attrs.power += GULOSO_BONUS_ATTR;
     else if (base.harmony === top) attrs.harmony += GULOSO_BONUS_ATTR;
     else attrs.benevolence += GULOSO_BONUS_ATTR;
   }
 
+  // COMER SOBE A FOME, NÃO A ENERGIA (beta-2 3.5, REGISTRO §40): `eat` acerta antes a regeneração com a fome de ANTES e só então
+  // sobe a fome. Exceção do fruto do Grove (dono, 14/12/2026): devolve `tier` de energia, limitada ao teto do estágio.
+  const fed = eat(state, now, HUNGER_PER_FOOD);
+
   return {
     feedTimes: [...recent, now],
     state: {
-      // COMER SOBE A FOME, NÃO A ENERGIA (beta-2 3.5, REGISTRO §40): `eat` acerta antes a regeneração com a fome de ANTES e só então
-      // sobe a fome — a energia é a do relógio, nunca um +1 por comida.
-      ...eat(state, now, HUNGER_PER_FOOD),
+      ...(fruit ? setEnergy(fed, now, cur => cur + fruit.energy) : fed),
       foodInventory,
       powerPoints: state.powerPoints + attrs.power,
       harmonyPoints: state.harmonyPoints + attrs.harmony,

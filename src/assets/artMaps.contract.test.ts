@@ -33,7 +33,7 @@ import { RESET_POINTS_EMOJI } from '../utils/betaResetGrant';
 import { LINE_FULL_ART, lineFullSprite } from '../utils/lineFullArt';
 import { DUELO_OPONENTE_ART, dueloOponenteArt } from '../utils/dueloArt';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
+import { FOOD_BY_CATEGORY, FRUIT_FOOD, fruitKey, type FruitSpecies } from '../constants/labels';
 import { CHIP_EMOJI, BIG_CHIP_EMOJI, PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, REDUCE_CHIP_EMOJI, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, ALL_SHOP_ITEMS } from '../utils/shop';
 import { ITEM_ART, BOSS_SHARD_KEY } from '../utils/itemArt';
 import { DREAM_CATALOG } from '../utils/restWindow';
@@ -122,6 +122,7 @@ describe('itens — comidas e especiais ↔ ITEM_ART', () => {
       ...Object.values(FOOD_BY_CATEGORY).map(f => premiumKey(f.emoji)), // comida premium (★) reusa a arte da base
       ...POTION_ELEMENT_IDS.map(potionKey), // Poção de Elemento: a arte é o ícone do elemento
       FLASK_KEY, // Frasco de Alma (30/11/2026): ingrediente de poção
+      ...Object.keys(FRUIT_FOOD).flatMap(e => [1, 2, 3].map(t => fruitKey(e as FruitSpecies, t))), // fruto do Grove (14/12/2026)
       NEUTRAL_FOOD_EMOJI, // D-33: comida neutra do dia atípico (fora do FOOD_BY_CATEGORY)
       BOSS_SHARD_KEY, // Fragmento de Boss (moeda do save, não item de mochila): ícone da linha de resultado
       ...Object.keys(DISH_SPECIAL_ITEMS), // prato do Restaurante (`dish:<id>`, §455): item da pastinha com arte própria

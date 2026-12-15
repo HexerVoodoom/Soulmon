@@ -283,7 +283,7 @@ import { recordFeiraVolta, markFeiraVoltaSeen, readFeiraVolta, feiraVoltaPendent
 import { scheduleFeiraVolta, cancelFeiraVolta } from './utils/feiraNotificacao';
 // Prédios do clã: só TIPO aqui. O código entra por import() dinâmico (fora do chunk de entrada; `/api/guild` não pode
 // entrar nele — entradaEnxuta.contract.test.ts).
-import type { ClaReward } from './utils/claApi';
+import type { ClaCredit } from './utils/claCredit';
 import { soulmonNaMasmorra } from './utils/dungeonIdle';
 import { applyElementsDefeated, BASE_ELEMENT_IDS } from './utils/elementDex';
 import { applyElementUnlockOnEvolve } from './utils/elementUnlockOnEvolve';
@@ -5803,7 +5803,7 @@ export default function App() {
   }, [setGameState]);
 
   /** PRÉDIOS DO CLÃ (Praça, Plantio, Mistério): credita o prêmio do servidor no save, UMA vez por recibo (`applyClaRewards`, idempotente). */
-  const handleClaReward = useCallback((receipt: string, rewards: ClaReward[]) => {
+  const handleClaReward = useCallback((receipt: string, rewards: ClaCredit[]) => {
     void import('./utils/claCredit').then(({ applyClaRewards }) => {
       setGameState(prev => applyClaRewards(prev, receipt, rewards, playerDayKey(new Date(), prev.playerDayTz)));
     });

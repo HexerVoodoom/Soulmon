@@ -35,7 +35,8 @@ import itemHeart from '../assets/soulmon/items/item-heart.png';
 import itemGlitchtama from '../assets/soulmon/items/item-glitchtama.png';
 import itemGlitchtamaGolden from '../assets/soulmon/items/item-glitchtama-golden.png';
 import bossShard from '../assets/soulmon/items/boss-shard.png';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
+import { FOOD_BY_CATEGORY, FRUIT_FOOD, fruitKey, type FruitSpecies } from '../constants/labels';
+import { FRUIT_ART } from './frutaArt';
 import { ALL_DISHES } from './restaurantMenu';
 import { dishKey } from './dishItems';
 import { dishArt } from './dishArt';
@@ -88,6 +89,11 @@ export const BOSS_SHARD_ART: string = bossShard;
 // Chips de REDUÇÃO (04/11/2026; arte própria desde 29/11/2026, dono: itens sem uso, variação A); o "−6" segue desenhado por cima (`data-reduce`).
 for (const [k, art] of [['👊', itemChipReducePower], ['🎶', itemChipReduceHarmony], ['🤲', itemChipReduceBenevolence]] as const) {
   ITEM_ART[k + REDUCE_CHIP_SUFFIX] = art;
+}
+
+// Frutos do Grove (14/12/2026): a mesma arte do fruto na árvore, em qualquer tier.
+for (const especie of Object.keys(FRUIT_FOOD) as FruitSpecies[]) {
+  for (const t of [1, 2, 3]) ITEM_ART[fruitKey(especie, t)] = FRUIT_ART[especie];
 }
 
 // Comida PREMIUM (`utils/premiumFood.ts`): a MESMA arte da comida de base — a

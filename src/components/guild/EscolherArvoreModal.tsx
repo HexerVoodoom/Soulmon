@@ -1,6 +1,6 @@
 /**
  * D-53 (dono, 07/12/2026): a Lilia pergunta QUAL árvore o clã planta. Todas as espécies do Plantio, cada uma com a arte da
- * árvore, o fruto e o que ele rende (Bits + a decoração de `FRUTO_DECOR`). A da estação vem marcada. Só escolhe: plantar é de quem chama.
+ * árvore, o fruto e o que ele rende (a comida de `FRUIT_FOOD` + a decoração de `FRUTO_DECOR`). A da estação vem marcada. Só escolhe: plantar é de quem chama.
  */
 import { useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
@@ -10,11 +10,12 @@ import { escolhaCardStyle } from '../ui/EscolhaLinha';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { ARVORE_SRC } from '../../assets/bosque';
 import { FRUIT_ART } from '../../utils/frutaArt';
+import { SHOP_ITEMS } from '../../utils/shop';
+import { FRUIT_FOOD } from '../../constants/labels';
 import { FRUTO_DECOR } from '../../utils/claCredit';
 import { ESTACAO_DA_ESPECIE } from '../../utils/bosqueArvores';
 import type { PlantioView } from '../../utils/claApi';
 import { PLANT_SPECIES, type PlantSpecies } from '../../utils/plantSpecies';
-import { SHOP_ITEMS } from '../../utils/shop';
 import type { GuildKey } from '../../utils/guildCopy';
 import type { ClaT } from './claUi';
 import type { Language } from '../../utils/i18n';
@@ -30,7 +31,7 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, offer, ocupa
   language: Language;
   t: ClaT;
   daEstacao: PlantSpecies;
-  /** Por espécie: plantar é "Melhorar" e os Bits do fruto (do servidor, `PlantioView.offer`). */
+  /** Por espécie: plantar é "Melhorar" e o nível da árvore (do servidor, `PlantioView.offer`). */
   offer?: PlantioView['offer'];
   ocupado: boolean;
   /** Falhou o plantio (rede ou 409): o modal fica aberto com a escolha. */
@@ -78,8 +79,8 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, offer, ocupa
                 </span>
                 <span style={{ ...sm2Hint, margin: 0 }} data-escolher-arvore-efeito>
                   {offer?.[sp]
-                    ? `${offer[sp]!.upgrade ? `${tx('Nível', 'Level')} ${offer[sp]!.level} · ` : ''}${tx('1 fruto/semana: {b} Bits + {d}', '1 fruit/week: {b} Bits + {d}').replace('{b}', String(offer[sp]!.bits)).replace('{d}', decorNome(sp, isPt))}`
-                    : tx('Madura, dá 1 fruto por semana: Bits + {d}', 'Once grown, 1 fruit a week: Bits + {d}').replace('{d}', decorNome(sp, isPt))}
+                    ? `${offer[sp]!.upgrade ? `${tx('Nível', 'Level')} ${offer[sp]!.level} · ` : ''}${tx('1 fruto/semana: {f} (+{e} energia); decoração na 1ª: {d}', '1 fruit/week: {f} (+{e} energy); first-time decor: {d}').replace('{f}', (isPt ? FRUIT_FOOD[sp].pt : FRUIT_FOOD[sp].en)).replace('{e}', String(Math.min(3, offer[sp]!.level))).replace('{d}', decorNome(sp, isPt))}`
+                    : tx('Madura, dá 1 fruto por semana: {f}, comida da Mochila, e {d} na 1ª', 'Once grown, 1 fruit a week: {f}, food for your bag, plus {d} the first time').replace('{f}', (isPt ? FRUIT_FOOD[sp].pt : FRUIT_FOOD[sp].en)).replace('{d}', decorNome(sp, isPt))}
                 </span>
               </span>
               <img src={FRUIT_ART[sp]} alt={tx('Fruto', 'Fruit')} width={40} height={40} draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />

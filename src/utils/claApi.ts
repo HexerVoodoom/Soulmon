@@ -137,8 +137,8 @@ export interface PlantioView {
   canDraw: boolean;
   /** Anos em que cada espécie COMPLETOU (do clã). Ausente em servidor antigo. */
   completed?: Partial<Record<PlantSpecies, number[]>>;
-  /** D-53: por espécie, se plantá-la agora é "Melhorar" e quantos Bits o fruto dá. Ausente em servidor antigo. */
-  offer?: Partial<Record<PlantSpecies, { upgrade: boolean; level: number; bits: number }>>;
+  /** D-53: por espécie, se plantá-la agora é "Melhorar" e o nível (o tier do fruto é o nível, até 3). Ausente em servidor antigo. */
+  offer?: Partial<Record<PlantSpecies, { upgrade: boolean; level: number }>>;
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : null);
@@ -181,8 +181,8 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     })),
     offer: Object.fromEntries(PLANT_SPECIES.flatMap(s => {
       const o = obj(obj(r.offer)[s]);
-      const bits = int(o.bits, 1, 1000);
-      return bits === null ? [] : [[s, { upgrade: o.upgrade === true, level: int(o.level, 1, 99) ?? 1, bits }]];
+      const level = int(o.level, 1, 99);
+      return level === null ? [] : [[s, { upgrade: o.upgrade === true, level }]];
     })),
   };
 }
@@ -191,7 +191,7 @@ export const getPlantio = (id: string, tz?: PlayerDayAnchor) =>
   guildCall<{ plantio?: unknown }>('claPlantio', { params: { id, dayKey: dia(tz) } }).then(r => sanitizePlantio(r.plantio));
 
 export type PlantioAction = 'claPlantar' | 'claRegar' | 'claProteger' | 'claColher' | 'claSortear';
-export interface FruitHarvest { id: string; tier: number; bits: number; receipt: string }
+export interface FruitHarvest { id: string; tier: number; receipt: string }
 export interface PlantioResult { plantio: PlantioView | null; fruit: FruitHarvest | null }
 
 /** Planta, rega, protege ou colhe. 409 (já feito) chega como `GuildError` com `status` 409. */
@@ -199,7 +199,6 @@ export const actPlantio = (action: PlantioAction, id: string, tz?: PlayerDayAnch
   guildCall<{ plantio?: unknown; fruit?: unknown; receipt?: unknown }>(action, { method: 'POST', body: { id, dayKey: dia(tz), ...(species ? { species } : {}) } }).then(r => {
     const f = obj(r.fruit);
     const receipt = receiptOf(r.receipt);
-    const bits = int(f.bits, 0, 1000);
-    const fruit = receipt && bits !== null && typeof f.id === 'string' ? { id: f.id.slice(0, 60), tier: int(f.tier, 0, 9) ?? 0, bits, receipt } : null;
+    const fruit = receipt && typeof f.id === 'string' ? { id: f.id.slice(0, 60), tier: int(f.tier, 0, 9) ?? 0, receipt } : null;
     return { plantio: sanitizePlantio(r.plantio), fruit };
   });

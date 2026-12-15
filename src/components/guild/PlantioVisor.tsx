@@ -167,7 +167,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
     const r = await agir(() => actPlantio(acao, saveId, tz, especie));
     if (!r) return false;
     if (r.plantio) setView(r.plantio);
-    if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
+    if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id));
     onAnnounce(t(ACOES_OK[acao]));
     return true;
   };

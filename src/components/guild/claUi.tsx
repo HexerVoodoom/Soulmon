@@ -12,11 +12,12 @@ import type { GuildKey } from '../../utils/guildCopy';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import type { Language } from '../../utils/i18n';
 import type { ClaReward } from '../../utils/claApi';
+import type { ClaCredit } from '../../utils/claCredit';
 
 export type ClaT = (k: GuildKey, vars?: Record<string, string | number>) => string;
 
 /** A ponte dos prêmios com o save: o App credita UMA vez por recibo (`utils/claCredit.ts`). */
-export type ClaOnReward = (receipt: string, rewards: ClaReward[]) => void;
+export type ClaOnReward = (receipt: string, rewards: ClaCredit[]) => void;
 
 export interface ClaSalaProps {
   saveId: string;

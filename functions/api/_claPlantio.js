@@ -19,8 +19,8 @@
 // NUNCA mata a planta nem reduz a qualidade do fruto (Q1 default).
 //
 // COLHEITA: concluída (14 dias cuidados), cada membro colhe 1 fruto por SEMANA
-// ISO. Fruto = bônus leve (Bits pequenos + item cosmético), NÃO substitui comida
-// (G-01). D-17 (revisto 30/11/2026): a árvore persiste por espécie; o nível sobe 1
+// ISO. O fruto é COMIDA da Mochila (dono, 14/12/2026; revoga o G-01 aqui) + a decoração da 1ª vez, sem Bits.
+// D-17 (revisto 30/11/2026): a árvore persiste por espécie; o nível sobe 1
 // por estação dela COMPLETADA (planta madura) em ano anterior, e o tier do fruto
 // acompanha (teto `ARVORE_TIER_MAX`). Estação incompleta não sobe nada.
 // `claArvores:<gid>.completas` = `{ especie: [anos] }`, SEM TTL (com TTL de 400
@@ -85,10 +85,10 @@ export function arvoreDe(completas, ano) {
   return { nivel, tier: Math.min(ARVORE_TIER_MAX, nivel) };
 }
 
-/** O fruto (determinístico, sem sorteio): bônus leve e cosmético. */
+/** O fruto (determinístico, sem sorteio). `bits: 0` fica para o cliente antigo, que sem o campo descarta a colheita inteira. */
 export function frutoDe(especie, tier) {
   const t = Math.min(ARVORE_TIER_MAX, Math.max(1, Math.floor(tier) || 1));
-  return { id: `fruto-${especie}-t${t}`, especie, tier: t, bits: 5 * t };
+  return { id: `fruto-${especie}-t${t}`, especie, tier: t, bits: 0 };
 }
 
 /**
@@ -353,7 +353,7 @@ export async function vistaDoPlantio(env, g, eu, hoje, nomeDe = async () => null
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, seasonSpecies: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   // D-53: "Melhorar" olha a espécie PLANTADA (sem planta, a da estação); `offer` dá, por espécie, se melhora e os Bits do fruto.
-  base.offer = Object.fromEntries(ESPECIES.map(sp => { const { nivel, tier } = arvoreDe(base.completed[sp], s.est.ano); return [sp, { upgrade: nivel > 1, level: nivel, bits: frutoDe(sp, tier).bits }]; }));
+  base.offer = Object.fromEntries(ESPECIES.map(sp => { const { nivel } = arvoreDe(base.completed[sp], s.est.ano); return [sp, { upgrade: nivel > 1, level: nivel }]; }));
   base.upgrade = base.offer[s.planta?.species ?? s.est.especie]?.upgrade ?? false;
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;

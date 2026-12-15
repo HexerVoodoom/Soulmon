@@ -7,7 +7,7 @@ import { applyFeed, type CareCapsState } from './careUpdaters';
 import { applySpecialItem, type SpecialItemState } from './specialItemUse';
 import { HUNGER_MAX, hungerAt, maxEnergyOf, settleEnergy, type HungerState } from './hunger';
 import { SPECIAL_ITEMS } from './shop';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
+import { FOOD_BY_CATEGORY, fruitOfKey } from '../constants/labels';
 import { dishById } from './restaurantMenu';
 import { dishIdOfKey, dishKey } from './dishItems';
 import { effectText } from './dishEffectText';
@@ -21,7 +21,7 @@ export interface ItemPreview { key: string; nominal: ItemEffect; applied: ItemEf
 const MEASURABLE = new Set(['chip', 'heart', 'premium', 'spark', 'dish']);
 export function hasItemEffect(key: string): boolean {
   const k = SPECIAL_ITEMS[key]?.kind;
-  return k ? MEASURABLE.has(k) : Object.values(FOOD_BY_CATEGORY).some(f => f.emoji === key);
+  return k ? MEASURABLE.has(k) : !!fruitOfKey(key) || Object.values(FOOD_BY_CATEGORY).some(f => f.emoji === key);
 }
 
 function diff(a: ItemState, b: ItemState, now: number): ItemEffect {

@@ -1,5 +1,6 @@
 import type { Language } from '../utils/i18n';
 import { SPECIAL_ITEMS } from '../utils/shop';
+import { fruitOfKey } from '../constants/labels';
 
 /**
  * Nomes e descrições de comida/item (PT+EN). A tela da pastinha que morava
@@ -57,6 +58,8 @@ const FOOD_NAMES: Record<string, { en: string; pt: string; descEn: string; descP
 export function getFoodName(emoji: string, lang: Language): string {
   const special = SPECIAL_ITEMS[emoji];
   if (special) return lang === 'pt-BR' ? special.namePt : special.nameEn;
+  const fruit = fruitOfKey(emoji);
+  if (fruit) return lang === 'pt-BR' ? fruit.pt : fruit.en;
   const entry = FOOD_NAMES[emoji];
   if (!entry) return emoji;
   return lang === 'pt-BR' ? entry.pt : entry.en;
@@ -81,5 +84,7 @@ export function getFileName(key: string, lang: Language): string {
 export function getFoodDesc(emoji: string, lang: Language): string {
   const special = SPECIAL_ITEMS[emoji];
   if (special) return lang === 'pt-BR' ? special.descPt : special.descEn;
+  const fruit = fruitOfKey(emoji);
+  if (fruit) return lang === 'pt-BR' ? `Fruto do Grove: conta como refeição e devolve ${fruit.energy} de energia` : `Grove fruit: counts as a meal and gives back ${fruit.energy} energy`;
   return FOOD_NAMES[emoji] ? (lang === 'pt-BR' ? FOOD_NAMES[emoji].descPt : FOOD_NAMES[emoji].descEn) : '';
 }

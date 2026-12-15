@@ -51,11 +51,12 @@ describe('o crédito dos prédios do clã é idempotente por recibo', () => {
     expect(applyClaRewards(s, ultimo, [{ kind: 'bits', amount: 5 }], DAY)).toBe(s);
   });
 
-  it('o fruto entra por UM recibo: Bits + a decoração da espécie, juntos', () => {
-    const r = fruitRewards('fruto-girassol-t2', 10);
-    expect(r).toEqual([{ kind: 'bits', amount: 10 }, { kind: 'decor', id: FRUTO_DECOR.cerejeira }]);
+  it('o fruto entra por UM recibo: comida + a decoração da espécie, sem Bits', () => {
+    const r = fruitRewards('fruto-girassol-t2');
+    expect(r).toEqual([{ kind: 'fruit', key: 'fruit:cerejeira:t2' }, { kind: 'decor', id: FRUTO_DECOR.cerejeira }]);
     const s = applyClaRewards(base(), 'g|2026-W42|2026-primavera', r, DAY);
-    expect(s.gamePoints).toBe(110);
+    expect(s.gamePoints).toBe(100);
+    expect(s.foodInventory).toEqual({ 'fruit:cerejeira:t2': 1 });
     expect(s.ownedFurniture).toContain(FRUTO_DECOR.cerejeira);
     expect(applyClaRewards(s, 'g|2026-W42|2026-primavera', r, DAY)).toBe(s);
   });
@@ -94,8 +95,8 @@ describe('o cliente trata a resposta do servidor como dado não confiável', () 
     expect(sanitizePlantio({ species: 'melancia', season: 'verao' })?.species).toBe('cacto');
     expect(sanitizePlantio({ species: 'cacto', season: 'verao' })?.species).toBe('cacto');
     expect(migrarEspecie(migrarEspecie('melancia'))).toBe('cacto');
-    expect(fruitRewards('fruto-melancia-t1', 5)).toEqual(fruitRewards('fruto-cacto-t1', 5));
-    expect(fruitRewards('fruto-girassol-t1', 5)).toEqual(fruitRewards('fruto-cerejeira-t1', 5));
+    expect(fruitRewards('fruto-melancia-t1')).toEqual(fruitRewards('fruto-cacto-t1'));
+    expect(fruitRewards('fruto-girassol-t1')).toEqual(fruitRewards('fruto-cerejeira-t1'));
   });
 
   it('plantio e mistério: espécie/estação desconhecida e barra fora do intervalo', () => {

@@ -204,7 +204,7 @@ describe('Plantio / Jardim (L5-D2)', () => {
     await waitFor(() => expect(onReward).toHaveBeenCalledOnce());
     const [receipt, rewards] = onReward.mock.calls[0];
     expect(receipt).toBe('g1|2026-W42|2026-primavera');
-    expect(rewards[0]).toEqual({ kind: 'bits', amount: 5 });
+    expect(rewards[0]).toEqual({ kind: 'fruit', key: 'fruit:cerejeira:t1' });
     await waitFor(() => expect(container.querySelector('[data-plantio-colhido]')).not.toBeNull());
     expect(container.querySelector('[data-plantio-colher]')).toBeNull();
   });

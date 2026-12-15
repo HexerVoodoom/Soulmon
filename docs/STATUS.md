@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 14/12/2026 — fruto do Grove vira alimento (`feat/frutos-grove-alimento`)
+> - **Feito:** ver `§FRUTO-ALIMENTO` (Mochila, atributo, energia por tier, colheita sem Bits).
+> - **Não verificado:** visual na Mochila, aparelho, colheita contra o servidor real. Cliente antigo colhendo recebe só a decoração.
+
+
 > ## 14/12/2026 — compra estornada liberada para recompra (`fix/liberar-compra-estornada`)
 > - **Feito:** `soulmon.unlock.full` estornado (Google `purchaseState` 1, ou `orders.get` = `REFUNDED`) e não concedido: o servidor devolve `releaseToken` e o app consome (`consume` já existe no APK; **sem AAB**). Pendente, compra válida, reembolso parcial, sem permissão ou sem rede: nada.
 > - **Não verificado:** nada em aparelho nem na Google real. Depende de a conta de serviço poder ler `orders` (ver financeiro no Console); sem isso o log mostra `billing.orders.unreadable`. Se a Play não listar a compra no aparelho (pendente/cache), não há o que consumir.

@@ -6137,7 +6137,7 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Régua:** `src/utils/forgeVisual.test.ts`.
 
 ### `src/utils/claApi.ts` e `src/utils/claCredit.ts` (18/10/2026, prédios do clã)
-**Dono de:** `src/utils/claApi.ts` — o cliente dos prédios do clã (`ClaReward`, `sanitizeReward`, `PRACA_SLOTS`, `sanitizePraca`, `getPraca`): toda resposta do servidor passa por sanitização antes de tocar a tela. `src/utils/claCredit.ts` — o crédito do prêmio no save, UMA vez por recibo (`CLA_RECEIPTS_MAX` = 50, `sanitizeClaReceipts`, `applyClaRewards`, `fruitRewards`, `FRUTO_DECOR`); alimenta o campo `claReceipts` do `GameState`.
+**Dono de:** `src/utils/claApi.ts` — o cliente dos prédios do clã (`ClaReward`, `sanitizeReward`, `PRACA_SLOTS`, `sanitizePraca`, `getPraca`): toda resposta do servidor passa por sanitização antes de tocar a tela. `src/utils/claCredit.ts` — o crédito do prêmio no save, UMA vez por recibo (`CLA_RECEIPTS_MAX` = 50, `sanitizeClaReceipts`, `applyClaRewards`, `fruitRewards`, `FRUTO_DECOR`, `ClaCredit`; o fruto vira comida `fruit:<especie>:t<n>`, ver `FRUIT_FOOD`/`fruitKey`/`fruitOfKey` em `constants/labels.ts`, sem Bits); alimenta o campo `claReceipts` do `GameState`.
 **Chamado por:** `src/components/guild/*Visor.tsx`, `src/contexts/GameStateContext.tsx`. **Régua:** `src/utils/claCredit.test.ts`, `src/utils/claMisterio.fiacao.test.ts`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4, `claApi.ts`; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const actPlantio = (action: PlantioAction, id: string, tz?: PlayerDayAnchor, species?: PlantSpecies): Promise<PlantioResult> =>` — função. Planta, rega, protege ou colhe.
@@ -6149,7 +6149,7 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 - `PracaClaim` (interface) — `{reward, receipt, praca}`. `claimPresente` (const) — POST `claPresenteClaim`; o crédito no save é do chamador, uma vez por `receipt`.
 - `PLANT_SEASONS` (const) — primavera, verao, outono, inverno. `PlantSeason` (type) — união delas.
 - `PlantioView` (interface) — estado do plantio (estação, espécie, estágio, rega, proteção). `sanitizePlantio` (function) — higieniza resposta do servidor (migra espécie legada); `null` se inválida. `getPlantio` (const) — GET `claPlantio`.
-- `FruitHarvest` (interface) — colheita: `id`, `tier`, `bits`, `receipt`.
+- `FruitHarvest` (interface) — colheita: `id`, `tier`, `receipt`.
 - `PLANT_SPECIES`, `ESPECIE_LEGADO`, `migrarEspecie`, `type PlantSpecies` (const/type) — reexportados de `plantSpecies.ts`: espécies válidas, mapa legado, migração de id antigo e o tipo.
 
 ### `src/utils/bosqueArvores.ts`, `src/utils/bosqueArvoresSave.ts` e `src/utils/plantSpecies.ts` (18/10/2026, as 4 árvores do Bosque)

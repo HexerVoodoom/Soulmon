@@ -142,7 +142,7 @@ describe('plantio: crescimento, atraso e colheita', () => {
     const fim = dia(ini, PLANTIO_DIAS - 1);
     const r = await colher(e, g, A, fim);
     expect(r.ok).toBe(true);
-    expect(r.fruit).toMatchObject({ especie: 'abobora', tier: 1, bits: 5 });
+    expect(r.fruit).toMatchObject({ especie: 'abobora', tier: 1, bits: 0 });
     const rep1 = await colher(e, g, A, fim);          // repetir na mesma semana = mesma entrega, mesmo recibo
     expect(rep1).toMatchObject({ ok: true, repeat: true, receipt: r.receipt, fruit: r.fruit });
     expect((await colher(e, g, A, dia(fim, 1))).receipt).toBe(r.receipt);
@@ -169,7 +169,7 @@ describe('plantio: árvore persiste (D-17)', () => {
     expect(arvoreDe([2026, 2027], 2029)).toEqual({ nivel: 3, tier: 3 });
     expect(arvoreDe([2026, 2027, 2028, 2029], 2035).tier).toBe(ARVORE_TIER_MAX);
     expect(frutoDe('abobora', 99).tier).toBe(ARVORE_TIER_MAX);
-    expect(frutoDe('abobora', 2)).toMatchObject({ id: 'fruto-abobora-t2', bits: 10 });
+    expect(frutoDe('abobora', 2)).toMatchObject({ id: 'fruto-abobora-t2', tier: 2, bits: 0 });
   });
   const completar = async (e, g, ini) => {
     for (let i = 0; i < PLANTIO_DIAS; i++) {
@@ -261,13 +261,13 @@ describe('plantio: uma por vez (dono, 30/11/2026)', () => {
     expect(await vistaDoPlantio(e, g, A, '2027-04-01')).toMatchObject({ planted: false, canPlant: true, upgrade: true });
     expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ canPlant: true, upgrade: false });
   });
-  it('D-53: "Melhorar" olha a espécie PLANTADA, e a oferta dá os Bits do fruto por espécie', async () => {
+  it('D-53: "Melhorar" olha a espécie PLANTADA, e a oferta dá o nível por espécie', async () => {
     const e = env(); const g = grupo();
     await plantar(e, g, A, '2026-04-01');
     await crescer(e, g, '2026-04-01');
     await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
     const v = await vistaDoPlantio(e, g, A, '2027-06-02');
-    expect(v.offer).toMatchObject({ abobora: { upgrade: true, level: 2, bits: 10 }, pinheiro: { upgrade: false, bits: 5 } });
+    expect(v.offer).toMatchObject({ abobora: { upgrade: true, level: 2 }, pinheiro: { upgrade: false, level: 1 } });
     await plantar(e, g, A, '2027-06-02', 'abobora');
     expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ species: 'abobora', seasonSpecies: 'pinheiro', upgrade: true });
   });

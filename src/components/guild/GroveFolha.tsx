@@ -59,7 +59,7 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
     const r = await agir(() => actPlantio('claColher', saveId, tz));
     if (!r) return;
     if (r.plantio) setView(r.plantio);
-    if (r.fruit) onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
+    if (r.fruit) onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id));
     onAnnounce?.(guildText(language, 'guild.plantio.ok.colher'));
   };
 

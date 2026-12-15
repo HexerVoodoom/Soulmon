@@ -7677,3 +7677,10 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Decisão:** confirmar a poção põe o Soulmon no cristal na Home; a cerimônia só toca com a forma desenhada. `pocaoEmCurso` persiste e retoma no boot; a poção só sai no commit; Cancelar devolve.
 - **Dono (modal):** o cristal da poção fecha os mesmos prédios do cristal da evolução; falha no desenho (inclusive offline) não desfaz o cristal, que insiste a cada 10 min (`registrarFalhaCristal`). Só recusa definitiva (conta não paga, teto, desenho desligado) avisa e devolve. Evoluir e 2ª poção seguem bloqueados.
 - **Rollback:** reverter o PR (o campo novo é ignorado).
+
+## §FRUTO-ALIMENTO — Fruto do Grove vira alimento (14/12/2026, dono; revoga o G-01 do §96 para o fruto)
+- **Decisão:** o fruto vai para a Mochila (cereja = harmonia, figo-da-índia = poder, abóbora = benevolência, pinhão = 1 de cada). Comer conta como refeição (fome, teto por hora) e devolve 1/2/3 de energia conforme o tier, até o teto do estágio. A colheita dá o fruto e, na 1ª vez, a decoração; sem Bits.
+- **Como:** chave `fruit:<especie>:t<1..3>` em `foodInventory` (`FRUIT_FOOD`, `constants/labels.ts`). `frutoDe` manda `bits: 0` para o cliente antigo não descartar a colheita. Recibo já aplicado não paga de novo.
+- **Alternativa que perdeu:** fruto = Bits + decoração, sem substituir comida (§96, G-01).
+- **O que falsifica:** quem tem árvore madura concluir menos tarefas reais.
+- **Rollback:** reverter o PR (frutos já na Mochila ficam sem efeito).
