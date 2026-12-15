@@ -4,6 +4,9 @@
 > - **Feito:** ver `§FRUTO-ALIMENTO` (Mochila, atributo, energia por tier, colheita sem Bits).
 > - **Não verificado:** visual na Mochila, aparelho, colheita contra o servidor real. Cliente antigo colhendo recebe só a decoração.
 
+> ## 15/12/2026 — evento Winterveil vira aba nas Missões (`feat/winterveil-evento-aba`)
+> - **Feito:** o botão vermelho "Natal" saiu do Mapa; o conteúdo (metas, progresso, convite de amigo) é a aba **Evento**, à esquerda de Diárias, no modal de Missões da Ambra, só na janela de 15/12 a 05/01. O evento passa a se chamar **Winterveil** (aba, catálogo, popup de prêmio).
+> - **Não verificado:** visual em aparelho. Os ids internos (`natal-*`) seguem iguais (saves). As traduções es/ja/ru/zh dos nomes antigos ("Christmas ...") não casam mais e caem no inglês até serem refeitas.
 
 > ## 14/12/2026 — compra estornada liberada para recompra (`fix/liberar-compra-estornada`)
 > - **Feito:** `soulmon.unlock.full` estornado (Google `purchaseState` 1, ou `orders.get` = `REFUNDED`) e não concedido: o servidor devolve `releaseToken` e o app consome (`consume` já existe no APK; **sem AAB**). Pendente, compra válida, reembolso parcial, sem permissão ou sem rede: nada.
