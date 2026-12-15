@@ -3419,6 +3419,11 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
 **Régua:** `src/components/DreamScene.render.test.tsx`.
 
+### `src/components/CadernoCapa.tsx` (14/12/2026)
+**Dono de:** a moldura de couro + folha de papel com espiral do Planejar o dia, usada também pela Lista.
+**Exports:** `Capa`.
+**Chamado por:** `src/components/AgendaSheet.tsx`, `src/components/ListaSheet.tsx`.
+
 ### `src/components/ListaSheet.tsx` (D-134, widget Lista)
 **Dono de:** a folha da lista de compras (novo item, marcar, editar, remover, limpar tudo com confirmação). Estado vem de fora: recebe `lista` e `onChange`; as regras puras ficam em `src/utils/listaCompras.ts`.
 **Exports:** `ListaSheet({ language, lista, onChange, onClose })`.
