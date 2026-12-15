@@ -107,7 +107,7 @@ export function UnlockAccountModal({ language, reason, onConfirmed, onUnlocked, 
     if (result.ok) { onConfirmed?.(result.ent); setDesbloqueado(result.ent); return; }
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt) : result.reason === 'cancelled'
       ? tx('Compra cancelada.', 'Purchase cancelled.')
-      : (isPt
+      : restoreReasonText(result.reason, isPt) ?? (isPt
         ? `Não foi possível concluir a compra agora. Tente de novo em instantes.${motivoCurto(result.reason)}`
         : `Couldn't complete the purchase right now. Please try again shortly.${motivoCurto(result.reason)}`));
   };

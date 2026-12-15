@@ -135,7 +135,7 @@ export function _resetPlayTokenCache() {
  * Pergunta à Google se a compra existe, está paga e é do nosso pacote.
  *
  * @returns {Promise<{ ok: true, orderId: string, product: object }
- *                 | { ok: false, reason: string, status?: number, sa?: string }>}
+ *                 | { ok: false, reason: string, status?: number, sa?: string, orderId?: string }>}
  */
 export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId }) {
   const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
@@ -155,8 +155,9 @@ export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId
   }
 
   let purchase;
+  let token;
   try {
-    const token = await getAccessToken(serviceAccount);
+    token = await getAccessToken(serviceAccount);
     const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
     const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
@@ -168,6 +169,14 @@ export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId
   } catch (err) {
     console.error('billing verify error (play):', String(err?.message ?? err).slice(0, 120));
     return { ok: false, reason: 'verification-failed' };
+  }
+
+  // ESTORNO do desbloqueio: a Play continua dizendo que o aparelho "possui" o item e recusa a recompra.
+  // `refunded` é a ÚNICA resposta que autoriza o app a consumir (ver billing.js). Pendente (2) nunca entra aqui.
+  if (productId === 'soulmon.unlock.full' && purchase.orderId
+    && (purchase.purchaseState === 1
+      || (purchase.purchaseState === 0 && await isPlayOrderRefunded(token, packageName, purchase.orderId)))) {
+    return { ok: false, reason: 'refunded', orderId: `play:${purchase.orderId}` };
   }
 
   // purchaseState: 0 = comprado, 1 = cancelado, 2 = pendente.
@@ -184,6 +193,26 @@ export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId
     { ok: /** @type {const} */ (true), orderId: `play:${purchase.orderId}`, product },
     { consumed: purchase.consumptionState === 1 },
   );
+}
+
+/**
+ * Estorno feito no Console SEM remover o acesso: `purchases.products` segue com `purchaseState: 0` e a compra não
+ * entra em `voidedpurchases`; só o recurso `orders` diz `REFUNDED`. Qualquer dúvida (sem permissão, rede, outro
+ * estado, inclusive reembolso parcial) = `false`.
+ */
+async function isPlayOrderRefunded(token, packageName, orderId) {
+  try {
+    const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/orders/${encodeURIComponent(orderId)}`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) {
+      console.log(JSON.stringify({ event: 'billing.orders.unreadable', status: res.status }));
+      return false;
+    }
+    return (await res.json()).state === 'REFUNDED';
+  } catch (err) {
+    console.error('order check error (play):', String(err?.message ?? err).slice(0, 120));
+    return false;
+  }
 }
 
 /**
@@ -310,7 +339,7 @@ function playSubConfig(env) {
  * GET `purchases.subscriptionsv2/tokens/{token}`.
  *
  * @returns {Promise<{ ok: true, sub: any }
- *                 | { ok: false, reason: string, status?: number }>}
+ *                 | { ok: false, reason: string, status?: number, orderId?: string }>}
  */
 export async function fetchSubscriptionV2(env, purchaseToken) {
   const cfg = playSubConfig(env);
@@ -434,7 +463,7 @@ export function interpretSubscription(sub, { saveId, now = Date.now(), expiredOw
  * está VIGENTE, do nosso SKU e DESTA conta.
  *
  * @returns {Promise<{ ok: true, orderId: string, product: any, subscription: any }
- *                 | { ok: false, reason: string, status?: number }>}
+ *                 | { ok: false, reason: string, status?: number, orderId?: string }>}
  */
 export async function verifyPlaySubscription(env, { purchaseToken, saveId, productId, lookup, rootOwner }) {
   const got = await fetchSubscriptionV2(env, purchaseToken);

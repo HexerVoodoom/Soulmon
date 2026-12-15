@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 14/12/2026 — compra estornada liberada para recompra (`fix/liberar-compra-estornada`)
+> - **Feito:** `soulmon.unlock.full` estornado (Google `purchaseState` 1, ou `orders.get` = `REFUNDED`) e não concedido: o servidor devolve `releaseToken` e o app consome (`consume` já existe no APK; **sem AAB**). Pendente, compra válida, reembolso parcial, sem permissão ou sem rede: nada.
+> - **Não verificado:** nada em aparelho nem na Google real. Depende de a conta de serviço poder ler `orders` (ver financeiro no Console); sem isso o log mostra `billing.orders.unreadable`. Se a Play não listar a compra no aparelho (pendente/cache), não há o que consumir.
+
 > ## 14/12/2026 — Site em todos os idiomas do app (D-143, `feat/d-143-site-idiomas`)
 > - **Feito:** site-beta com `/es/`, `/ja/`, `/zh-hans/`, `/zh-hant/`, `/ru/` (home, imprensa, privacidade), seletor e sitemap (PR #1797).
 > - **Sem revisão nativa:** os textos ja/zh/ru (e es) entraram **sem revisão nativa**, por decisão do dono em modal (14/12/2026).

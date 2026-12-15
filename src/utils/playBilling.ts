@@ -171,7 +171,7 @@ async function purchaseInterno(productId: string): Promise<PurchaseResult> {
   }
 
   const verified = await verificarComReenvio(productId, purchaseToken);
-  if (!verified.ok) return { ok: false, reason: verified.reason };
+  if (!verified.ok) return { ok: false, reason: await liberarEstorno(plugin, verified) };
 
   await fecharNaPlay(plugin, purchaseToken, verified.consumeToken);
   return { ok: true, ent: verified.ent, orderKey: purchaseToken.slice(-24) };
@@ -188,11 +188,26 @@ async function jaPossui(plugin: BillingPlugin, productId: string): Promise<Purch
     const p = purchases?.find(x => x.productId === productId);
     if (!p) return { ok: false, reason: 'billing-error-7' };
     const verified = await verificarComReenvio(productId, p.purchaseToken);
-    if (!verified.ok) return { ok: false, reason: verified.reason };
+    if (!verified.ok) return { ok: false, reason: await liberarEstorno(plugin, verified) };
     await fecharNaPlay(plugin, p.purchaseToken, verified.consumeToken);
     return { ok: true, ent: verified.ent, orderKey: p.purchaseToken.slice(-24) };
   } catch {
     return { ok: false, reason: 'billing-error-7' };
+  }
+}
+
+/**
+ * Compra estornada que o aparelho ainda "possui": o SERVIDOR confirmou o estorno junto à Google e devolveu
+ * `releaseToken`; consumir solta o item para uma compra nova. Sem `releaseToken`, nunca consome.
+ */
+async function liberarEstorno(plugin: BillingPlugin, recusa: { reason: string; releaseToken?: string }): Promise<string> {
+  if (!recusa.releaseToken) return recusa.reason;
+  try {
+    await plugin.consume({ purchaseToken: recusa.releaseToken });
+    return 'refunded-released';
+  } catch (err) {
+    if (import.meta.env.DEV) console.warn('[billing] release failed:', err);
+    return recusa.reason;
   }
 }
 
@@ -282,7 +297,7 @@ export function reconcilePurchases(): Promise<Entitlement | null> {
         if (verified.ok) {
           latest = verified.ent;
           await fecharNaPlay(plugin, p.purchaseToken, verified.consumeToken);
-        }
+        } else await liberarEstorno(plugin, verified);
       }
       return latest;
     } catch (err) {
@@ -304,6 +319,9 @@ export function restoreReasonText(reason: string, pt: boolean): string | null {
   const t = (a: string, b: string) => (pt ? a : b);
   if (reason === 'account-mismatch') return t('A Play registrou a compra para outro login do Soulmon. Entre com o e-mail usado na compra ou fale com o suporte.', 'Google Play tied this purchase to another Soulmon login. Sign in with the email used at purchase or contact support.');
   if (reason === 'not-purchased' || reason === 'pending') return t('A compra ainda está pendente na Google Play. Quando ela for aprovada, toque de novo.', 'The purchase is still pending on Google Play. Tap again once it is approved.');
+  if (reason === 'refunded-released') return t('A compra anterior foi estornada e já liberamos o item. Toque em Desbloquear para comprar de novo.', 'The earlier purchase was refunded and the item is free again. Tap Unlock to buy it again.');
+  if (reason === 'refunded') return t('Essa compra foi estornada, mas ainda não deu para liberar o item. Tente de novo em instantes ou fale com o suporte.', 'That purchase was refunded, but the item could not be released yet. Try again shortly or contact support.');
+  if (reason === 'billing-error-7') return t('A Google Play diz que este item já é seu, mas a compra ainda está em processamento. Espere a Play terminar e toque em Restaurar compras.', 'Google Play says you already own this item, but the purchase is still processing. Wait for Play to finish, then tap Restore purchases.');
   if (reason === 'beta-closed') return t('O teste está fechado para este e-mail.', 'The test is closed for this email.');
   if (reason === 'already-consumed') return t('Esta compra já foi usada.', 'This purchase was already used.');
   if (reason === 'no-save') return t('Entre na sua conta Soulmon para restaurar a compra.', 'Sign in to your Soulmon account to restore the purchase.');
@@ -340,7 +358,10 @@ export async function restorePurchases(): Promise<RestoreResult> {
       if (verified.ok) {
         latest = verified.ent;
         await fecharNaPlay(plugin, p.purchaseToken, verified.consumeToken);
-      } else if (verified.reason === 'order-in-use' || !blocked) blocked = verified.reason;
+      } else {
+        const motivo = await liberarEstorno(plugin, verified);
+        if (motivo === 'order-in-use' || !blocked) blocked = motivo;
+      }
     }
     if (latest) return { ok: true, ent: latest };
     return { ok: false, reason: blocked ?? 'nothing-to-restore' };

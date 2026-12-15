@@ -548,7 +548,7 @@ export async function resetSpriteLifetimeAfterRebirth(): Promise<boolean> {
  * servidor decide se a compra vale — aqui só repassamos e lemos o resultado.
  */
 export async function verifyPurchase(productId: string, purchaseToken: string): Promise<
-  { ok: true; ent: Entitlement; consumeToken?: string } | { ok: false; reason: string }
+  { ok: true; ent: Entitlement; consumeToken?: string } | { ok: false; reason: string; releaseToken?: string }
 > {
   const id = currentSaveId();
   if (!id) return { ok: false, reason: 'no-save-id' };
@@ -560,7 +560,7 @@ export async function verifyPurchase(productId: string, purchaseToken: string): 
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      return { ok: false, reason: data.reason || `http-${res.status}` };
+      return { ok: false, reason: data.reason || `http-${res.status}`, releaseToken: data.releaseToken };
     }
     const ent = sanitizeEntitlement(data) ?? { tier: data.tier, credits: data.credits, adsLeft: data.adsLeft, admin: data.admin === true };
     // Toda compra confirmada (nova, reconciliada ou restaurada) passa por aqui: as molduras do widget V-Pet acompanham o servidor.
