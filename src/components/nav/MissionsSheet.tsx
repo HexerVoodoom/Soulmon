@@ -17,12 +17,15 @@ import type { SpecialMissionProps } from './SpecialMissionCard';
 import { FirstDayCard } from '../FirstDayCard';
 import type { FirstDayProgress } from '../../utils/firstDay';
 import { tx } from '../../utils/i18n';
+import { natalAtivo } from '../../utils/natalMissoes';
+import type { NatalEstado } from '../../utils/natal';
 
 const WeeklyMissionList = lazy(() => import('../mercado/ShopShelf').then(m => ({ default: m.WeeklyMissionList })));
 const ConquistasSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.ConquistasSheet })));
+const NatalSheet = lazy(() => import('../NatalSheet').then(m => ({ default: m.NatalSheet })));
 const DailyMissionBoard = lazy(() => import('./DailyMissionBoard').then(m => ({ default: m.DailyMissionBoard })));
 
-export type MissionsTab = 'daily' | 'weekly' | 'achievements';
+export type MissionsTab = 'event' | 'daily' | 'weekly' | 'achievements';
 
 const ORDER: readonly MissionsTab[] = ['daily', 'weekly', 'achievements'];
 
@@ -34,7 +37,11 @@ const ORDER: readonly MissionsTab[] = ['daily', 'weekly', 'achievements'];
  * O Passeio é a EXCEÇÃO (07/10/2026, "Stroll fica com o NPC"): a experiência inteira vive no lote dele; aqui só há a linha
  * "Take a stroll" (`strollEntries`, dentro do `DailyMissionBoard`) — aponta, fica pronta quando o NPC concluiu, resgata.
  */
-export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special }: {
+export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special, natal, saveId }: {
+  /** O save, para a aba "Evento" (Winterveil, §P3-NATAL); ausente (demo) ou fora da janela = sem aba. */
+  natal?: NatalEstado;
+  /** Para o convite de amigo do evento. */
+  saveId?: string;
   /** Missão especial do dia (REGISTRO §106): cartão mudo, sem Resgatar. */
   special?: Omit<SpecialMissionProps, 'language'>;
   /** A aba que abre primeiro (o "Ir lá" de uma missão de prédio abre `daily`). */
@@ -73,17 +80,21 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
   onGoBuilding?: (target: Exclude<GoTarget, null>) => void;
 }) {
   const isPt = language === 'pt-BR';
-  const [tab, setTab] = useState<MissionsTab>(initialTab);
-  const [seen, setSeen] = useState<ReadonlySet<MissionsTab>>(() => new Set([initialTab]));
+  const naJanela = !!natal && natalAtivo(new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10));
+  const order: readonly MissionsTab[] = naJanela ? ['event', ...ORDER] : ORDER;
+  const [tab, setTab] = useState<MissionsTab>(initialTab === 'event' && !naJanela ? 'daily' : initialTab);
+  const [seen, setSeen] = useState<ReadonlySet<MissionsTab>>(() => new Set([tab]));
   const nav: MissionNav | undefined = onGoBuilding ? { bondLevel, onGo: onGoBuilding } : undefined;
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
   const go = (t: MissionsTab) => { setTab(t); setSeen(prev => (prev.has(t) ? prev : new Set(prev).add(t))); };
   const tabMarks: Record<MissionsTab, QuestMark> = {
+    event: null,
     daily: strongestMark([marks.daily, marks.firstDay ?? null, marks.firsts ?? null]),
     weekly: marks.torneio,
     achievements: marks.conquistas,
   };
   const names: Record<MissionsTab, string> = {
+    event: tx('Evento', 'Event'),
     daily: tx('Diárias', 'Dailies'),
     weekly: tx('Semanal', 'Weekly'),
     achievements: tx('Conquistas', 'Achievements'),
@@ -104,7 +115,7 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
           value={tab}
           onChange={go}
           style={{ marginBottom: 12 }}
-          items={ORDER.map(t => ({
+          items={order.map(t => ({
             key: t,
             label: names[t],
             glyph: tabMarks[t] ? (
@@ -124,12 +135,19 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
             if (!o) return;
             const dx = e.clientX - o.x; const dy = e.clientY - o.y;
             if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-            const next = ORDER[ORDER.indexOf(tab) + (dx < 0 ? 1 : -1)];
+            const next = order[order.indexOf(tab) + (dx < 0 ? 1 : -1)];
             if (next) go(next);
           }}
           onPointerCancel={() => { swipeRef.current = null; }}
         >
           <Suspense fallback={null}>
+            {naJanela && natal && seen.has('event') && (
+              <div role="tabpanel" hidden={tab !== 'event'} data-missions-panel="event">
+                <Section title="Winterveil" mark={null} glyph={false} isPt={isPt} id="event">
+                  <NatalSheet natal={natal} saveId={saveId} />
+                </Section>
+              </div>
+            )}
             {seen.has('daily') && (
               <div role="tabpanel" hidden={tab !== 'daily'} data-missions-panel="daily">
                 {firstDay && (

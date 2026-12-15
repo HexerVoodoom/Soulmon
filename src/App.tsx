@@ -9295,8 +9295,6 @@ export default function App() {
               language={language}
               onOpenArea={(id: AreaId) => goTo(areaView(id))}
               onSecretoGuilda={() => setGuildaOpen(true)}
-              natal={demo ? undefined : gameState}
-              saveId={saveId}
               bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
               bits={gameState.gamePoints ?? 0}
               emblems={gameState.emblems ?? 0}
@@ -10500,6 +10498,8 @@ export default function App() {
         missionProgress={missionProgress}
         marks={marcasDeMissao}
         firstDay={primeiroDiaAtivo ? gameState.firstDay : null}
+        natal={demo ? undefined : gameState}
+        saveId={saveId}
         buildings={{
           state: gameState.buildingQuests,
           day: playerDayKey(new Date(), gameState.playerDayTz),
