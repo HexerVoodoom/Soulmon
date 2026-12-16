@@ -44,7 +44,7 @@ describe('SkinCoach', () => {
   });
 
   it('D-74: o passo da skin descreve o que o dedo aponta (a prévia rosa) e dá o nome, em PT e EN', () => {
-    for (const [language, fala] of [['pt-BR', /prévia rosa.*Algodão-doce/], ['en-US', /pink preview.*Cotton candy/]] as const) {
+    for (const [language, fala] of [['pt-BR', /prévia rosa.*Cotton Candy/], ['en-US', /pink preview.*Cotton Candy/]] as const) {
       document.body.innerHTML = `<button data-profile-avatar-btn></button><button data-segment="tema-light"></button><button data-segment="ui-minimal"></button><button data-edit-home-open></button><button data-edit-skin-option="rosa"></button>`;
       const r = render(<SkinCoach language={language} onFim={() => {}} />);
       fireEvent.click(q('[data-coach-continuar]')!);

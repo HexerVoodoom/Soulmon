@@ -74,8 +74,12 @@ export function SkinCarousel({ language, owned, value, onChange }: {
 
   const atual = HOME_SKINS[indice];
   return (
-    <section data-edit-skins aria-roledescription="carousel" aria-label={tx('Skin da interface', 'Interface skin')}
+    <section data-edit-skins aria-roledescription="carousel" aria-label={tx('Servidor', 'Server')}
       style={{ width: '100%', maxWidth: 440, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, paddingBottom: 12 }}>
+      <div style={{ textAlign: 'center' }}>
+        <h3 data-servidor-titulo style={{ margin: 0, fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-md)', fontWeight: 600 }}>{tx('Escolha seu servidor', 'Choose your server')}</h3>
+        <p style={{ margin: 0, fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{tx('Muda só o visual. Seu progresso é o mesmo.', 'Only the look changes. Your progress stays.')}</p>
+      </div>
       <div style={{ position: 'relative' }}>
         <div ref={pista} data-skin-pista onScroll={aoDeslizar}
           style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
@@ -86,7 +90,7 @@ export function SkinCarousel({ language, owned, value, onChange }: {
           const fora = i < 0 || i >= HOME_SKINS.length;
           return (
             <button key={lado} type="button" data-skin-seta={lado} disabled={fora}
-              aria-label={lado === 'ant' ? tx('Skin anterior', 'Previous skin') : tx('Próxima skin', 'Next skin')}
+              aria-label={lado === 'ant' ? tx('Servidor anterior', 'Previous server') : tx('Próximo servidor', 'Next server')}
               onClick={() => irPara(i)}
               style={{ position: 'absolute', top: '50%', [lado === 'ant' ? 'left' : 'right']: 6, transform: 'translateY(-50%)', width: SETA, height: SETA, padding: 0, border: 'none', borderRadius: '50%', background: 'rgba(0,0,0,.45)', cursor: fora ? 'default' : 'pointer', opacity: fora ? 0.25 : 1, color: '#fff', display: 'grid', placeItems: 'center' }}>
               <Icon name={lado === 'ant' ? 'chevron_left' : 'chevron_right'} size={32} fill={1} tone="inherit" />

@@ -43,9 +43,9 @@ export interface HomeSkin {
 
 export const HOME_SKINS: readonly HomeSkin[] = [
   // PADRÃO (dono, 02/12/2026): a Home de hoje, sem skin (nenhum `data-home-skin`). É o 1º slide e o que todo jogador novo (e quem nunca escolheu) usa.
-  { id: 'padrao', namePt: 'Padrão', nameEn: 'Default', origin: 'free', accent: '#E0904A', bg: '#1b2a2a', arte: false,
+  { id: 'padrao', namePt: 'Soul Flame', nameEn: 'Soul Flame', origin: 'free', accent: '#E0904A', bg: '#1b2a2a', arte: false,
     howPt: 'A Home de sempre.', howEn: 'The usual Home.' },
-  { id: 'rosa', namePt: 'Algodão-doce', nameEn: 'Cotton candy', origin: 'free', accent: '#F29BC0', bg: '#2a1a26', arte: false,
+  { id: 'rosa', namePt: 'Cotton Candy', nameEn: 'Cotton Candy', origin: 'free', accent: '#F29BC0', bg: '#2a1a26', arte: false,
     howPt: 'De todo jogador.', howEn: 'Everyone gets it.' },
   { id: 'win98', namePt: 'Janelinha retrô', nameEn: 'Retro window', origin: 'free', freeVia: 'perfect-day', accent: '#2FB5B5', bg: '#0f2a2a', arte: false,
     howPt: 'Conclua todas as tarefas de um dia.', howEn: 'Finish every task of a day.' },

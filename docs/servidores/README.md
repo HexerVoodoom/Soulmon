@@ -33,3 +33,7 @@ Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `regis
 ## Tokens `--sv-*` (PR 2)
 
 `node scripts/servidores-tokens.mjs` troca, em `src/index.css`, cada `url()` de moldura, botão e modal por `var(--sv-<slot>)` e escreve o bloco `sv:tokens` no fim do arquivo (`:root` = Soul Flame; `html[data-servidor="cotton-candy"]` só quando o registro tem arquivo próprio). Idempotente; `--check` falha se o CSS divergir. Os guards de contrato leem o CSS por `src/servidores/lerCss.ts`, que devolve os tokens a `url()`. Prova de Soul Flame idêntica: o CSS expandido é igual ao anterior.
+
+## Homologação local
+
+`npm run homolog` builda, migra o D1 local e sobe o Worker em http://localhost:8788 com KV/D1 simulados em disco (`.wrangler/`). Nada vai ao Cloudflare; só o login usa o Firebase real. Segredos de IA/push ficam em `.dev.vars` (sem eles essas funções ficam desligadas). O build mexe em `dist/`: não commitar (`git checkout -- dist && git clean -fdq dist` ao terminar).
