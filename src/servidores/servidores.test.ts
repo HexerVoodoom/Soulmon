@@ -20,3 +20,9 @@ describe('servidores', () => {
     expect(() => execFileSync('node', ['scripts/servidores.mjs', '--check'], { stdio: 'pipe' })).not.toThrow();
   });
 });
+
+describe('tokens --sv-*', () => {
+  it('index.css está em sincronia com o registro', () => {
+    expect(() => execFileSync('node', ['scripts/servidores-tokens.mjs', '--check'], { stdio: 'pipe' })).not.toThrow();
+  });
+});
