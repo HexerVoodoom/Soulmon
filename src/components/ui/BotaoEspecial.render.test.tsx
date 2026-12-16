@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { installDomGlobals } from '../../test/renderEnv';
 import { BotaoEspecial } from './BotaoEspecial';
 import { readFileSync } from 'fs';
+import { lerCss } from '../../servidores/lerCss';
 import { resolve } from 'path';
 
 beforeEach(() => { installDomGlobals(); });
@@ -32,7 +33,7 @@ describe('BotaoEspecial (botão de compra, 18/11/2026)', () => {
     expect(b.getAttribute('data-especial-width')).toBe('auto');
   });
   it('CSS: 3 estados com arte própria, alvo >= 44, sem all:unset, movimento reduzido só no bloco canônico', () => {
-    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, '../../index.css'));
     const bloco = /^\.sm2-especial \{[\s\S]*?\n\}/m.exec(css)?.[0] ?? '';
     // A arte mora fora do bloco, escopada à pele de arte (dono, 08/12/2026: a minimal não usa arte em botão).
     const arte = css.split(/\r?\n/).filter(l => l.startsWith('html:not([data-ui="minimal"]) .sm2-especial')).join(' ');
@@ -53,20 +54,20 @@ describe('BotaoEspecial (botão de compra, 18/11/2026)', () => {
     expect(screen.getByRole('button', { name: 'A' }).getAttribute('data-especial-variant')).toBe('dourado');
     expect(screen.getByRole('button', { name: 'B' }).getAttribute('data-especial-variant')).toBe('pve');
     expect(screen.getByRole('button', { name: 'C' }).getAttribute('data-especial-variant')).toBe('pvp');
-    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, '../../index.css'));
     for (const v of ['pve', 'pvp']) for (const s of ['', '-press', '-off']) expect(css).toContain(`btn-${v}${s}.webp`);
   });
   it('variant rift e rift-sec: atributo, rótulo e arte nos 3 estados', () => {
     render(<><BotaoEspecial variant="rift">Enter</BotaoEspecial><BotaoEspecial variant="rift-sec">Map</BotaoEspecial></>);
     expect(screen.getByRole('button', { name: 'Enter' }).getAttribute('data-especial-variant')).toBe('rift');
     expect(screen.getByRole('button', { name: 'Map' }).getAttribute('data-especial-variant')).toBe('rift-sec');
-    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
+    const css = lerCss(resolve(__dirname, '../../index.css'));
     for (const v of ['rift', 'rift-sec']) for (const s of ['', '-press', '-off']) expect(css).toContain(`btn-${v}${s}.webp`);
   });
 });
 
 describe('D-142: "Entrar no Rift" variante D + raio turquesa', () => {
-  const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
+  const css = lerCss(resolve(__dirname, '../../index.css'));
   it('rótulo, número e ícone brancos; travado cinza claro legível', () => {
     expect(css).toMatch(/\.sm2-especial\[data-especial-variant="rift"\] \{ color: #F2FFFB; text-shadow: 1px 1px 0/);
     expect(css).toMatch(/\[data-especial-variant="rift"\] \[data-energy-cost\] \{ color: #fff; \}/);
