@@ -446,7 +446,7 @@ vive no `package.json` de cada uma.
 
 ## Corvinho - 11 formas (adicionado 29/09/2026)
 
-`src/assets/soulmon/corvo/*`: derivadas do mascote proprio `mascot-raven.png` por recolor programatico (`scripts/gen-corvo-forms.py`, parametros fixos no script). Nenhuma IA de terceiros, nenhuma arte de terceiros.
+`src/assets/soulmon/corvo/*`: rookie = mascote proprio `mascot-raven.png`; champion/ultimate/mega = linha oficial entregue pelo dono (17/12/2026, chroma recortado por `scripts/recortar-corvo.mjs`, mesma arte nos 3 galhos); ultra = recolor P&B anterior do mascote, mantido.
 
 **Retirado em 21/10/2026:** "Slow Spell (Less Powerful)" (SilverIllusionist, Freesound 732245, CC BY 4.0) esteve brevemente como som do golpe à distância (D-88) e foi removido por exigir crédito visível; o D-88 voltou ao `thrusterFire_001` (Kenney, CC0). Nenhum arquivo CC BY está no app (§160).
 
