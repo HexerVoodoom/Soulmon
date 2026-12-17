@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+import { lerCss } from '../servidores/lerCss';
+const css = lerCss(resolve(process.cwd(), 'src/index.css'));
 
 describe('arte nos botões por classe (.sm2-kit-btn)', () => {
   it('primary e outline têm normal/pressed/disabled sob html:not([data-ui="minimal"]), sempre excluindo o chip -sm', () => {

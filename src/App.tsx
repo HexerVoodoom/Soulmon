@@ -100,6 +100,7 @@ import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './
 import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
+import { servidorDaSkin } from './servidores';
 import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
@@ -5943,6 +5944,10 @@ export default function App() {
     else delete el.dataset.homeSkin;
     return () => { vivo = false; delete el.dataset.homeSkin; };
   }, [pane, skinDaHome?.id]);
+
+  // SERVIDOR (reskin, `servidores/`): atributo global no <html>, derivado da skin da Home já salva. Soul Flame não tem regra CSS: visual de sempre.
+  const servidor = servidorDaSkin(gameState.equippedHomeSkin);
+  useEffect(() => { document.documentElement.dataset.servidor = servidor; }, [servidor]);
 
   /** Comprar moldura de LOJA no Perfil/Torneio (B3): o handler único da compra, já equipando. */
 

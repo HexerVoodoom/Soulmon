@@ -1,0 +1,5565 @@
+{
+  "servidores": [
+    "soul-flame",
+    "cotton-candy"
+  ],
+  "padrao": "soul-flame",
+  "slots": [
+    {
+      "slot": "avatares.founder.retrato",
+      "categoria": "npc",
+      "soulFlame": "src/assets/avatares/founder-retrato.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/FundadorAvisoModal.tsx:6"
+      ]
+    },
+    {
+      "slot": "home.btn-banho",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-banho.webp",
+      "cottonCandy": "css",
+      "dimensoes": "78x68",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8062"
+      ]
+    },
+    {
+      "slot": "home.btn-carta",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-carta.webp",
+      "cottonCandy": "css",
+      "dimensoes": "63x62",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8028"
+      ]
+    },
+    {
+      "slot": "home.btn-cuidado-vazio",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-cuidado-vazio.webp",
+      "cottonCandy": "css",
+      "dimensoes": "78x68",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8067"
+      ]
+    },
+    {
+      "slot": "home.btn-luz",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-luz.webp",
+      "cottonCandy": "css",
+      "dimensoes": "78x68",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8063"
+      ]
+    },
+    {
+      "slot": "home.btn-mais",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-mais.webp",
+      "cottonCandy": "css",
+      "dimensoes": "66x66",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8077"
+      ]
+    },
+    {
+      "slot": "home.btn-mapa",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-mapa.webp",
+      "cottonCandy": "css",
+      "dimensoes": "62x62",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8027"
+      ]
+    },
+    {
+      "slot": "home.btn-missao",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-missao.webp",
+      "cottonCandy": "css",
+      "dimensoes": "60x62",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8033"
+      ]
+    },
+    {
+      "slot": "home.btn-mochila",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-mochila.webp",
+      "cottonCandy": "css",
+      "dimensoes": "79x68",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8061"
+      ]
+    },
+    {
+      "slot": "home.btn-missao-vazio",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-btn-vazio.webp",
+      "cottonCandy": "css",
+      "dimensoes": "60x62",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8031"
+      ]
+    },
+    {
+      "slot": "backgrounds.home.fundo",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-fundo.webp",
+      "cottonCandy": null,
+      "dimensoes": "941x1672",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7905"
+      ]
+    },
+    {
+      "slot": "home.medalhao",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-medalhao.webp",
+      "cottonCandy": "css",
+      "dimensoes": "116x116",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7965"
+      ]
+    },
+    {
+      "slot": "home.moldura-base",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-moldura-base.webp",
+      "cottonCandy": "css",
+      "dimensoes": "530x200",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7934"
+      ]
+    },
+    {
+      "slot": "home.moldura-topo",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-moldura-topo.webp",
+      "cottonCandy": "css",
+      "dimensoes": "530x250",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7925"
+      ]
+    },
+    {
+      "slot": "home.painel-stats",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-painel.webp",
+      "cottonCandy": "css",
+      "dimensoes": "354x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:8046"
+      ]
+    },
+    {
+      "slot": "home.placa",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-placa.svg",
+      "cottonCandy": "css",
+      "dimensoes": "",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7984"
+      ]
+    },
+    {
+      "slot": "backgrounds.home.scene.texture",
+      "categoria": "home",
+      "soulFlame": "src/assets/backgrounds/home-scene-texture.webp",
+      "cottonCandy": null,
+      "dimensoes": "688x1529",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:2426",
+        "src/index.css:2448"
+      ]
+    },
+    {
+      "slot": "focus.jornada.bau.abrindo.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/focus-jornada/bau-abrindo-sheet.webp",
+      "cottonCandy": null,
+      "dimensoes": "768x256",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/play/journeyArt.ts:23"
+      ]
+    },
+    {
+      "slot": "focus.jornada.brilho.bau.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/focus-jornada/brilho-bau-sheet.webp",
+      "cottonCandy": null,
+      "dimensoes": "384x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/play/journeyArt.ts:16"
+      ]
+    },
+    {
+      "slot": "icons.bits",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/bits.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/ui/BitsIcon.tsx:19"
+      ]
+    },
+    {
+      "slot": "icons.especial.carga.0.vazio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/especial-carga-0-vazio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/components/games/TorcidaKit.tsx:37"
+      ]
+    },
+    {
+      "slot": "icons.especial.carga.1.meio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/especial-carga-1-meio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/games/TorcidaKit.tsx:38"
+      ]
+    },
+    {
+      "slot": "icons.especial.carga.2.cheio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/especial-carga-2-cheio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/games/TorcidaKit.tsx:39"
+      ]
+    },
+    {
+      "slot": "icons.evoluir.btn.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/icons/evoluir-btn-press.png",
+      "cottonCandy": null,
+      "dimensoes": "633x146",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/components/pixel/EvolveButton.tsx:40"
+      ]
+    },
+    {
+      "slot": "icons.evoluir.btn",
+      "categoria": "botao",
+      "soulFlame": "src/assets/icons/evoluir-btn.png",
+      "cottonCandy": null,
+      "dimensoes": "633x146",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/pixel/EvolveButton.tsx:33"
+      ]
+    },
+    {
+      "slot": "icons.icon.trophy.bronze",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/icon-trophy-bronze.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/PetStageDecor.tsx:13"
+      ]
+    },
+    {
+      "slot": "icons.icon.trophy.gold",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/icon-trophy-gold.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/PetStageDecor.tsx:11",
+        "src/utils/achievementPointsIcon.ts:3",
+        "src/utils/rewardIcons.ts:13"
+      ]
+    },
+    {
+      "slot": "icons.icon.trophy.silver",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/icon-trophy-silver.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/PetStageDecor.tsx:12"
+      ]
+    },
+    {
+      "slot": "icons.mood.mood.1.rough",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/mood/mood-1-rough.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/icons/mood/index.ts:18"
+      ]
+    },
+    {
+      "slot": "icons.mood.mood.2.low",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/mood/mood-2-low.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/icons/mood/index.ts:19"
+      ]
+    },
+    {
+      "slot": "icons.mood.mood.3.okay",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/mood/mood-3-okay.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/icons/mood/index.ts:20"
+      ]
+    },
+    {
+      "slot": "icons.mood.mood.4.good",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/mood/mood-4-good.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/icons/mood/index.ts:21"
+      ]
+    },
+    {
+      "slot": "icons.mood.mood.5.great",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/icons/mood/mood-5-great.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/icons/mood/index.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.adventures.adv.mapa.rasgado",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/adventures/adv-mapa-rasgado.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/adventureArt.ts:38"
+      ]
+    },
+    {
+      "slot": "soulmon.desafiantes.npc.desafiante.espina",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/desafiantes/npc-desafiante-espina.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/tournamentNpcs.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.desafiantes.npc.desafiante.mare",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/desafiantes/npc-desafiante-mare.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/tournamentNpcs.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.desafiantes.npc.desafiante.quartzo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/desafiantes/npc-desafiante-quartzo.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/tournamentNpcs.ts:21"
+      ]
+    },
+    {
+      "slot": "soulmon.fx.pack.bau.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/fx-pack/bau-sheet.png",
+      "cottonCandy": null,
+      "dimensoes": "480x320",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/fxPackArt.ts:21"
+      ]
+    },
+    {
+      "slot": "soulmon.fx.pack.evolucao.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/fx-pack/evolucao-sheet.png",
+      "cottonCandy": null,
+      "dimensoes": "576x384",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/fxPackArt.ts:23"
+      ]
+    },
+    {
+      "slot": "soulmon.fx.pack.fusao.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/fx-pack/fusao-sheet.png",
+      "cottonCandy": null,
+      "dimensoes": "480x320",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/fxPackArt.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.fx.pack.recompensa.sheet",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/fx-pack/recompensa-sheet.png",
+      "cottonCandy": null,
+      "dimensoes": "384x256",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/fxPackArt.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.hex.mapa.portas",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/hex/mapa-portas.png",
+      "cottonCandy": null,
+      "dimensoes": "640x680",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/hex/index.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.hexsmith.btn.chama",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/hexsmith/btn-chama.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x256",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/hexsmith/index.ts:7"
+      ]
+    },
+    {
+      "slot": "soulmon.hexsmith.btn.lapis",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/hexsmith/btn-lapis.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x256",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/hexsmith/index.ts:7"
+      ]
+    },
+    {
+      "slot": "soulmon.hud.bar.frame.96x8",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/hud/bar-frame-96x8.png",
+      "cottonCandy": null,
+      "dimensoes": "96x8",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/hudArt.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.hud.frame.pipe.vine.96",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/hud/frame-pipe-vine-96.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/hudArt.ts:10"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.arena.duelo",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/arena-duelo.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:13"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.arena.guerra",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/arena-guerra.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.arena.torneio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/arena-torneio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:12"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.exploracao.dungeon",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/exploracao-dungeon.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.exploracao.fenda",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/exploracao-fenda.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.exploracao.passeio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/exploracao-passeio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:19"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.exploracao.preparar",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/exploracao-preparar.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:21"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.forja.caderno",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/forja-caderno.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:10"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.forja.ferreiro",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/forja-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:7"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.forja.hexsmith",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/forja-hexsmith.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.forja.oficina",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/forja-oficina.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:9"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.forja.refugio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/forja-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.hall.feira",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/hall-feira.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:15"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.hall.grove",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/hall-grove.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:16"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.hall.guilda",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/hall-guilda.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.jogos.mente",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/jogos-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:23"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.jogos.salao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/jogos-salao.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.laboratorio.biblioteca",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/laboratorio-biblioteca.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.laboratorio.evolucao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/laboratorio-evolucao.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:24"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.laboratorio.perfil",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/laboratorio-perfil.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:26"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.laboratorio.stats",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/laboratorio-stats.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:25"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.background",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-background.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:3"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.cambista",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-cambista.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.conquistas",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-conquistas.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:4"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.decoracao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-decoracao.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:2"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.itens",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-itens.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:1"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.predios.mercado.restaurante",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/icones-predios/mercado-restaurante.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:6"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.acoes",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/acoes.png",
+      "cottonCandy": null,
+      "dimensoes": "124x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.amigos.duelo.amistoso",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/amigos-duelo-amistoso.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:172"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.amigos.presente",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/amigos-presente.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:171"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.atributo.benevolencia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/atributo-benevolencia.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:50"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.atributo.habilidade",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/atributo-habilidade.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:51"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.atributo.harmonia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/atributo-harmonia.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:49"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.atributo.poder",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/atributo-poder.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:48"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.banho",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/banho.png",
+      "cottonCandy": null,
+      "dimensoes": "119x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:21",
+        "src/utils/fxArt.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.barrinha.faixa.fundo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/barrinha-faixa-fundo.png",
+      "cottonCandy": null,
+      "dimensoes": "824x80",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:28",
+        "src/index.css:7762"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.barrinha.slot.bronze",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/barrinha-slot-bronze.png",
+      "cottonCandy": null,
+      "dimensoes": "132x56",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:27",
+        "src/index.css:7796"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.carta.correio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/carta-correio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/carta.ts:5",
+        "src/index.css:7879",
+        "src/styles/lazy/MailboxSheet.css:8"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.lua.cheia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-lua-cheia.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:39"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.lua.crescente",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-lua-crescente.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:36"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.lua.gibosa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-lua-gibosa.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:38"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.lua.nova",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-lua-nova.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:35"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.lua.quarto",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-lua-quarto.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:37"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ceu.sol",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ceu-sol.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:34"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.chip.moeda",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/chip-moeda.png",
+      "cottonCandy": null,
+      "dimensoes": "256x92",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:26"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.display.luz.acesa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/display-luz-acesa.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:175"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.display.luz.apagada",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/display-luz-apagada.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:176"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.dormir",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/dormir.png",
+      "cottonCandy": null,
+      "dimensoes": "116x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.energia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/energia.png",
+      "cottonCandy": null,
+      "dimensoes": "89x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:25",
+        "src/utils/rewardIcons.ts:12"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.enviar",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/enviar.png",
+      "cottonCandy": null,
+      "dimensoes": "128x113",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:23"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.branco.champion",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-branco-champion.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.branco.mega",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-branco-mega.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.branco.rookie",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-branco-rookie.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.branco.ultimate",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-branco-ultimate.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.branco.ultra",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-branco-ultra.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.champion",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-champion.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.mega",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-mega.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.rookie",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-rookie.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.ultimate",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-ultimate.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.estagio.ultra",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/estagio-ultra.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/estagio.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.fome.cheio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/fome-cheio.png",
+      "cottonCandy": null,
+      "dimensoes": "48x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:155"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.fome.faminto",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/fome-faminto.png",
+      "cottonCandy": null,
+      "dimensoes": "48x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:157"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.fome.medio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/fome-medio.png",
+      "cottonCandy": null,
+      "dimensoes": "48x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:156"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.home",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/home.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.hp",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/hp.png",
+      "cottonCandy": null,
+      "dimensoes": "128x114",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:24",
+        "src/components/EvolutionStatsModal.tsx:2"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.icone.honra.b.compacta.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/icone-honra-B-compacta-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:46"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.ciclo.lua.cheia.nuvem",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/ciclo-lua-cheia-nuvem.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:16"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.ciclo.lua.crescente",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/ciclo-lua-crescente.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:15"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.ciclo.nascer.do.sol",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/ciclo-nascer-do-sol.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.icon.escolher.compromisso",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/icon-escolher-compromisso.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.icon.escolher.habito",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/icon-escolher-habito.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:21"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.icon.escolher.tarefa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/icon-escolher-tarefa.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.icon.sortear.de.novo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/icon-sortear-de-novo.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:23"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.recompensa.chave",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/recompensa-chave.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/nav/DungeonKeyBadge.tsx:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.recompensa.estrela",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/recompensa-estrela.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.recompensa.pergaminho",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/recompensa-pergaminho.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/LetterModal.tsx:9"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.status.cadeado",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/status-cadeado.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.interacao.status.raio",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/interacao/status-raio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/interacao.ts:19"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.item.faisca",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/item-faisca.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/itemArt.ts:33"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.itens",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/itens.png",
+      "cottonCandy": null,
+      "dimensoes": "109x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:19"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.mapa",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/icones-ui/mapa.png",
+      "cottonCandy": null,
+      "dimensoes": "114x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.masmorra.bau.aberto",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/masmorra-bau-aberto.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:42"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.masmorra.bau.fechado",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/masmorra-bau-fechado.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:41",
+        "src/components/RogueDungeon.tsx:31"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.masmorra.escada",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/masmorra-escada.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:43",
+        "src/components/RogueDungeon.tsx:29",
+        "src/utils/rewardIcons.ts:11"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.masmorra.porta",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/masmorra-porta.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:40",
+        "src/components/RogueDungeon.tsx:28"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.mochila",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/mochila.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:31"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.moeda.bits",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/moeda-bits.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:44"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.moeda.creditos",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/moeda-creditos.png",
+      "cottonCandy": null,
+      "dimensoes": "256x256",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:47"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.pasta.aberta",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/pasta-aberta.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:174"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.pasta",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/pasta.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:173"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.perfil.agilidade",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/perfil-agilidade.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:165"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.perfil.ataque.corpo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/perfil-ataque-corpo.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:166"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.perfil.ataque.distancia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/perfil-ataque-distancia.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:167"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.perfil.forca",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/perfil-forca.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:163"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.perfil.resistencia",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/perfil-resistencia.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:164"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.placa.madeira",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/placa-madeira.png",
+      "cottonCandy": null,
+      "dimensoes": "480x280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:159"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.pontos.conquista",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/pontos-conquista.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/achievementPointsIcon.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.ppt",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/ppt.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:158"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.quest.exclamacao",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/quest-exclamacao.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:55"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.quest",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/quest.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:53"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.sol.acordar",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/sol-acordar.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icones-ui/index.ts:32"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.stat.ataque",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/stat-ataque.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EvolutionStatsModal.tsx:3"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.stat.defesa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/stat-defesa.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EvolutionStatsModal.tsx:4"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.ui.stat.velocidade",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icones-ui/stat-velocidade.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EvolutionStatsModal.tsx:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.aprendizado",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-aprendizado.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.casa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-casa.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.corpo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-corpo.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.creativity",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-creativity.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27",
+        "src/assets/soulmon/icons/categories/index.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.criatividade",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-criatividade.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.discipline",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-discipline.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27",
+        "src/assets/soulmon/icons/categories/index.ts:9"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.financas",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-financas.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.fitness",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-fitness.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:10",
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.foco",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-foco.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.health",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-health.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.mente",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.proposito",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-proposito.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.relacoes",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-relacoes.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.social",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-social.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:11",
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.sono",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-sono.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.study",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-study.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:12",
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.wellness",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-wellness.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:13",
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.categories.icon.cat.work",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/categories/icon-cat-work.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/icons/categories/index.ts:14",
+        "src/assets/soulmon/icons/categories/index.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.clock",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-clock.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/nav/AreaScene.tsx:15"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.gear",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-gear.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/perfil/SoulmonPerfil.tsx:19"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.gem",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-gem.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/play/PlaySheets.tsx:40"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.heart.handshake",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-heart-handshake.png",
+      "cottonCandy": null,
+      "dimensoes": "83x111",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/perfil/SoulmonPerfil.tsx:21"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.record.seal",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-record-seal.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/rewardIcons.ts:14",
+        "src/utils/rewardIcons.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.icon.spellbook",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/icon-spellbook.png",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/perfil/SoulmonPerfil.tsx:20"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.cipher",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/cipher.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.crest",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/crest.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.down",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/down.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.essence",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/essence.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.fang",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/fang.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.gear",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/gear.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.ink",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/ink.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.keepsake",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/keepsake.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.laurel",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/laurel.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.moss",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/moss.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.ore",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/ore.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.page",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/page.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.pebble",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/pebble.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.prism",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/prism.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.ribbon",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/ribbon.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.icons.materiais.spark",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/icons/materiais/spark.webp",
+      "cottonCandy": null,
+      "dimensoes": "128x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/materialIcons.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.1",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-1.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.2",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-2.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.3",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-3.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.4",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-4.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.5",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-5.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.6",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-6.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.7",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-7.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.8",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-8.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.intro.painel.9",
+      "categoria": "modal",
+      "soulFlame": "src/assets/soulmon/intro/painel-9.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x1280",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/onboarding/intro/IntroCinematica.tsx:12"
+      ]
+    },
+    {
+      "slot": "soulmon.levelup.levelup.frame",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/levelup/levelup-frame.png",
+      "cottonCandy": null,
+      "dimensoes": "320x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/levelUpArt.ts:36"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.champion.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-champion-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.champion.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-champion-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.mega.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-mega-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.mega.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-mega-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.rookie.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-rookie-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.rookie.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-rookie-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.ultimate.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-ultimate-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.astrase.ultimate.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/astrase-ultimate-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.champion.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-champion-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.champion.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-champion-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.mega.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-mega-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.mega.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-mega-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.rookie.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-rookie-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.rookie.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-rookie-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.ultimate.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-ultimate-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.igni.ultimate.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/igni-ultimate-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.champion.power.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-champion-power-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.champion.power.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-champion-power-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.mega.power.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-mega-power-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.mega.power.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-mega-power-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.rookie.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-rookie-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.rookie.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-rookie-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.ultimate.power.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-ultimate-power-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.kaelen.ultimate.power.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/kaelen-ultimate-power-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.champion.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-champion-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.champion.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-champion-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.mega.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-mega-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.mega.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-mega-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.rookie.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-rookie-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.rookie.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-rookie-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.ultimate.32",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-ultimate-32.png",
+      "cottonCandy": null,
+      "dimensoes": "32x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.lines.icons.thalindra.ultimate.64",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/lines/icons/thalindra-ultimate-64.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lineIcons.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.mapa.bg.guilda",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/mapa/bg-guilda.png",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/nav/GuildaMapPage.tsx:13"
+      ]
+    },
+    {
+      "slot": "soulmon.mapa.bg.mapa",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/mapa/bg-mapa.png",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/nav/MapPage.tsx:10"
+      ]
+    },
+    {
+      "slot": "soulmon.mapa.zona.forja",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/mapa/zona-forja.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/mapa/zonas.ts:5"
+      ]
+    },
+    {
+      "slot": "soulmon.molduras.ea.moldura",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/molduras/ea-moldura.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EarlyAccessAvisoModal.tsx:5"
+      ]
+    },
+    {
+      "slot": "soulmon.molduras.founder.moldura",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/molduras/founder-moldura.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/FundadorAvisoModal.tsx:5"
+      ]
+    },
+    {
+      "slot": "soulmon.molduras.natal.moldura",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/molduras/natal-moldura.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EarlyAccessAvisoModal.tsx:15"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.agua.laboratorio.pet",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-agua-laboratorio-pet.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:61"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.agua.laboratorio.stats",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-agua-laboratorio-stats.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:62"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.arena.feira",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-arena-feira.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:51"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.arena.guerra",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-arena-guerra.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:52"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.arena",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-arena.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:16"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.cuidados",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-cuidados.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:129"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.exploracao.caderno",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-exploracao-caderno.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:59"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.exploracao.passeio",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-exploracao-passeio.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:58"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.exploracao",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-exploracao.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.extra.arena.duelo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-extra-arena-duelo.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:50"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.extra.filhote.de.mel",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-extra-filhote-de-mel.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:64"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.arqueira",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-arqueira.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:154"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.barda",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-barda.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:152"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.cacadora",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-cacadora.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:147"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.cura",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-cura.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:149"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.feras",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-feras.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:148"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.ferreira",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-ferreira.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:158"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.ferreiro",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:157"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.forja",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-forja.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:145"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.guarda",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-guarda.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:57"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.lua",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-lua.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:156"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.mercenaria",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-mercenaria.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:150"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.navegadora",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-navegadora.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:151"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.sacerdotisa",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-sacerdotisa.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:155"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.treino",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-treino.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:146"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.f.venenos",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-f-venenos.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:153"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.aranha",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-aranha.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:20"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.colheita",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-colheita.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:21"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.hexsmith",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-hexsmith.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:22"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.mercado",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-mercado.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:19"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.morcego",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-morcego.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:23"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.salamandra",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-salamandra.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:24"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.serpente",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-serpente.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:26"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.feira.vitra",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-feira-vitra.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/FeiraLojaSheet.tsx:25"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.forja.caderno",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-forja-caderno.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:60"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.forja.hexsmith",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-forja-hexsmith.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:68",
+        "src/components/LetterModal.tsx:7"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.forja.refugio",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-forja-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:55"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.guarda.chave.bastiao",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-guarda-chave-bastiao.png",
+      "cottonCandy": null,
+      "dimensoes": "378x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:12"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.hall",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-hall.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:21"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.jogos.dungeon",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-jogos-dungeon.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:53"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.jogos.mente",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-jogos-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:54"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.jogos",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-jogos.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:19"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.laboratorio.biblioteca.glifa",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-laboratorio-biblioteca-glifa.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.laboratorio",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-laboratorio.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.loja.background",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-loja-background.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:36"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.loja.decoracao",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-loja-decoracao.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:35"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.loja.itens",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-loja-itens.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:34"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.luz.hall.guilda",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-luz-hall-guilda.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:63"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mensageiro.papus",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mensageiro-papus.png",
+      "cottonCandy": null,
+      "dimensoes": "487x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:13"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mercado.cambista",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mercado-cambista.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:69"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mercado.conquistas",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mercado-conquistas.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:56"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mercado.ferreiro",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mercado-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:67"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mercado.restaurante.snapjaw",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mercado-restaurante-snapjaw.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:70"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.mercado",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-mercado.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:15"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.alquimistalimo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-alquimistaLimo.png",
+      "cottonCandy": null,
+      "dimensoes": "617x1100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:195"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.alquimistalimocostas",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-alquimistaLimoCostas.png",
+      "cottonCandy": null,
+      "dimensoes": "602x1100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:196"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.besouro",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-besouro.png",
+      "cottonCandy": null,
+      "dimensoes": "561x972",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:208"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.broto",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-broto.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:205"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.colheita",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-colheita.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:198"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.corvo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-corvo.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:206"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.cozinheiro",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-cozinheiro.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:207"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.enfermeira",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-enfermeira.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:197"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.luatronodepe",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-luaTronoDePe.png",
+      "cottonCandy": null,
+      "dimensoes": "649x1100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:210"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.luatronosentada",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-luaTronoSentada.png",
+      "cottonCandy": null,
+      "dimensoes": "645x1100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:209"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.musa",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-musa.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:200",
+        "src/assets/soulmon/npcs/index.ts:65"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.ossariofera",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-ossarioFera.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:201"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.ossarioforma",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-ossarioForma.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:202"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.sereiapintora",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-sereiaPintora.png",
+      "cottonCandy": null,
+      "dimensoes": "726x1100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:211"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.serpenteplumadafera",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-serpentePlumadaFera.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:203"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.serpenteplumadaforma",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-serpentePlumadaForma.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:204"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.n.tempo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-n-tempo.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:199"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.onboarding",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-onboarding.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:127"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.oraculo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-oraculo.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:128"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.perfil.corvo",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-perfil-corvo.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.npcs.npc.ranking.arauto",
+      "categoria": "npc",
+      "soulFlame": "src/assets/soulmon/npcs/npc-ranking-arauto.png",
+      "cottonCandy": null,
+      "dimensoes": "768x768",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/npcs/index.ts:159"
+      ]
+    },
+    {
+      "slot": "soulmon.placas.placa.predio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/placas/placa-predio.png",
+      "cottonCandy": null,
+      "dimensoes": "192x77",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/fxPackArt.ts:19"
+      ]
+    },
+    {
+      "slot": "soulmon.rift.mapa.tile",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/rift/mapa-tile.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x1920",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/rift/RiftMap.tsx:25"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.agenda.caderno.capa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/agenda/caderno-capa.webp",
+      "cottonCandy": null,
+      "dimensoes": "1056x1592",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/AgendaSheet.tsx:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.agenda.caderno.espiral",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/agenda/caderno-espiral.webp",
+      "cottonCandy": null,
+      "dimensoes": "855x72",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/AgendaSheet.tsx:9"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.boss.battle.title.pt",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/boss-battle-title-pt.png",
+      "cottonCandy": null,
+      "dimensoes": "1024x248",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/bossSplash.ts:42"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.boss.battle.title",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/boss-battle-title.png",
+      "cottonCandy": null,
+      "dimensoes": "1024x275",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/bossSplash.ts:42"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.especial.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-especial-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7349"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.especial.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-especial-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7348"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.especial",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-especial.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7347"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pve.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pve-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x145",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7352"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pve.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pve-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x145",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7351"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pve",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pve.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x145",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7350"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pvp.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pvp-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7355"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pvp.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pvp-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7354"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.pvp",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-pvp.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x146",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7353"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.ranking.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-ranking-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x151",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7358"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.ranking.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-ranking-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x151",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7357"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.ranking",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-ranking.webp",
+      "cottonCandy": null,
+      "dimensoes": "580x151",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7356"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x232",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7361"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x232",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7360"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift.sec.off",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift-sec-off.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x233",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7364"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift.sec.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift-sec-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x233",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7363"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift.sec",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift-sec.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x233",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7362"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.btn.rift",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/btn-rift.webp",
+      "cottonCandy": null,
+      "dimensoes": "1080x232",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7359"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.carta.elemento",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/carta-elemento.webp",
+      "cottonCandy": null,
+      "dimensoes": "1060x1484",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:2739"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.cristal.chama",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/cristal-chama.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x301",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/ui/CristalChama.tsx:3"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.aba.ativa",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-aba-ativa.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x107",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6368"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.aba",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-aba.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x107",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6366"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.base",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x29",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6265"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.disquete.sel",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-disquete-sel.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x242",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6382"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.disquete",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-disquete.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x242",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6381"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.lado.d",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "25x35",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6268"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.lado.e",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "25x35",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6267"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.slot.sel",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-slot-sel.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x241",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6380"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.slot",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-slot.webp",
+      "cottonCandy": null,
+      "dimensoes": "256x241",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6379"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.files.files.topo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/files/files-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x146",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6264"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.hex.moldura.aco.base",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/hex-moldura/aco-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x136",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6304"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.hex.moldura.aco.lado.d",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/hex-moldura/aco-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x80",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6307"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.hex.moldura.aco.lado.e",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/hex-moldura/aco-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x80",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6306"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.hex.moldura.aco.topo",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/hex-moldura/aco-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x164",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6301"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.icone.porta",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/icone-porta.webp",
+      "cottonCandy": null,
+      "dimensoes": "86x128",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/guild/PlantioVisor.tsx:28"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.cristal.placa.titulo.dir",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura-cristal/placa-titulo-dir.webp",
+      "cottonCandy": null,
+      "dimensoes": "110x354",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7692"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.cristal.placa.titulo.esq",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura-cristal/placa-titulo-esq.webp",
+      "cottonCandy": null,
+      "dimensoes": "110x354",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7691"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.cristal.placa.titulo.meio",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura-cristal/placa-titulo-meio.webp",
+      "cottonCandy": null,
+      "dimensoes": "8x354",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7685"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.cristal.popup.cristal.1024",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura-cristal/popup-cristal-1024.webp",
+      "cottonCandy": null,
+      "dimensoes": "1024x1024",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7662"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.card.base",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/card-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x369",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7625"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.card.lado.d",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/card-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7622"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.card.lado.e",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/card-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x32",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7621"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.card.topo",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/card-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x231",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7624"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.arena.duelo",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/arena-duelo.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.arena.guerra",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/arena-guerra.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.arena.torneio",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/arena-torneio.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.exploracao.dungeon",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/exploracao-dungeon.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.exploracao.fenda",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/exploracao-fenda.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.exploracao.passeio",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/exploracao-passeio.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.forja.caderno",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/forja-caderno.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.forja.ferreiro",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/forja-ferreiro.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.forja.hexsmith",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/forja-hexsmith.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.forja.oficina",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/forja-oficina.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.forja.refugio",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/forja-refugio.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.hall.feira",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/hall-feira.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.hall.grove",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/hall-grove.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.hall.guilda",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/hall-guilda.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.jogos.mente",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/jogos-mente.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.jogos.salao",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/jogos-salao.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.laboratorio.biblioteca",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/laboratorio-biblioteca.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.laboratorio.evolucao",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/laboratorio-evolucao.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.laboratorio.stats",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/laboratorio-stats.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.background",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-background.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.cambista",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-cambista.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.conquistas",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-conquistas.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1200",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.decoracao",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-decoracao.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.itens",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-itens.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.mercado.restaurante",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/mercado-restaurante.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.tela.arena.livre",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/tela-arena-livre.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.tela.calabouco",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/tela-calabouco.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.tela.fenda",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/tela-fenda.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.fundos.tela.soulsmith.mapa",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/fundos/tela-soulsmith-mapa.webp",
+      "cottonCandy": null,
+      "dimensoes": "600x1334",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:8"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.npc.base",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/npc-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x279",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7583"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.npc.lado.d",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/npc-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "20x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7581"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.npc.lado.e",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/npc-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "20x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7580"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.npc.topo",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/npc-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x262",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7582"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.painel.base",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/painel-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x248",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7516"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.painel.lado.d",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/painel-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "15x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7513"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.painel.lado.e",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/painel-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "15x48",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7512"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.painel.topo",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/painel-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x122",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:7515"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.moldura.pedra.runas",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/ui/moldura/pedra-runas.webp",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/ui/moldura/fundos.ts:27"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.new.tag",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/new-tag.png",
+      "cottonCandy": null,
+      "dimensoes": "192x58",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/LibraryNewBadge.tsx:3"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.ranking.ranking.base",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/ranking/ranking-base.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x100",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6198"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.ranking.ranking.lado.d",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/ranking/ranking-lado-d.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x80",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6201"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.ranking.ranking.lado.e",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/ranking/ranking-lado-e.webp",
+      "cottonCandy": null,
+      "dimensoes": "40x80",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6200"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.ranking.ranking.topo",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/ranking/ranking-topo.webp",
+      "cottonCandy": null,
+      "dimensoes": "720x252",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:6197"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.rps.resultado.defeat",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/rps-resultado-defeat.webp",
+      "cottonCandy": null,
+      "dimensoes": "560x175",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/RPSGame.tsx:39"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.rps.resultado.draw",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/rps-resultado-draw.webp",
+      "cottonCandy": null,
+      "dimensoes": "560x175",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/RPSGame.tsx:38"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.rps.resultado.win",
+      "categoria": "icone-ui",
+      "soulFlame": "src/assets/soulmon/ui/rps-resultado-win.webp",
+      "cottonCandy": null,
+      "dimensoes": "560x175",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/RPSGame.tsx:37"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.convite.card",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-convite-card.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x116",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4835"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.danger.disabled",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-danger-disabled.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4798"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.danger.normal",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-danger-normal.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4794"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.danger.pressed",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-danger-pressed.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4796"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.fechar.disabled",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-fechar-disabled.webp",
+      "cottonCandy": null,
+      "dimensoes": "245x239",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4892"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.fechar.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-fechar-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "245x239",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4892"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.fechar",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-fechar.webp",
+      "cottonCandy": null,
+      "dimensoes": "245x239",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4892"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.outline.disabled",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-outline-disabled.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4792",
+        "src/index.css:4845",
+        "src/index.css:4856"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.outline.normal",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-outline-normal.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4788",
+        "src/index.css:4854"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.outline.pressed",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-outline-pressed.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4790",
+        "src/index.css:4855"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.primary.disabled",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-primary-disabled.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4786",
+        "src/index.css:4853"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.primary.normal",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-primary-normal.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4782",
+        "src/index.css:4851"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.primary.pressed",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-primary-pressed.webp",
+      "cottonCandy": null,
+      "dimensoes": "703x169",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4784",
+        "src/index.css:4852"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.voltar.press",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-voltar-press.webp",
+      "cottonCandy": null,
+      "dimensoes": "245x239",
+      "fatia": "",
+      "estados": "variante",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4882"
+      ]
+    },
+    {
+      "slot": "soulmon.ui.sm2.sm2.voltar",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/ui/sm2/sm2-voltar.webp",
+      "cottonCandy": null,
+      "dimensoes": "244x239",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/index.css:4882"
+      ]
+    },
+    {
+      "slot": "soulmon.widget.molduras.ea.dezembro",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/widget-molduras/ea_dezembro.webp",
+      "cottonCandy": null,
+      "dimensoes": "576x384",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EarlyAccessAvisoModal.tsx:6"
+      ]
+    },
+    {
+      "slot": "home.fundo",
+      "categoria": "home",
+      "soulFlame": null,
+      "cottonCandy": "src/assets/skins-home/rosa/fundo.webp",
+      "dimensoes": "941x1672",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/skins/home/rosa.css"
+      ]
+    }
+  ]
+}

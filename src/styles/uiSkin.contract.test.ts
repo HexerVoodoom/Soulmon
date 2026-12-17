@@ -28,7 +28,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
+import { lerCss } from '../servidores/lerCss';
+const css = lerCss(resolve(__dirname, '../index.css'));
 
 const ESCOPOS = ['html:not([data-ui="minimal"])', 'html[data-ui="arte"]'];
 const ARTE_URL = /url\(\s*['"]?([^'")]*assets\/soulmon\/ui\/[^'")]+\.(?:png|webp))['"]?\s*\)/g;
