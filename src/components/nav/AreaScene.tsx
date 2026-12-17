@@ -109,6 +109,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
   return (
     <div
       data-area-scene={areaId}
+      className="sm2-mapa-fundo"
       /* A cena NÃO rola (nem por foco): um lote cujo botão passa da borda (o Passeio, `left 76% + width 56%` = 104%) fazia
          o foco (abrir a folha, devolver o foco ao lote) empurrar a cena 16px para a esquerda — a folha inteira saía
          junto: sem margem à esquerda, cortada à direita, ✕ fora do lugar. `overflow: hidden` ainda é um scroll container. */
