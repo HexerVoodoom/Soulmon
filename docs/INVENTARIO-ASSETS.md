@@ -368,7 +368,7 @@ Fila com uso/formato/prompt: `docs/ASSETS-A-GERAR.md`. Squad: `/squad-arte` (8 a
 
 ## Corvinho (11 formas) - derivado do mascote
 
-`soulmon/corvo/corvo-<id>.png` (512, RGBA) e `corvo-<id>-256.png`, 11 ids da arvore (rookie = mascote original). Recolor programatico de `mascot-raven.png` por `scripts/gen-corvo-forms.py`; conferencia `scripts/check-corvo-forms.py`. Ainda sem consumidor (integracao e de outra fatia). Notas: `docs/reviews/admin-corvo/arte-notas.md`.
+`soulmon/corvo/corvo-<id>.png` (512, RGBA) e `corvo-<id>-256.png`, 11 ids da arvore. rookie = mascote original; champion/ultimate/mega = linha oficial do dono (17/12/2026, mesma arte nos 3 galhos, `scripts/recortar-corvo.mjs`); ultra = P&B anterior. Notas: `docs/reviews/admin-corvo/arte-notas.md`.
 
 `soulmon/corvo-neutro/corvo-neutro.png` (256, RGBA, alfa real): arte final de 31/10/2026 (origem `gerados-2026-10-31/corvo-neutro/corvo-1.png`), substitui o provisorio; usado por `enemyRoster`/`novosSoulmon`.
 

@@ -7,6 +7,8 @@ describe('para onde a arte olha', () => {
     expect(artFacesLeft('champion', 'nautilu')).toBe(false); // D-78: aposentada → inicial de reserva (de frente)
     expect(artFacesLeft('rookie', 'kaelen')).toBe(true);
     expect(artFacesLeft('rookie', 'corvo')).toBe(true);
+    expect(artFacesLeft('ultra', 'corvo')).toBe(true);
+    for (const f of ['champion-power', 'ultimate-harmony', 'mega-benevolence']) expect(artFacesLeft(f, 'corvo'), f).toBe(false);
     expect(artFacesLeft('rookie', 'thalindra')).toBe(false);
     expect(artFacesLeft('champion-power')).toBe(false); // árvore do Soulmon
   });
@@ -33,6 +35,8 @@ describe('spriteUrlFacesLeft (o combate lê a URL)', () => {
     expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'thalindra'))).toBe(false);
     expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'nascente'))).toBe(false);
     expect(spriteUrlFacesLeft('https://cdn/sprite-gerado.png')).toBe(false);
+    expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'corvo'))).toBe(true);
+    expect(spriteUrlFacesLeft(getSpriteForStage('mega-power', 'corvo'))).toBe(false);
     expect(spriteUrlFacesLeft(undefined)).toBe(false);
   });
 });

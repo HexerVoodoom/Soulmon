@@ -188,7 +188,7 @@ export function getDungeonEnemySprite(tier: string, excludeLine?: string, rng: (
 }
 
 import { getStageLevel } from '../types/progression';
-import { CORVO_LINE, CORVO_SPRITES, CORVO_SPRITES_256, corvoSpriteFor } from './corvoPet';
+import { CORVO_LINE, CORVO_SPRITES, CORVO_SPRITES_256, corvoSpriteFor, CORVO_LEFT_FACING, corvoFacesLeft } from './corvoPet';
 
 /**
  * O PISO (D-104): estágio sem linha de arte e sem sprite próprio — jogador sem `demoCharacterId` (conta com criatura gerada ainda
@@ -237,7 +237,7 @@ export function resolveLineForStage(stage: string, demoCharacterIdRaw?: string):
  * pelo jogador (acervo) não declara lado: tratada como direita.
  * Linha NOVA com arte de perfil: declare aqui, senão anda de costas.
  */
-export const LEFT_FACING_LINES: ReadonlySet<string> = new Set(['igni', 'kaelen', CORVO_LINE]);
+export const LEFT_FACING_LINES: ReadonlySet<string> = new Set(['igni', 'kaelen', CORVO_LINE]); // o corvo decide por forma (`corvoFacesLeft`)
 
 /**
  * Os INICIAIS (um sprite só, `STARTER_SPRITES`) cuja arte olha para a ESQUERDA.
@@ -250,7 +250,7 @@ export const LEFT_FACING_STARTERS: ReadonlySet<string> = new Set<string>(); // v
 
 export function artFacesLeft(stage: string, demoCharacterIdRaw?: string): boolean {
   const demoCharacterId = resolveArtLineId(demoCharacterIdRaw);
-  if (demoCharacterId === CORVO_LINE) return true;
+  if (demoCharacterId === CORVO_LINE) return corvoFacesLeft(stage);
   if (isStarterId(demoCharacterId)) return LEFT_FACING_STARTERS.has(demoCharacterId);
   const r = resolveLineForStage(stage, demoCharacterId);
   return !!r && LEFT_FACING_LINES.has(r.line);
@@ -272,8 +272,7 @@ export function spriteUrlFacesLeft(url: string | undefined): boolean {
       if (l) Object.values(l).forEach(u => set.add(u));
     }
     LEFT_FACING_STARTERS.forEach(id => { if (isStarterId(id)) set.add(STARTER_SPRITES[id]); });
-    Object.values(CORVO_SPRITES).forEach(u => set.add(u));
-    Object.values(CORVO_SPRITES_256).forEach(u => set.add(u));
+    CORVO_LEFT_FACING.forEach(f => { set.add(CORVO_SPRITES[f]); set.add(CORVO_SPRITES_256[f]); });
     facesLeftUrls = set;
   }
   return facesLeftUrls.has(url);
