@@ -58,7 +58,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
   const aberto = npc ? SO_NPC[npc] : null;
   return (
     <section
-      data-guilda-map
+      data-guilda-map className="sm2-mapa-fundo"
       aria-label={tx('Guilda dos Mercenários', 'Mercenary Guild')}
       style={{ position: 'fixed', inset: 0, zIndex: 30, overflow: 'hidden', containerType: 'size', background: `url(${bgGuilda}) center / cover no-repeat, var(--sm2-bg)` }}
     >

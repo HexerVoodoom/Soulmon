@@ -8397,3 +8397,8 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 /* Planejar o dia (PD-5): a hora clareia enquanto o dedo está nela; abre só ao soltar (AgendaSheet). */
 .sm2-agenda-hora:active { background: color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface)) !important; }
 
+
+/* Mapas com 20% menos saturação (dono, 17/12/2026): só o fundo, numa camada própria, sem tocar rótulos, pet ou HUD. */
+.sm2-mapa-fundo { --sm2-mapa-sat: 0.8; }
+.sm2-mapa-fundo::before { content: ''; position: absolute; inset: 0; background: inherit; pointer-events: none; }
+.sm2-mapa-fundo::before, img[data-map-bg] { filter: saturate(var(--sm2-mapa-sat, 0.8)); }
