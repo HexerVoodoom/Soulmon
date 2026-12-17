@@ -105,7 +105,7 @@ const RING_PX = 0;
 /* Beta-2 (3.3): a arte nasce de baixo de um degradê em cima (o topo da composição
    desce `CENA_DESCE` e deixaria uma quina) e some em degradê ANTES do chão
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
-const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
+const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 var(--sm3-cena-fade-topo, 16px), #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
 const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844

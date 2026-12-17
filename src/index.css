@@ -7905,7 +7905,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   background: linear-gradient(rgba(8, 25, 26, .45), rgba(8, 25, 26, .45)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
   opacity: 1;
 }
-:is([data-theme="dark"], [data-home-skin]) .sm2-home-moldura {
+/* A Padrão não leva moldura (dono, 17/12/2026); só as outras skins. */
+[data-home-skin] .sm2-home-moldura {
   display: flex;
   flex-direction: column;
   position: absolute;
@@ -7953,6 +7954,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 :is([data-theme="dark"], [data-home-skin]) .sm2-hud-brand { position: relative; }
 :is([data-theme="dark"], [data-home-skin]) .sm2-hud-brand [data-hud-leading] { margin-left: -16px; }
 :is([data-theme="dark"], [data-home-skin]) .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(18px, 9px) scale(1.18); }
+/* Padrão: retrato 20% maior, crescendo para baixo e à direita, por cima da cena (dono, 17/12/2026). `scale` não mexe no layout. */
+[data-theme="dark"]:not([data-home-skin]) .sm2-hud-brand [data-hud-leading] { position: relative; z-index: 30; scale: 1.2; transform-origin: top left; }
 :is([data-theme="dark"], [data-home-skin]) .sm2-hud-brand [data-profile-avatar-overlay] { top: 50% !important; }
 :is([data-theme="dark"], [data-home-skin]) .sm2-hud-brand [data-profile-avatar-btn]:has([data-avatar-frame="basico"])::after {
   content: "";
@@ -8402,3 +8405,5 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 .sm2-mapa-fundo { --sm2-mapa-sat: 0.8; }
 .sm2-mapa-fundo::before { content: ''; position: absolute; inset: 0; background: inherit; pointer-events: none; }
 .sm2-mapa-fundo::before, img[data-map-bg] { filter: saturate(var(--sm2-mapa-sat, 0.8)); }
+/* Cage da Padrão (dono, 17/12/2026): topo seco; o degradê de baixo de `CENA_ARTE_MASK` fica. */
+[data-theme="dark"]:not([data-home-skin]) .sm3-cena { --sm3-cena-fade-topo: 0px; }
