@@ -48,6 +48,11 @@ describe('conquistas novas', () => {
   });
   it('total de pontos e frascos possíveis (documentado no REGISTRO)', () => {
     const pontos = ACHIEVEMENT_IDS.reduce((n, id) => n + ([1, 2, 3] as const).filter(k => achievementTargetAt(id, k) !== null).length * ACHIEVEMENT_POINTS[id], 0);
-    expect({ pontos, frascos: Math.floor(pontos / 100) }).toMatchInlineSnapshot();
+    expect({ pontos, frascos: Math.floor(pontos / 100) }).toMatchInlineSnapshot(`
+      {
+        "frascos": 20,
+        "pontos": 2060,
+      }
+    `);
   });
 });

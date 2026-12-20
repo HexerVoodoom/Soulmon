@@ -26,8 +26,8 @@ describe('D-50: as listas de lotes', () => {
     expect(BUILDING_GATES['laboratorio.amigos'].minBond).toBe(1);
     expect(BUILDING_GATES['hall.grove'].minBond).toBe(BUILDING_GATES['hall.guilda'].minBond);
     expect(QUEST_BUILDINGS).toContain('laboratorio.biblioteca');
-    expect(materialOf('laboratorio.biblioteca')).toBe('page');
-    expect(materialOf('laboratorio.amigos')).toBe('keepsake');
+    expect(materialOf('laboratorio.biblioteca')).toBe('cipher');
+    expect(materialOf('laboratorio.amigos')).toBe('cipher');
   });
 });
 

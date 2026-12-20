@@ -70,10 +70,10 @@ describe('missão do dia', () => {
     expect(forDay(c, D1)).toBe(c);
   });
   it('estoque no teto: o resgate vale e o excedente não entra', () => {
-    const base: BuildingQuestState = { day: D1, visited: ['jogos.salao'], claimed: [], materials: { spark: MATERIAL_CAP } };
+    const base: BuildingQuestState = { day: D1, visited: ['jogos.salao'], claimed: [], materials: { spark: MATERIAL_CAP, prism: MATERIAL_CAP } };
     const c = claimBuildingQuest(base, D1, 'jogos.salao', 1);
     expect(c.paid).toBe('spark');
-    expect(stockOf(c.state, 'spark')).toBe(MATERIAL_CAP);
+    expect(stockOf(c.state, 'spark')).toBe(2 * MATERIAL_CAP);
     expect(c.state!.claimed).toContain('jogos.salao');
   });
   it('é determinístico por dia + prédio (sem sorteio)', () => {

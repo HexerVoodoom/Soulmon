@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as srv from './_buildingQuests.js';
-import { MATERIAL_IDS, MATERIAL_CAP, sanitizeBuildingQuests, QUEST_BUILDINGS } from '../../src/utils/buildingQuests';
+import { SLOT_IDS, MATERIAL_CAP, sanitizeBuildingQuests, QUEST_BUILDINGS } from '../../src/utils/buildingQuests';
 
 describe('missao por predio: servidor e app concordam', () => {
   it('mesma lista fechada de materiais e mesmo teto', () => {
-    expect(srv.MATERIAL_IDS).toEqual([...MATERIAL_IDS]);
+    // O servidor guarda as 16 gavetas do save; o app soma as do mesmo sub-mapa em 6 materiais.
+    expect([...srv.MATERIAL_IDS].sort()).toEqual([...SLOT_IDS].sort());
     expect(srv.MATERIAL_CAP).toBe(MATERIAL_CAP);
   });
   it('a saneacao bate em entradas boas e hostis', () => {

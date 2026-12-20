@@ -2497,7 +2497,7 @@ Cobertura só no nível de existência de superfície e de ponto de entrada (reg
 
 ### Delta de 12/11/2026 — Mochila › Materiais
 
-O tooltip de cada material tem 2 linhas: **Encontrado em** (lugares) e **Usar em** (Soulsmith/Restaurante). As Essências saíram da aba (a lista fica em Laboratório › Arquivo, `EssencesSection`). REGISTRO §308.
+O tooltip de cada material tem 2 linhas: **Encontrado em** (lugares) e **Usar em** (Soulsmith/Restaurante). As Essências saíram da aba (a lista fica em Laboratório › Arquivo, `EssencesSection`). REGISTRO §308. Desde 20/12/2026 são 6 materiais e o detalhe abre com a frase de lore (`materialCopy.ts`, `data-material-lore`; §ECONOMIA-FRASCOS).
 
 ### Delta de 12/11/2026 — Missões do dia com NPC
 
