@@ -100,13 +100,13 @@ describe('§232 o registro', () => {
     expect(petBaseOf({ evolutionStage: 'ultra', elementoJornada: j, soulmonMeta: meta })).toBe('fogo');
   });
 
-  it('save antigo não muda; poção e inicial mantêm a precedência; corvo segue neutro', () => {
+  it('save antigo não muda; poção e inicial mantêm a precedência; corvo é Dark Dream', () => {
     const j = { v: 1 as const, u: 0.99, estagios: { ultra: { id: 'geiser', base: 'fogo' } } };
     expect(petElementOf({ evolutionStage: 'ultra', soulmonMeta: { dominantElement: 'agua' } })).toBe('agua');
     expect(petElementOf({ evolutionStage: 'ultra', potionElement: 'lava', elementoJornada: j })).toBe('lava');
     expect(petBaseOf({ evolutionStage: 'ultra', potionElement: 'lava', elementoJornada: j })).toBeUndefined();
     expect(petElementOf({ evolutionStage: 'ultra', demoCharacterId: 'meteoro', elementoJornada: j })).toBe('fogo');
-    expect(petElementOf({ evolutionStage: 'ultra', elementoJornada: j, soulmonMeta: { creature: 'corvo' } })).toBe('neutro');
+    expect(petElementOf({ evolutionStage: 'ultra', elementoJornada: j, soulmonMeta: { creature: 'corvo' } })).toBe('sonho_sombrio');
   });
 
   it('sanitize tira o que não tem forma', () => {

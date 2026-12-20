@@ -18,7 +18,7 @@
  */
 import type { StarterId } from './sprites';
 import { isStarterId } from './sprites';
-import { isCorvo } from './corvoPet';
+import { isCorvo, CORVO_ELEMENT } from './corvoPet';
 import { elementoDoOraculo } from './elementoDoOraculo';
 import { elementoDoEstagioAtual, type ElementoJornada } from './elementoJornada';
 
@@ -46,10 +46,9 @@ export function starterElementOf(id: unknown): StarterElement | undefined {
 }
 
 /** O elemento de COMBATE do pet: o do inicial; senão o dominante do oráculo validado (`elementoDoOraculo`: planta/industrial passam como são; id desconhecido→`undefined`). Um lugar só para as telas de luta e a aura.
- *  O corvinho do administrador é NEUTRO (dono, 20/10/2026): o dominante do oráculo que ficou no save dele não vale. É o ÚNICO caso em que
- *  isto devolve `'neutro'` (nenhum elemento do oráculo nem inicial se chama assim) — `fighterIdentity` lê esse valor como "ficha não decide". */
+ *  O corvinho do administrador é Dark Dream, fada + sombra (dono, 20/12/2026; era neutro desde 20/10): o dominante do oráculo que ficou no save dele não vale. */
 export function petElementOf(state: PetElementState): string | undefined {
-  if (isCorvo({ soulmonMeta: state.soulmonMeta ?? undefined })) return 'neutro';
+  if (isCorvo({ soulmonMeta: state.soulmonMeta ?? undefined })) return CORVO_ELEMENT;
   // Poção de Elemento (30/10/2026): o elemento dado numa evolução vence o do oráculo (os iniciais não evoluem, então não colidem).
   // §232: o elemento do ESTÁGIO, gravado na evolução, vem antes do de nascimento; forma sem registro (save antigo) segue no do oráculo.
   return elementoDoOraculo(state.potionElement) ?? starterElementOf(state.demoCharacterId) ?? elementoDoEstagioAtual(state.elementoJornada, state.evolutionStage)?.id ?? elementoDoOraculo(state.soulmonMeta?.dominantElement);

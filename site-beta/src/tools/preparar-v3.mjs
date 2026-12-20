@@ -58,7 +58,7 @@ for (const s of SPRITES) {
 
 // ---------- Loop real e posters: movidos para src/tools/preparar-loop.mjs (regerar com ele; poster = quadro do contador 2/3) ----------
 
-// Trailer: DESLIGADO (midia.json trailer.ativo=false). O arquivo de 06/11 mostra ROOKIE..ULTRA e "ciência do comportamento".
+// Trailer: DESLIGADO (midia.json trailer.ativo=false). O arquivo de 06/11 mostra ROOKIE..ULTRA ("ciência do comportamento" não é veto: dono, 20/12/2026).
 // Só reencode quando o trailer novo chegar: TRAILER=1 node src/tools/preparar-v3.mjs
 if (process.env.TRAILER === '1') {
 // ---------- Trailer de 60 s (16:9, com música, sem voz): web 1280x720, capa = quadro dos distritos (31 s), WebP + AVIF ----------

@@ -13,6 +13,7 @@
  *    a sessão pronta) — o teto diário mora em `focusExpedition.ts`.
  */
 import { FOCO_MODES, type FocoModeId } from './focoTimer';
+import { isFocoMode } from './focoModos';
 import { isFocusEnvironmentId, type FocusEnvironmentId } from './focusExpedition';
 import { iceScore, sanitizeIce, sortByIce, type Ice } from './iceScore';
 
@@ -157,7 +158,7 @@ export function normalizeSession(raw: unknown): FocoSession | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== 'string' || typeof r.name !== 'string' || typeof r.day !== 'string' || (r.status !== 'ready' && r.status !== 'completed')) return null;
-  if (r.mode !== 'p25' && r.mode !== 'p50') return null;
+  if (!isFocoMode(r.mode)) return null;
   const matrix: Record<string, Quadrant> = {};
   if (r.matrix && typeof r.matrix === 'object' && !Array.isArray(r.matrix)) {
     for (const [k, v] of Object.entries(r.matrix as Record<string, unknown>)) if ((QUADRANTS as readonly unknown[]).includes(v) && k.length <= 80) matrix[k] = v as Quadrant;

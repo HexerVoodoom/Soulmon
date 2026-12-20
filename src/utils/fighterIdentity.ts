@@ -111,6 +111,12 @@ export function comGolpeEspecial(id: FighterIdentity, golpeEsp: unknown): Fighte
   return g ? { ...id, especial: { ...id.especial, ...g } } : id;
 }
 
+/** As Luvas sobre uma identidade pronta (golpe ausente ou desconhecido = a mesma): forma e acabamento do BÁSICO. */
+export function comLuvas(id: FighterIdentity, luvas: unknown): FighterIdentity {
+  const g = golpeDasLuvas(luvas);
+  return g ? { ...id, basico: { ...id.basico, forma: g.forma, impacto: g.impacto } } : id;
+}
+
 /** A identidade do OPONENTE (ou do próprio lado, vinda do servidor): o `fx` publicado. Mesma saída que `fighterIdentity` do save dele. */
 export function fighterIdentityFromFx(fx: Partial<FighterFx> | null | undefined, fallbackElement?: string | null): FighterIdentity {
   const sem = semFicha(fallbackElement);

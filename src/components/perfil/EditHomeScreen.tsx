@@ -7,7 +7,7 @@ import { PetStageDecor } from '../PetStageDecor';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { PET_BACKGROUNDS, visibleBackground } from '../../utils/backgrounds';
-import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, type SlotId } from '../../utils/petStage';
+import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, slotParaItem, type SlotId } from '../../utils/petStage';
 import { DECOR_ART } from '../../utils/decorArt';
 import {
   decorEqual, decorOptionsForSlot, editableSlots, ownedBackgroundOptions, ownedFittingCount, pickDecor, slotHoldsDrawnItem, type DecorMap,
@@ -129,8 +129,9 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
             }} />
           </button>
           {slots.map(slotId => {
-            const slot = DECOR_SLOTS[slotId];
             const filled = slotHoldsDrawnItem(slotId, draft, equippedBackground);
+            // Peça com caixa própria (caixa de presente do Natal) usa a mesma do palco: o toque e o marcador acompanham a arte.
+            const slot = filled ? slotParaItem(ALL_SHOP_ITEMS.find(i => i.id === draft[slotId]) ?? {}, slotId) : DECOR_SLOTS[slotId];
             const box = slotBoxStyle(slot);
             const rb = decorRenderBox(slot);
             // Centro visual da caixa do espaço (a caixa já vem ancorada ao chão/parede).

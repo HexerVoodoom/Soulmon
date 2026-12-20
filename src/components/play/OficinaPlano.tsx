@@ -9,6 +9,8 @@ import { ModalInfo, InfoTipSection } from '../ui/InfoTip';
 import { Icon } from '../ui/Icon';
 import { checkBoxStyle, CheckMark, pickRowStyle } from '../pixel/RitualPanel';
 import { TagChips } from './OficinaTags';
+import { FocoRitmo } from './FocoRitmo';
+import { loadRitmoPref, saveRitmoPref } from '../../utils/focoRitmoPref';
 import { OficinaPrioridades } from './OficinaPrioridades';
 import { iceOrder } from '../../utils/focoSessao';
 import { formatIceScore, type Ice } from '../../utils/iceScore';
@@ -18,7 +20,7 @@ import {
   FOCUS_ENVIRONMENTS, FOCUS_EXTRA_BASE_CHANCE, FOCUS_EXTRA_CHANCE_PER_CYCLE, FOCUS_EXTRA_MAX_CHANCE,
   FOCUS_LOOT_DAILY_CAP, isFocusEnvironmentId,
 } from '../../utils/focusExpedition';
-import { formatClock, type FocoModeId } from '../../utils/focoTimer';
+import { formatClock } from '../../utils/focoTimer';
 import { readJson, removeLocal, writeJson } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { tx } from '../../utils/i18n';
@@ -30,7 +32,7 @@ import {
 
 const STEPS: Record<StepId, { pt: string; en: string; icon: string; infoPt: string; infoEn: string }> = {
   preparar: { pt: 'Preparar o foco', en: 'Prepare to focus', icon: 'task_alt', infoPt: 'Cuide de pequenas necessidades e prepare o espaço antes de começar. Marque apenas o que fizer sentido.', infoEn: 'Take care of small needs and prepare your space before starting. Check only what makes sense.' },
-  ritmo: { pt: 'Escolher o ritmo', en: 'Choose a rhythm', icon: 'timer', infoPt: 'Pomodoro (25/5) ou blocos (50/10), e para onde o Soulmon vai enquanto você foca. O timer só começa depois, no card da sessão.', infoEn: 'Pomodoro (25/5) or blocks (50/10), and where Soulmon goes while you focus. The timer only starts later, from the session card.' },
+  ritmo: { pt: 'Escolher o ritmo', en: 'Choose a rhythm', icon: 'timer', infoPt: 'O ritmo de foco e descanso (15/5, 25/5, 50/10 ou 90/20; o lápis troca) e para onde o Soulmon vai enquanto você foca. O timer só começa depois, no card da sessão.', infoEn: 'Your focus and rest rhythm (15/5, 25/5, 50/10 or 90/20; the pencil changes it) and where Soulmon goes while you focus. The timer only starts later, from the session card.' },
   'dois-minutos': { pt: 'Regra dos dois minutos', en: 'Two-minute rule', icon: 'bolt', infoPt: 'Escolha UMA tarefa ou hábito que cabe em cerca de dois minutos. Ela ganha o grilo e abre a lista, como aquecimento. Escolher não marca como feita.', infoEn: 'Pick ONE task or habit that fits in about two minutes. It gets the cricket and opens your list as a warm-up. Picking does not mark it done.' },
   eisenhower: { pt: 'Prioridades', en: 'Priorities', icon: 'schedule', infoPt: 'Dê nota de 1 a 5 a cada tarefa: tempo, esforço, recompensa e urgência. A lista se ordena sozinha: o que rende e vence logo e custa pouco sobe. Tarefas sem nota ficam no fim. Isto não muda a sua Home.', infoEn: 'Rate each task from 1 to 5: time, effort, reward and urgency. The list orders itself: what pays off, is due soon and costs little rises. Unrated tasks stay at the end. This does not change your Home.' },
   sapo: { pt: 'O sapo primeiro', en: 'Eat the frog', icon: 'eco', infoPt: 'Escolha UMA tarefa ou hábito, o mais difícil ou mais evitado. Ele ganha o sapo e vai logo depois dos dois minutos. Escolher não marca como feito.', infoEn: 'Pick ONE task or habit, the hardest or most avoided. It gets the frog and goes right after the two-minute item. Picking does not mark it done.' },
@@ -86,7 +88,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
 }) {
   const isPt = language === 'pt-BR';
   const [restored] = useState(() => (keepDraft ? loadDraft() : null));
-  const [draft, setDraft] = useState<SessionDraft>(restored?.draft ?? initial);
+  const [draft, setDraft] = useState<SessionDraft>(() => ({ ...(restored?.draft ?? initial), mode: loadRitmoPref() }));
   const [step, setStep] = useState<StepId>(only?.step ?? restored?.step ?? 'preparar');
   const [keyMissing, setKeyMissing] = useState(false);
   const [dumpEnd, setDumpEnd] = useState<number | null>(null);
@@ -169,9 +171,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
         </div>}
 
         {step === 'ritmo' && <div style={{ display: 'grid', gap: 8 }}>
-          <div role="radiogroup" aria-label={tx('Ritmo da sessão', 'Session rhythm')} style={{ display: 'flex', gap: 8 }}>
-            {(['p25', 'p50'] as FocoModeId[]).map(m => <Segment key={m} selected={draft.mode === m} onSelect={() => set('mode', m)} label={lengthLabel(m).replace('/', ' / ')} />)}
-          </div>
+          <FocoRitmo mode={draft.mode} onChange={m => { set('mode', m); saveRitmoPref(m); }} />
           {environmentPicker}
         </div>}
 
@@ -209,7 +209,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
 
         {step === 'revisar' && <div data-oficina-review style={{ display: 'grid', gap: 10 }}>
           {!isFocusEnvironmentId(draft.environment) && environmentPicker}
-          <p style={{ ...sm2Hint, margin: 0 }}>{`${draft.name.trim() || tx('Sua sessão', 'Your session')} · ${draft.mode === 'p25' ? 'Pomodoro 25/5' : tx('Blocos 50/10', 'Focus blocks 50/10')}`}</p>
+          <p style={{ ...sm2Hint, margin: 0 }}>{`${draft.name.trim() || tx('Sua sessão', 'Your session')} · ${tx('Ritmo', 'Rhythm')} ${lengthLabel(draft.mode)}`}</p>
           {plan.length === 0 ? <p data-oficina-review-tasks style={{ ...sm2Hint, margin: 0 }}>{tx('Nenhuma tarefa na lista. Dá para salvar assim e focar sem lista.', 'No tasks on the list. You can still save and focus without one.')}</p>
             : <ol data-oficina-review-tasks style={{ ...sheetCardList, margin: 0, paddingInlineStart: 22 }}>{plan.map(p => <li key={p.id} data-oficina-review-item={p.id} style={{ ...sm2Text, display: 'grid', gap: 4 }}><strong style={{ overflowWrap: 'anywhere' }}>{p.name}</strong><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><TagChips tags={p.tags} isPt={isPt} />{p.score !== undefined && <span data-oficina-review-score style={{ ...sm2Hint, margin: 0 }}>{formatIceScore(p.score, isPt)}</span>}</span></li>)}</ol>}
           {(draft.ifThen.cue || draft.ifThen.action) && <p style={{ ...sm2Hint, margin: 0 }} data-oficina-review-ifthen><Icon name="flag" size={20} tone="primary" /> {draft.ifThen.cue} → {draft.ifThen.action}</p>}

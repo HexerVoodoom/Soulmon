@@ -135,8 +135,10 @@ export function slotParaItem(item: { id?: string; slotsPermitidos?: 'chao' }, sl
   // S45: peças de conquista com proporção própria (a caixa do espaço é 0,92 / 6,5:1 / 1,4:1; a arte é mais fina ou mais larga).
   const caixa = CAIXA_CONQUISTA[item.id ?? ''];
   if (caixa) return { ...s, ...caixa };
-  if (item.slotsPermitidos === 'chao' && s.anchor === 'ground-flat') return { ...DECOR_SLOTS['floor-right'], id: slotId, x: s.x };
-  return s;
+  const base = item.slotsPermitidos === 'chao' && s.anchor === 'ground-flat' ? { ...DECOR_SLOTS['floor-right'], id: slotId, x: s.x } : s;
+  // Caixa de presente (dono, 20/12/2026): metade do tamanho; a base segue no chão.
+  if (item.id === 'furn-natal-caixa') return { ...base, w: base.w / 2, h: base.h / 2 };
+  return base;
 }
 
 /**

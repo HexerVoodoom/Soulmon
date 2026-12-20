@@ -197,26 +197,31 @@ export function elementoDoBasico(skills) {
 /** Espelho de `STARTER_ELEMENT` (src/utils/starterElements.ts); paridade em `spriteElement.parity.test.js`. */
 export const STARTER_ELEMENT = Object.freeze({ industrial: 'terra', nascente: 'som', alento: 'ar', vida: 'vida', meteoro: 'fogo' });
 
+/** Espelho de `CORVO_ELEMENT`/`CORVO_STRIKES` (src/utils/corvoPet.ts; dono, 20/12/2026): o corvo é Dark Dream e ataca com projétil mágico. */
+const CORVO_ELEMENT = 'sonho_sombrio';
+const CORVO_STRIKES = Object.freeze({ strike: 'magic', specialStrike: 'magic' });
+const ehCorvo = (/** @type {any} */ meta) => Boolean(meta && typeof meta === 'object' && meta.creature === 'corvo');
+
 /**
  * Espelho de `petElementOf` (src/utils/starterElements.ts) — O ELEMENTO DO SPRITE do jogador (dono, 30/10/2026: a arte vence): o inicial
- * (`demoCharacterId`) ou o dominante do oráculo (`soulmonMeta.dominantElement`), da lista fechada. O corvo do administrador é neutro
- * (`{ neutro: true }`). Golpe básico E especial usam este; a ficha decide só a forma/escola. Derivado do SAVE no servidor.
+ * (`demoCharacterId`) ou o dominante do oráculo (`soulmonMeta.dominantElement`), da lista fechada. O corvo do administrador é Dark Dream
+ * (`sonho_sombrio`, dono 20/12/2026). Golpe básico E especial usam este; a ficha decide só a forma/escola. Derivado do SAVE no servidor.
  * @param {any} state
  * §232: o elemento do ESTÁGIO gravado vem antes do de nascimento, e a poção (`potionElement`) entra antes dele, como no cliente.
  * `base` = a base nº 1 do registro, só quando é o registro que decide: é ela que mede a vantagem.
- * @returns {{ el: string | null, neutro: boolean, base?: string | null }}
+ * @returns {{ el: string | null, base?: string | null }}
  */
 export function petElementDeSave(state) {
   const meta = state && typeof state === 'object' ? state.soulmonMeta : null;
-  if (meta && typeof meta === 'object' && meta.creature === 'corvo') return { el: null, neutro: true };
+  if (ehCorvo(meta)) return { el: CORVO_ELEMENT };
   const ini = typeof state?.demoCharacterId === 'string' && Object.hasOwn(STARTER_ELEMENT, state.demoCharacterId) ? STARTER_ELEMENT[state.demoCharacterId] : null;
   const pocao = idElemento(state?.potionElement);
-  if (pocao) return { el: pocao, neutro: false };
-  if (ini) return { el: ini, neutro: false };
+  if (pocao) return { el: pocao };
+  if (ini) return { el: ini };
   const st = state?.elementoJornada?.estagios?.[fichaStageOf(state?.evolutionStage)];
   const elReg = idElemento(st?.id), baseReg = idElemento(st?.base);
-  if (elReg && baseReg) return { el: elReg, neutro: false, base: baseReg };
-  return { el: idElemento(meta && typeof meta === 'object' ? meta.dominantElement : null), neutro: false };
+  if (elReg && baseReg) return { el: elReg, base: baseReg };
+  return { el: idElemento(meta && typeof meta === 'object' ? meta.dominantElement : null) };
 }
 
 /**
@@ -251,7 +256,7 @@ export function duelSide(save, opts = {}) {
     ? (gravada ?? (typeof familiaSalva === 'string' && SPECIAL_FAMILY_IDS.includes(familiaSalva) ? familiaSalva : ESCOLA_FAMILY[especial]))
     : 'direct';
   // Hexsmith (01/11/2026): os itens EQUIPADOS reescrevem familia do especial e elementos (saneados do save, `_hexsmith.js`).
-  const hx = hexOverrides(state.hexsmith);
+  const hx = ehCorvo(state.soulmonMeta) ? { ...CORVO_STRIKES, ...hexOverrides(state.hexsmith) } : hexOverrides(state.hexsmith);
   const family = hx.specialFamily ?? familyFicha;
   // `familia` + `lex` também saem em `fx`: o CLIENTE recompõe o nome EXATO do especial do oponente (regra fechada, nunca texto do save).
   const lex = especial && typeof familiaSalva === 'string' && familiaSalva === family ? lexOf(skills?.especial, skills?.basica, family) : null;
@@ -259,8 +264,8 @@ export function duelSide(save, opts = {}) {
   // identidade SEM itens; só as Luvas trocam. `orig` = família e elementos antes de Coroa/Amuleto/Garra (só com algum deles
   // equipado); `golpe` = o ataque das Luvas (lista fechada `HEX_STRIKES`). Os dois são SÓ visuais: nenhum cálculo do duelo os lê,
   // e o cliente antigo os ignora (campo ausente = comportamento antigo).
-  const elBasicaOrig = pet.neutro ? null : (pet.el ?? elementoDoBasico(skills));
-  const elEspecialOrig = pet.neutro ? null : (pet.el ?? idElemento(skills?.especial?.elementoId));
+  const elBasicaOrig = pet.el ?? elementoDoBasico(skills);
+  const elEspecialOrig = pet.el ?? idElemento(skills?.especial?.elementoId);
   const comItemDeIdentidade = Boolean(hx.specialFamily || hx.specialElement || hx.basicElement);
   // `cheerScale` (PR7b, `tal-pvp-05`): o rendimento da torcida do Duelo do LADO de quem tem o nó (1 sem ele).
   return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, ...(tipoDoSave(state) ? { tipo: tipoDoSave(state) } : {}), familia: especial ? family : null, ...(hx.specialEffect ? { efeito: hx.specialEffect } : {}), lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...(hx.defenseElement ? { elDefesa: hx.defenseElement } : {}), ...(typeof state.simMagia === 'boolean' ? { magia: state.simMagia } : {}), ...(!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}), ...(comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}), ...(hx.strike ? { golpe: hx.strike } : {}), ...(hx.specialStrike ? { golpeEsp: hx.specialStrike } : {}) } };

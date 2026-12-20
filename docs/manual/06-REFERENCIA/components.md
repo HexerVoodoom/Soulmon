@@ -3444,3 +3444,6 @@ Todo texto de UI dos componentes passa por `tx(pt, en, ctx?)` de `src/utils/i18n
 
 ### `src/components/MonthlyRetroModal.tsx`
 **`MonthlyRetroModal`:** `MonthlyRetroModalProps` — retrospectiva do mês, com o visual da semanal (`RETRO_CSS`), até 3 números (nenhum em zero), o hábito mais constante e "Compartilhar meu mês" (o nome do hábito não vai na imagem). Fechar grava `lastMonthlyRetro` e arma o pedido de avaliação da Play. Régua: `MonthlyRetroModal.render.test.tsx`.
+
+### `src/components/play/FocoRitmo.tsx` (20/12/2026 — REGISTRO §RITMO-LAPIS)
+O ritmo do foco: mostra o atual ("25/5") com um lápis (botão 44 px, `aria-expanded`, rótulo "Editar ritmo / Edit rhythm") que abre 4 faixas prontas (`Segment`, radiogroup). Props `mode`, `onChange`. Usado em `FocusBoard.tsx` e `OficinaPlano.tsx`; ao escolher, fecha e devolve o foco ao lápis.

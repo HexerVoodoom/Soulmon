@@ -7684,3 +7684,16 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Alternativa que perdeu:** fruto = Bits + decoração, sem substituir comida (§96, G-01).
 - **O que falsifica:** quem tem árvore madura concluir menos tarefas reais.
 - **Rollback:** reverter o PR (frutos já na Mochila ficam sem efeito).
+
+## §CORVO-DARKDREAM — Corvo de cartola vira Dark Dream com projétil mágico; caixa de presente de Natal pela metade (20/12/2026, dono; revoga o "corvinho neutro" de 20/10/2026 só para o elemento do jogador)
+- **Decisão:** o corvo da conta do dono (arte intacta) deixa de ser neutro: elemento `sonho_sombrio` (fada + sombra) e golpe de projétil mágico (`magic`: à distância + splash) no básico E no especial. A caixa de presente (`furn-natal-caixa`) fica com metade do tamanho (`slotParaItem`), base no chão.
+- **Como:** `petElementOf` e `petElementDeSave` devolvem `CORVO_ELEMENT`; o golpe vem de `CORVO_STRIKES` aplicado como padrão dos Hex (`useHexOverrides` no cliente, `duelSide` no servidor, que publica `golpe`/`golpeEsp`); item Hex equipado pelo jogador vence. `DuelScreen` passou a aplicar as Luvas também no básico do próprio lado. Nenhum dado de conta é gravado. O corvo inimigo do roster (1/1000) segue neutro.
+- **Efeito colateral aceito:** cosméticos exclusivos de elemento passam a ser os de Dark Dream para o corvo (antes: nenhum à venda).
+- **Rollback:** reverter o PR.
+## §RITMO-LAPIS — Ritmo do foco: 4 faixas prontas escolhidas no lápis (20/12/2026, dono)
+- **Decisão:** a tela de iniciar a jornada (FocusBoard) e o plano da Oficina mostram o ritmo atual ("25/5" = foco/descanso, padrão) com um lápis; o lápis abre 4 faixas: **15/5, 25/5, 50/10, 90/20**. A escolha fica salva só no aparelho (`FOCO_JOURNEY_PREFS`, `utils/focoRitmoPref.ts`) e volta igual; os dois lugares leem a mesma preferência. Sem minuto livre.
+- **Baús (servidor e cliente em paridade, `JOURNEY_MODES`):** 15/5 = 3, 25/5 = 6 (igual a antes), 50/10 = 10 (igual a antes), 90/20 = 15. Nenhuma faixa paga mais baú por minuto que a 25/5 (0,24/min): 0,20 · 0,24 · 0,20 · 0,17. Tetos diários (28 itens, 24 essências), 4 focos recompensados + 3 extras e o teto de 8 essências por jornada não mudaram. Descanso: 5, 5, 10 e 20 min. O relógio é o do servidor para os 4 modos; o app antigo (só 25/5 e 50/10) segue igual.
+- **Alternativa que perdeu:** campo numérico livre (1 minuto renderia 6 baús = farm).
+- **Em aberto, para o dono (números):** o prêmio de CONCLUSÃO (chave do Calabouço no 1º foco do dia + itens do 2º ao 7º foco) é por sessão, não por minuto; com 15/5 chega em 15 min em vez de 25 (os 7 focos pagos cabem em 105 min em vez de 175). Os tetos diários seguem valendo.
+- **O que falsifica:** muita gente usar só 15/5 e bater o teto diário bem mais cedo que antes, ou a chave do Calabouço virar atalho.
+- **Rollback:** reverter o PR (ritmo salvo com p15/p90 cai para 25/5 em app que não conhece o id).
