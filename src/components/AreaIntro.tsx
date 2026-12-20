@@ -16,6 +16,7 @@ export function AreaIntro({ area, language, onFinish }: { area: AreaId; language
     speaker: lotNpcVoice(area, l.lot, language).name,
     art: lotNpcArt(area, l.lot),
     text: isPt ? l.pt : l.en,
+    busto: area === 'arena' && l.lot === 'duelo',
   })), [area, language, isPt]);
 
   return <NpcSequence lines={lines} language={language} label={areaLabel(area, isPt)} onFinish={onFinish} />;
