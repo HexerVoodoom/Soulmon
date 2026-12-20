@@ -1,0 +1,87 @@
+/* Versão B: só o que site.css, b.css e d.css não têm. */
+
+/* Carrossel horizontal (skins e recompensas no celular). */
+.nb-trilho { list-style: none; margin: 0; display: flex; gap: var(--sb-e-3); overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--sb-margem-dir) 12px; scroll-padding-inline: var(--sb-margem-dir); }
+.nb-trilho > li { flex: none; scroll-snap-align: start; }
+.nb-trilho:focus-visible { outline: var(--sb-foco-largura) solid var(--sb-foco-cor); outline-offset: -2px; }
+
+/* Três celulares: faixa curta abaixo do hero no celular; dentro do hero, à direita, no desktop. */
+.nb-topo { position: relative; }
+.nb-skins { padding: var(--sb-e-5) 0 0; }
+.nb-skins h2 { margin: 0 0 var(--sb-e-3); font-size: 1.25rem; text-align: center; }
+.nb-skins li { width: 136px; }
+.nb-skins img { display: block; width: 100%; height: auto; box-sizing: border-box; border: 4px solid #0a1214; border-radius: 18px; box-shadow: 0 0 0 1px var(--sb-cobre), var(--sb-sombra-2); }
+.nb-skins p { margin: var(--sb-e-2) 0 0; text-align: center; font-size: var(--sb-t-legal); font-weight: var(--sb-peso-forte); }
+@media (min-width: 480px) { .nb-skins .nb-trilho { justify-content: center; } }
+@media (min-width: 1024px) {
+  .nb-skins { position: absolute; z-index: 2; right: max(24px, 3vw); top: calc(var(--topo-h) + 24px); width: min(52vw, 800px); padding: 0; }
+  .nb-skins .nb-trilho { gap: clamp(12px, 1.6vw, 28px); padding-inline: 8px; overflow: visible; align-items: flex-start; }
+  .nb-skins li { flex: 0 1 210px; width: auto; }
+  .nb-skins li:nth-child(2) { margin-top: 24px; }
+  .nb-skins h2 { text-shadow: 0 1px 0 #000, 0 0 12px #000; }
+  .nb-skins p { width: fit-content; margin-inline: auto; padding: 4px 12px; background: var(--sb-veu-barra); }
+}
+
+/* Recompensas em carrossel no celular; grade de 4 no desktop (d.css). */
+@media (min-width: 900px) { .nb .vb-premios-lista { display: grid; overflow: visible; } }
+@media (max-width: 899px) {
+  .nb .vb-premios-lista { display: flex; width: calc(100% + 2 * var(--sb-margem-dir)); max-width: none; margin-inline: calc(-1 * var(--sb-margem-dir)); }
+  .nb .vb-premios-lista > li { width: min(72vw, 280px); }
+}
+
+.nb-dica { color: var(--sb-ouro); }
+
+.nb-cartoes, .nb-tres { list-style: none; position: relative; z-index: 1; margin: 0 auto; padding: 0; display: grid; gap: var(--sb-e-4); width: 100%; max-width: 70rem; }
+.nb-cartoes li { display: grid; align-content: start; gap: var(--sb-e-2); padding: var(--sb-e-3); background: var(--sb-fundo-2); }
+.nb-cartoes img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
+.nb-cartoes [src*='batalhar'], .nb-cartoes [src*='pvp'] { object-position: 50% 100%; }
+.nb-cartoes h3, .nb-cartoes p, .nb-tres h3, .nb-tres p { margin: 0; text-align: left; }
+.nb-cartoes p, .nb-tres p { color: var(--sb-tx-2); }
+.nb-cartoes .nb-destaque { border-color: var(--sb-ouro); }
+.nb-cartoes .nb-destaque img { aspect-ratio: 4 / 5; } /* o cronômetro e o Soulmon na trilha aparecem juntos */
+@media (min-width: 640px) { .nb-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .nb-cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nb-cartoes img { aspect-ratio: 4 / 5; } }
+
+.nb-tres li { display: grid; align-content: start; gap: var(--sb-e-2); padding: var(--sb-e-4); }
+@media (min-width: 768px) { .nb-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nb-valor { color: var(--sb-ouro); }
+.nb-nota { max-width: 44rem; margin: 0 auto; text-align: center; color: var(--sb-tx-2); font-size: var(--sb-t-legal); }
+.nb-unica, .nb-preco { display: grid; gap: var(--sb-e-5); justify-items: center; }
+.nb-unica > *, .nb-preco > * { position: relative; margin-block: 0; }
+.nb-unica > .soul-mosaico { position: absolute; }
+.nb-linha { list-style: none; padding: 0; display: flex; justify-content: center; align-items: flex-end; width: 100%; max-width: 56rem; }
+.nb-linha li { flex: 0 1 192px; min-width: 0; }
+.nb-linha img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.nb-nums { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sb-e-3) var(--sb-e-6); text-align: center; }
+.nb-nums strong { display: block; color: var(--sb-ouro); font: var(--sb-peso-titulo) 2.5rem/1 var(--sb-fonte-titulo); }
+
+.nb-steam { display: grid; gap: var(--sb-e-5); align-items: center; }
+.nb-steam > * { min-width: 0; margin: 0 auto; width: 100%; max-width: 40rem; }
+.nb-steam img { display: block; width: 100%; height: auto; border: 1px solid var(--sb-cobre); box-sizing: border-box; }
+.nb-steam figcaption { margin-top: var(--sb-e-2); color: var(--sb-tx-2); font-size: var(--sb-t-legal); text-align: center; }
+.nb-steam > div { display: grid; gap: var(--sb-e-3); }
+.nb-steam > div > * { margin: 0; }
+.nb-steam h2 { text-align: left; }
+@media (min-width: 1024px) { .nb-steam { grid-template-columns: 1.15fr 1fr; gap: var(--sb-e-6); padding-inline: max(var(--pad-d), calc((100vw - 70rem) / 2)); } }
+
+/* Aviso de tarefa no topo, com a linha e a caixa de cobre da Home do app. */
+.nb-aviso { position: fixed; z-index: calc(var(--sb-z-topo) + 1); top: calc(var(--topo-h) + 8px); left: 50%; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; margin: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 18px 6px 14px; background: var(--sb-fundo-2); border: 1px solid var(--sb-cobre); box-shadow: inset 0 0 0 1px rgba(95, 243, 224, .25), var(--sb-sombra-2); font-weight: var(--sb-peso-forte); opacity: 0; transform: translate(-50%, -16px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.nb-aviso.vis { opacity: 1; transform: translate(-50%, 0); }
+.nb-caixa { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border: 2px solid var(--sb-cobre); border-radius: var(--sb-raio-sm); color: var(--sb-pri); }
+.nb-caixa svg { visibility: hidden; }
+.nb-aviso.ok .nb-caixa svg { visibility: visible; }
+.nb-energia { position: fixed; z-index: calc(var(--sb-z-topo) + 2); width: 28px; height: 36px; image-rendering: pixelated; pointer-events: none; }
+
+/* Acompanhante e botão dividem a barra de baixo: nenhum cobre o outro. */
+.nb-fixo { align-items: flex-end; gap: 8px; }
+.nb-fixo .fixo-cta { flex: 0 1 480px; width: auto; min-width: 0; }
+.nb-fixo .fixo-cta[hidden] { display: none; }
+.nb-comp { flex: none; margin-left: auto; width: 84px; height: 84px; }
+.nb-comp img { display: block; width: 100%; height: 100%; image-rendering: pixelated; transform: scaleX(-1); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .5)); }
+.nb-comp.evoluindo img { animation: nb-evolui .5s steps(6) both; }
+@keyframes nb-evolui { 50% { filter: brightness(6) drop-shadow(0 0 16px var(--sb-pri)); } }
+@media (min-width: 1024px) { .nb-comp { position: absolute; right: 24px; bottom: 12px; width: 112px; height: 112px; } }
+@media (min-width: 1500px) { .nb-comp { width: 160px; height: 160px; } }
+.nb-rodape { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+.nb section[id] { scroll-margin-top: var(--topo-h); }
+@media (prefers-reduced-motion: reduce) { .nb-aviso { transition: none; } }
