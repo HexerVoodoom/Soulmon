@@ -44,7 +44,7 @@ import { ACHIEVEMENT_IDS, ACHIEVEMENT_LABELS, ACHIEVEMENT_HOW, achievementTarget
 import { emblemArt } from '../utils/emblemArt';
 import { Viewport } from './ui/Viewport';
 import { Icon } from './ui/Icon';
-import { BitsIcon } from './ui/BitsIcon';
+import { BitsAmount } from './ui/BitsAmount';
 import { PixelIcon } from './ui/PixelIcon';
 import { STATUS_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
@@ -225,7 +225,7 @@ function EmblemaDetalhe({ id, p, isPt }: { id: AchievementId; p?: Progresso; isP
             <p data-emblem-meta style={{ ...sm2Hint, margin: 0 }}><span className="sm2-num">{Math.min(p.agora, p.meta)} / {p.meta}</span> {L(achievementUnit(id))}</p>
             <p data-emblem-premio style={{ ...sm2Text, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <span>{`${tx('Nível', 'Level')} ${ROMANO[p.nivel + 1]}:`}</span>
-              <BitsIcon size={20} /><span className="sm2-num">{p.bits} Bits</span>
+              <BitsAmount value={p.bits} size={20} />
               <img src={ACHIEVEMENT_POINTS_ICON} alt="" aria-hidden="true" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
               <span className="sm2-num">{p.pontos}</span><span>{tx('Pontos', 'Points')}</span>
             </p>
