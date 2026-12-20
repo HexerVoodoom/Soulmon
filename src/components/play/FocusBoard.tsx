@@ -28,6 +28,8 @@ import { cancelFocusAlarm, scheduleFocusAlarm } from '../../utils/focusNotify';
 import { FocusTaskPicker } from './FocusTaskPicker';
 import { FocusSummary, type FocusSummaryData } from './FocusSummary';
 import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
+import { FocoRitmo } from './FocoRitmo';
+import { loadRitmoPref } from '../../utils/focoRitmoPref';
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
 import { tx } from '../../utils/i18n';
@@ -49,7 +51,7 @@ const loadDraft = (): SessionDraft => { const s = normalizeSession(readJson<unkn
 const saveDraft = (d: SessionDraft) => { writeJson(STORAGE_KEYS.FOCO_PLAN_DRAFT, { ...d, id: 'draft', day: '', status: 'ready' }, { silent: true }); };
 const loadPrefs = (): { mode: JourneyMode; env: FocusEnvironmentId } => {
   const r = readJson<{ mode?: unknown; env?: unknown } | null>(STORAGE_KEYS.FOCO_JOURNEY_PREFS, null);
-  return { mode: r?.mode === 'p50' ? 'p50' : 'p25', env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
+  return { mode: loadRitmoPref(), env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
 };
 
 export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle, creditedKeys = [], marks = {}, onMark }: {
@@ -258,9 +260,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
           {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{session.taskName}</p>}
           <button type="button" data-focus-return onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Voltar à jornada', 'Back to the journey')}</button>
         </> : <>
-          <div role="radiogroup" aria-label={tx('Ritmo', 'Rhythm')} style={{ display: 'flex', gap: 8 }}>
-            {(['p25', 'p50'] as JourneyMode[]).map(m => <button key={m} type="button" role="radio" aria-checked={prefs.mode === m} data-focus-mode={m} onClick={() => setPref({ mode: m })} style={{ ...sm2Button(prefs.mode === m ? 'primary' : 'outline'), flex: 1, minHeight: 44 }}>{m === 'p25' ? '25 / 5' : '50 / 10'}</button>)}
-          </div>
+          <FocoRitmo mode={prefs.mode} onChange={m => setPref({ mode: m })} />
           <button type="button" data-focus-env-open aria-haspopup="dialog" aria-label={`${tx('Cenário da jornada', 'Journey scene')}: ${isPt ? env.pt : env.en}`} onClick={() => setEnvOpen(true)} style={{ ...sm2Button('outline'), minHeight: 48, justifyContent: 'flex-start', gap: 8 }}>
             <Icon name={env.icon} size={20} tone="primary" />
             <span data-focus-env={env.id} style={{ ...sm2Text, flex: 1, textAlign: 'left' }}>{isPt ? env.pt : env.en}</span>

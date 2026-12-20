@@ -68,7 +68,7 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
   }, [delta]);
 
-  const blocks = active.mode === 'p25' ? 6 : 10;
+  const blocks = JOURNEY_MODES[active.mode].chests;
   const spine = useMemo(() => trailSpine(active.seed, active.mode, blocks), [active.seed, active.mode, blocks]);
   const chests = useMemo(() => journeyChests(active.seed, active.mode), [active.seed, active.mode]);
   const p = journeyProgress(active, now);

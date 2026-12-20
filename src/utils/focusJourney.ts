@@ -16,7 +16,8 @@ export const KEY_OF_STEP: Record<JourneyKeyId, 'preparar' | 'dois-minutos' | 'ei
 };
 export const isJourneyKey = (v: unknown): v is JourneyKeyId => (JOURNEY_KEYS as readonly unknown[]).includes(v);
 
-export const JOURNEY_MODES = { p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 } } as const;
+/** Baús por ritmo: nenhuma faixa paga mais baú por minuto que a 25/5 (0,24/min): 15/5 = 0,20, 50/10 = 0,20, 90/20 = 0,17. */
+export const JOURNEY_MODES = { p15: { focusMin: 15, chests: 3 }, p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 }, p90: { focusMin: 90, chests: 15 } } as const;
 export type JourneyMode = keyof typeof JOURNEY_MODES;
 export const SPECIAL_CHANCE = 0.4;
 
@@ -26,7 +27,7 @@ export const JOURNEY_ESSENCES_DAILY_CAP = 24;
 /** Essência por sessão (dono, 29/11/2026): cada jornada dá até 8. */
 export const JOURNEY_SESSION_ESSENCES_CAP = 8;
 /** Teto de itens por sessão (dono, 22/11/2026): 1 item por baú, então = nº de baús. Essência tem teto próprio (diário). */
-export const JOURNEY_SESSION_ITEMS_CAP = { p25: 6, p50: 10 } as const;
+export const JOURNEY_SESSION_ITEMS_CAP = { p15: 3, p25: 6, p50: 10, p90: 15 } as const;
 /** Essência por nº de elementos do cenário (1..4): chance no baú comum e qty no baú especial de essência (dono, 22/11/2026). */
 export const ESSENCE_BY_ELEMENTS: Record<1 | 2 | 3 | 4, { common: number; special: number }> = {
   1: { common: 0.10, special: 1 }, 2: { common: 0.15, special: 1 }, 3: { common: 0.20, special: 2 }, 4: { common: 0.25, special: 2 },
@@ -194,7 +195,7 @@ export function capLoot(ledger: JourneyLedger, claimId: string, items: readonly 
 // ── Desenho da trilha (só cliente) ───────────────────────────────────────────
 export interface TrailPoint { x: number; y: number }
 /** Espinha da trilha em coordenadas 0..1 (x) e 0..blocos (y, de baixo para cima). */
-export function trailSpine(seed: number, mode: JourneyMode, blocks = mode === 'p25' ? 6 : 10): TrailPoint[] {
+export function trailSpine(seed: number, mode: JourneyMode, blocks: number = JOURNEY_MODES[mode].chests): TrailPoint[] {
   const rng = mulberry(seed ^ 0x7a11);
   const pts: TrailPoint[] = [];
   let x = 0.5;
