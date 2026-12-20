@@ -181,6 +181,7 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
                   ? `translateY(${100 * (NPC_BASE_UNDER_SHEET + frame.underSheet)}%) scale(${frame.zoom})`
                   : `translateY(${100 * NPC_BASE_UNDER_SHEET}%)`,
                 ...(frame ? { transformOrigin: 'left bottom', ...(frame.flushLeft ? { marginLeft: -12 } : {}) } : {}),
+                ...(frame?.inFront ? { position: 'relative' as const, zIndex: 1 } : {}),
                 pointerEvents: 'none',
                 filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.6))',
               }}
