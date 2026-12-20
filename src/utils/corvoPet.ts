@@ -68,6 +68,10 @@ import ultra256 from '../assets/soulmon/corvo/corvo-ultra-256.png';
 
 /** Identificador da linha do corvo onde o app pede uma "linha" de arte. */
 export const CORVO_LINE = 'corvo' as const;
+/** Dono, 20/12/2026: o corvo de cartola é Dark Dream (fada + sombra), não mais neutro. Espelho: `petElementDeSave` em `functions/api/_duel.js`. */
+export const CORVO_ELEMENT = 'sonho_sombrio' as const;
+/** Golpe fixo do corvo: projétil mágico no básico e no especial (o `magic` das Luvas/HEX). Item equipado do jogador vence (`{ ...CORVO_STRIKES, ...hx }`). Espelho em `_duel.js`. */
+export const CORVO_STRIKES = { strike: 'magic', specialStrike: 'magic' } as const;
 
 /** As 11 formas da árvore, na ordem da escada. */
 export const CORVO_FORM_IDS = [

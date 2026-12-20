@@ -30,7 +30,7 @@
 import { stageSkillsFor, type FichaSkills } from '../utils/soulProfile/ficha/stageSkillsFor';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
-import { fighterIdentity, comGolpeEspecial, fighterIdentityFromFx, fighterIdentitySemItensFromFx, tipoDoBasicoPvp } from '../utils/fighterIdentity';
+import { fighterIdentity, comLuvas, comGolpeEspecial, fighterIdentityFromFx, fighterIdentitySemItensFromFx, tipoDoBasicoPvp } from '../utils/fighterIdentity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TorcidaLayer } from './games/TorcidaKit';
 import { playDefeat, playVictory } from '../utils/sounds';
@@ -127,7 +127,7 @@ export function DuelScreen({
   const petScale = usePetScale(petStage, petSprite);
   // A identidade de combate (dono único): a SUA vem da ficha (sem ela, do `fx` que o servidor publicou do seu save); a do
   // oponente, do `fx` do save dele. O MESMO golpe básico/especial da Arena, Masmorra e Pesadelo, e o que o outro lado vê.
-  const meId = useMemo(() => (par ? comGolpeEspecial(fighterIdentity(par, petElement), me.fx?.golpeEsp) : fighterIdentityFromFx(me.fx, petElement)), [par, petElement, me.fx]);
+  const meId = useMemo(() => (par ? comGolpeEspecial(comLuvas(fighterIdentity(par, petElement), me.fx?.golpe), me.fx?.golpeEsp) : fighterIdentityFromFx(me.fx, petElement)), [par, petElement, me.fx]);
   const oppId = useMemo(() => fighterIdentityFromFx(opp.fx, oppElement ?? FX_FALLBACK_ELEMENT), [opp.fx, oppElement]);
   // REGISTRO §332: o TIPO do básico sai da identidade SEM Coroa/Amuleto/Garra (o `fx.orig` do servidor); só as Luvas trocam.
   const meSemItens = useMemo(() => (par ? meId : fighterIdentitySemItensFromFx(me.fx, petElement)), [par, meId, me.fx, petElement]);

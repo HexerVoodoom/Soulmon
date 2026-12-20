@@ -7684,3 +7684,9 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Alternativa que perdeu:** fruto = Bits + decoração, sem substituir comida (§96, G-01).
 - **O que falsifica:** quem tem árvore madura concluir menos tarefas reais.
 - **Rollback:** reverter o PR (frutos já na Mochila ficam sem efeito).
+
+## §CORVO-DARKDREAM — Corvo de cartola vira Dark Dream com projétil mágico; caixa de presente de Natal pela metade (20/12/2026, dono; revoga o "corvinho neutro" de 20/10/2026 só para o elemento do jogador)
+- **Decisão:** o corvo da conta do dono (arte intacta) deixa de ser neutro: elemento `sonho_sombrio` (fada + sombra) e golpe de projétil mágico (`magic`: à distância + splash) no básico E no especial. A caixa de presente (`furn-natal-caixa`) fica com metade do tamanho (`slotParaItem`), base no chão.
+- **Como:** `petElementOf` e `petElementDeSave` devolvem `CORVO_ELEMENT`; o golpe vem de `CORVO_STRIKES` aplicado como padrão dos Hex (`useHexOverrides` no cliente, `duelSide` no servidor, que publica `golpe`/`golpeEsp`); item Hex equipado pelo jogador vence. `DuelScreen` passou a aplicar as Luvas também no básico do próprio lado. Nenhum dado de conta é gravado. O corvo inimigo do roster (1/1000) segue neutro.
+- **Efeito colateral aceito:** cosméticos exclusivos de elemento passam a ser os de Dark Dream para o corvo (antes: nenhum à venda).
+- **Rollback:** reverter o PR.
