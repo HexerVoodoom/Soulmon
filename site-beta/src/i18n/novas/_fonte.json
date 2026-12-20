@@ -609,5 +609,170 @@
   "titulo": "Site privacy",
   "resumo": "What data the Soulmon site measures.",
   "versao": "Version 2, 2026."
+ },
+ "nb": {
+  "skins": {
+   "h": "Three looks, one Soulmon",
+   "nomes": [
+    "Default",
+    "Cotton Candy",
+    "Badass"
+   ],
+   "conceito": "Concept",
+   "alts": [
+    "Soulmon home screen with the Default skin, in dark teal",
+    "Home screen with the Cotton Candy skin, in pink",
+    "Concept of a black and orange home screen, with a wolf and flames"
+   ]
+  },
+  "aviso": {
+   "tarefas": [
+    "See the pre-season rewards",
+    "See how it works",
+    "See the gameplay",
+    "See why yours is unique"
+   ],
+   "feita": "Your Soulmon evolved",
+   "comp": "Your companion Soulmon, form {n} of 5"
+  },
+  "pre": {
+   "h2": "Pre-season rewards"
+  },
+  "como": {
+   "h2": "How it works",
+   "passos": [
+    [
+     "Do a real task",
+     "Drink water, study, take a walk. Check it off when it is done."
+    ],
+    [
+     "Earn experience",
+     "Every finished task gives EXP and fragments that feed the evolution."
+    ],
+    [
+     "Your Soulmon evolves",
+     "What you do decides which form comes next."
+    ]
+   ],
+   "dica": "On this page, the tasks are the sections. Keep scrolling and watch your Soulmon grow."
+  },
+  "gp": {
+   "h2": "Gameplay",
+   "p": "Your day moves the game. The game gives you a reason to come back to your day.",
+   "itens": [
+    [
+     "cuidar",
+     "Care",
+     "Feed it, bathe it, put it to bed. Your habits keep it healthy.",
+     "Soulmon home: the creature in its scenery, health, energy and food, and the mission of the day"
+    ],
+    [
+     "evoluir",
+     "Evolve",
+     "Fill the fragments with tasks and watch the evolution happen.",
+     "Evolution screen: the Soulmon reaches a new form"
+    ],
+    [
+     "batalhar",
+     "Battle",
+     "Fights run in real time and the element matters. You cheer, it fights.",
+     "Battle against a fire enemy in the dungeon"
+    ],
+    [
+     "foco",
+     "Focus Dungeon",
+     "An idle dungeon built on the Pomodoro method. Start 25 or 50 minutes of focus: your Soulmon explores and finds chests while you work.",
+     "Focus session: a timer on top and the Soulmon walking a forest trail towards a chest"
+    ],
+    [
+     "pvp",
+     "PvP",
+     "Duel other players in the Arena and climb the Tournament.",
+     "Duel in the Arena, with the crowd in the stands"
+    ],
+    [
+     "guilda",
+     "Guild",
+     "Join a Clan: share a House, take on missions and fight the Clan War together.",
+     "The Clan Hall, on a floating island"
+    ]
+   ]
+  },
+  "unica": {
+   "h2": "Your creature is one of a kind",
+   "p": "It starts with a personality test of 20 questions. The answers become a creature drawn for you, not picked from a list.",
+   "nums": [
+    [
+     "273",
+     "elements with their own potion"
+    ],
+    [
+     "3",
+     "evolution paths"
+    ],
+    [
+     "11",
+     "forms in the tree"
+    ]
+   ],
+   "itens": [
+    [
+     "Elements",
+     "20 base elements combine into rarer ones. The element sets the look and weighs in battle."
+    ],
+    [
+     "Evolutions that follow you",
+     "Power, Harmony or Benevolence: the tasks you do and the care you give decide the path."
+    ],
+    [
+     "Elemental potions",
+     "Gather essences, brew a potion and unlock an alternate form. You can switch between the forms you own."
+    ]
+   ],
+   "nota": "The creature made from your test is part of the one-time unlock. Free mode uses a demo character.",
+   "linha": "The five forms of the raven that is following you"
+  },
+  "preco": {
+   "h2": "Price and access",
+   "itens": [
+    [
+     "Free",
+     "Start at no cost",
+     "From the egg to the first stage, with a demo character and up to 6 active daily habits."
+    ],
+    [
+     "One-time unlock",
+     "Pay once",
+     "Your own creature and its whole evolution tree, with all the custom forms. Google Play shows the price in your currency."
+    ],
+    [
+     "Membership",
+     "Not on sale yet",
+     "Optional. Exclusive scenery and decorations, plus a monthly pack with a few care items and a small evolution boost."
+    ]
+   ],
+   "nota": "The shop also has other optional purchases."
+  },
+  "steam": {
+   "itens": [
+    "Pet it, feed it and bathe it from its own menu",
+    "Check off the tasks of the day on your computer",
+    "The same progress as on your phone"
+   ],
+   "legenda": "Illustrative image. The final version may look different.",
+   "alt": "Simulation of a Windows desktop: Soulmon open in a phone-shaped window and the creature standing on the taskbar"
+  },
+  "fim": {
+   "p": "It begins with one task. Today."
+  },
+  "nav": [
+   "Rewards",
+   "How it works",
+   "Gameplay",
+   "Your creature",
+   "Price",
+   "Steam",
+   "FAQ"
+  ]
  }
 }

@@ -2,6 +2,7 @@
 // _fonte.json (gerado por `npm run i18n:fonte`) e a copia para o tradutor; tests/site/idiomas.test.mjs confere que ela nao ficou velha.
 import { TEXTOS } from './textos';
 import { TEXTOS_B, PRODUCAO } from './textosB';
+import { TEXTOS_NB } from './textosNovaB';
 import { SOBRE, IMPRENSA, PRIV, D } from './paginas';
 import { pegar, type Obj } from './mesclar';
 
@@ -23,5 +24,5 @@ export function fonte(): Obj {
   x.mundo.pilares = xb.mundo.pilares.filter(([id]) => id !== 'colecionar'); // "Colecione" não aparece na landing D
   // Com o app público na Play (PLAY_PUBLICA), a FAQ da página é a pergunta casada com PRODUCAO.faq.
   x.faq.itens = xb.faq.itens.map(([q, a]) => pr.faq[q] ?? [q, a]);
-  return { t: pegar(TEXTOS.en as unknown as Obj, T), x, prod: pegar(pr as unknown as Obj, ['entrar', 'breve', 'ea', 'steam']), d: D.en, sobre: SOBRE.en, imprensa: IMPRENSA.en, priv: PRIV.en };
+  return { t: pegar(TEXTOS.en as unknown as Obj, T), x, prod: pegar(pr as unknown as Obj, ['entrar', 'breve', 'ea', 'steam']), d: D.en, sobre: SOBRE.en, imprensa: IMPRENSA.en, priv: PRIV.en, nb: TEXTOS_NB.en };
 }
