@@ -64,7 +64,7 @@ export interface FanArt {
   attr: string;
 }
 
-export function TicketFan({ count, language, art }: { count: number; language: Language; art?: FanArt }) {
+export function TicketFan({ count, language, art, nudge }: { count: number; language: Language; art?: FanArt; nudge?: string }) {
   const max = art?.max ?? FUN_TICKET_MAX;
   const ratio = art?.ratio ?? TICKET_RATIO;
   const src = art?.src ?? TICKET_IMG;
@@ -84,7 +84,7 @@ export function TicketFan({ count, language, art }: { count: number; language: L
     <div
       {...{ [art?.attr ?? 'data-ticket-fan']: n }} role="img"
       aria-label={`${n} ${n === 1 ? um : varios}`}
-      style={{ position: 'relative', flex: 'none', width: 0, height: 0, alignSelf: 'flex-end', zIndex: 0, pointerEvents: 'none' }}
+      style={{ position: 'relative', flex: 'none', width: 0, height: 0, alignSelf: 'flex-end', zIndex: 0, pointerEvents: 'none', translate: nudge }}
     >
       {Array.from({ length: n }, (_, i) => {
         const spread = (i - mid) * TICKET_FAN_STEP_DEG;
