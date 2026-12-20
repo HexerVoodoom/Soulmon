@@ -419,14 +419,14 @@ export function PetPage({
                 display: 'grid', gridTemplateColumns: `repeat(${EMBLEM_COLS}, minmax(0, 1fr))`, gap: 8,
               }}
             >
-              {ACHIEVEMENT_IDS.map(id => {
+              {ACHIEVEMENT_IDS.map((id, i) => {
                 const aberto = achievements.includes(id);
                 const nomeCompleto = L(ACHIEVEMENT_LABELS[id]);
                 const curto = nomeCompleto.split(' — ')[0];
                 const arte = emblemArt(id);
                 const sel = emblemaSel === id;
                 return (
-                  <li key={id} style={{ display: 'flex' }}>
+                  <li key={id} style={{ display: 'flex', order: 2 * Math.floor(i / EMBLEM_COLS) }}>
                     <button
                       type="button"
                       data-emblem-cell={id}
@@ -476,11 +476,12 @@ export function PetPage({
                   </li>
                 );
               })}
+              {/* Detalhe do emblema tocado, logo abaixo da fileira dele (`order`): são 36, no fim da grade ninguém veria. */}
+              <li data-emblem-how aria-live="polite"
+                style={{ gridColumn: '1 / -1', display: 'grid', gap: 6, textAlign: 'center', order: emblemaSel ? 2 * Math.floor(ACHIEVEMENT_IDS.indexOf(emblemaSel) / EMBLEM_COLS) + 1 : 999 }}>
+                {emblemaSel && <EmblemaDetalhe id={emblemaSel} p={achievementProgress?.[emblemaSel]} isPt={isPt} />}
+              </li>
             </ul>
-            {/* Detalhe do emblema tocado: como se ganha, quanto falta e o que o próximo nível paga. */}
-            <div data-emblem-how aria-live="polite" style={{ width: '100%', display: 'grid', gap: 6, textAlign: 'center' }}>
-              {emblemaSel && <EmblemaDetalhe id={emblemaSel} p={achievementProgress?.[emblemaSel]} isPt={isPt} />}
-            </div>
           </section>
 
           <div style={{ textAlign: 'center', maxWidth: 420 }}>
