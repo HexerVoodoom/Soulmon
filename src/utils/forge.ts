@@ -66,6 +66,13 @@ export const UPGRADE_COST: Readonly<Record<number, readonly [number, number]>> =
   10: [8, 5], 11: [9, 5], 12: [10, 6], 13: [11, 7], 14: [12, 8], 15: [13, 9],
 };
 
+/**
+ * Quantas vezes mais caro cada material ficou na fusão de 16 para 6 (20/12/2026): o sub-mapa inteiro agora paga o MESMO material, então a
+ * pessoa ganha mais dele por dia e cada receita pede mais, na mesma proporção. Custo real = `UPGRADE_COST` × fator, arredondado
+ * (`forgeActions.ts › upgradeCost`). Calibrado por simulação (`forge.tempo.test.ts`): tempo por peça a ±15% do de antes.
+ */
+export const MATERIAL_COST_FACTOR: Readonly<Record<MaterialId, number>> = { spark: 2.25, ink: 3.4, ore: 2.05, fang: 2.2, cipher: 4.8, crest: 2.27 };
+
 /** O nível NOVO (1..15) que carrega o MESMO bônus de cada nível do esquema antigo de 5 níveis (índice = nível antigo − 1). */
 export const OLD_LEVEL_TO_NEW: readonly number[] = [3, 5, 8, 11, 15];
 /** Quantos níveis novos cada nível antigo cobre (3, 2, 3, 3, 4 décimos de ponto percentual — os ganhos antigos de 0,3/0,2/0,3/0,3/0,4%). */
@@ -94,21 +101,21 @@ export interface ForgePiece {
   readonly tier: 1 | 2 | 3;
   /** O prédio cuja missão concede a peça (nível 1). */
   readonly building: BuildingId;
-  /** [material do prédio de origem, material de apoio] — o `UPGRADE_COST` fala nesta ordem. */
+  /** [principal, apoio] — o `UPGRADE_COST` fala nesta ordem. Cada SLOT tem o seu par (núcleo: Arena e Exploração; carapaça: Laboratório e Citadela; rastro: Jogos e Forja), então subir as três peças juntas nunca disputa o mesmo material. */
   readonly mats: readonly [MaterialId, MaterialId];
 }
 
 /** Item → prédio de origem → materiais. Os ids são os do catálogo antigo (saves antigos continuam válidos). */
 export const FORGE_PIECES: readonly ForgePiece[] = [
-  { id: 'eq-nucleo-t1', slot: 'nucleo', tier: 1, building: 'exploracao.fenda', mats: ['ore', 'gear'] },
+  { id: 'eq-nucleo-t1', slot: 'nucleo', tier: 1, building: 'exploracao.fenda', mats: ['ore', 'fang'] },
   { id: 'eq-nucleo-t2', slot: 'nucleo', tier: 2, building: 'arena.duelo', mats: ['fang', 'ore'] },
-  { id: 'eq-nucleo-t3', slot: 'nucleo', tier: 3, building: 'arena.torneio', mats: ['laurel', 'fang'] },
-  { id: 'eq-carapaca-t1', slot: 'carapaca', tier: 1, building: 'exploracao.passeio', mats: ['pebble', 'moss'] },
-  { id: 'eq-carapaca-t2', slot: 'carapaca', tier: 2, building: 'laboratorio.pet', mats: ['down', 'pebble'] },
-  { id: 'eq-carapaca-t3', slot: 'carapaca', tier: 3, building: 'hall.guilda', mats: ['crest', 'down'] },
-  { id: 'eq-rastro-t1', slot: 'rastro', tier: 1, building: 'jogos.salao', mats: ['spark', 'moss'] },
-  { id: 'eq-rastro-t2', slot: 'rastro', tier: 2, building: 'forja.oficina', mats: ['gear', 'spark'] },
-  { id: 'eq-rastro-t3', slot: 'rastro', tier: 3, building: 'hall.feira', mats: ['ribbon', 'gear'] },
+  { id: 'eq-nucleo-t3', slot: 'nucleo', tier: 3, building: 'arena.torneio', mats: ['fang', 'ore'] },
+  { id: 'eq-carapaca-t1', slot: 'carapaca', tier: 1, building: 'exploracao.passeio', mats: ['cipher', 'crest'] },
+  { id: 'eq-carapaca-t2', slot: 'carapaca', tier: 2, building: 'laboratorio.pet', mats: ['cipher', 'crest'] },
+  { id: 'eq-carapaca-t3', slot: 'carapaca', tier: 3, building: 'hall.guilda', mats: ['crest', 'cipher'] },
+  { id: 'eq-rastro-t1', slot: 'rastro', tier: 1, building: 'jogos.salao', mats: ['spark', 'ink'] },
+  { id: 'eq-rastro-t2', slot: 'rastro', tier: 2, building: 'forja.oficina', mats: ['ink', 'spark'] },
+  { id: 'eq-rastro-t3', slot: 'rastro', tier: 3, building: 'hall.feira', mats: ['ink', 'spark'] },
 ];
 
 export const PIECE_BY_ID: ReadonlyMap<string, ForgePiece> = new Map(FORGE_PIECES.map((p) => [p.id, p]));

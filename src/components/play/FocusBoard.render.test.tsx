@@ -22,7 +22,7 @@ beforeEach(() => {
     } else if (body?.action === 'pause' && server.active) {
       server.active = { ...(server.active as object), pausedAt: now, pauses: 1 };
     } else if (body?.action === 'end') {
-      server.grants = { 's1:0': [{ kind: 'material', id: 'moss', qty: 1 }] };
+      server.grants = { 's1:0': [{ kind: 'material', id: 'ore', qty: 1 }] };
       server.active = null;
     }
     return new Response(JSON.stringify({ active: server.active, ledger: { day: DIA, items: 1, ess: 0, done: 0 }, grants: server.grants, now }), { status: 200 });
@@ -42,7 +42,7 @@ const startWithTask = async (c: HTMLElement) => {
 
 describe('quadro da Oficina (§247)', () => {
   it('reabrir o quadro não soma de novo o que a sessão já achou (spec 15.4)', async () => {
-    const musgo = [{ kind: 'material', id: 'moss', qty: 1 }];
+    const musgo = [{ kind: 'material', id: 'ore', qty: 1 }];
     server.grants = { 's1:0': musgo, 'outra:0': musgo };
     localStorage.setItem(STORAGE_KEYS.FOCO_SESSION, JSON.stringify({ taskId: 't1', taskName: 'x', collected: musgo, cycles: 1, sids: ['s1'], receipts: ['s1:0'] }));
     const onGrants = vi.fn();
@@ -94,7 +94,7 @@ describe('quadro da Oficina (§247)', () => {
     // 15.2: o resumo mostra o que o encerramento pagou
     const resumo = document.querySelector('[data-focus-summary]')!;
     expect(resumo.querySelector('[data-focus-summary-group="itens"]')!.textContent).toContain('×1');
-    expect(onGrants).toHaveBeenCalledWith(DIA, { 's1:0': [{ kind: 'material', id: 'moss', qty: 1 }] }, undefined);
+    expect(onGrants).toHaveBeenCalledWith(DIA, { 's1:0': [{ kind: 'material', id: 'ore', qty: 1 }] }, undefined);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_KEYS)!)).toEqual([]);
   });
   it('a jornada: só o relógio (sem "Foco"), chaves, três botões redondos em linha, pausa vira play e sem trilha', async () => {
@@ -178,7 +178,7 @@ describe('escolher a tarefa e o baú da sessão (§300)', () => {
     expect(server.active).toBeNull();
   });
   it('o baú do canto esquerdo abre o tooltip com os itens coletados e fecha ao tocar fora', async () => {
-    localStorage.setItem(STORAGE_KEYS.FOCO_SESSION, JSON.stringify({ taskId: 't1', taskName: 'Escrever', collected: [{ kind: 'material', id: 'moss', qty: 2 }, { kind: 'food', id: '🍎', qty: 1 }], cycles: 0 }));
+    localStorage.setItem(STORAGE_KEYS.FOCO_SESSION, JSON.stringify({ taskId: 't1', taskName: 'Escrever', collected: [{ kind: 'material', id: 'ore', qty: 2 }, { kind: 'food', id: '🍎', qty: 1 }], cycles: 0 }));
     server.active = { sid: 's1', seed: 7, mode: 'p25', env: 'forest', keys: [], day: DIA, startAt: Date.now(), pausedMs: 0, pausedAt: null, pauses: 0 };
     const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} tasks={TASKS} onGrants={() => {}} />);
     await waitFor(() => expect(q(container, '[data-focus-return]')).not.toBeNull());
@@ -190,9 +190,9 @@ describe('escolher a tarefa e o baú da sessão (§300)', () => {
     expect(document.querySelector('[data-journey-bag-tip]')).toBeNull();
     fireEvent.click(bag);
     const tip = document.querySelector('[data-journey-bag-tip]')!;
-    expect(tip.textContent).toContain('Musgo');
+    expect(tip.textContent).toContain('Vidro de fenda');
     expect(tip.textContent).toContain('×2');
-    expect(tip.querySelector('[data-journey-bag-item="moss"] [data-item-icon]')).not.toBeNull();
+    expect(tip.querySelector('[data-journey-bag-item="ore"] [data-item-icon]')).not.toBeNull();
     fireEvent.pointerDown(document.body);
     expect(document.querySelector('[data-journey-bag-tip]')).toBeNull();
     // não há mais a soma "Baú aberto" embaixo
@@ -200,7 +200,7 @@ describe('escolher a tarefa e o baú da sessão (§300)', () => {
   });
   it('item novo vira voo do baú do mapa ao baú do canto; sem Web Animations (ou movimento reduzido) o contador só atualiza', async () => {
     server.active = { sid: 's1', seed: 7, mode: 'p25', env: 'forest', keys: [], day: DIA, startAt: Date.now() - 20 * 60_000, pausedMs: 0, pausedAt: null, pauses: 0 };
-    server.grants = { 's1:0': [{ kind: 'material', id: 'moss', qty: 1 }] };
+    server.grants = { 's1:0': [{ kind: 'material', id: 'ore', qty: 1 }] };
     const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} tasks={TASKS} onGrants={() => {}} />);
     await waitFor(() => expect(q(container, '[data-focus-return]')).not.toBeNull());
     localStorage.setItem(STORAGE_KEYS.FOCO_SESSION, JSON.stringify({ taskId: 't1', taskName: 'Escrever', collected: [], cycles: 0 }));
@@ -243,7 +243,7 @@ describe('sala de descanso e ciclos (§301, §312)', () => {
     expect(document.querySelector('[data-journey]')).toBeNull();
     expect(document.querySelector('[data-rest-art="cavern"], [data-rest-fallback="cavern"]')).not.toBeNull(); // arte instalada (§361) ou, sem ela, o fundo gerado em código
     expect(document.querySelector('[data-rest-key]')!.textContent).toContain('chave do Calabouço');
-    expect(document.querySelector('[data-rest-chest]')!.textContent).toContain('Minério');
+    expect(document.querySelector('[data-rest-chest]')!.textContent).toContain('Vidro de fenda');
     expect(document.querySelector('[data-rest-cycles]')!.textContent).toBe('1 foco concluído');
     expect(onFocusCycle).toHaveBeenCalledTimes(1);
     // o descanso começou no FIM do foco (há ~1 min), não agora
@@ -334,8 +334,8 @@ describe('sala de descanso e ciclos (§301, §312)', () => {
 describe('aviso do baú', () => {
   it('mostra o nome do material e da essência, não o id', async () => {
     const { itemLabel } = await import('./JourneyScreen');
-    expect(itemLabel({ kind: 'material', id: 'moss', qty: 1 }, true)).toContain('Musgo');
-    expect(itemLabel({ kind: 'material', id: 'moss', qty: 1 }, false)).toContain('Moss');
+    expect(itemLabel({ kind: 'material', id: 'ore', qty: 1 }, true)).toContain('Vidro de fenda');
+    expect(itemLabel({ kind: 'material', id: 'ore', qty: 1 }, false)).toContain('Riftglass');
     expect(itemLabel({ kind: 'essence', id: 'planta', qty: 2 }, true)).not.toContain('planta ×');
   });
 });

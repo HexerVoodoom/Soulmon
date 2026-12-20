@@ -21,7 +21,7 @@ const full = (): CookState => ({
   foodInventory: { '🥗': 9, '🧃': 9, '☕': 9, '🍚': 9, '🍎': 9, '🥩': 9, '🍭': 9, '🍕': 9 },
   gamePoints: 500,
   essences: { planta: 9, agua: 9, vida: 9, eletricidade: 9, arcano: 9, luz: 9 },
-  buildingQuests: { day: 'x', visited: [], claimed: [], materials: { fang: 3, moss: 3, laurel: 3, spark: 3, ore: 3, down: 3 } },
+  buildingQuests: { day: 'x', visited: [], claimed: [], materials: { spark: 9, ink: 9, ore: 9, fang: 9, cipher: 9, crest: 9 } },
   hunger: { v: 10, at: MON - 1000 },
 });
 

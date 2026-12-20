@@ -35,7 +35,8 @@ import { sanitizeDefeatedElements } from './_elementDex.js';
 import { sanitizeLibraryAck, sanitizeStrayPlayersSeen } from './_libraryAck.js';
 import { sanitizeLibrarySeen, sanitizeLibraryForms } from './_libraryMemory.js';
 import { touchLastLogin, recoverStrayFromSave } from './_strays.js';
-import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
+import { manterMarcasDeFrasco } from './_flaskShop.js';
+import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistasExtrasPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
@@ -622,6 +623,10 @@ async function onRequestBruto({ request, env }) {
       const q = sanitizeConquistasNiveisPagas(state.conquistasNiveisPagas);
       if (q) state.conquistasNiveisPagas = q; else delete state.conquistasNiveisPagas;
     }
+    if ('conquistasExtrasPagas' in state) {
+      const q = sanitizeConquistasExtrasPagas(state.conquistasExtrasPagas);
+      if (q) state.conquistasExtrasPagas = q; else delete state.conquistasExtrasPagas;
+    }
     if ('conquistaBase' in state) {
       const q = sanitizeConquistaBase(state.conquistaBase);
       if (q) state.conquistaBase = q; else delete state.conquistaBase;
@@ -739,6 +744,10 @@ async function onRequestBruto({ request, env }) {
         const ignorados = pedidos.filter((id) => typeof id === 'string' && !state.hexsmith.owned.includes(id));
         if (ignorados.length) console.warn('save: HEX fora da posse gravada ignorado', { saveIdPrefix: saveId.slice(0, 8), ignorados: ignorados.slice(0, 10) });
       }
+    }
+    // Marca de Frasco de Alma entregue nunca some (`_flaskShop.js`): reiniciar o save nao reabre frasco, que vale dinheiro.
+    if (typeof prev?.value === 'string' && prev.value.includes('"frasco_')) {
+      try { manterMarcasDeFrasco(JSON.parse(prev.value), state); } catch { /* gravado ilegivel: nada a preservar */ }
     }
     // D-95: o contador de trocas do nome do Soulmon só sobe (zerar no cliente daria a troca grátis de novo).
     if (typeof prev?.value === 'string' && prev.value.includes('"hexPetRenames"')) {

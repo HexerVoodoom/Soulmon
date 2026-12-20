@@ -21,7 +21,7 @@
 import type { HungerState } from './hunger';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 import { spendEssences } from './essences';
-import { MATERIAL_CAP, type BuildingQuestState } from './buildingQuests';
+import { spendMaterial, stockOf, type BuildingQuestState } from './buildingQuests';
 import { playerDayIso, type PlayerDayAnchor } from './playerDay';
 import { bumpDailyIn } from './dailyMissions';
 import { countWeeklyMission } from './dungeonRewards';
@@ -83,7 +83,7 @@ export interface CookState extends HungerState {
 export type CookRefusal = 'unknown' | 'not-today' | 'daily-cap' | 'no-food' | 'no-extra' | 'no-bits';
 
 export function extraOwned(s: CookState, extra: DishExtra): number {
-  return extra.type === 'essence' ? (s.essences?.[extra.id] ?? 0) : (s.buildingQuests?.materials?.[extra.id] ?? 0);
+  return extra.type === 'essence' ? (s.essences?.[extra.id] ?? 0) : stockOf(s.buildingQuests, extra.id);
 }
 
 export function cookRefusal(s: CookState, dishId: string, now: number): CookRefusal | undefined {
@@ -121,10 +121,7 @@ export function applyCook<T extends CookState>(prev: T, dishId: string, now: num
     s = next;
   } else {
     const bq = s.buildingQuests!;
-    const materials = { ...bq.materials };
-    const left = Math.min(MATERIAL_CAP, (materials[d.extra.id] ?? 0) - d.extra.qty);
-    if (left > 0) materials[d.extra.id] = left; else delete materials[d.extra.id];
-    s = { ...s, buildingQuests: { ...bq, materials } };
+    s = { ...s, buildingQuests: { ...bq, materials: spendMaterial(bq.materials, d.extra.id, d.extra.qty) } };
   }
   // Bits: gasta o pago primeiro, como a loja (§373: o prato de combate também aceita o Bit vindo de Crédito).
   s = spendBitsPaidFirst({ ...s, gamePoints: s.gamePoints - d.bits }, d.bits);

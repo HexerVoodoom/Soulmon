@@ -114,6 +114,7 @@
 import {
   VALID_ID, ENT_PREFIX, ORDER_PREFIX, RETENTION_TTL_SECONDS, readEntitlement,
   anonimizarClaims, subscriptionRenews, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, subChains, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
+import { frascosDaContaExcluida } from './_flaskShop.js';
 import { requireVerifiedOwner } from './_auth.js';
 import { surveyKey } from './_survey.js';
 import { kv, kvOrThrow } from './_kv.js';
@@ -853,6 +854,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       ...(ent.bbDourado ? { bbDourado: 'gasto' } : {}),
       // Pacote mensal: recriar a conta não entrega de novo o período; os Golden já concedidos morrem com o save (contam como usados).
       ...(ent.memberPack ? { memberPack: { ...ent.memberPack, gasto: true }, goldenUsed: { n: Number(ent.memberPack.n) || 0, at: Date.now() } } : {}),
+      ...frascosDaContaExcluida(ent),
       ...(ent.bbFalhou ? { bbFalhou: true } : {}),
       ...(ent.bbDesde ? { bbDesde: Number(ent.bbDesde) || 0 } : {}),
       ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),

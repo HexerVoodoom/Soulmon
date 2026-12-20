@@ -4569,7 +4569,7 @@ do Torneio (Arena; minimal-ui F5, 24/09/2026 — ⚰️ era o topo do segmento T
 ### 50-B. Missão por prédio + materiais (decisão do dono, 07/10/2026)
 
 **A regra.** Todo prédio do Mapa, **exceto os `mercado.*`**, dá **1 missão por dia**, e
-ela paga **1 material próprio daquele prédio** (Masmorra → Minério). Os materiais
+ela paga **1 material do sub-mapa dele** (desde 20/12/2026 são 6, as Matérias da Malha: Games Laughcap, Forge Memory Copper, Exploration Riftglass, Arena Titanbone, Laboratory Formdew, Citadel Bondroot; antes, 16, um por prédio). O save segue com as 16 gavetas (`MATERIAL_SLOTS`); `stockOf` soma e `spendMaterial` esvazia as antigas primeiro. Os materiais
 servirão depois para aprimorar equipamentos (outro módulo; aqui só nascem a missão, o
 material e o inventário). O prédio só dá a missão se o Vínculo mínimo dele abriu
 (`buildingGateFor`, tabela `BUILDING_GATES`). O gatilho é **presença** — entrar no
@@ -5784,6 +5784,24 @@ elementos vencidos de novo ficam em `conquistaContagem` (`contarEvolucao`, `appl
 inalcançável e nunca abre: nível 2 e 3 de `dex-base-all`, `dex-fused-100`, `dex-fused-all`, `dex-all`; nível 3 de `dex-fused-50`.
 Cada nível paga os Bits e os Pontos do primeiro, uma vez: nível 1 em `conquistasPagas` (nunca repaga após o reset), níveis 2/3 em
 `conquistasNiveisPagas` (`id@2`). A decoração do nível 3 ainda não existe: a Ficha diz "recompensa em breve" e nada é concedido.
+
+**20/12/2026 (dono, REGISTRO §ECONOMIA-FRASCOS).** Os Bits do nível 1 são 3x os de antes (só para o que abrir depois). A Ficha mostra o nível (I, II, III), a barra até o próximo e o que ele paga. Os **Pontos de Conquista** da tela são os já PAGOS (`pontosDaConta`), a mesma conta do servidor: cada **100 rendem 1 Frasco de Alma**, e assinante ativo recebe 1 extra por mês (`FlaskRewards`, `claim-frascos`). Conquistas novas, pagas em `conquistasExtrasPagas`:
+
+| Conquista | Contador | Níveis I / II / III | Pontos por nível | Bits I / II / III |
+|---|---|---|---:|---|
+| Eyes on the Mesh (`wild-drive`) | `bestiary` | 50 / 200 / 500 | 25 | 90 / 180 / 270 |
+| Dream collector (`dreams`) | `rest.dreams` | 10 / 20 / 30 | 20 | 75 / 150 / 225 |
+| Climber (`rank-climb`) | `feats.rankTier` | prata / ouro / diamante | 30 | 120 / 240 / 360 |
+| Under the barrage (`soul-barrage`) | `feats.barrageBest` | 1000 / 3000 / 8000 | 20 | 75 / 150 / 225 |
+| Light feet (`obstacle-run`) | `feats.dinoNormalBest`, `dinoBest` | 500 / 1500 / 3000 | 15 | 60 / 120 / 180 |
+| Sure hand (`rps-wins`) | `feats.pptNormalWins` | 20 / 100 / 300 | 15 | 60 / 120 / 180 |
+| Floor by floor (`dungeon-floors`) | `feats.rogueFloors` | 20 / 120 / 500 | 25 | 90 / 180 / 270 |
+| Vitra's hands (`soulsmith`) | soma de `forge.levels` | 12 / 28 / 45 | 25 | 90 / 180 / 270 |
+| Old bond (`bond-level`) | nível de Vínculo | 10 / 20 / 35 | 25 | 90 / 180 / 270 |
+| Boss breaker (`boss-shards`) | `bossShards` | 5 / 30 / 120 | 20 | 75 / 150 / 225 |
+| Hexsmith collector (`hex-collector`) | `hexsmith.owned` | 3 / 15 / 50 | 15 | 60 / 120 / 180 |
+| A lived-in home (`decorator`) | decorações + cenários | 5 / 25 / 60 | 15 | 60 / 120 / 180 |
+| Name on the bracket (`tournament-regular`) | temporadas em `trophies` | 2 / 10 / 30 | 20 | 75 / 150 / 225 |
 
 **Em uma frase.** Nove emblemas que se abrem lendo contadores que já existem no
 save — nada é gravado (única exceção: `conquistasHerdadas`, a herança da

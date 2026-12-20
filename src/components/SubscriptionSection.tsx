@@ -106,6 +106,10 @@ export function SubscriptionSection({ language }: { language: Language }) {
         </p>
       )}
 
+      {status.active && (
+        <p data-subscription-flask style={{ ...sm2Hint, margin: 0 }}>{tx('Inclui 1 Frasco de Alma extra por mês. Receba no Laboratório.', 'Includes 1 extra Soul Flask each month. Claim it in the Laboratory.')}</p>
+      )}
+
       {!available && (
         <p style={{ ...sm2Hint, margin: 0 }}>
           {tx('A assinatura fica disponível no app Android (Google Play).', 'The subscription is available in the Android app (Google Play).')}

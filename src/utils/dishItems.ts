@@ -18,7 +18,7 @@ import { CATEGORY_ATTRIBUTES, type AttributePoints } from '../types/attributes';
 /** D-71: atributo de cada essência/material do cardápio (+1 por unidade). Tabela aprovada pelo dono em 08/12/2026. */
 const EXTRA_ATTR: Readonly<Record<string, keyof AttributePoints>> = {
   planta: 'harmony', agua: 'harmony', arcano: 'harmony', vida: 'benevolence', luz: 'benevolence', eletricidade: 'power',
-  fang: 'power', spark: 'power', moss: 'benevolence', ore: 'benevolence', laurel: 'harmony', down: 'harmony',
+  fang: 'power', ore: 'power', crest: 'benevolence', ink: 'benevolence', spark: 'harmony', cipher: 'harmony',
 };
 
 /**
@@ -35,7 +35,8 @@ export function dishPoints(d: Dish, guloso = false): AttributePoints {
     sum.power += a.power * qty; sum.harmony += a.harmony * qty; sum.benevolence += a.benevolence * qty;
   }
   const extraAttr = EXTRA_ATTR[d.extra.id];
-  if (extraAttr) sum[extraAttr] += d.extra.qty;
+  // O material vale +1 fosse qual fosse a quantidade: ela subiu na fusão (20/12/2026), os pontos aprovados do prato não.
+  if (extraAttr) sum[extraAttr] += d.extra.type === 'material' ? 1 : d.extra.qty;
   const out: AttributePoints = { power: Math.ceil(sum.power / 2), harmony: Math.ceil(sum.harmony / 2), benevolence: Math.ceil(sum.benevolence / 2) };
   if (guloso) {
     const top = Math.max(out.power, out.harmony, out.benevolence);

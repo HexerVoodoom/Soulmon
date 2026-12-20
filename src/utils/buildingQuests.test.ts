@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  MATERIAL_IDS, MATERIAL_CAP, QUEST_BUILDINGS, forDay, questStatus, visitBuilding, completeBuildingQuest, claimBuildingQuest,
+  MATERIAL_IDS, MATERIAL_CAP, materialOf, QUEST_BUILDINGS, forDay, questStatus, visitBuilding, completeBuildingQuest, claimBuildingQuest,
   buildingMarks, sanitizeBuildingQuests, stockOf, LISTED_QUEST_BUILDINGS, settleRetiredListed, type BuildingQuestState,
 } from './buildingQuests';
 import { MATERIALS, questText } from './buildingQuestsCopy';
@@ -23,7 +23,8 @@ describe('tabela prédio → material', () => {
     expect(QUEST_BUILDINGS).not.toContain('exploracao.preparar'); // beta3 F1: rende a chave da Oficina, sem material
     expect(QUEST_BUILDINGS).not.toContain('exploracao.dungeon'); // beta3 M3: placeholder do Calabouço, sem material
     expect(QUEST_BUILDINGS).not.toContain('hall.grove'); // D-50: o bosque rende no clã, sem material
-    expect(MATERIALS.map(m => m.building).sort()).toEqual([...QUEST_BUILDINGS].sort());
+    expect(MATERIALS).toHaveLength(6); // 20/12/2026: um por sub-mapa
+    expect([...new Set(QUEST_BUILDINGS.map(materialOf))].sort()).toEqual([...MATERIAL_IDS].sort());
     expect(new Set(MATERIAL_IDS).size).toBe(MATERIAL_IDS.length);
   });
   it('material não é moeda: nenhum ícone de Bits/Emblemas/Créditos, e há nome EN e PT', () => {
@@ -42,8 +43,8 @@ describe('missão do dia', () => {
     const v = visitBuilding(undefined, D1, 'forja.oficina', 3);
     expect(questStatus(v, D1, 'forja.oficina', 3)).toBe('ready');
     const c = claimBuildingQuest(v, D1, 'forja.oficina', 3);
-    expect(c.paid).toBe('gear');
-    expect(stockOf(c.state, 'gear')).toBe(1);
+    expect(c.paid).toBe('ink');
+    expect(stockOf(c.state, 'ink')).toBe(1);
     expect(questStatus(c.state, D1, 'forja.oficina', 3)).toBe('claimed');
   });
   it('resgate duplo não paga 2× e devolve a mesma referência', () => {

@@ -30,7 +30,7 @@ const comprar = async (id: string) => {
 
 describe('FeiraLojaSheet: o app recusa antes do servidor', () => {
   it('material no teto: não chama o servidor e a oferta continua', async () => {
-    const state = { gamePoints: 500, foodInventory: {}, buildingQuests: { day: '', visited: [], claimed: [], materials: { ore: MATERIAL_CAP } } };
+    const state = { gamePoints: 500, foodInventory: {}, buildingQuests: { day: '', visited: [], claimed: [], materials: { ore: MATERIAL_CAP, pebble: MATERIAL_CAP } } };
     const { buy, onBuyShop } = montar(loja('material:ore', 'material'), state);
     await comprar('material:ore');
     await waitFor(() => expect(screen.getByText(/stock of this one is full/i)).toBeTruthy());

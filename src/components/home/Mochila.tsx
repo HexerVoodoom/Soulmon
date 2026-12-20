@@ -28,6 +28,8 @@ import { dishById } from '../../utils/restaurantMenu';
 import { isReduceChipKey } from '../../utils/shop';
 export { isFoodKey } from '../../utils/shop';
 import { ITEM_ART } from '../../utils/itemArt';
+import { areaLabel, type AreaId } from '../../navigation';
+import { stockOf, type MaterialStock } from '../../utils/buildingQuests';
 import { MaterialIcon } from '../MaterialIcon';
 import { EXE_SUFFIX, getFileName, getFoodDesc } from '../ItemsWindow';
 import { ItemEffects } from '../ItemEffects';
@@ -99,7 +101,7 @@ export interface MochilaProps {
   petName?: string;
   /** Materiais de aprimoramento (`buildingQuests.materials`) — SOMENTE LEITURA,
    *  vistos na aba Materiais. Nomes e ícones vêm de `buildingQuestsCopy`. */
-  materials?: Partial<Record<string, number>>;
+  materials?: MaterialStock;
   /** Os OUTROS recursos que o jogo concede e que moram fora de `buildingQuests` (10/11/2026): Fragmento do Soulsmith (`equipment.fragments`),
    *  Fragmento de Boss (`bossShards`). SOMENTE LEITURA, vistos na aba Materiais. */
   extras?: { fragments?: number; bossShards?: number; frogs?: number; crickets?: number };
@@ -433,7 +435,7 @@ export function Mochila({
               <h3 className="sm3-materiais-titulo sm2-sr-only">{tx('Materiais', 'Materials')}</h3>
               <ul className="sm3-materiais-lista">
                 {listaMateriais.map(m => {
-                  const n = materials?.[m.id] ?? 0;
+                  const n = stockOf({ materials }, m.id);
                   const nome = isPt ? m.namePt : m.nameEn;
                   const aberto = matAberto === m.id;
                   return (
@@ -491,10 +493,12 @@ export function Mochila({
                 const lugar = copia.nomeDoPredio(m.building, language);
                 const [area, lote] = m.building.split('.');
                 const bloqueado = !!demo && isDemoBlockedLot(area, lote);
-                const g = copia.guia.guideOfMaterial(m.id, isPt, lugar);
+                const g = copia.guia.guideOfMaterial(m.id, isPt, areaLabel(area as AreaId, isPt));
+                const lore = isPt ? m.lorePt : m.loreEn;
                 return (
                   <div ref={popRef} id="sm3-material-pop" className="sm3-material-pop" data-material-pop={m.id} role="group" aria-label={nome}>
-                    <p className="sm3-material-pop-nome"><MaterialIcon id={m.id} emoji={m.icon} size={20} /> {nome} <span className="sm2-num">×{materials?.[m.id] ?? 0}</span></p>
+                    <p className="sm3-material-pop-nome"><MaterialIcon id={m.id} emoji={m.icon} size={20} /> {nome} <span className="sm2-num">×{stockOf({ materials }, m.id)}</span></p>
+                    {lore && <p className="sm3-material-pop-texto" data-material-lore>{lore}</p>}
                     <p className="sm3-material-pop-texto" data-material-where><strong>{tx('Encontrado em', 'Found at')}</strong> {g.sources}</p>
                     {g.uses.length > 0
                       ? <p className="sm3-material-pop-texto" data-material-use><strong>{tx('Usar em', 'Use')}</strong> {g.uses.join(', ')}</p>

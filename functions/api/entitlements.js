@@ -14,6 +14,7 @@
 //   GET  /api/entitlements?action=survey-export[&cursor=]  ← só o dono (Bearer ENTITLEMENTS_ADMIN_KEY)
 //   POST /api/entitlements?action=bb-generic    { id }  ← fica com o bebê genérico (conta completa; Golden 1x)
 //   POST /api/entitlements?action=claim-flask-gift { id, opId }   ← 3 frascos, 1x por conta
+//   POST /api/entitlements?action=claim-frascos { id }   ← frascos por Pontos de Conquista e o mensal do assinante (`_flaskShop.js`)
 //   POST /api/entitlements?action=buy-recovery  { id, kind: "energy"|"life", opId }  ← EXCHANGER (24/11/2026; 150 Créditos cada, 1 de cada por semana ISO, no servidor)
 //   POST /api/entitlements?action=buy-bits      { id, pack, opId, replayOnly?, zone?, off? }  ← PACOTES DE BITS (§373; `_bitsPacks.js`)
 //        `replayOnly: true` (§386): só o replay de um pedido já atendido; desconhecido = 409 `no-op`, nada comprado
@@ -70,7 +71,7 @@ import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
-import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
+import { FLASK_PRICE, claimFlaskGift, claimFrascos } from './_flaskShop.js';
 import { claimMemberPack } from './_memberPack.js';
 import { escolherBBGenerico } from './_aiGuard.js';
 import { surveyStatus, submitSurvey, ackSurvey, exportSurveys } from './_survey.js';
@@ -324,6 +325,13 @@ async function onRequestPostBruto({ request, env }) {
     const r = await claimMemberPack(env, saveId, Date.now(), betaFull);
     if (r.ok && !r.replay) log('member-pack', saveId, { n: r.n });
     return json(r, r.ok ? 200 : 403);
+  }
+
+  if (action === 'claim-frascos') {
+    // FRASCOS POR PONTOS DE CONQUISTA E POR ASSINATURA (`_flaskShop.js`): o corpo nao manda nada; o servidor le o save gravado e o `ent`.
+    const r = await claimFrascos(env, saveId, Date.now(), betaFull);
+    if (r.ok && r.novos.length) log('flask-claim', saveId, { n: r.novos.length });
+    return json(r, r.ok ? 200 : 409);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {

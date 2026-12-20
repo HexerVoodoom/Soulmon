@@ -10,7 +10,7 @@ export type RewardKind = 'bits' | 'xp' | 'credits' | 'material';
 
 /**
  * `rewardIcon` — o ponto ÚNICO que escolhe o ícone de uma recompensa (12/11/2026, pedido do dono: "usa os ícones").
- * REAIS: Bits (`BitsIcon`) e os 16 materiais (`MaterialIcon`, arte pixel de `assets/soulmon/materiais`).
+ * REAIS: Bits (`BitsIcon`) e os 6 materiais (`MaterialIcon`, arte pixel de `assets/soulmon/materiais`).
  * FALLBACK (ainda sem arte própria): XP e Créditos viram uma pílula com um glifo existente do app. Quando a arte chegar, é só trocar aqui.
  */
 const ICON_ACTION = 20;

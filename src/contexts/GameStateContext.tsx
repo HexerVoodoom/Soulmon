@@ -79,7 +79,7 @@ import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
 import { sanitizeHexsmith, type HexsmithState } from '../utils/hexsmith';
 import { sanitizeBitsOrigin, type BitsOrigin } from '../utils/bitsOrigin';
-import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistasExtrasPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementKey, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
 import {
   resolvePlayerDayAnchor, sanitizePlayerDayAnchor, deviceOffsetMs, playerDayKey,
   type PlayerDayAnchor,
@@ -864,6 +864,8 @@ export interface GameState {
   conquistasPagas?: AchievementId[];
   /** Níveis 2 e 3 (`id@2`) já pagos. Campo à parte porque o app antigo apaga ids com `@` de `conquistasPagas`. Ausente = semear sem Bits. */
   conquistasNiveisPagas?: AchievementLevelKey[];
+  /** Os 3 níveis das conquistas de 20/12/2026 (`id`, `id@2`, `id@3`). Campo à parte pelo mesmo motivo. Ausente = `acertarConquistas` decide. */
+  conquistasExtrasPagas?: AchievementKey[];
   /** Foto dos contadores no reset geral de 01/12: as conquistas contam a partir daqui. Ausente = contam desde zero. */
   conquistaBase?: ConquistaBase;
   /** Evoluções, chegadas à mega e elementos vencidos desde o reset (o que a foto não permite derivar). */
@@ -1945,6 +1947,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           : (gatilhoAntigoTasks100(loadedState) ? ['dias-completos-30'] : []),
         conquistasPagas: sanitizeConquistasPagas(loadedState.conquistasPagas), // ausente/lixo = undefined (o App semeia)
         conquistasNiveisPagas: sanitizeConquistasNiveisPagas(loadedState.conquistasNiveisPagas),
+        conquistasExtrasPagas: sanitizeConquistasExtrasPagas<AchievementKey>(loadedState.conquistasExtrasPagas),
         conquistaBase: sanitizeConquistaBase(loadedState.conquistaBase),
         conquistaContagem: sanitizeConquistaContagem(loadedState.conquistaContagem),
         mercMission: sanitizeMercMission(loadedState.mercMission),

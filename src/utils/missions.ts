@@ -5,7 +5,7 @@
 import { getStageLevel, type EvolutionStage } from '../types/progression';
 import type { ShopItem } from './shop';
 import type { Feats } from './feats';
-import { MATERIAL_CAP, MATERIAL_PER_QUEST, forDay, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { MATERIAL_PER_QUEST, addMaterial, forDay, materialCapOf, stockOf, type BuildingQuestState, type MaterialId } from './buildingQuests';
 // Missão é INTERFACE (aparece na aba da loja), não conteúdo do visor: o ícone
 // deixou de ser PNG emoldurado e virou o nome de uma ligature da Material
 // Symbols Rounded, desenhada pelo `<Icon>`. Este módulo é de DADOS e não
@@ -171,7 +171,7 @@ export const MISSIONS: Mission[] = [
     // `rankTier` guarda índice+1 (madeira 1 … ouro 4 … diamante 6).
     progress: s => s.feats?.rankTier ?? 0 },
   // 29/11/2026 (dono): a antiga missão diária da Fanfare (`n-fanfare`) vira conquista; o prêmio dela (1 fita) sai UMA vez, no resgate.
-  { id: 'mission-fair-buy', category: 'constancy', icon: '🎪', iconName: 'storefront', target: 1, bgReward: 'bg-mission-feira', material: 'ribbon',
+  { id: 'mission-fair-buy', category: 'constancy', icon: '🎪', iconName: 'storefront', target: 1, bgReward: 'bg-mission-feira', material: 'crest',
     namePt: 'Oferta da Feira', nameEn: 'Fair offer',
     descPt: 'Compre 1 oferta do mercador que às vezes aparece quando o seu Soulmon volta da Missão da Feira',
     descEn: 'Buy 1 offer from the merchant who sometimes appears when your Soulmon returns from the Fair Mission',
@@ -227,9 +227,9 @@ export function claimMission<T extends { missionsClaimed?: string[]; buildingQue
   const state: T = { ...prev, missionsClaimed: [...(prev.missionsClaimed ?? []), id] };
   if (!m.material) return { state, paid: null };
   const bq = forDay(prev.buildingQuests, day);
-  const had = bq.materials[m.material] ?? 0;
-  const materials = { ...bq.materials, [m.material]: Math.min(MATERIAL_CAP, had + MATERIAL_PER_QUEST) };
-  return { state: { ...state, buildingQuests: { ...bq, materials } }, paid: had < MATERIAL_CAP ? m.material : null };
+  const cabe = stockOf(bq, m.material) < materialCapOf(m.material);
+  const materials = addMaterial(bq.materials, m.material, MATERIAL_PER_QUEST);
+  return { state: { ...state, buildingQuests: { ...bq, materials } }, paid: cabe ? m.material : null };
 }
 
 /**

@@ -33,7 +33,7 @@ import { markMindGameTutorial } from './utils/mente/mindTutorials';
 import { applyFeat, emitFeat, subscribeFeats } from './utils/feats';
 import { bumpDaily, bumpDailyIn, claimDaily, claimFirst, dailyForDay, dailyMissionsMark, firstTimesMark, markFirst, markFirstForEvent, type DailyEvent } from './utils/dailyMissions';
 import { lotCoins, lotMissionMarks } from './utils/lotMarks';
-import { buildingMarks, claimBuildingQuest } from './utils/buildingQuests';
+import { buildingMarks, claimBuildingQuest, stockOf } from './utils/buildingQuests';
 import { applyForgeGrant, applyBuildingEntry } from './utils/forgeActions';
 import { applyHungerPenalty } from './utils/hungerPenalty';
 import { setEnergy, setSleeping, tickEnergy, tickTime, settleEnergy, hungerAt, hungerTierAt, hungryFrom, starvingSince, maxEnergyOf, HUNGER_PREMIUM_REFUSE_AT, paidArrivalVitals } from './utils/hunger';
@@ -114,14 +114,14 @@ import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity 
 import { monthlyRetro, needsMonthlyRetro } from './utils/monthlyRetro';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
-import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
+import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx, txEn } from './utils/i18n';
 import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
-import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
+import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, achievementProgress, acertarConquistas, pontosDaConta, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
@@ -339,7 +339,7 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimFrascos, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
@@ -539,6 +539,8 @@ const HelpModal = lazy(() => import('./components/HelpModal').then(m => ({ defau
 import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
+import { aplicarFrascos } from './utils/flaskRewards';
+import { FlaskRewards, useFlaskNotice } from './components/FlaskRewards';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada, pocaoAtiva, potionDefinitiva, type PocaoEmCurso } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
@@ -5372,33 +5374,25 @@ export default function App() {
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
   const conquistasChave = [...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)].join(',');
   useEffect(() => {
-    /* Nível 1 e níveis 2/3 têm cada um o seu registro de pagos; a mesma regra (semente sem Bits, uma vez) vale para os dois. */
-    const acertar = (s: typeof gameState) => {
-      const um = settleAchievements(unlockedAchievements(s), s.conquistasPagas);
-      const mais = settleAchievements(unlockedLevelKeys(s), s.conquistasNiveisPagas);
-      const muda = s.conquistasPagas === undefined || s.conquistasNiveisPagas === undefined || um.newly.length + mais.newly.length > 0;
-      return { um, mais, muda, newly: [...um.newly, ...mais.newly], bits: um.bits + mais.bits };
-    };
-    const r = acertar(gameStateRef.current);
+    const r = acertarConquistas(gameStateRef.current);
     if (!r.muda) return;
     setGameState(prev => {
-      const x = acertar(prev);
-      if (!x.muda) return prev;
-      return { ...prev, conquistasPagas: x.um.next, conquistasNiveisPagas: x.mais.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
+      const x = acertarConquistas(prev);
+      return x.muda ? { ...prev, ...x.pagas, gamePoints: (prev.gamePoints ?? 0) + x.bits } : prev;
     });
     if (r.newly.length > 0) {
       const pts = achievementPointsTotal(r.newly);
       const rotulo = ACHIEVEMENT_LABELS[achievementOfKey(r.newly[0])];
       const nivel = r.newly[0].split('@')[1];
-      const sufixo = nivel ? (language === 'pt-BR' ? ` (nível ${nivel})` : ` (level ${nivel})`) : '';
-      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : rotulo.en) + sufixo : String(r.newly.length);
-      mostrarGanho(language === 'pt-BR' ? `Conquista: ${nome}` : `Achievement: ${nome}`, [
+      const sufixo = nivel ? ` (${tx('Nível', 'Level')} ${nivel})` : '';
+      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : txEn(rotulo.en)) + sufixo : String(r.newly.length);
+      mostrarGanho(`${tx('Conquista', 'Achievement')}: ${nome}`, [
         { kind: 'custom', emoji: '🏆', label: tx('Pontos de Conquista', 'Achievement Points'), amount: pts },
         { kind: 'bits', amount: r.bits },
       ]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined]);
+  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined, gameState.conquistasExtrasPagas === undefined]);
   useEffect(() => {
     if (gameState.missionsClaimed !== undefined) return;
     const feitas = completedMissionIds(missionProgress);
@@ -5599,6 +5593,18 @@ export default function App() {
       ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}),
     }));
   }, [language, setGameState, gameState, refuseDemo]);
+  /** Frascos por Pontos de Conquista e pelo mês da assinatura (20/12/2026): o servidor diz quais; cada marca entra uma vez. */
+  const handleClaimFrascos = useCallback(async () => {
+    if (isDemoMode(gameState)) { refuseDemo(); return; }
+    const r = await claimFrascos();
+    if (!r.ok) { toast(tx('Não deu para receber agora. Tente de novo.', 'Could not claim right now. Try again.')); return; }
+    const antes = gameStateRef.current;
+    const n = (aplicarFrascos(antes, r.novos).foodInventory[FLASK_KEY] ?? 0) - (antes.foodInventory[FLASK_KEY] ?? 0);
+    setGameState(prev => aplicarFrascos(prev, r.novos, r.entregues));
+    if (n > 0) toast(tx('Frascos de Alma recebidos: {n}.', 'Soul Flasks claimed: {n}.').replace('{n}', String(n)));
+    else toast(tx('Seu progresso ainda está sincronizando. Tente de novo em um minuto.', 'Your progress is still syncing. Try again in a minute.'));
+  }, [language, setGameState, gameState, refuseDemo]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFlaskNotice(pontosDaConta(gameState), gameState.grants, !!hasCompletedOnboarding && !demo && !isDemoMode(gameState), handleClaimFrascos);
   /** 1º toque em "Criar poção": a Vesca se apresenta e os frascos são pedidos JÁ (fechar o modal não perde o presente). Falha = próximo toque. */
   const [vescaFrascos, setVescaFrascos] = useState<FlaskIntroStatus | null>(null);
   const handleOpenPotion = useCallback(() => {
@@ -8280,7 +8286,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimDaily(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, stockOf(r.state.buildingQuests, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => {
       const r = claimDaily(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id);
@@ -8294,7 +8300,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimFirst(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(tx('Primeira vez resgatada', 'First time claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Primeira vez resgatada', 'First time claimed'), r.paid, stockOf(r.state.buildingQuests, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => claimFirst(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id).state);
   }, []);
@@ -8314,7 +8320,7 @@ export default function App() {
     {
       const cur = gameStateRef.current;
       const r = claimBuildingQuest(cur.buildingQuests, playerDayKey(new Date(), cur.playerDayTz), id, bondLevelFor(cur.totalXP ?? 0));
-      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, stockOf(r.state, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => {
       const { state, paid } = claimBuildingQuest(prev.buildingQuests, playerDayKey(new Date(), prev.playerDayTz), id, bondLevelFor(prev.totalXP ?? 0));
@@ -8637,6 +8643,7 @@ export default function App() {
             essences={gameState.essences}
             inventory={gameState.foodInventory}
             onBuyFlask={handleBuyFlask}
+            recompensa={<FlaskRewards pontos={pontosDaConta(gameState)} grants={gameState.grants} onClaim={handleClaimFrascos} />}
             unlocked={gameState.defeatedElements}
             onBack={onBack}
             onCraft={(id) => {
@@ -8841,7 +8848,9 @@ export default function App() {
               dominantElement={petElementOf(gameState)}
               achievements={unlockedAchievements(gameState)}
               achievementLevels={achievementLevels(gameState)}
-              achievementPoints={achievementPointsTotal([...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)])}
+              achievementProgress={achievementProgress(gameState)}
+              achievementPoints={pontosDaConta(gameState)}
+              recompensa={<FlaskRewards pontos={pontosDaConta(gameState)} grants={gameState.grants} onClaim={handleClaimFrascos} />}
               unlockedEvolutions={gameState.unlockedEvolutions}
               currentStageId={gameState.evolutionStage}
               demoCharacterId={petLine}
