@@ -12,7 +12,6 @@
 .nb-skins li { width: 136px; }
 .nb-skins img { display: block; width: 100%; height: auto; box-sizing: border-box; border: 4px solid #0a1214; border-radius: 18px; box-shadow: 0 0 0 1px var(--sb-cobre), var(--sb-sombra-2); }
 .nb-skins p { margin: var(--sb-e-2) 0 0; text-align: center; font-size: var(--sb-t-legal); font-weight: var(--sb-peso-forte); }
-.nb-selo { display: table; margin: 4px auto 0; padding: 1px 8px; border: 1px solid var(--sb-ouro); color: var(--sb-ouro); font-size: .75rem; }
 @media (min-width: 480px) { .nb-skins .nb-trilho { justify-content: center; } }
 @media (min-width: 1024px) {
   .nb-skins { position: absolute; z-index: 2; right: max(24px, 3vw); top: calc(var(--topo-h) + 24px); width: min(52vw, 800px); padding: 0; }

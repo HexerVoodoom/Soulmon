@@ -618,11 +618,10 @@
     "Cotton Candy",
     "Badass"
    ],
-   "conceito": "Concept",
    "alts": [
     "Soulmon home screen with the Default skin, in dark teal",
     "Home screen with the Cotton Candy skin, in pink",
-    "Concept of a black and orange home screen, with a wolf and flames"
+    "Home screen in black and orange, with a wolf and flames"
    ]
   },
   "aviso": {
@@ -681,7 +680,7 @@
     [
      "foco",
      "Focus Dungeon",
-     "An idle dungeon built on the Pomodoro method. Start 25 or 50 minutes of focus: your Soulmon explores and finds chests while you work.",
+     "An idle dungeon built on the Pomodoro method. Pick 15, 25, 50 or 90 minutes of focus: your Soulmon explores and finds chests while you work.",
      "Focus session: a timer on top and the Soulmon walking a forest trail towards a chest"
     ],
     [
@@ -751,7 +750,7 @@
      "Optional. Exclusive scenery and decorations, plus a monthly pack with a few care items and a small evolution boost."
     ]
    ],
-   "nota": "The shop also has other optional purchases."
+   "nota": "Soulmon is not pay to win. The shop also has other optional purchases."
   },
   "steam": {
    "itens": [

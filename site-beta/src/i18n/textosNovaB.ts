@@ -1,6 +1,6 @@
 // Copy da Versão B (dono, 20/12/2026). Números e preços conferidos no código do jogo: 273 = ESSENCE_ELEMENT_IDS (src/utils/elementDex.ts),
-// 6 hábitos = DEMO_ACTIVITY_TOTAL_CAP, 25/50 min = modos do foco. A assinatura entrega itens que ajudam a evolução
-// (src/utils/memberPack.ts): por isso o texto NÃO diz "só cosmético" nem "não é pay to win".
+// 6 hábitos = DEMO_ACTIVITY_TOTAL_CAP, 15/25/50/90 min = modos do foco (PR #1829). A assinatura entrega itens que ajudam a evolução
+// (src/utils/memberPack.ts): por isso o texto NÃO diz "só cosmético". "Não é pay to win" entrou por decisão do dono em 20/12/2026.
 import type { Lang } from './langs';
 import { mesclar } from './mesclar';
 import { porLingua } from './novas';
@@ -13,11 +13,10 @@ const pt = {
       "Algodão-doce",
       "Badass"
     ],
-    "conceito": "Conceito",
     "alts": [
       "Tela inicial do Soulmon com a skin Padrão, em turquesa escuro",
       "Tela inicial com a skin Algodão-doce, em rosa",
-      "Conceito de tela inicial em preto e laranja, com lobo e chamas"
+      "Tela inicial em preto e laranja, com lobo e chamas"
     ]
   },
   "aviso": {
@@ -76,7 +75,7 @@ const pt = {
       [
         "foco",
         "Masmorra de concentração",
-        "Uma masmorra idle combinada com o método Pomodoro. Comece 25 ou 50 minutos de foco: seu Soulmon explora e acha baús enquanto você trabalha.",
+        "Uma masmorra idle combinada com o método Pomodoro. Escolha 15, 25, 50 ou 90 minutos de foco: seu Soulmon explora e acha baús enquanto você trabalha.",
         "Sessão de foco: cronômetro no topo e o Soulmon andando por uma trilha até um baú"
       ],
       [
@@ -146,7 +145,7 @@ const pt = {
         "Opcional. Cenários e decorações exclusivos, mais um pacote mensal com alguns itens de cuidado e um pequeno bônus de evolução."
       ]
     ],
-    "nota": "A loja também tem outras compras opcionais."
+    "nota": "O Soulmon não é pay to win. A loja também tem outras compras opcionais."
   },
   "steam": {
     "itens": [
@@ -179,11 +178,10 @@ const en: typeof pt = {
       "Cotton Candy",
       "Badass"
     ],
-    "conceito": "Concept",
     "alts": [
       "Soulmon home screen with the Default skin, in dark teal",
       "Home screen with the Cotton Candy skin, in pink",
-      "Concept of a black and orange home screen, with a wolf and flames"
+      "Home screen in black and orange, with a wolf and flames"
     ]
   },
   "aviso": {
@@ -242,7 +240,7 @@ const en: typeof pt = {
       [
         "foco",
         "Focus Dungeon",
-        "An idle dungeon built on the Pomodoro method. Start 25 or 50 minutes of focus: your Soulmon explores and finds chests while you work.",
+        "An idle dungeon built on the Pomodoro method. Pick 15, 25, 50 or 90 minutes of focus: your Soulmon explores and finds chests while you work.",
         "Focus session: a timer on top and the Soulmon walking a forest trail towards a chest"
       ],
       [
@@ -312,7 +310,7 @@ const en: typeof pt = {
         "Optional. Exclusive scenery and decorations, plus a monthly pack with a few care items and a small evolution boost."
       ]
     ],
-    "nota": "The shop also has other optional purchases."
+    "nota": "Soulmon is not pay to win. The shop also has other optional purchases."
   },
   "steam": {
     "itens": [

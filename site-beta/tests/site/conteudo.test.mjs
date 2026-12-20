@@ -38,7 +38,7 @@ describe('copy do site', () => {
       expect(midia.prints[l].filter((p) => p.gameplay === true && existsSync(`public${p.src}`))).toHaveLength(4); // Combate, Endless Rift, Hall, Jogos
     }
     expect(midia.abertura.gameplay).toBe(false);
-    // trailer de 06/11 vetado (rótulos internos e "ciência do comportamento"): slot desligado e fora de public/
+    // trailer de 06/11 trazia rótulos internos (o dono NÃO vetou "Built on behavior science" e gosta da frase, 20/12/2026): slot desligado e fora de public/
     for (const l of ['pt', 'en']) { expect(midia.trailer[l].gameplay).toBe(false); expect(existsSync(`public${midia.trailer[l].src}`)).toBe(!!midia.trailer[l].ativo); }
   });
   it('nomes das formas só onde o dono pediu (09/11): ciclo.nomes', () => {

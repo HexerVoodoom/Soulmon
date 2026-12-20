@@ -32,14 +32,17 @@ describe('página', () => {
 });
 
 describe('verdade do produto', () => {
-  it('a assinatura ajuda a evolução: a página não diz "não é pay to win" nem "só cosmético"', () => {
+  it('a assinatura ajuda a evolução: a página diz isso, sem "só cosmético"; "não é pay to win" é decisão do dono (20/12/2026)', () => {
     expect(readFileSync('../src/utils/memberPack.ts', 'utf8')).toMatch(/GOLDEN_GLITCHTAMA_EMOJI\]: 1/);
-    for (const l of LANGS) expect(JSON.stringify(TEXTOS_NB[l].preco)).not.toMatch(/pay.to.win|cosmetic.only|só cosmétic/i);
+    for (const l of LANGS) {
+      expect(JSON.stringify(TEXTOS_NB[l].preco)).not.toMatch(/cosmetic.only|só cosmétic/i);
+      expect(TEXTOS_NB[l].preco.nota).toMatch(/pay to win/i);
+    }
   });
-  it('masmorra de concentração cita só os modos que existem no jogo (25 e 50)', () => {
+  it('masmorra de concentração cita os 4 ritmos do jogo (PR #1829)', () => {
     for (const l of LANGS) {
       const foco = TEXTOS_NB[l].gp.itens.find(([id]) => id === 'foco')[2];
-      expect(foco.match(/\d+/g)).toEqual(['25', '50']);
+      expect(foco.match(/\d+/g)).toEqual(['15', '25', '50', '90']);
     }
   });
 });

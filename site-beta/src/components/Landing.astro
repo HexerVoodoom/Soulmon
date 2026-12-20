@@ -79,7 +79,7 @@ const PLAY = '<svg class="loja-ico" viewBox="0 0 24 26" width="28" height="30" a
               <source type="image/avif" srcset={vb(`skin-${id}`, [240, 480], 'avif')} sizes="(min-width: 1024px) 200px, 136px" />
               <img src={b(`/vb/skin-${id}-480.webp`)} srcset={vb(`skin-${id}`, [240, 480], 'webp')} sizes="(min-width: 1024px) 200px, 136px" width="480" height="938" alt={n.skins.alts[i]} loading="lazy" decoding="async" />
             </picture>
-            <p>{n.skins.nomes[i]}{id === 'badass' && <span class="nb-selo">{n.skins.conceito}</span>}</p>
+            <p>{n.skins.nomes[i]}</p>
           </li>
         ))}
       </ul>
