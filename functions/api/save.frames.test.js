@@ -10,6 +10,9 @@ const { onRequest: save } = await import('./save.js');
 
 import { COUNTER_RING as COUNTER_ALL } from './_elementoBase.js';
 
+// Fora da janela do presente de Natal (19 a 25/12), que acrescenta `natal-moldura` ao save.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 10, 15) });
+
 const ID = 'b'.repeat(32);
 function fakeKV() {
   const store = new Map();

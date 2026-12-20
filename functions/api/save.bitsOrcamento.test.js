@@ -13,6 +13,9 @@ vi.mock('./_admin.js', async (importOriginal) => {
 import { onRequest } from './save.js';
 import { BITS_ORCAMENTO_MODO, BITS_ORCAMENTO_TETO } from './_bitsOrcamento.js';
 
+// Fora da janela do presente de Natal (19 a 25/12), que acrescenta `natal-moldura` ao save.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 10, 15) });
+
 const ID = 'abcdef0123456789abcdef0123456789';
 const PREFIXO = ID.slice(0, 8);
 
