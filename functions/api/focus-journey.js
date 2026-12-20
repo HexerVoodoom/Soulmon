@@ -102,7 +102,7 @@ export async function onRequest({ request, env }) {
   if (action === 'start') {
     if (fj) return json({ error: 'active', active: fj, now }, 409);
     const { mode, env: cena, keys, day } = body;
-    if (!(mode in JOURNEY_MODES) || !ENVS.includes(cena) || !diaValido(day, now)) return json({ error: 'invalid' }, 400);
+    if (!Object.hasOwn(JOURNEY_MODES, mode) || !ENVS.includes(cena) || !diaValido(day, now)) return json({ error: 'invalid' }, 400);
     const chaves = Array.isArray(keys) ? [...new Set(keys.filter(k => JOURNEY_KEYS.includes(k)))] : [];
     const rec = {
       sid: crypto.randomUUID().slice(0, 18), seed: crypto.getRandomValues(new Uint32Array(1))[0],
