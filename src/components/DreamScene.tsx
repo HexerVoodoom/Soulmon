@@ -13,14 +13,20 @@ import { tx, pick, type Language } from '../utils/i18n';
 
 /**
  * O SONHO em TELA CHEIA (S47, spec `docs/design/SONHOS-TELA-CHEIA.md`): o Soulmon anda na horizontal (o cenário desliza como no Passeio),
- * encontra o item (o sonho da noite na coleção); ao pegar, a tela fica BRANCA e some até a Home (dono, 08/12/2026: o flash só na saída) e `onClaim` paga a Honra.
+ * encontra o item (o sonho da noite na coleção + a decoração gêmea; o antigo modal "Bom dia!" acabou, 20/12/2026); ao pegar, a tela fica BRANCA e some até a Home (dono, 08/12/2026: o flash só na saída) e `onClaim` paga a Honra.
  * Música = a de dormir (`musica.ts`); nasce MUDA de efeitos (R-NOVA). Movimento reduzido: sem deslize e sem flash, a saída é um fade simples.
  */
 export interface DreamSceneProps {
   petSprite?: string | null;
   /** O sonho da noite (coleção); `null` = ainda não coletado, a cena mostra um brilho genérico. */
   dream: Dream | null;
+  /** Honra da noite de sonho sorteado; 0 no sonho avulso (a linha some). */
   honor: number;
+  /** Primeira vez que esta cena entra na coleção. */
+  isNew?: boolean;
+  /** A decoração gêmea da cena (já creditada com o sonho, `utils/dreamDecorTwin.ts`); com `onEquip`, o "Equipar" aparece na recompensa. */
+  decor?: { namePt: string; nameEn: string };
+  onEquip?: () => void;
   /** Semente da noite: escolhe a cena. */
   seed: number;
   /** Colhe a Honra e fecha (o botão final e o × fazem o mesmo). */
@@ -55,7 +61,7 @@ const vignette: CSSProperties = {
   background: 'linear-gradient(rgba(11,22,32,.55), transparent 140px), radial-gradient(ellipse 80% 75% at 50% 55%, transparent 50%, rgba(11,22,32,.6) 100%)',
 };
 
-export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }: DreamSceneProps) {
+export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, seed, onClaim, language }: DreamSceneProps) {
   const reduced = prefersReducedMotion();
   const [phase, setPhase] = useState<Phase>('walk');
   const [moved, setMoved] = useState(reduced); // o 1º quadro nasce no ponto de partida; o deslize começa no seguinte
@@ -129,7 +135,8 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
         <div data-scene-dock style={dock}>
           <div data-scene-card="found" role="status" style={panel}>
             <p data-dream-label style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{label}</p>
-            <p data-dream-honor className="sm2-num" style={{ ...sm2Hint, margin: 0 }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>
+            {isNew && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Nova na sua coleção de sonhos', 'New in your dream collection')}</p>}
+            {honor > 0 && <p data-dream-honor className="sm2-num" style={{ ...sm2Hint, margin: 0 }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>}
           </div>
           <button type="button" data-scene-next="found" autoFocus onClick={() => setPhase('reward')} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Pegar', 'Take it')}</button>
         </div>
@@ -145,10 +152,12 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
                   : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-2xl)', lineHeight: 1 }}>{dream?.emoji ?? '✨'}</span>}
               </MiniGlass>
               <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
-              <span data-reward-honor style={{ fontSize: 'var(--sm2-text-2xl)', fontWeight: 700 }}>
+              {honor > 0 && <span data-reward-honor style={{ fontSize: 'var(--sm2-text-2xl)', fontWeight: 700 }}>
                 <RewardPreview items={[{ kind: 'honor', amount: honor }]} mode="after" language={language} size={28} />
-              </span>
+              </span>}
+              {decor && <p data-dream-decor style={{ ...sm2Hint, margin: 0 }}>{language === 'pt-BR' ? `Com ela veio a decoração ${decor.namePt} — já está com você.` : `The ${decor.nameEn} decoration came with it — it is already yours.`}</p>}
               <button type="button" data-scene-next="reward" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
+              {decor && onEquip && <button type="button" data-dream-equip onClick={() => { onEquip(); setPhase('exit'); }} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Equipar', 'Equip')}</button>}
             </div>
           </RitualDialog>
         </div>

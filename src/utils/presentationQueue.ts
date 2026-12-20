@@ -48,8 +48,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  2e. `elementoNovo` — o modalzinho transparente "Elemento novo" (15/11/2026, dono; sem brilho; vários liberados = UM modal em carrossel): aviso de gesto, fora do teto, logo depois de `evoStats`;
  *  2f. `bbDemora` — o aviso "está demorando" do bebê exclusivo (01/12/2026): só na Home, sem cerimônia; nunca por cima de outra folha;
  *  ── INÍCIO DE DIA (D-64, REGISTRO §111), depois de acordar o Soulmon ──
- *  3. `nightmare` — o pesadelo da manhã (jogável) logo depois do despertar; NUNCA junto do sonho;
- *  4. `dream` — o sonho da manhã, no lugar do pesadelo quando não há luta;
+ *  3. `nightmare` — o pesadelo da manhã (jogável) OU o sonho em tela cheia (aviso "entrar no sonho" + cena; dono, 20/12/2026) logo depois do despertar: o MESMO slot, nunca os dois;
  *  5. `dailyReport` — o resumo de ontem COM o humor (tarefas + corações + humor numa tela; depois a aventura, quando houver);
  *  5b. `evoRecap` — a barra da evolução enchendo (REGISTRO §190): 2ª página do resumo, MESMA vaga do teto; só com progresso;
  *  6. `areaIntro` — o NPC do prédio do Mapa, SÓ na primeira visita à área (tela cheia, sequência de falas);
@@ -83,7 +82,6 @@ export const PRESENTATION_ORDER = [
   'elementoNovo',
   'bbDemora',
   'nightmare',
-  'dream',
   'dailyReport',
   'evoRecap',
   'areaIntro',
@@ -122,7 +120,7 @@ const NO_FAILED: ReadonlySet<PresentationId> = new Set();
 export const START_OF_DAY_MODAL_CAP = 3;
 
 /** O início de dia propriamente dito: entram depois de acordar, antes de qualquer celebração, e NUNCA são adiados pelo teto. */
-export const DAY_START_IDS: readonly PresentationId[] = ['nightmare', 'dream', 'dailyReport', 'evoRecap', 'dayGoals', 'checkIn'];
+export const DAY_START_IDS: readonly PresentationId[] = ['nightmare', 'dailyReport', 'evoRecap', 'dayGoals', 'checkIn'];
 
 /** Celebrações: vêm DEPOIS do início de dia, e só se sobrar vaga no teto; senão, próxima abertura. */
 export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTask', 'groveMilestone', 'messenger'];
@@ -154,9 +152,8 @@ export function presentationRank(id: PresentationId): number {
   return PRESENTATION_ORDER.indexOf(id);
 }
 
-/** A TELA que o id ocupa na contagem do teto: sonho e pesadelo são UMA tela; "Hoje" (`dayGoals`/`checkIn`) é UMA tela. */
+/** A TELA que o id ocupa na contagem do teto: sonho e pesadelo são UMA tela (o mesmo id); "Hoje" (`dayGoals`/`checkIn`) é UMA tela. */
 export function presentationSlotOf(id: PresentationId): string {
-  if (id === 'nightmare' || id === 'dream') return 'sono';
   if (id === 'evoRecap') return 'dailyReport'; // a barra da evolução é a 2ª página do resumo: não gasta vaga no teto
   if (id === 'dayGoals' || id === 'checkIn') return 'hoje';
   return id;
@@ -190,9 +187,6 @@ function eligible(id: PresentationId, ready: PresentationReady, failed: Readonly
   if (ctx.holdDayStart && HELD_WHILE_ASLEEP.has(id)) return false;
   // quem já foi mostrado NESTA abertura não é re-adiado (o atual não é expulso por uma regra que nasce depois dele)
   const already = shown.has(id);
-  // pesadelo OU sonho, nunca os dois no mesmo despertar (o pesadelo vem primeiro na ordem)
-  if (id === 'dream' && !already && (ready.nightmare === true && !failed.has('nightmare') || shown.has('nightmare'))) return false;
-  if (id === 'nightmare' && !already && shown.has('dream')) return false;
   // "Hoje" é UM modal: o compromisso sozinho só entra quando não há o "Hoje" completo pedindo ou já visto
   if (id === 'checkIn' && !already && (ready.dayGoals === true && !failed.has('dayGoals') || shown.has('dayGoals'))) return false;
   // celebração: só se sobrar vaga no teto de 3

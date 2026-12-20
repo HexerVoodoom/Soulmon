@@ -38,8 +38,7 @@ describe('a ORDEM da fila é explícita e única', () => {
   it('prioridade do dono (D-64): pesadelo/sonho > resumo > intro de NPC/mapa > "Hoje" > celebrações > convites/config > balões', () => {
     const r = presentationRank;
     expect(r('triage')).toBeLessThan(r('nightmare'));
-    expect(r('nightmare')).toBeLessThan(r('dream'));
-    expect(r('dream')).toBeLessThan(r('dailyReport'));
+    expect(r('nightmare')).toBeLessThan(r('dailyReport'));
     expect(r('dailyReport')).toBeLessThan(r('areaIntro'));
     expect(r('areaIntro')).toBeLessThan(r('catalogOnboarding'));
     expect(r('catalogOnboarding')).toBeLessThan(r('dayGoals'));
@@ -80,11 +79,11 @@ describe('pickPresentation: UM por vez', () => {
   });
 
   it('o ocioso nunca é sticky: qualquer pronto o substitui', () => {
-    expect(pickPresentation(all(['dream']), PRESENTATION_IDLE)).toBe('dream');
+    expect(pickPresentation(all(['dailyReport']), PRESENTATION_IDLE)).toBe('dailyReport');
   });
 
   it('item que deixou de estar pronto sai da tela mesmo sem fechar (ex.: o evento sumiu)', () => {
-    expect(pickPresentation(all(['dream']), 'checkIn')).toBe('dream');
+    expect(pickPresentation(all(['dailyReport']), 'checkIn')).toBe('dailyReport');
   });
 });
 
@@ -100,10 +99,10 @@ describe('item que falha NÃO trava a fila', () => {
 
   it('`withFailed` é imutável e idempotente', () => {
     const a: ReadonlySet<PresentationId> = new Set();
-    const b = withFailed(a, 'dream');
+    const b = withFailed(a, 'nightmare');
     expect(a.size).toBe(0);
-    expect(b.has('dream')).toBe(true);
-    expect(withFailed(b, 'dream')).toBe(b);
+    expect(b.has('nightmare')).toBe(true);
+    expect(withFailed(b, 'nightmare')).toBe(b);
   });
 
   it('`runGuarded` engole o erro e diz que falhou', () => {
@@ -116,13 +115,13 @@ describe('item que falha NÃO trava a fila', () => {
 describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais', () => {
   /** A manhã com TUDO pronto ao mesmo tempo (o cenário do dono: "aparece muito modal e confuso"). */
   const TUDO: PresentationReady = all([
-    'nightmare', 'dream', 'dailyReport', 'dayGoals', 'checkIn',
+    'nightmare', 'dailyReport', 'dayGoals', 'checkIn',
     'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite',
   ]);
 
-  it('o teto é 3 e o início de dia tem 3 TELAS (sono, resumo, "Hoje")', () => {
+  it('o teto é 3 e o início de dia tem 3 TELAS (sono/pesadelo, resumo, "Hoje")', () => {
     expect(START_OF_DAY_MODAL_CAP).toBe(3);
-    expect(new Set(DAY_START_IDS.map(presentationSlotOf))).toEqual(new Set(['sono', 'dailyReport', 'hoje']));
+    expect(new Set(DAY_START_IDS.map(presentationSlotOf))).toEqual(new Set(['nightmare', 'dailyReport', 'hoje']));
   });
 
   it('manhã com tudo pronto: NO MÁXIMO 3 modais, na ordem pesadelo -> resumo -> "Hoje"; o resto fica para a próxima abertura', () => {
@@ -130,21 +129,15 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
     expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals', 'stepsInvite']);
     expect(countedModals(new Set(vistos))).toBeLessThanOrEqual(START_OF_DAY_MODAL_CAP);
     expect(countedModals(new Set(vistos))).toBe(3);
-    // o que ficou de fora: o sonho (no lugar do pesadelo), celebrações (teto) e convites/config (fora do início de dia) — nada some, só espera
+    // o que ficou de fora: celebrações (teto) e convites/config (fora do início de dia) — nada some, só espera
     const sobra: PresentationReady = { ...TUDO, nightmare: false, dailyReport: false, dayGoals: false, checkIn: false };
     expect(presentationDeferred(sobra, undefined, { shown: new Set(vistos) }).sort())
-      .toEqual(['catalogLevelInvite', 'dream', 'evolveTask', 'groveMilestone', 'levelUp'].sort());
+      .toEqual(['catalogLevelInvite', 'evolveTask', 'groveMilestone', 'levelUp'].sort());
   });
 
-  it('pesadelo OU sonho, nunca os dois: com pesadelo o sonho não entra; sem pesadelo, o sonho entra no lugar', () => {
-    expect(sessao(all(['nightmare', 'dream']))).toEqual(['nightmare']);
-    expect(sessao(all(['dream']))).toEqual(['dream']);
-    // mesmo que o sonho já tenha sido mostrado, o pesadelo não vem depois dele no mesmo despertar
-    expect(sessao(all(['nightmare']), { shown: new Set<PresentationId>(['dream']) })).toEqual([]);
-  });
-
-  it('sem pesadelo: sonho -> resumo -> "Hoje" (3 telas) e as celebrações esperam', () => {
-    expect(sessao(all(['dream', 'dailyReport', 'dayGoals', 'levelUp']))).toEqual(['dream', 'dailyReport', 'dayGoals']);
+  it('sonho e pesadelo dividem o MESMO id (`nightmare`): não existe mais um modal de sonho separado (20/12/2026)', () => {
+    expect((PRESENTATION_ORDER as readonly string[]).includes('dream')).toBe(false);
+    expect(sessao(all(['nightmare', 'dailyReport', 'dayGoals', 'levelUp']))).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
   });
 
   it('"Hoje" é UM modal: com `dayGoals` pronto OU já visto, o `checkIn` sozinho não entra (dayGoals + checkIn fundidos)', () => {

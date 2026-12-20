@@ -107,12 +107,47 @@ describe('utils/dreamScene', () => {
   });
 });
 
-describe('App — fiação do sonho em tela cheia', () => {
+describe('App — fiação do sonho único (20/12/2026)', () => {
   const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8').replace(/\r\n/g, '\n');
-  it("o sorteio 'dream' abre o DreamScene; o GoodDream fica só para o sonho bom legado", () => {
-    expect(app).toMatch(/decidido === 'dream'\) \{ setDreamSceneNow\(true\)/);
-    // um só slot 'nightmare': com o sorteio 'dream' vira DreamScene, senão o Pesadelo
-    expect(app).toMatch(/!goodDreamNow && \(\s*<PresentationSlot id="nightmare"[\s\S]*?\{dreamSceneNow \? \([\s\S]*?<DreamScene[\s\S]*?\) : \([\s\S]*?<NightmareBattleHost/);
+  it("o sorteio 'dream' abre o aviso → DreamScene; o GoodDream fica só para o sonho bom legado", () => {
+    expect(app).toMatch(/decidido === 'dream'\) \{ if \(!dreamDeferredRef\.current\) \{ setDreamSceneNow\(true\); setDreamEntered\(false\)/);
+    // um só slot 'nightmare': aviso, depois a cena com o item, senão o Pesadelo
+    expect(app).toMatch(/!goodDreamNow && \(\s*<PresentationSlot id="nightmare"[\s\S]*?\{dreamSceneNow && !dreamEntered \? \(\s*<DreamInvite[\s\S]*?\) : dreamSceneNow \? \([\s\S]*?<DreamScene[\s\S]*?\) : \([\s\S]*?<NightmareBattleHost/);
+  });
+  it('o modal de item separado acabou: nada de MorningDream, de intersticial `dream` nem de marca gravada ao coletar', () => {
+    expect(app).not.toMatch(/MorningDream|setMorningDream|interstitial === 'dream'/);
+    expect(app).not.toMatch(/dreamShownRef\.current = key;\s*writeLocal\(STORAGE_KEYS\.MORNING_DREAM_SHOWN/);
+  });
+  it('a coleta é uma vez só (pelo `lastDream` do save) e "Agora não"/voltar adia sem gastar nada', () => {
+    expect(app).toMatch(/if \(dreamOfNight\(rest, key\)\) return;/);
+    expect(app).toMatch(/if \(dreamSceneNow && !dreamEntered\) \{ deferDream\(\); return; \}/);
+    expect(app).toMatch(/const deferDream = useCallback\(\(\) => \{\s*dreamDeferredRef\.current = true;\s*setDreamSceneNow\(false\);\s*setNightmareOpen\(false\);/);
+  });
+  it('a coleta repetida da mesma noite é reconhecida e não paga de novo', () => {
+    const k = '2026-12-20';
+    const rest = collectDream(createRestState(), dream.id, k);
+    expect(dreamOfNight(rest, k)?.id).toBe(dream.id); // é o que barra a 2ª coleta (outro aparelho, recarga, StrictMode)
+    expect(collectDream(rest, dream.id, k)).toBe(rest);
+  });
+});
+
+describe('DreamScene — o item vem da cena', () => {
+  it('sonho avulso (honor 0): sem linha de Honra; com decoração gêmea mostra o texto e o Equipar equipa e sai', () => {
+    vi.useFakeTimers();
+    setTxLanguage('en-US');
+    const onEquip = vi.fn();
+    const onClaim = vi.fn();
+    render(<DreamScene dream={dream} honor={0} isNew decor={{ namePt: 'Sofá', nameEn: 'Sofa' }} onEquip={onEquip} seed={1} language="en-US" onClaim={onClaim} />);
+    act(() => { vi.advanceTimersByTime(2700); });
+    expect(document.querySelector('[data-dream-honor]')).toBeNull();
+    expect(document.body.textContent).toContain('New in your dream collection');
+    fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    expect(document.querySelector('[data-reward-honor]')).toBeNull();
+    expect(document.querySelector('[data-dream-decor]')?.textContent).toBe('The Sofa decoration came with it — it is already yours.');
+    fireEvent.click(screen.getByRole('button', { name: 'Equip' }));
+    expect(onEquip).toHaveBeenCalledTimes(1);
+    act(() => { vi.advanceTimersByTime(1500); });
+    expect(onClaim).toHaveBeenCalledTimes(1);
   });
 });
 
