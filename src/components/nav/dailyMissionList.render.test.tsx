@@ -132,7 +132,7 @@ describe('aba Conquistas: resgate explícito, a compra segue no Mercado', () => 
     expect(onClaim).toHaveBeenCalledWith('mission-mega');
     rerender(mkC(['mission-mega'], onClaim));
     expect(painel.querySelector('[data-claim-mission]')).toBeNull();
-    expect(painel.querySelector('[data-mission-buy-hint]')!.textContent).toContain('buy it in the Background stall at the Market');
+    expect(painel.querySelector('[data-mission-buy-hint]')!.textContent).toContain('buy it from Medra at the Market');
   });
   it('save ainda não migrado (claimed ausente): a cumprida já vale como resgatada, sem botão', async () => {
     render(mkC(undefined));

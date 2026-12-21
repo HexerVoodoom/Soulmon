@@ -8335,7 +8335,11 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 .sm-natal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sm2-space-2); }
 .sm-natal li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sm2-space-2); padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); overflow-wrap: anywhere; }
 .sm-natal li[data-ganho] { border-color: var(--sm2-primary-ink); }
-.sm-natal li small { grid-column: 1 / -1; }
+.sm-natal li small { grid-column: 1 / -1; color: var(--sm2-muted); font-size: var(--sm2-text-sm); }
+.sm-natal .sm-natal-estado { display: inline-flex; align-items: center; gap: 4px; }
+.sm-natal [data-natal-convite], .sm-natal form, .sm-natal label { display: grid; gap: var(--sm2-space-2); }
+.sm-natal h3 { margin: 0; font-size: var(--sm2-text-md); }
+.sm-natal [role="status"]:empty { display: none; }
 
 /* Pacotes de Bits do Cambista (01/12/2026, dono): CARD simples, sem a moldura de botão (que deformava numa peça alta). */
 .sm2-bits-card {

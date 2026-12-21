@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** As conquistas COM NÍVEL nas abas da Ambra (Missões) e da Medra (Mercado): as 36, nível, progresso e prêmio vindos do save. */
+/** As conquistas COM NÍVEL na aba da Ambra (Missões): as 36, nível, progresso e prêmio vindos do save. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor, screen } from '@testing-library/react';
 import { AchievementLevelList } from './AchievementLevelList';
@@ -43,7 +43,12 @@ describe('AchievementLevelList', () => {
 });
 
 describe('as duas abas', () => {
-  it('Medra (ConquistasSheet) abre em "Com nível" e deixa ir às missões antigas', () => {
+  it('com conquista a resgatar, abre em Missões na categoria dela', () => {
+    render(<ConquistasSheet language="en-US" missionProgress={{ 'mission-kills-100': 100 }} claimed={[]} onClaim={vi.fn()} achievementProgress={progress} />);
+    expect(document.querySelector('[data-claim-mission="mission-kills-100"]')).not.toBeNull();
+  });
+
+  it('ConquistasSheet abre em "Com nível" e deixa ir às missões antigas', () => {
     render(<ConquistasSheet language="pt-BR" missionProgress={{}} achievementProgress={progress} />);
     expect(document.querySelectorAll('[data-achievement-level]')).toHaveLength(36);
     expect(document.querySelector('[data-achievements-auto]')!.textContent).toMatch(/paid automatically|pagos automaticamente/);

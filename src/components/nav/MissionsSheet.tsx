@@ -145,14 +145,14 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
         >
           <Suspense fallback={null}>
             {naJanela && natal && seen.has('event') && (
-              <div role="tabpanel" hidden={tab !== 'event'} data-missions-panel="event">
+              <div role="tabpanel" aria-label={names.event} hidden={tab !== 'event'} data-missions-panel="event">
                 <Section title="Winterveil" mark={null} glyph={false} isPt={isPt} id="event">
                   <NatalSheet natal={natal} saveId={saveId} />
                 </Section>
               </div>
             )}
             {seen.has('daily') && (
-              <div role="tabpanel" hidden={tab !== 'daily'} data-missions-panel="daily">
+              <div role="tabpanel" aria-label={names.daily} hidden={tab !== 'daily'} data-missions-panel="daily">
                 {firstDay && (
                   <Section title={tx('Primeiro dia', 'First day')} mark={marks.firstDay ?? null} isPt={isPt} id="first-day">
                     <FirstDayCard progress={firstDay} language={language} />
@@ -172,14 +172,14 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
               </div>
             )}
             {seen.has('weekly') && (
-              <div role="tabpanel" hidden={tab !== 'weekly'} data-missions-panel="weekly">
+              <div role="tabpanel" aria-label={names.weekly} hidden={tab !== 'weekly'} data-missions-panel="weekly">
                 <Section title={tx('Esta semana', 'This week')} mark={marks.torneio} glyph={false} isPt={isPt} id="weekly">
                   <WeeklyMissionList language={language} weeklyMissions={weekly} onClaimWeekly={onClaimWeekly} nav={nav} />
                 </Section>
               </div>
             )}
             {seen.has('achievements') && (
-              <div role="tabpanel" hidden={tab !== 'achievements'} data-missions-panel="achievements">
+              <div role="tabpanel" aria-label={names.achievements} hidden={tab !== 'achievements'} data-missions-panel="achievements">
                 <Section title={tx('Conquistas', 'Achievements')} mark={marks.conquistas} isPt={isPt} id="achievements">
                   <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} achievementProgress={achievementProgress} missoesNota={tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')} />
                 </Section>

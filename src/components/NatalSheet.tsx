@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { tx } from '../utils/i18n';
+import { Field } from './form/FormKit';
+import { CtaButton } from './ui/CtaButton';
+import { Icon } from './ui/Icon';
 import { diasJogadosEmDezembro, NATAL_META_DIAS } from '../utils/natalMissoes';
 import { NATAL_GUIRLANDA_ID, NATAL_ARVORE_ID, NATAL_NEVE_ID, NATAL_PISCA_ID, NATAL_CAIXA_ID, NATAL_CAIXAS_ID, NATAL_FUNDO_ID, NATAL_MOLDURA_ID, type NatalEstado } from '../utils/natal';
 
@@ -35,7 +38,7 @@ export function NatalSheet({ natal, saveId }: { natal: NatalEstado; saveId?: str
             return (
               <li key={m.id} data-natal-meta={m.id} data-ganho={ganho ? '' : undefined}>
                 <strong>{m.nome}</strong>
-                <span data-natal-estado>{ganho ? tx('Ganho', 'Earned') : m.progresso}</span>
+                <span className="sm-natal-estado">{ganho && <Icon name="check_circle" size={20} fill={1} tone="primary" />}<span data-natal-estado className="sm2-num">{ganho ? tx('Ganho', 'Earned') : m.progresso}</span></span>
                 <small>{m.como}</small>
               </li>
             );
@@ -52,12 +55,15 @@ function ConviteNatal({ saveId }: { saveId: string }) {
   const [painel, setPainel] = useState<{ codigo: string; validos: number; pendentes: number; meta: number } | null>(null);
   const [codigo, setCodigo] = useState('');
   const [aviso, setAviso] = useState('');
+  const [falhou, setFalhou] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   useEffect(() => {
     let vivo = true;
-    import('../utils/community').then(m => m.getNatalConvite(saveId)).then(r => { if (vivo) setPainel(r); }).catch(() => {});
+    import('../utils/community').then(m => m.getNatalConvite(saveId)).then(r => { if (vivo) setPainel(r); }).catch(() => { if (vivo) setFalhou(true); });
     return () => { vivo = false; };
   }, [saveId]);
   const usar = async () => {
+    setEnviando(true); setAviso('');
     try {
       await (await import('../utils/community')).usarNatalConvite(saveId, codigo);
       setAviso(tx('Código aceito! Jogue 3 dias e o presente chega por carta.', 'Code accepted! Play 3 days and the gift arrives by letter.'));
@@ -66,6 +72,8 @@ function ConviteNatal({ saveId }: { saveId: string }) {
       setAviso(/already-used/.test(m) ? tx('Você já usou um código.', 'You already used a code.')
         : /same-network|self|cycle/.test(m) ? tx('Esse código não vale para você.', 'That code does not work for you.')
           : tx('Código inválido ou fora do prazo.', 'Invalid code or out of time.'));
+    } finally {
+      setEnviando(false);
     }
   };
   return (
@@ -77,12 +85,15 @@ function ConviteNatal({ saveId }: { saveId: string }) {
           {' '}({painel.validos}/{painel.meta}{painel.pendentes ? `, ${painel.pendentes} ${tx('jogando', 'playing')}` : ''})
         </p>
       )}
-      <label>
-        {tx('Foi convidado? Digite o código', 'Were you invited? Enter the code')}
-        <input value={codigo} maxLength={8} autoCapitalize="characters" onChange={e => setCodigo(e.target.value.toUpperCase())} />
-      </label>
-      <button type="button" disabled={codigo.length !== 8} onClick={usar}>{tx('Usar código', 'Use code')}</button>
-      {aviso && <p role="status">{aviso}</p>}
+      {falhou && <p role="status">{tx('Não deu para carregar o seu código. Confira a conexão e abra de novo.', "Couldn't load your code. Check your connection and open this again.")}</p>}
+      <form onSubmit={e => { e.preventDefault(); if (codigo.length === 8 && !enviando) usar(); }}>
+        <label>
+          {tx('Foi convidado? Digite o código', 'Were you invited? Enter the code')}
+          <Field value={codigo} maxLength={8} autoCapitalize="characters" autoComplete="off" placeholder={tx('8 caracteres', '8 characters')} onChange={e => setCodigo(e.target.value.toUpperCase())} />
+        </label>
+        <CtaButton type="submit" disabled={codigo.length !== 8 || enviando}>{tx('Usar código', 'Use code')}</CtaButton>
+      </form>
+      <p role="status">{aviso}</p>
     </section>
   );
 }
