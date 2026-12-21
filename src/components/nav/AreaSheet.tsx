@@ -189,7 +189,7 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
           {npcOverlay}
           {/* Balão de fala — a fala surge letra a letra (I1, `NpcSpeech`); a altura final
               já fica reservada, então o balão não cresce enquanto ela é dita. */}
-          <NpcSpeech name={npc.name} line={npc.line} speakerKey={npcVoice ? `fn:${npcVoice.name}` : lotId ? `${areaId}:${lotId}` : undefined} />
+          <NpcSpeech name={npc.name} line={npc.line} estreito={!!npcArt2} speakerKey={npcVoice ? `fn:${npcVoice.name}` : lotId ? `${areaId}:${lotId}` : undefined} />
         </div>
 
         <SheetShell

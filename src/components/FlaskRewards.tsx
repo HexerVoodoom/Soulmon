@@ -37,7 +37,7 @@ export function FlaskRewards({ pontos, grants, onClaim }: FlaskRewardsProps) {
       {n > 0 && (
         <button type="button" data-flask-claim disabled={busy} style={{ ...sm2Button('primary', busy, 'sm'), justifySelf: 'center' }}
           onClick={() => { setBusy(true); void onClaim().finally(() => setBusy(false)); }}>
-          <span>{tx('Receber frascos', 'Claim flasks')} (<span className="sm2-num">{n}</span>)</span>
+          <span>{`${tx('Receber frascos', 'Claim flasks')} (${n})`}</span>
         </button>
       )}
     </div>
