@@ -1,5 +1,6 @@
 // 🛒 Shop catalog — bought with minigame points (gamePoints).
 // Effects are applied in App.tsx (handleShopBuy); see docs/SHOP-PLAN.md.
+import { DREAM_DECOR, DREAM_DECOR_ICON, DREAM_ITEMS } from './dreamItems';
 import { GOLDEN_GLITCHTAMA_EMOJI } from './goldenGlitchtama';
 import type { SlotId, DecorFit } from './petStage';
 import { GUILD_COPY_CORE } from './guildCopyCore';
@@ -752,7 +753,22 @@ export const CONCESSOES_ITEMS: ShopItem[] = [
 /** Cosmético de conquista (nível 3)? Nunca comprável, venha de onde vier. */
 export const isConquistaReward = (item: Pick<ShopItem, 'id'>): boolean => item.id.startsWith('conq-') && CONCESSOES_ITEMS.some(c => c.id === item.id);
 
-export const ALL_SHOP_ITEMS: ShopItem[] = [...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS];
+/**
+ * DECORAÇÕES DOS SONHOS LENDÁRIOS (dono, 20/12/2026; regra em `dreamItems.ts`): nunca à venda, sem preço, travadas por uma `unlock` que não existe.
+ * O único caminho é o 1º sonho lendário (`grantDreamTwin` → `ownedFurniture`). Arte: `assets/soulmon/dream-items/<dream-id>.png`; sem ela, o ícone.
+ */
+export const DREAM_DECOR_ITEMS: ShopItem[] = Object.entries(DREAM_DECOR).map(([dreamId, { id, slot }]): ShopItem => {
+  const it = DREAM_ITEMS[dreamId];
+  return {
+    id, kind: 'furniture', icon: DREAM_DECOR_ICON[dreamId], slot, fits: 'any', namePt: it.pt, nameEn: it.en,
+    descPt: 'Do sonho — só vem no primeiro sonho lendário', descEn: 'From a dream — only comes with the first legendary dream', price: 0,
+    unlock: { kind: 'mission', missionId: 'sonho-lendario' },
+  };
+});
+/** Decoração de sonho lendário? Nunca comprável, venha de onde vier. */
+export const isDreamReward = (item: Pick<ShopItem, 'id'>): boolean => DREAM_DECOR_ITEMS.some(d => d.id === item.id);
+
+export const ALL_SHOP_ITEMS: ShopItem[] = [...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS, ...DREAM_DECOR_ITEMS];
 
 /**
  * Os cosméticos novos (`cosmeticosNovos.ts`) e a decoração de Honra (`honraDecor.ts`) moram num chunk lazy (REGISTRO §498): este é o
@@ -764,7 +780,7 @@ export function injetarCatalogosNovos(novos: readonly ShopItem[], honra: readonl
   SHOP_ITEMS.push(...novos.filter(i => !tem.has(i.id)));
   TOURNAMENT_ITEMS.push(...honra.filter(i => !tem.has(i.id)));
   ALL_SHOP_ITEMS.length = 0;
-  ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS);
+  ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS, ...DREAM_DECOR_ITEMS);
 }
 
 /** Entra o cosmético de concessão (nunca à venda) no catálogo resolvível. Idempotente. */
@@ -772,7 +788,7 @@ export function injetarConcessoes(itens: readonly ShopItem[]): void {
   const tem = new Set(ALL_SHOP_ITEMS.map(i => i.id));
   CONCESSOES_ITEMS.push(...itens.filter(i => !tem.has(i.id)));
   ALL_SHOP_ITEMS.length = 0;
-  ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS);
+  ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS, ...DREAM_DECOR_ITEMS);
 }
 
 /** COMIDA (comum, premium ou prato): usar fecha a Mochila (dono, 30/11/2026). Chip e item especial não. */

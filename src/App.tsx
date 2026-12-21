@@ -7185,10 +7185,9 @@ export default function App() {
           // mesma âncora do portão da cena (`nightmareDayKey`) — `lastDream.dayKey` tem de casar com ela
           playerDayKey(new Date(), prev.rest?.playerDayTz ?? prev.playerDayTz),
         ),
-        /* F2 (dono, 01/10/2026): o sonho DÁ a decoração gêmea da cena (o
-           sofá do "Esparramado no sofá"). Idempotente — quem já tem não ganha
-           outro. `utils/dreamDecorTwin.ts`. */
-        ownedFurniture: grantDreamTwin(prev.ownedFurniture, dreamId),
+        /* Dono, 20/12/2026: só o sonho LENDÁRIO, na 1ª vez, dá a decoração (o objeto vira equipável); o resto dá só o objeto simbólico.
+           Idempotente. `utils/dreamDecorTwin.ts` e `utils/dreamItems.ts`. */
+        ownedFurniture: grantDreamTwin(prev.ownedFurniture, dreamId, !(prev.rest?.dreams ?? []).includes(dreamId)),
       };
       return isNew
         ? awardBondXP(comSonho, { kind: 'dreamNew' }, playerDayKey(new Date(), prev.playerDayTz))
@@ -11380,19 +11379,20 @@ export default function App() {
       {interstitial === 'nightmare' && !goodDreamNow && (
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
         {dreamSceneNow && !dreamEntered ? (
-          <DreamInvite onEnter={() => setDreamEntered(true)} onLater={deferDream} />
+          <DreamInvite dream={dreamOfNight(gameState.rest, nightmareKey)} onEnter={() => setDreamEntered(true)} onLater={deferDream} />
         ) : dreamSceneNow ? (
           <>
           {(() => {
             // O item que a cena acha = o que o modal "Bom dia!" entregava (sonho da coleção + decoração gêmea); a Honra só existe na noite do sorteio 'dream'.
             const sonho = dreamOfNight(gameState.rest, nightmareKey);
-            const twin = dreamTwin(sonho?.id);
+            const novo = sonho != null && gameState.rest?.dreamDates?.[sonho.id] === nightmareKey;
+            const twin = novo ? dreamTwin(sonho?.id) : null; // decoração só na 1ª vez do sonho lendário
             return (
               <DreamScene
                 petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
                 dream={sonho}
                 honor={recordedOutcome(gameState.nightmares, nightmareKey) === 'dream' ? GOOD_DREAM_HONOR : 0}
-                isNew={sonho != null && gameState.rest?.dreamDates?.[sonho.id] === nightmareKey}
+                isNew={novo}
                 {...(twin ? { decor: { namePt: twin.item.namePt, nameEn: twin.item.nameEn }, onEquip: () => { handleEquipFurniture(twin.decorId, twin.slot); } } : {})}
                 seed={dreamSceneSeed(nightmareKey)}
                 language={language}

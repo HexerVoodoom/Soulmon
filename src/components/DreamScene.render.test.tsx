@@ -8,6 +8,7 @@ import { DreamScene } from './DreamScene';
 import { setTxLanguage } from '../utils/i18n';
 import { DREAM_CATALOG, createRestState, collectDream } from '../utils/restWindow';
 import { dreamOfNight, dreamSceneArt } from '../utils/dreamScene';
+import { dreamItemName } from '../utils/dreamItems';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); setTxLanguage('en-US'); Reflect.deleteProperty(window, 'matchMedia'); });
 const dream = DREAM_CATALOG[0];
@@ -18,20 +19,29 @@ const montar = (language: 'pt-BR' | 'en-US', onClaim = vi.fn()) => {
 };
 
 describe('DreamScene', () => {
+  it('o cartão do achado fica em linha com o Pegar: dock baixo, o item no chão (80%) não é coberto', () => {
+    vi.useFakeTimers();
+    montar('en-US');
+    act(() => { vi.advanceTimersByTime(2700); });
+    const dock = document.querySelector('[data-scene-dock]') as HTMLElement;
+    expect(dock.style.flexDirection).toBe('row');
+    expect(dock.querySelector('[data-scene-card="found"]')).not.toBeNull();
+    expect(dock.querySelector('[data-scene-next="found"]')).not.toBeNull();
+  });
   it('PT: título fixo, acha o sonho; o flash só aparece depois de Pegar e a saída colhe uma vez', () => {
     vi.useFakeTimers();
     const onClaim = montar('pt-BR');
     expect(document.querySelector('[data-scene-title]')?.textContent).toBe('Um bom sonho');
     act(() => { vi.advanceTimersByTime(2700); });
-    expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dream.labelPt);
+    expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dreamItemName(dream, true));
     expect(document.querySelector('[data-dream-honor]')?.textContent).toBe('+3 de Honra');
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pegar' }));
     expect(document.querySelector('[data-scene-reward]')).not.toBeNull();
-    expect(document.querySelector('[data-reward-label]')?.textContent).toBe(dream.labelPt);
+    expect(document.querySelector('[data-reward-label]')?.textContent).toBe(dreamItemName(dream, true));
     expect(document.querySelector('[data-reward-honor] [data-reward-preview="honor"] img')).not.toBeNull(); // HonorIcon oficial
     expect(document.querySelector('[data-reward-honor]')?.textContent).toContain('+3');
-    expect(document.querySelector('[data-scene-reward] [data-mini-glass] [data-reward-art]')).not.toBeNull(); // slot MiniGlass, não PNG solto
+    expect(document.querySelector('[data-scene-reward] [data-mini-glass]')).not.toBeNull(); // slot MiniGlass (arte do objeto ou o emoji de reserva), não PNG solto
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
     act(() => { vi.advanceTimersByTime(5000); });
     expect(onClaim).not.toHaveBeenCalled(); // a recompensa espera o OK
@@ -68,7 +78,7 @@ describe('DreamScene', () => {
     vi.useFakeTimers();
     montar('en-US');
     act(() => { vi.advanceTimersByTime(2700); });
-    expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dream.labelEn);
+    expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dreamItemName(dream, false));
     expect(document.body.textContent).toMatch(/A good dream/);
     expect(document.body.textContent).not.toMatch(/Honra|Um bom sonho/);
   });
@@ -179,10 +189,12 @@ describe('DreamScene — recompensa', () => {
 });
 
 describe('DreamScene — item e cenário por sonho', () => {
-  it('o item é a ARTE DO CARD do sonho (não o emoji)', () => {
+  it('o item é o OBJETO do sonho (nunca a paisagem): sem PNG em dream-items/, o emoji do sonho é a reserva', () => {
     vi.useFakeTimers();
     montar('en-US');
-    expect(document.querySelector('[data-dream-item-art]')).not.toBeNull();
+    const item = document.querySelector('[data-dream-item]') as HTMLElement;
+    expect(item.querySelector('[data-dream-item-art]') !== null || item.textContent === dream.emoji).toBe(true);
+    expect(item.getAttribute('aria-label')).toBe(dreamItemName(dream, false));
   });
   it('cenário próprio do sonho se existir; sem ele, cai nas genéricas pela semente', () => {
     expect(dreamSceneArt(3, 'dream-sem-arte-ainda')).toBe(dreamSceneArt(3));

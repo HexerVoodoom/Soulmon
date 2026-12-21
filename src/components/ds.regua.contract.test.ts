@@ -54,7 +54,6 @@ const EXCECOES: Readonly<Record<string, Partial<Record<Regra, number>>>> = {
   'ConsentGate.tsx': { checkbox: 1 },
   'DailyReportModal.tsx': { fontSize: 2 },
   'DreamDex.tsx': { fontSize: 1 },
-  'DreamInvite.tsx': { fontSize: 1 },
   'ElementDex.tsx': { fontSize: 1 },
   'LevelUpOverlay.tsx': { fontSize: 7 },
   'LibraryPage.tsx': { fontSize: 1 },

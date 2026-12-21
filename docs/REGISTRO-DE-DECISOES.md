@@ -7709,3 +7709,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **O que falsifica:** gente que fecha o aviso e não volta a entrar (medir "Agora não" × entrada); queixa de que o item "sumiu" por já estar na coleção antes de entrar.
 - **Rollback:** reverter o PR (o item não muda de lugar no save).
 - **Régua:** `DreamInvite.render.test.tsx`, `DreamScene.render.test.tsx`, `nightmareWake.test.ts` (`dreamMode`, `standaloneDreamPending`), `presentationQueue.test.ts`.
+
+## §SONHO-OBJETO — Cada sonho deixa um OBJETO; só o lendário, na 1ª vez, dá decoração (20/12/2026, dono; substitui o "gêmeo da loja" de 01/10/2026)
+- **Decisão:** os 31 sonhos ganham um objeto simbólico próprio (`utils/dreamItems.ts` › `DREAM_ITEMS`; arte do ChatGPT em `assets/soulmon/dream-items/<dream-id>.png`, `DREAM_ITEM_ART`; sem PNG, o emoji do sonho). O aviso (`DreamInvite`), o item no chão, o cartão e o Arquivo mostram o objeto + nome; a paisagem (`DREAM_ART`) fica só como cena. A decoração equipável vem SÓ na PRIMEIRA vez de cada um dos 9 sonhos LENDÁRIOS (o objeto vira mobília em `ownedFurniture`, `DREAM_DECOR`, nunca à venda); repetir dá só o objeto; comum e raro nunca dão decoração. "Primeira vez" = o sonho ainda não estava em `rest.dreams` (sem campo novo no save).
+- **Removido:** `DREAM_DECOR_TWIN` (sofá, fogueira, livros, janela, lanterna, pedra). Quem já tem essas peças as mantém: a posse é do save. **Alternativa descartada:** 3% de chance por dia (aprovada e logo substituída pelo dono).
+- **Onde:** `utils/dreamItems.ts`, `utils/dreamDecorTwin.ts`, `utils/shop.ts` › `DREAM_DECOR_ITEMS`, `App.tsx` (updater do sonho), `DreamInvite.tsx`, `DreamScene.tsx`, `DreamDex.tsx`; testes `dreamItems.test.ts`.

@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { DreamInvite } from './DreamInvite';
 import { setTxLanguage } from '../utils/i18n';
+import { DREAM_CATALOG } from '../utils/restWindow';
 
 afterEach(() => { cleanup(); setTxLanguage('en-US'); });
 
@@ -32,5 +33,12 @@ describe('DreamInvite', () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onLater).toHaveBeenCalledTimes(1);
     expect(onEnter).not.toHaveBeenCalled();
+  });
+  it('mostra o OBJETO da noite (nome + emoji de reserva sem PNG), não o brilho genérico', () => {
+    setTxLanguage('en-US');
+    const dream = DREAM_CATALOG[0];
+    render(<DreamInvite dream={dream} onEnter={() => {}} onLater={() => {}} />);
+    expect(document.querySelector('[data-dream-invite-item]')?.textContent).toBe('Cloud Tuft');
+    expect(document.querySelector('[data-dream-invite-art]') !== null || document.querySelector('[data-dream-invite-emoji]')?.textContent === dream.emoji).toBe(true);
   });
 });

@@ -5656,11 +5656,23 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/restSetup.test.ts`.
 
 ### `src/utils/dreamDecorTwin.ts`
-**Dono de:** o sonho que DÁ o item (F2, decisão do dono 01/10/2026): sonho → decoração gêmea, que entra em `ownedFurniture` e ganha o "Equipar".
-**Exports:** `DREAM_DECOR_TWIN`, `dreamTwin(dreamId)`, `grantDreamTwin(ownedFurniture, dreamId)`, `DreamTwin`.
+**Dono de:** a decoração do sonho LENDÁRIO (dono, 20/12/2026): só na 1ª vez de cada um dos 9 lendários o objeto do sonho entra em `ownedFurniture` e ganha o "Equipar".
+**Exports:** `dreamTwin(dreamId)`, `grantDreamTwin(ownedFurniture, dreamId, primeiraVez)`, `DreamTwin`.
 **Chamado por:** `src/App.tsx`
-**Régua:** `src/utils/dreamDecorTwin.test.ts`, `src/components/MorningDream.render.test.tsx`.
-**Regra de negócio:** cena com gêmeo dá a decoração no mesmo updater que guarda o sonho; idempotente (quem já tem não ganha outro). A alternativa que perdeu ("só equipar se já tiver") está no `REGISTRO-DE-DECISOES.md` §5.6.
+**Régua:** `src/utils/dreamItems.test.ts`, `src/components/DreamScene.render.test.tsx`.
+**Regra de negócio:** comum e raro nunca dão decoração; repetir o lendário dá só o objeto; idempotente. Tabela em `dreamItems.ts` (`DREAM_DECOR`). Decisão em `REGISTRO-DE-DECISOES.md` §SONHO-OBJETO.
+
+### `src/utils/dreamItems.ts`
+**Dono de:** o OBJETO simbólico de cada um dos 31 sonhos (nome EN/PT) e a tabela das 9 decorações dos lendários (id da mobília + encaixe de palco).
+**Exports:** `DREAM_ITEMS`, `dreamItemName(dream, isPt)`, `DREAM_DECOR`, `DREAM_DECOR_ICON`.
+**Chamado por:** `src/utils/shop.ts`, `src/utils/dreamDecorTwin.ts`, `src/utils/decorArt.ts`, `src/components/DreamScene.tsx`, `src/components/DreamInvite.tsx`, `src/components/DreamDex.tsx`
+**Régua:** `src/utils/dreamItems.test.ts`.
+
+### `src/utils/dreamItemArt.ts`
+**Dono de:** a arte dos objetos dos sonhos (`assets/soulmon/dream-items/<dream-id>.png`, por `import.meta.glob`); sem PNG a chave não existe e quem desenha usa o emoji do sonho.
+**Exports:** `DREAM_ITEM_ART`.
+**Chamado por:** `src/utils/decorArt.ts`, `src/components/DreamScene.tsx`, `src/components/DreamInvite.tsx`
+**Régua:** `src/utils/dreamItems.test.ts`.
 
 ### `src/utils/soulTestAnswers.ts`
 **Dono de:** o formato no save das 20 respostas do teste longo (`GameState.soulTestAnswers`, decisão do dono 01/10/2026) — gravadas nos dois caminhos, lidas pelo ritual de upgrade para pular o teste.
