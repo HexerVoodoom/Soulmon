@@ -46,6 +46,7 @@ describe('as duas abas', () => {
   it('Medra (ConquistasSheet) abre em "Com nível" e deixa ir às missões antigas', () => {
     render(<ConquistasSheet language="pt-BR" missionProgress={{}} achievementProgress={progress} />);
     expect(document.querySelectorAll('[data-achievement-level]')).toHaveLength(36);
+    expect(document.querySelector('[data-achievements-auto]')!.textContent).toMatch(/paid automatically|pagos automaticamente/);
     fireEvent.click(screen.getByRole('tab', { name: /Miss(ões|ions)/ }));
     expect(document.querySelectorAll('[data-achievement-level]')).toHaveLength(0);
     expect(document.querySelector('[data-mission]')).not.toBeNull();
@@ -59,5 +60,8 @@ describe('as duas abas', () => {
         buildings={{ state: undefined, day: '2026-10-07', bondLevel: 1, onClaim: vi.fn() }} />,
     );
     await waitFor(() => expect(document.querySelectorAll('[data-achievement-level]')).toHaveLength(36));
+    expect(document.querySelector('[data-achievements-hint]')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /Miss(ões|ions)$/ }));
+    expect(document.querySelector('[data-achievements-hint]')!.textContent).toContain('Market');
   });
 });

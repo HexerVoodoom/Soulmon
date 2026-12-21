@@ -232,7 +232,9 @@ function categoryLabel(c: MissionCategory, isPt: boolean): string {
  * WP4.12 (achado E4) vale aqui: sem progresso, NENHUM "0/N" — uma coluna de
  * zeros lê como boletim. A condição em palavras aparece sempre.
  */
-export function ConquistasSheet({ language, missionProgress, claimed, onClaim, nav, shop, achievementProgress }: {
+export function ConquistasSheet({ language, missionProgress, claimed, onClaim, nav, shop, achievementProgress, missoesNota }: {
+  /** Texto de apoio das missões antigas (só o ícone "!" de Missões usa); aparece na visão "Missões". */
+  missoesNota?: string;
   language: Language;
   /** As conquistas com nível (`achievementProgress`): quando vêm, a folha ganha a visão "Com nível" (abre nela) ao lado das missões. */
   achievementProgress?: AchievementProgressMap;
@@ -276,6 +278,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
     return (
       <div data-conquistas="niveis" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {seletor}
+        <p data-achievements-auto style={{ ...sm2Hint, margin: 0 }}>{tx('Prêmios são pagos automaticamente.', 'Rewards are paid automatically.')}</p>
         <AchievementLevelList progress={achievementProgress} language={language} />
       </div>
     );
@@ -284,6 +287,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
   return (
     <div data-conquistas style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {seletor}
+      {missoesNota && <p data-achievements-hint style={{ ...sm2Hint, margin: 0 }}>{missoesNota}</p>}
       <div style={stickyHead}>
         <PixelTabs
           items={MISSION_CATEGORIES.map(c => ({ key: c, label: categoryLabel(c, isPt) }))}

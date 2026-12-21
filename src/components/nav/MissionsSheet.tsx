@@ -181,10 +181,7 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
             {seen.has('achievements') && (
               <div role="tabpanel" hidden={tab !== 'achievements'} data-missions-panel="achievements">
                 <Section title={tx('Conquistas', 'Achievements')} mark={marks.conquistas} isPt={isPt} id="achievements">
-                  <p data-achievements-hint style={{ margin: '0 0 8px', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>
-                    {tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')}
-                  </p>
-                  <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} achievementProgress={achievementProgress} />
+                  <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} achievementProgress={achievementProgress} missoesNota={tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')} />
                 </Section>
               </div>
             )}
