@@ -25,6 +25,13 @@ import icLaboratorioEvolucao from '../assets/soulmon/icones-predios/laboratorio-
 import icLaboratorioStats from '../assets/soulmon/icones-predios/laboratorio-stats.png';
 import icLaboratorioPerfil from '../assets/soulmon/icones-predios/laboratorio-perfil.png';
 import icLaboratorioBiblioteca from '../assets/soulmon/icones-predios/laboratorio-biblioteca.png';
+import btArenaDuelo from '../assets/soulmon/icones-botao/arena-duelo.png';
+import btArenaTorneio from '../assets/soulmon/icones-botao/arena-torneio.png';
+import btExploracaoDungeon from '../assets/soulmon/icones-botao/exploracao-dungeon.png';
+import btExploracaoFenda from '../assets/soulmon/icones-botao/exploracao-fenda.png';
+import btHallFeira from '../assets/soulmon/icones-botao/hall-feira.png';
+import btJogosSalao from '../assets/soulmon/icones-botao/jogos-salao.png';
+import btJogosMente from '../assets/soulmon/icones-botao/jogos-mente.png';
 /**
  * O ÍCONE de cada prédio na pílula do mapa (pedido do dono, 03/11/2026: a placa de madeira com o nome saiu; ficou a pílula escura com
  * ícone + nome curto, como no mapa de referência). Só nomes do subset do `Icon` (`styles/tokens.md`); prédio sem entrada usa `home`.
@@ -74,4 +81,15 @@ export const LOT_ICON_ART: Record<string, string> = {
   'laboratorio:perfil': icLaboratorioPerfil,
   'laboratorio:biblioteca': icLaboratorioBiblioteca,
 };
-export const lotIconArt = (areaId: string, lotId: string): string | undefined => LOT_ICON_ART[`${areaId}:${lotId}`];
+/** A arte no botão "jogar de novo" (28 px): a identidade nova lê bem nesse tamanho; na pílula (20 px) o dono ficou com o traço turquesa. */
+const BUTTON_ART: Record<string, string> = {
+  'arena:duelo': btArenaDuelo,
+  'arena:torneio': btArenaTorneio,
+  'exploracao:dungeon': btExploracaoDungeon,
+  'exploracao:fenda': btExploracaoFenda,
+  'hall:feira': btHallFeira,
+  'jogos:salao': btJogosSalao,
+  'jogos:mente': btJogosMente,
+};
+export const lotPillArt = (areaId: string, lotId: string): string | undefined => LOT_ICON_ART[`${areaId}:${lotId}`];
+export const lotIconArt = (areaId: string, lotId: string): string | undefined => BUTTON_ART[`${areaId}:${lotId}`] ?? lotPillArt(areaId, lotId);

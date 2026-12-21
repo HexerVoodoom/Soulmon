@@ -8521,7 +8521,7 @@ export default function App() {
           spriteUrl: displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? (petChocando ? PLACEHOLDER_ART.forming : getSpriteForStage(gameState.evolutionStage, petLine)),
           petName: soulmonDisplayName(gameState.soulmonMeta) || undefined,
           evolutionStage: gameState.evolutionStage,
-          demoCharacterId: gameState.demoCharacterId,
+          demoCharacterId: petLine,
         }} />
       </Suspense>
     );
@@ -10338,6 +10338,7 @@ export default function App() {
                 fundadorPremios: gameState.fundadorPremios ?? [],
                 petElement: petElementOf(gameState),
                 petStage: gameState.evolutionStage,
+                petLine,
                 totalXP: gameState.totalXP ?? 0,
                 onChangeAvatar: (id) => setGameState(prev => prev.avatarId === id ? prev : { ...prev, avatarId: sanitizeAvatarId(id) }),
                 onChangeFrame: handleEquipFrame,

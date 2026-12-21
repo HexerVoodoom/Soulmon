@@ -1,6 +1,6 @@
 {
   "name": "soulmon",
-  "version": "1.4.0-ea6",
+  "version": "1.4.0-ea7",
   "private": true,
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.5.2",

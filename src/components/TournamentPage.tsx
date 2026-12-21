@@ -1319,7 +1319,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             bits={bits}
             onBuy={onBuyFrame}
             petElement={petElement}
-            previewSrc={lineIconForStage(petStage, 32) ?? getSpriteForStage(petStage)}
+            previewSrc={lineIconForStage(petStage, 32, petLine) ?? getSpriteForStage(petStage, petLine)}
             isPt={isPt}
           />
         </TorneioPanel>
