@@ -1467,6 +1467,13 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'NotificationManager.*test.ts*'` vazio, 09/09/2026); a paridade de horas com `_pushCopy.js` é testada no lado do worker.
 **Avisos do arquivo:** dono único do texto/horário é `_pushCopy.js` — as três árvores (cliente, worker, cron) leem a mesma função, não reintroduza cópia local (footgun 9); `restWindow` ausente = sem lembrete de deitar (mecânica inteiramente opt-in).
 
+### `src/components/AchievementLevelList.tsx`
+**Dono de:** a lista das conquistas COM NÍVEL (as 36 de `utils/achievements.ts`) nas abas Conquistas da Ambra (`MissionsSheet`) e da Medra (`ConquistasSheet`, Mercado): nome, nível, barra "agora / meta", próximo prêmio; só exibe, o pagamento é de `acertarConquistas`.
+**Props principais:** `progress` (o `achievementProgress(gameState)`), `language`.
+**Exports:** `AchievementLevelList`, tipos `AchievementProgressMap`, `AchievementProgressEntry`.
+**Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`ConquistasSheet`, visão "Com nível") (21/12/2026).
+**Régua:** `src/components/AchievementLevelList.render.test.tsx`.
+
 ### `src/components/PetPage.tsx`
 **Dono de:** a página do Pet — a ficha viva da criatura, forma a forma, com skills recomputadas do perfil do oráculo.
 **Props principais:** `PetPageProps` — `stages: CreatureStage[]`, `savedSkills?` (persistidas no save), `savedClassTitles?`, callback quando a página recomputa skills localmente, `headingLevel?: 1 | 2` (minimal-ui F5 — dentro da folha do Laboratório o nome da criatura desce para `<h2>`; padrão 1).
