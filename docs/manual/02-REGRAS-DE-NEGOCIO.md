@@ -3556,9 +3556,8 @@ de ninguém. O Dex não diz "faltam N" nem mostra percentual — o não coletado
 aparece como SILHUETA, que é convite e não dívida. Nenhum filtro remove sonho do
 pool por causa da estação.
 
-**Onde a UI mostra.** `src/components/MorningDream.tsx` (4º na fila de
-intersticiais; com `dream === null` a tela é um bom-dia neutro, nunca uma
-fatura) e `src/components/DreamDex.tsx`, na página do **Pet** — é coleção do
+**Onde a UI mostra.** `src/components/DreamScene.tsx` (tela cheia, depois do aviso `DreamInvite`; desde
+20/12/2026 o modal "Bom dia!" não existe mais: o item é achado na cena) e `src/components/DreamDex.tsx`, na página do **Pet** — é coleção do
 bicho; em Configurações leria como painel de métrica de sono. A célula coletada
 mostra "#NN · data" com a data por `dayKeyLabel` (`src/utils/dayKeyLabel.ts`,
 [§57-B](#mapas-de-arte)) — nunca `new Date(iso)`, que em fuso negativo mostraria

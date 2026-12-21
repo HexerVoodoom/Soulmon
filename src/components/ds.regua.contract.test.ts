@@ -58,7 +58,6 @@ const EXCECOES: Readonly<Record<string, Partial<Record<Regra, number>>>> = {
   'LevelUpOverlay.tsx': { fontSize: 7 },
   'LibraryPage.tsx': { fontSize: 1 },
   'MealRhythmRows.tsx': { fontSize: 1 },
-  'MorningDream.tsx': { fontSize: 1 },
   'NpcSequence.tsx': { fontSize: 2 },
   'OraclePage.tsx': { checkbox: 2, fontSize: 4 },
   'PetStageDecor.tsx': { fontSize: 2 },

@@ -34,7 +34,7 @@ import { LINE_FULL_ART, lineFullSprite } from '../utils/lineFullArt';
 import { DUELO_OPONENTE_ART, dueloOponenteArt } from '../utils/dueloArt';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
 import { FOOD_BY_CATEGORY, FRUIT_FOOD, fruitKey, type FruitSpecies } from '../constants/labels';
-import { CHIP_EMOJI, BIG_CHIP_EMOJI, PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, REDUCE_CHIP_EMOJI, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, ALL_SHOP_ITEMS } from '../utils/shop';
+import { CHIP_EMOJI, BIG_CHIP_EMOJI, PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, REDUCE_CHIP_EMOJI, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, ALL_SHOP_ITEMS, isDreamReward } from '../utils/shop';
 import { ITEM_ART, BOSS_SHARD_KEY, EXTRA_MATERIAL_ART } from '../utils/itemArt';
 import { EXTRA_MATERIALS } from '../utils/materialGuide';
 import { DREAM_CATALOG } from '../utils/restWindow';
@@ -163,7 +163,8 @@ describe('achados da aventura — ADVENTURE_CATALOG (+ postais das Travessias) �
 describe('mobílias — SHOP_ITEMS kind=furniture ↔ DECOR_ART ↔ assets/decor', () => {
   const furn = ALL_SHOP_ITEMS.filter(i => i.kind === 'furniture').map(i => i.id).sort();
   it('(a) toda mobília da loja tem arte', () => {
-    const sem = furn.filter(id => !DECOR_ART[id]);
+    // as 9 decorações dos sonhos lendários esperam o PNG do ChatGPT (`dream-items/`); até lá o palco usa o ícone
+    const sem = furn.filter(id => !DECOR_ART[id] && !isDreamReward({ id }));
     expect(sem, `mobílias sem arte: ${sem.join(', ')}`).toEqual([]);
   });
   it('(b) nenhuma arte de mobília sem item na loja', () => {
