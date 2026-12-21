@@ -9383,6 +9383,7 @@ export default function App() {
                   equippedDecor: gameState.equippedDecor ?? EMPTY_DECOR,
                   missionProgress,
                   missionClaimed: gameState.missionsClaimed,
+                  achievementProgress: achievementProgress(gameState),
                   ownedFrames: gameState.ownedFrames ?? [],
                   subscriptionActive: subscription.active,
                   petElement: petElementOf(gameState),
@@ -10547,6 +10548,7 @@ export default function App() {
           tomorrowKind: tomorrowSpecialKind(playerDayKey(new Date(), gameState.playerDayTz), specialHasSteps),
         }}
         missionsClaimed={gameState.missionsClaimed}
+        achievementProgress={achievementProgress(gameState)}
         onClaimMission={resgatarConquista}
         bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
         onGoBuilding={irAoDestinoDaMissao}
@@ -11287,6 +11289,7 @@ export default function App() {
               equippedDecor: gameState.equippedDecor ?? EMPTY_DECOR,
               missionProgress,
               missionClaimed: gameState.missionsClaimed,
+                  achievementProgress: achievementProgress(gameState),
               petElement: petElementOf(gameState),
             }}
             getState={() => gameStateRef.current}

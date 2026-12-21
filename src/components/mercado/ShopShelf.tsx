@@ -200,6 +200,8 @@ export interface ShopOwnership {
   missionProgress: Record<string, number>;
   /** Conquistas já RESGATADAS (REGISTRO §56). Ausente = save não migrado: a liberação é automática. */
   missionClaimed?: readonly string[];
+  /** As conquistas com nível (`achievementProgress`), para a aba Conquistas do Mercado. */
+  achievementProgress?: import('../AchievementLevelList').AchievementProgressMap;
   /** Molduras de avatar que a pessoa tem (`GameState.ownedFrames`) — só a aba Molduras do Mercado lê. */
   ownedFrames?: readonly string[];
   /** A vitrine do trimestre da assinatura está aberta? (`utils/subscription.ts`.)
