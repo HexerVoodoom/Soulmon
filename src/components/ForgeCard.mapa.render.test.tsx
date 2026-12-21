@@ -68,7 +68,7 @@ describe('Soulsmith em mapa', () => {
   });
 
   it('com material o chakra da peça brilha; sem material, não', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }));
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }));
     expect(chakra('nucleo').hasAttribute('data-ready')).toBe(true);
     expect(chakra('carapaca').hasAttribute('data-ready')).toBe(false);
     cleanup();
@@ -77,12 +77,12 @@ describe('Soulsmith em mapa', () => {
   });
 
   it('tocar abre o balão com as DUAS opções; escolher B e aprimorar debita, sobe o nível e fecha o balão', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }));
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }));
     click(chakra('nucleo'));
     const pop = document.querySelector('[data-forge-pop="eq-nucleo-t1"]')!;
     const opcoes = [...pop.querySelectorAll('[data-forge-option]')];
     expect(opcoes.map(o => o.getAttribute('data-forge-attr'))).toEqual(['atk', 'def']);
-    expect(pop.textContent).toMatch(/Minério 3\/2/);
+    expect(pop.textContent).toMatch(/Vidro de fenda 5\/4/);
     expect(pop.querySelector('[data-forge-pop-bonus]')!.textContent).toMatch(/Esta peça dá agora: .*\+/);
     click(opcoes[1]);
     click(pop.querySelector('[data-forge-upgrade-btn]')!);
@@ -100,14 +100,14 @@ describe('Soulsmith em mapa', () => {
     click(custo);
     const onde = document.querySelector('[data-forge-where="ore"]')!;
     expect(custo.getAttribute('aria-expanded')).toBe('true');
-    expect(onde.textContent).toMatch(/Minério · A missão de .+ rende um por dia\. Também aparece nas expedições de foco: Caverna\./);
+    expect(onde.textContent).toMatch(/Vidro de fenda · .+: cada prédio rende um por dia\. Também aparece nas expedições de foco: .*Caverna/);
     click(custo);
     expect(document.querySelector('[data-forge-where]')).toBeNull();
     cleanup();
     abrir(nivel1({ buildingQuests: bq({ ore: 1 }) }), 'en-US');
     click(chakra('nucleo'));
     click(document.querySelector('[data-forge-cost="ore"]')!);
-    expect(document.querySelector('[data-forge-where="ore"]')!.textContent).toMatch(/Ore · The .+ mission pays one a day\. It also turns up on focus expeditions: Cavern\./);
+    expect(document.querySelector('[data-forge-where="ore"]')!.textContent).toMatch(/Riftglass · .+: each building pays one a day\. It also turns up on focus expeditions: .*Cavern/);
   });
 
   it('sem material o botão fica desabilitado e nada é gasto', () => {
@@ -133,7 +133,7 @@ describe('Soulsmith em mapa', () => {
   });
 
   it('inglês: Upgrade, Lv e "More damage"', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }), 'en-US');
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }), 'en-US');
     click(chakra('nucleo'));
     const pop = document.querySelector('[data-forge-pop]')!;
     expect(pop.textContent).toMatch(/Lv 1/);

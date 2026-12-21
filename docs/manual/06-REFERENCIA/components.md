@@ -16,7 +16,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 ## Índice por página/família
 
 - **Orquestração:** [`src/App.tsx`](#srcapptsx) · [`src/main.tsx`](#srcmaintsx) · [`ErrorBoundary.tsx`](#srccomponentserrorboundarytsx) · [`ContentModals.tsx`](#srccomponentscontentmodalstsx) · ⚰️ [`BottomNav.tsx`](#srccomponentsbottomnavtsx) · [`nav/CornerLink.tsx`](#srccomponentsnavcornerlinktsx) · [`nav/MapPage.tsx`](#srccomponentsnavmappagetsx) · [`nav/AreaTopBar.tsx`](#srccomponentsnavareatopbartsx) · ⚰️ `nav/HomeMenuSheet.tsx` (apagado em `0671982f`, 07/10/2026: o botão de avatar leva às Configurações) · [`IntroScreen.tsx`](#srccomponentsintroscreentsx)
-- **Home e pet:** [`CompanionHUD.tsx`](#srccomponentscompanionhudtsx) · [`CareSystem.tsx`](#srccomponentscaresystemtsx) · [`ChatBox.tsx`](#srccomponentschatboxtsx) · [`PetPage.tsx`](#srccomponentspetpagetsx) · [`PetStageDecor.tsx`](#srccomponentspetstagedecortsx) · [`ArcadeTela.tsx`](#srccomponentsarcadetelatsx) · [`play/ArcadeModal.tsx`](#srccomponentsplayarcademodaltsx) · [`PlayCard.tsx`](#srccomponentsplaycardtsx) · [`GamePopups.tsx`](#srccomponentsgamepopupstsx) · [`FirstTaskCompletedPopup.tsx`](#srccomponentsfirsttaskcompletedpopuptsx) · [`nestArt.ts`](#srccomponentsnestartts) · [`evolution/SoulNode.tsx`](#srccomponentsevolutionsoulnodetsx) · [`evolution/nodeArt.tsx`](#srccomponentsevolutionnodearttsx) · [`RestWindowCard.tsx`](#srccomponentsrestwindowcardtsx) · [`DreamDex.tsx`](#srccomponentsdreamdextsx) · [`AdventureDiary.tsx`](#srccomponentsadventurediarytsx) · [`MorningDream.tsx`](#srccomponentsmorningdreamtsx) · [`NightmareBattle.tsx`](#srccomponentsnightmarebattletsx) · [`StepsCard.tsx`](#srccomponentsstepscardtsx) · [`StepRow.tsx`](#srccomponentssteprowtsx) Desde 29/11/2026 (spec §25.1) o nó usa o aro de arte do estágio (`slot`, `slot-evo-1..5`, `slotDaForma`/`medidasDoSlot`); sem arte na pele mínima, o anel em CSS. Os cards do Bosque (plantio, árvore, mural) têm cabeçalho ilustrado (spec §13).
+- **Home e pet:** [`CompanionHUD.tsx`](#srccomponentscompanionhudtsx) · [`CareSystem.tsx`](#srccomponentscaresystemtsx) · [`ChatBox.tsx`](#srccomponentschatboxtsx) · [`PetPage.tsx`](#srccomponentspetpagetsx) · [`PetStageDecor.tsx`](#srccomponentspetstagedecortsx) · [`ArcadeTela.tsx`](#srccomponentsarcadetelatsx) · [`play/ArcadeModal.tsx`](#srccomponentsplayarcademodaltsx) · [`PlayCard.tsx`](#srccomponentsplaycardtsx) · [`GamePopups.tsx`](#srccomponentsgamepopupstsx) · [`FirstTaskCompletedPopup.tsx`](#srccomponentsfirsttaskcompletedpopuptsx) · [`nestArt.ts`](#srccomponentsnestartts) · [`evolution/SoulNode.tsx`](#srccomponentsevolutionsoulnodetsx) · [`evolution/nodeArt.tsx`](#srccomponentsevolutionnodearttsx) · [`RestWindowCard.tsx`](#srccomponentsrestwindowcardtsx) · [`DreamDex.tsx`](#srccomponentsdreamdextsx) · [`AdventureDiary.tsx`](#srccomponentsadventurediarytsx) · [`DreamInvite.tsx`](#srccomponentsdreaminvitetsx) · [`NightmareBattle.tsx`](#srccomponentsnightmarebattletsx) · [`StepsCard.tsx`](#srccomponentsstepscardtsx) · [`StepRow.tsx`](#srccomponentssteprowtsx) Desde 29/11/2026 (spec §25.1) o nó usa o aro de arte do estágio (`slot`, `slot-evo-1..5`, `slotDaForma`/`medidasDoSlot`); sem arte na pele mínima, o anel em CSS. Os cards do Bosque (plantio, árvore, mural) têm cabeçalho ilustrado (spec §13).
 - **Atividades e tarefas:** [`DailyRituals.tsx`](#srccomponentsdailyritualstsx) · [`DaySquares.tsx`](#srccomponentsdaysquarestsx) · [`CreateModal.tsx`](#srccomponentscreatemodaltsx) · [`EditModal.tsx`](#srccomponentseditmodaltsx) · [`TaskEditModal.tsx`](#srccomponentstaskeditmodaltsx) · [`TipoIcon.tsx`](#srccomponentstipoicontsx) · [`TaskMeta.tsx`](#srccomponentstaskmetatsx) · [`TriagePile.tsx`](#srccomponentstriagepiletsx) · [`QuickAddBar.tsx`](#srccomponentsquickaddbartsx) · [`EvolveTaskModal.tsx`](#srccomponentsevolvetaskmodaltsx) · [`HabitConstancy.tsx`](#srccomponentshabitconstancytsx) · [`MilestoneCeremony.tsx`](#srccomponentsmilestoneceremonytsx) · [`MorningCheckIn.tsx`](#srccomponentsmorningcheckintsx) · [`WeeklyReportCard.tsx`](#srccomponentsweeklyreportcardtsx) · [`FirstDayCard.tsx`](#srccomponentsfirstdaycardtsx)
 - **Evolução:** [`EvolutionPath.tsx`](#srccomponentsevolutionpathtsx) · [`EvolutionCeremony.tsx`](#srccomponentsevolutionceremonytsx) · [`EvoTrail.tsx`](#srccomponentsevotrailtsx) · [`BestiaryCard.tsx`](#srccomponentsbestiarycardtsx) · [`RebirthModal.tsx`](#srccomponentsrebirthmodaltsx)
 - **Jogos:** [`DungeonGame.tsx`](#srccomponentsdungeongametsx) · [`ArenaGame.tsx`](#srccomponentsarenagametsx) · [`DinoGame.tsx`](#srccomponentsdinogametsx) · [`RPSGame.tsx`](#srccomponentsrpsgametsx) · [`pixel/TimingBar.tsx`](#srccomponentspixeltimingbartsx) · [`games/GameKit.tsx`](#srccomponentsgamesgamekittsx)
@@ -1420,14 +1420,13 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Chamado por:** `src/App.tsx` (no slot `nightmare` da fila de apresentação).
 **Régua:** `src/components/GoodDream.render.test.tsx`.
 
-### `src/components/MorningDream.tsx`
-**Dono de:** a revelação do sonho da manhã — o único feedback da Janela de Descanso, sempre de manhã, nunca julgando a noite.
-**Props principais:** `MorningDreamProps` (exportado) — `open`, `dream: Dream | null` (`null` = manhã sem cena, não é falha), `isNew`, `language`, `onClose()`.
-**Exports:** `MorningDreamProps` (interface) · `MorningDream(props)` · `default`.
-**Estado/efeitos relevantes:** nenhum estado — componente puro; usa `useDialogA11y` (`src/hooks/useDialogA11y.ts`) e `DREAM_ART` (`src/utils/dreamArt.ts`).
-**Chamado por:** `src/App.tsx` (`grep -rl "from '.*/MorningDream'" src`, 09/09/2026).
-**Régua:** nenhuma (`find src/components -maxdepth 1 -name 'MorningDream.*test.ts*'` vazio, 09/09/2026).
-**Avisos do arquivo:** nenhuma variante julga a noite — sem "você dormiu tarde", sem score, sem nota; `dream===null` é um bom-dia neutro, nunca cobrança.
+### `src/components/DreamInvite.tsx`
+**Dono de:** o aviso "Seu Soulmon está sonhando" (20/12/2026, REGISTRO §SONHO-UNICO), antes da tela cheia do sonho. Substitui o antigo `MorningDream` (removido).
+**Props principais:** `DreamInviteProps` (exportado) — `onEnter()`, `onLater()` (também Esc e o voltar do Android).
+**Exports:** `DreamInviteProps` (interface) · `DreamInvite(props)` · `default`.
+**Estado/efeitos relevantes:** nenhum estado; usa `RitualDialog` (`cristal`).
+**Chamado por:** `src/App.tsx` (no slot `nightmare` da fila, `dreamSceneNow && !dreamEntered`).
+**Régua:** `src/components/DreamInvite.render.test.tsx`.
 
 ### `src/components/NewReadingModal.tsx`
 **Dono de:** "Nova Leitura" — substituiu o reroll pago por Math.random() (WP5.7/decisão H.4); a semente vem das RESPOSTAS mudadas, não de sorteio.
@@ -1467,6 +1466,13 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Chamado por:** `src/App.tsx` (`grep -rl "from '.*/NotificationManager'" src`, 09/09/2026).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'NotificationManager.*test.ts*'` vazio, 09/09/2026); a paridade de horas com `_pushCopy.js` é testada no lado do worker.
 **Avisos do arquivo:** dono único do texto/horário é `_pushCopy.js` — as três árvores (cliente, worker, cron) leem a mesma função, não reintroduza cópia local (footgun 9); `restWindow` ausente = sem lembrete de deitar (mecânica inteiramente opt-in).
+
+### `src/components/AchievementLevelList.tsx`
+**Dono de:** a lista das conquistas COM NÍVEL (as 36 de `utils/achievements.ts`) nas abas Conquistas da Ambra (`MissionsSheet`) e da Medra (`ConquistasSheet`, Mercado): nome, nível, barra "agora / meta", próximo prêmio; só exibe, o pagamento é de `acertarConquistas`.
+**Props principais:** `progress` (o `achievementProgress(gameState)`), `language`.
+**Exports:** `AchievementLevelList`, tipos `AchievementProgressMap`, `AchievementProgressEntry`.
+**Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`ConquistasSheet`, visão "Com nível") (21/12/2026).
+**Régua:** `src/components/AchievementLevelList.render.test.tsx`.
 
 ### `src/components/PetPage.tsx`
 **Dono de:** a página do Pet — a ficha viva da criatura, forma a forma, com skills recomputadas do perfil do oráculo.
@@ -2046,7 +2052,7 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Exports:** `RITUAL_SCRIM` · `RitualDialog` · `RitualGlass` · `SpriteGlass` · `RitualRow` · `RitualRowTone` · `ritualLabel` (Rubik 12/500 caixa alta `muted`) · `ritualTitle` (Fredoka 20/600 `ink`).
 **D-42 (08/12/2026):** com a moldura de pedra e SEM `title`, o miolo (`.sm2-moldura-ritual .sm2-moldura-modal__conteudo`) agora tem `padding-top: var(--sm2-moldura-pad-t)` (15u, o mesmo do modo com título): antes a manchete e o × ficavam sob a placa/topo da moldura (visto a 360px no `StepsInviteModal` e no `StepGoalModal`). As variantes `cristal` e `semMoldura` não mudam.
 **Estado/efeitos relevantes:** `useDialogA11y` (trap, Escape = `onClose`, devolução do foco); `useLayoutEffect` para o foco no container quando `focusContainer`.
-**Chamado por:** `src/components/MorningCheckIn.tsx`, `FirstTaskCompletedPopup.tsx`, `DailyReportModal.tsx`, `MorningDream.tsx`, `MilestoneCeremony.tsx` (`grep -rl "ritual/RitualKit" src`, 20/09/2026).
+**Chamado por:** `src/components/MorningCheckIn.tsx`, `FirstTaskCompletedPopup.tsx`, `DailyReportModal.tsx`, `DreamInvite.tsx`, `MilestoneCeremony.tsx` (`grep -rl "ritual/RitualKit" src`, 20/09/2026).
 **Régua:** exercitado pelos testes de render dos chamadores (`MilestoneCeremony.render.test.tsx`, `MorningCheckIn.*.render.test.tsx`, `DailyReportModal.aventura.render.test.tsx`).
 **Avisos do arquivo:** tudo por `style` inline (footgun 1); o vidro reusa `.sm2-viewport-screen`/`.sm2-viewport-glass` do `index.css` — nenhum CSS novo; o × vive em `position:absolute` e a ORDEM no DOM (`closeLast`) é o que decide a ordem de foco.
 
@@ -2536,8 +2542,12 @@ Removido a pedido do dono (a folha com texto e botão intermediários não volta
 **Régua:** `src/components/nav/areaLotsNovos.test.ts`, `src/components/nav/AreaView.forja.render.test.tsx`.
 
 
+### `src/components/FlaskRewards.tsx`
+
+Frascos de Alma de graça (20/12/2026): `FlaskRewards({ pontos, grants, onClaim })` mostra a barra até o próximo frasco por pontos, o mensal da assinatura e o botão de receber (Ficha do Soulmon e Criar poção). `useFlaskNotice(pontos, grants, ligado, onClaim)` avisa com "Receber" quando há frasco esperando.
+
 ### `src/components/MaterialIcon.tsx`
-Ícone de MATERIAL de aprimoramento (REGISTRO §88, D1): a arte pixel `assets/soulmon/materiais/mat-<id>.png`, carregada SOB DEMANDA (fora do chunk de entrada); sem arte (ou enquanto carrega) cai no emoji de `MaterialDef.icon`. Usado no Soulsmith (`ForgeCard`) e na aba Materiais da Mochila (`home/Mochila.tsx`). Exporta também `materialArtIds()` (para teste).
+Ícone de MATERIAL de aprimoramento (REGISTRO §88, D1): a arte pixel `assets/soulmon/materiais/<art>.png` (nome em `materialCopy.ts`, 6 desde 20/12/2026), carregada SOB DEMANDA (fora do chunk de entrada); sem arte (ou enquanto carrega) cai no emoji de `MaterialDef.icon`. Usado no Soulsmith (`ForgeCard`) e na aba Materiais da Mochila (`home/Mochila.tsx`). Exporta também `materialArtIds()` (para teste).
 **Régua:** `src/components/ForgeCard.render.test.tsx`, `src/components/home/Mochila.render.test.tsx`.
 
 

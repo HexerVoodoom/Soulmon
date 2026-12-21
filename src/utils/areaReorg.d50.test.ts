@@ -26,8 +26,8 @@ describe('D-50: as listas de lotes', () => {
     expect(BUILDING_GATES['laboratorio.amigos'].minBond).toBe(1);
     expect(BUILDING_GATES['hall.grove'].minBond).toBe(BUILDING_GATES['hall.guilda'].minBond);
     expect(QUEST_BUILDINGS).toContain('laboratorio.biblioteca');
-    expect(materialOf('laboratorio.biblioteca')).toBe('page');
-    expect(materialOf('laboratorio.amigos')).toBe('keepsake');
+    expect(materialOf('laboratorio.biblioteca')).toBe('cipher');
+    expect(materialOf('laboratorio.amigos')).toBe('cipher');
   });
 });
 
@@ -44,8 +44,8 @@ describe('D-50: migração do save (idempotente, sem chave nova)', () => {
     expect(novo.visited).toContain('laboratorio.biblioteca');
     expect(novo.claimed).toEqual(['laboratorio.amigos', 'hall.feira']);
     expect(novo.visited).toContain('laboratorio.amigos'); // pago implica ter entrado
-    expect(stockOf(novo, 'page')).toBe(4);
-    expect(stockOf(novo, 'keepsake')).toBe(2);
+    expect(novo.materials).toMatchObject({ page: 4, keepsake: 2 }); // as gavetas antigas seguem no save
+    expect(stockOf(novo, 'cipher')).toBe(6); // e somam no material do Laboratório
     expect(JSON.stringify(novo)).not.toMatch(/hall\.(biblioteca|amigos)/);
   });
   it('rodar duas vezes = no-op (a 2ª saída é igual à 1ª)', () => {

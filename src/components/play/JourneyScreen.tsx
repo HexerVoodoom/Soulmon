@@ -19,6 +19,7 @@ import { FocusTaskDock, JOURNEY_CARD_WIDTH, JOURNEY_GLASS, type DockTask } from 
 import { BAG_SIZE, FlyingItem, FocusBag } from './FocusBag';
 import { JOURNEY_BLOCK_H, JOURNEY_TOP_PAD, JOURNEY_VIEW_BLOCKS, journeyCamera } from '../../utils/focusJourneyCamera';
 import { MATERIALS } from '../../utils/buildingQuestsCopy';
+import { currentMaterialId } from '../../utils/buildingQuests';
 import { essenceName } from '../../utils/essences';
 import { JOURNEY_ART, KEY_ART, CHEST_ART, CHEST_OPEN_SHEET, CHEST_GLOW_SHEET, OASIS_TONE } from './journeyArt';
 import { tx } from '../../utils/i18n';
@@ -42,7 +43,7 @@ const H = JOURNEY_BLOCK_H; // altura do bloco em unidades do SVG (arte 1:2)
 export function itemLabel(it: JourneyItem, isPt: boolean): string {
   if (it.kind === 'food') return `${it.id} ×${it.qty}`;
   if (it.kind === 'essence') return `${essenceName(it.id, isPt)} ×${it.qty}`;
-  const m = MATERIALS.find(x => x.id === it.id);
+  const m = MATERIALS.find(x => x.id === currentMaterialId(it.id));
   return m ? `${m.icon} ${isPt ? m.namePt : m.nameEn} ×${it.qty}` : `${it.id} ×${it.qty}`;
 }
 

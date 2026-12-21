@@ -33,7 +33,7 @@ import { markMindGameTutorial } from './utils/mente/mindTutorials';
 import { applyFeat, emitFeat, subscribeFeats } from './utils/feats';
 import { bumpDaily, bumpDailyIn, claimDaily, claimFirst, dailyForDay, dailyMissionsMark, firstTimesMark, markFirst, markFirstForEvent, type DailyEvent } from './utils/dailyMissions';
 import { lotCoins, lotMissionMarks } from './utils/lotMarks';
-import { buildingMarks, claimBuildingQuest } from './utils/buildingQuests';
+import { buildingMarks, claimBuildingQuest, stockOf } from './utils/buildingQuests';
 import { applyForgeGrant, applyBuildingEntry } from './utils/forgeActions';
 import { applyHungerPenalty } from './utils/hungerPenalty';
 import { setEnergy, setSleeping, tickEnergy, tickTime, settleEnergy, hungerAt, hungerTierAt, hungryFrom, starvingSince, maxEnergyOf, HUNGER_PREMIUM_REFUSE_AT, paidArrivalVitals } from './utils/hunger';
@@ -114,14 +114,14 @@ import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity 
 import { monthlyRetro, needsMonthlyRetro } from './utils/monthlyRetro';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
-import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
+import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx, txEn } from './utils/i18n';
 import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
-import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
+import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, achievementProgress, acertarConquistas, pontosDaConta, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
@@ -233,7 +233,7 @@ import { useGroveWatch } from './hooks/useGroveWatch';
 import { usePresentationQueue } from './hooks/usePresentationQueue';
 import { useOcioso } from './hooks/useOcioso';
 import { useOfertaPendente } from './hooks/useOfertaPendente';
-import { nightmareGateOpen, nightmareRetryInMs, dreamMode } from './utils/nightmareWake';
+import { nightmareGateOpen, nightmareRetryInMs, dreamMode, standaloneDreamPending } from './utils/nightmareWake';
 import { dayWakePending as dayWakePendingFor, didCompleteToday, isBlockedUntilWake, wakeWarning, wakesByCompletion } from './utils/dayWake';
 import { PresentationSlot, PRESENTATION_COM_LOADING_TIMEOUT_MS } from './components/PresentationSlot';
 import { NoticeToast, TaskAutoTag, TaskCreatedToast, parseNoticeSeen, pickNoticeKey, recordNoticeShown, type NoticeToastKey } from './components/NoticeToast';
@@ -339,7 +339,7 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimFrascos, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
@@ -539,6 +539,8 @@ const HelpModal = lazy(() => import('./components/HelpModal').then(m => ({ defau
 import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
+import { aplicarFrascos } from './utils/flaskRewards';
+import { FlaskRewards, useFlaskNotice } from './components/FlaskRewards';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada, pocaoAtiva, potionDefinitiva, type PocaoEmCurso } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
@@ -645,7 +647,7 @@ const FeiraEventoSheet = lazy(() => import('./components/guild/FeiraEventoSheet'
 const FeiraLojaSheet = lazy(() => import('./components/guild/FeiraLojaSheet').then(m => ({ default: m.FeiraLojaSheet })));
 const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m => ({ default: m.MorningCheckIn })));
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
-const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
+const DreamInvite = lazy(() => import('./components/DreamInvite').then(m => ({ default: m.DreamInvite })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const GroveColheitaConviteModal = lazy(() => import('./components/GroveColheitaConviteModal').then(m => ({ default: m.GroveColheitaConviteModal })));
 const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
@@ -1517,8 +1519,6 @@ export default function App() {
   const [triageTasks, setTriageTasks] = useState<Task[] | null>(null);
   // SPEC-v5 §3b: o "Ajustar" do toast do check abre o valor feito do dia.
   const [valorFeito, setValorFeito] = useState<{ id: string; dia: string; valor: number; meta: MetaNivel } | null>(null);
-  // O sonho da manhã. NUNCA aparece à noite (ver o efeito lá embaixo).
-  const [morningDream, setMorningDream] = useState<{ dream: Dream | null; isNew: boolean } | null>(null);
   // Recomeço de segunda/dia 1: cartão discreto, dispensável nesta sessão sem
   // gravar nada — recusar um convite não é uma decisão que mereça memória.
   const [freshStartDismissed, setFreshStartDismissed] = useState(false);
@@ -1543,6 +1543,10 @@ export default function App() {
   const [goodDreamNow, setGoodDreamNow] = useState(false);
   /** S47: o sonho da noite (sorteio S48 = 'dream') abre em TELA CHEIA; o sonho bom legado (ciclo de 6) segue no modal `GoodDream`. */
   const [dreamSceneNow, setDreamSceneNow] = useState(false);
+  /** 20/12/2026: o sonho tem UM caminho — aviso ("Entrar no sonho") → tela cheia. `false` = o aviso está na tela. */
+  const [dreamEntered, setDreamEntered] = useState(false);
+  /** "Agora não" no aviso: nesta abertura do app o sonho não volta; nada foi gasto, e a próxima abertura o oferece de novo. */
+  const dreamDeferredRef = useRef(false);
   // Passos: `null` = ainda não perguntei ao aparelho. Na PWA vira `false` e
   // nada de passos aparece em lugar nenhum (a camada já degrada sozinha).
   const [stepsAvailable, setStepsAvailable] = useState<boolean | null>(null);
@@ -2488,7 +2492,7 @@ export default function App() {
   // baixo puxava o Tab para um diálogo invisível. Acontecia todo dia 1
   // (check-in × welcome prompt) e em qualquer manhã com noite registrada
   // (sonho × check-in). Havia um único guard escrito à mão (`nightmareOpen &&
-  // !morningDream`), e ele cobria só um dos três pares.
+  // !morningDream`), e ele cobria só um dos três pares. (Em 20/12/2026 o modal do sonho acabou: sonho e pesadelo dividem o slot `nightmare`.)
   //
   // O que NÃO muda: quem está mais abaixo na fila continua com o estado
   // PENDENTE, e monta sozinho assim que o de cima fecha. Nada é descartado.
@@ -2844,7 +2848,6 @@ export default function App() {
       bbDemora: bbEspera.demorando && currentView === 'home' && evolutionCeremony === null, // nunca por cima de outra folha
       groveMilestone: Boolean(grovePendente),
       messenger: mailToAnnounce.length > 0 && !mailOpen,
-      dream: Boolean(morningDream),
       nightmare: nightmareOpen,
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
@@ -2955,7 +2958,6 @@ export default function App() {
         case 'elementoNovo': setElemMostrados(null); break;
         case 'groveMilestone': acknowledgeGroveMilestone(); break;
         case 'messenger': closeMessenger(); break;
-        case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
         case 'groveColheita': setGroveColheitaOpen(false); break; // voltar do Android = "Agora não"
@@ -5372,33 +5374,25 @@ export default function App() {
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
   const conquistasChave = [...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)].join(',');
   useEffect(() => {
-    /* Nível 1 e níveis 2/3 têm cada um o seu registro de pagos; a mesma regra (semente sem Bits, uma vez) vale para os dois. */
-    const acertar = (s: typeof gameState) => {
-      const um = settleAchievements(unlockedAchievements(s), s.conquistasPagas);
-      const mais = settleAchievements(unlockedLevelKeys(s), s.conquistasNiveisPagas);
-      const muda = s.conquistasPagas === undefined || s.conquistasNiveisPagas === undefined || um.newly.length + mais.newly.length > 0;
-      return { um, mais, muda, newly: [...um.newly, ...mais.newly], bits: um.bits + mais.bits };
-    };
-    const r = acertar(gameStateRef.current);
+    const r = acertarConquistas(gameStateRef.current);
     if (!r.muda) return;
     setGameState(prev => {
-      const x = acertar(prev);
-      if (!x.muda) return prev;
-      return { ...prev, conquistasPagas: x.um.next, conquistasNiveisPagas: x.mais.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
+      const x = acertarConquistas(prev);
+      return x.muda ? { ...prev, ...x.pagas, gamePoints: (prev.gamePoints ?? 0) + x.bits } : prev;
     });
     if (r.newly.length > 0) {
       const pts = achievementPointsTotal(r.newly);
       const rotulo = ACHIEVEMENT_LABELS[achievementOfKey(r.newly[0])];
       const nivel = r.newly[0].split('@')[1];
-      const sufixo = nivel ? (language === 'pt-BR' ? ` (nível ${nivel})` : ` (level ${nivel})`) : '';
-      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : rotulo.en) + sufixo : String(r.newly.length);
-      mostrarGanho(language === 'pt-BR' ? `Conquista: ${nome}` : `Achievement: ${nome}`, [
+      const sufixo = nivel ? ` (${tx('Nível', 'Level')} ${nivel})` : '';
+      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : txEn(rotulo.en)) + sufixo : String(r.newly.length);
+      mostrarGanho(`${tx('Conquista', 'Achievement')}: ${nome}`, [
         { kind: 'custom', emoji: '🏆', label: tx('Pontos de Conquista', 'Achievement Points'), amount: pts },
         { kind: 'bits', amount: r.bits },
       ]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined]);
+  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined, gameState.conquistasExtrasPagas === undefined]);
   useEffect(() => {
     if (gameState.missionsClaimed !== undefined) return;
     const feitas = completedMissionIds(missionProgress);
@@ -5599,6 +5593,18 @@ export default function App() {
       ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}),
     }));
   }, [language, setGameState, gameState, refuseDemo]);
+  /** Frascos por Pontos de Conquista e pelo mês da assinatura (20/12/2026): o servidor diz quais; cada marca entra uma vez. */
+  const handleClaimFrascos = useCallback(async () => {
+    if (isDemoMode(gameState)) { refuseDemo(); return; }
+    const r = await claimFrascos();
+    if (!r.ok) { toast(tx('Não deu para receber agora. Tente de novo.', 'Could not claim right now. Try again.')); return; }
+    const antes = gameStateRef.current;
+    const n = (aplicarFrascos(antes, r.novos).foodInventory[FLASK_KEY] ?? 0) - (antes.foodInventory[FLASK_KEY] ?? 0);
+    setGameState(prev => aplicarFrascos(prev, r.novos, r.entregues));
+    if (n > 0) toast(tx('Frascos de Alma recebidos: {n}.', 'Soul Flasks claimed: {n}.').replace('{n}', String(n)));
+    else toast(tx('Seu progresso ainda está sincronizando. Tente de novo em um minuto.', 'Your progress is still syncing. Try again in a minute.'));
+  }, [language, setGameState, gameState, refuseDemo]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFlaskNotice(pontosDaConta(gameState), gameState.grants, !!hasCompletedOnboarding && !demo && !isDemoMode(gameState), handleClaimFrascos);
   /** 1º toque em "Criar poção": a Vesca se apresenta e os frascos são pedidos JÁ (fechar o modal não perde o presente). Falha = próximo toque. */
   const [vescaFrascos, setVescaFrascos] = useState<FlaskIntroStatus | null>(null);
   const handleOpenPotion = useCallback(() => {
@@ -7165,13 +7171,12 @@ export default function App() {
     const key = playerDayKey(now, rest.playerDayTz);
     if (dreamShownRef.current === key) return;
     if (!rest.nights.some(n => n.date === key)) return; // nenhuma noite registrada
-    // "já mostrei o sonho desta manhã": no pior caso ele reaparece uma vez.
-    if (readLocal(STORAGE_KEYS.MORNING_DREAM_SHOWN) === key) return;
+    // Já coletado nesta noite (`lastDream` vem no save e vai para o outro aparelho): o item é creditado UMA vez, antes de qualquer tela.
+    if (dreamOfNight(rest, key)) return;
 
     const dreamId = rollDream(rest, dreamRarity(rest, now), hashString(key));
     const isNew = !rest.dreams.includes(dreamId);
     dreamShownRef.current = key;
-    writeLocal(STORAGE_KEYS.MORNING_DREAM_SHOWN, key, { silent: true });
     // WP4.10 — a data entra junto: coleção sem data é lista; com data é
     // história. Dia do JOGADOR, nunca do aparelho.
     /* 🔗 #59b — 🌠 SONHO INÉDITO. Mesma régua da missão `dream-new` logo
@@ -7186,10 +7191,9 @@ export default function App() {
           // mesma âncora do portão da cena (`nightmareDayKey`) — `lastDream.dayKey` tem de casar com ela
           playerDayKey(new Date(), prev.rest?.playerDayTz ?? prev.playerDayTz),
         ),
-        /* F2 (dono, 01/10/2026): o sonho DÁ a decoração gêmea da cena (o
-           sofá do "Esparramado no sofá"). Idempotente — quem já tem não ganha
-           outro. `utils/dreamDecorTwin.ts`. */
-        ownedFurniture: grantDreamTwin(prev.ownedFurniture, dreamId),
+        /* Dono, 20/12/2026: só o sonho LENDÁRIO, na 1ª vez, dá a decoração (o objeto vira equipável); o resto dá só o objeto simbólico.
+           Idempotente. `utils/dreamDecorTwin.ts` e `utils/dreamItems.ts`. */
+        ownedFurniture: grantDreamTwin(prev.ownedFurniture, dreamId, !(prev.rest?.dreams ?? []).includes(dreamId)),
       };
       return isNew
         ? awardBondXP(comSonho, { kind: 'dreamNew' }, playerDayKey(new Date(), prev.playerDayTz))
@@ -7198,7 +7202,6 @@ export default function App() {
     // Só o sonho INÉDITO conta: a missão é de coleção, e repetir um que já
     // está no dex não acrescenta nada ao acervo.
     if (isNew) contarMissao('dream-new');
-    if (modo === 'modal') setMorningDream({ dream: DREAM_CATALOG.find(d => d.id === dreamId) ?? null, isNew });
   }, [gameState.rest, gameState.nightmares, isSleeping, setGameState]);
 
   /**
@@ -7242,7 +7245,18 @@ export default function App() {
     }
     const rest = gameState.rest;
     if (!rest) return;
-    if (!hasPendingNightmare(gameState.nightmares ?? EMPTY_NIGHTMARES, rest, now)) return;
+    if (!hasPendingNightmare(gameState.nightmares ?? EMPTY_NIGHTMARES, rest, now)) {
+      /* Sonho AVULSO (era o modal "Bom dia!", 4h–12h): noite sem convite do Pesadelo. Mesmo caminho do sorteio: aviso → tela cheia.
+         O item já foi creditado na coleta; a marca só diz que a cena foi vista (sem Honra: esta noite não tinha sorteio). */
+      const noiteAvulsa = nightmareDayKey(now, rest.playerDayTz);
+      if (!dreamDeferredRef.current && standaloneDreamPending({
+        hour: now.getHours(),
+        offerCount: nightmaresFor(rest, now).count,
+        collected: dreamOfNight(rest, noiteAvulsa) != null,
+        seen: readLocal(STORAGE_KEYS.MORNING_DREAM_SHOWN) === noiteAvulsa,
+      })) { setDreamSceneNow(true); setDreamEntered(false); setNightmareOpen(true); }
+      return;
+    }
     /* S48: SONHO ou PESADELO por semente (`utils/sleepOutcome.ts`), decidido UMA vez por noite e gravado. Sem decisão ainda: grava e o efeito
        roda de novo (a mudança de `nightmares` é dep). 'dream' abre o sonho da noite (paga a Honra e fecha a noite sem pesadelo). */
     const noite = nightmareDayKey(now, rest.playerDayTz);
@@ -7258,7 +7272,7 @@ export default function App() {
       });
       return;
     }
-    if (decidido === 'dream') { setDreamSceneNow(true); setNightmareOpen(true); return; }
+    if (decidido === 'dream') { if (!dreamDeferredRef.current) { setDreamSceneNow(true); setDreamEntered(false); setNightmareOpen(true); } return; }
     setNightmareOpen(true);
   }, [gameState.rest, gameState.nightmares, isSleeping, nightmareOpen, dayWakePending, naMasmorra, guildMission, currentView, completionWokeAt, nightmareTick]);
 
@@ -7314,17 +7328,27 @@ export default function App() {
       if (recordedOutcome(nm, k) !== 'dream' || nm.fought.includes(k)) return prev; // sonho da noite: paga uma vez (a noite fica lutada)
       return { ...prev, nightmares: markFought(nm, k, false), emblems: (prev.emblems ?? 0) + GOOD_DREAM_HONOR };
     });
+    // A cena foi vista: o sonho avulso do dia não volta (o item e a Honra já são desta noite; `claimGoodDream` é idempotente).
+    writeLocal(STORAGE_KEYS.MORNING_DREAM_SHOWN, nightmareDayKey(new Date(), gameStateRef.current.rest?.playerDayTz), { silent: true });
     setGoodDreamNow(false);
     setDreamSceneNow(false);
+    setDreamEntered(false);
     setNightmareOpen(false);
   }, [setGameState]);
+  /** "Agora não" / voltar do Android no aviso do sonho: fecha sem gastar nada (o item já foi creditado; a cena não foi vista). */
+  const deferDream = useCallback(() => {
+    dreamDeferredRef.current = true;
+    setDreamSceneNow(false);
+    setNightmareOpen(false);
+  }, []);
   /** A oferta sumiu com o convite aberto (virou o dia, noite desfeita): fecha SEM gravar a noite como lutada. */
   const vanishNightmare = useCallback(() => setNightmareOpen(false), []);
   const closeNightmare = useCallback(() => {
+    if (dreamSceneNow && !dreamEntered) { deferDream(); return; }
     if (goodDreamNow || dreamSceneNow) { claimGoodDreamNow(); return; }
     markNightmareDay(false); // fechar pelo × sem lutar NÃO conta para os 6 dias do sonho bom (dono, 15/10/2026)
     setNightmareOpen(false);
-  }, [markNightmareDay, goodDreamNow, dreamSceneNow, claimGoodDreamNow]);
+  }, [markNightmareDay, goodDreamNow, dreamSceneNow, dreamEntered, deferDream, claimGoodDreamNow]);
 
   /**
    * Vitória: energia (teto do estágio), meio coração no máximo (teto de
@@ -8280,7 +8304,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimDaily(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, stockOf(r.state.buildingQuests, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => {
       const r = claimDaily(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id);
@@ -8294,7 +8318,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimFirst(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(tx('Primeira vez resgatada', 'First time claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Primeira vez resgatada', 'First time claimed'), r.paid, stockOf(r.state.buildingQuests, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => claimFirst(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id).state);
   }, []);
@@ -8314,7 +8338,7 @@ export default function App() {
     {
       const cur = gameStateRef.current;
       const r = claimBuildingQuest(cur.buildingQuests, playerDayKey(new Date(), cur.playerDayTz), id, bondLevelFor(cur.totalXP ?? 0));
-      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, stockOf(r.state, r.paid) - stockOf(cur.buildingQuests, r.paid));
     }
     setGameState(prev => {
       const { state, paid } = claimBuildingQuest(prev.buildingQuests, playerDayKey(new Date(), prev.playerDayTz), id, bondLevelFor(prev.totalXP ?? 0));
@@ -8637,6 +8661,7 @@ export default function App() {
             essences={gameState.essences}
             inventory={gameState.foodInventory}
             onBuyFlask={handleBuyFlask}
+            recompensa={<FlaskRewards pontos={pontosDaConta(gameState)} grants={gameState.grants} onClaim={handleClaimFrascos} />}
             unlocked={gameState.defeatedElements}
             onBack={onBack}
             onCraft={(id) => {
@@ -8841,7 +8866,9 @@ export default function App() {
               dominantElement={petElementOf(gameState)}
               achievements={unlockedAchievements(gameState)}
               achievementLevels={achievementLevels(gameState)}
-              achievementPoints={achievementPointsTotal([...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)])}
+              achievementProgress={achievementProgress(gameState)}
+              achievementPoints={pontosDaConta(gameState)}
+              recompensa={<FlaskRewards pontos={pontosDaConta(gameState)} grants={gameState.grants} onClaim={handleClaimFrascos} />}
               unlockedEvolutions={gameState.unlockedEvolutions}
               currentStageId={gameState.evolutionStage}
               demoCharacterId={petLine}
@@ -9356,6 +9383,7 @@ export default function App() {
                   equippedDecor: gameState.equippedDecor ?? EMPTY_DECOR,
                   missionProgress,
                   missionClaimed: gameState.missionsClaimed,
+                  achievementProgress: achievementProgress(gameState),
                   ownedFrames: gameState.ownedFrames ?? [],
                   subscriptionActive: subscription.active,
                   petElement: petElementOf(gameState),
@@ -10520,6 +10548,7 @@ export default function App() {
           tomorrowKind: tomorrowSpecialKind(playerDayKey(new Date(), gameState.playerDayTz), specialHasSteps),
         }}
         missionsClaimed={gameState.missionsClaimed}
+        achievementProgress={achievementProgress(gameState)}
         onClaimMission={resgatarConquista}
         bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
         onGoBuilding={irAoDestinoDaMissao}
@@ -11260,6 +11289,7 @@ export default function App() {
               equippedDecor: gameState.equippedDecor ?? EMPTY_DECOR,
               missionProgress,
               missionClaimed: gameState.missionsClaimed,
+                  achievementProgress: achievementProgress(gameState),
               petElement: petElementOf(gameState),
             }}
             getState={() => gameStateRef.current}
@@ -11351,31 +11381,6 @@ export default function App() {
         </PresentationSlot>
       )}
 
-      {/* O SONHO DA MANHÃ — recompensa, nunca veredito. Só de manhã. */}
-      {interstitial === 'dream' && morningDream && (
-        <PresentationSlot id="dream" onFail={() => presentation.fail('dream')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
-          <MorningDream
-          open
-          dream={morningDream.dream}
-          isNew={morningDream.isNew}
-          language={language}
-          onClose={() => setMorningDream(null)}
-          /* F2 (dono, 01/10/2026): cena com gêmeo na decoração → o jogador
-             já GANHOU a peça no updater do sonho, e o "Equipar" aparece
-             sempre, equipando na hora (`utils/dreamDecorTwin.ts`). */
-          {...(() => {
-            const twin = dreamTwin(morningDream.dream?.id);
-            return twin
-              ? {
-                decor: { namePt: twin.item.namePt, nameEn: twin.item.nameEn },
-                onEquip: () => { handleEquipFurniture(twin.decorId, twin.slot); setMorningDream(null); },
-              }
-              : {};
-          })()}
-        />
-        </PresentationSlot>
-      )}
-
       {/* O PESADELO — a face jogável da mesma noite do sonho. Abre no primeiro
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
@@ -11385,16 +11390,28 @@ export default function App() {
       {/* Sonho em tela cheia (S47) e Pesadelo dividem o mesmo slot: um contrato, um skip. */}
       {interstitial === 'nightmare' && !goodDreamNow && (
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
-        {dreamSceneNow ? (
+        {dreamSceneNow && !dreamEntered ? (
+          <DreamInvite dream={dreamOfNight(gameState.rest, nightmareKey)} onEnter={() => setDreamEntered(true)} onLater={deferDream} />
+        ) : dreamSceneNow ? (
           <>
-          <DreamScene
-            petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
-            dream={dreamOfNight(gameState.rest, nightmareKey)}
-            honor={GOOD_DREAM_HONOR}
-            seed={dreamSceneSeed(nightmareKey)}
-            language={language}
-            onClaim={claimGoodDreamNow}
-          />
+          {(() => {
+            // O item que a cena acha = o que o modal "Bom dia!" entregava (sonho da coleção + decoração gêmea); a Honra só existe na noite do sorteio 'dream'.
+            const sonho = dreamOfNight(gameState.rest, nightmareKey);
+            const novo = sonho != null && gameState.rest?.dreamDates?.[sonho.id] === nightmareKey;
+            const twin = novo ? dreamTwin(sonho?.id) : null; // decoração só na 1ª vez do sonho lendário
+            return (
+              <DreamScene
+                petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
+                dream={sonho}
+                honor={recordedOutcome(gameState.nightmares, nightmareKey) === 'dream' ? GOOD_DREAM_HONOR : 0}
+                isNew={novo}
+                {...(twin ? { decor: { namePt: twin.item.namePt, nameEn: twin.item.nameEn }, onEquip: () => { handleEquipFurniture(twin.decorId, twin.slot); } } : {})}
+                seed={dreamSceneSeed(nightmareKey)}
+                language={language}
+                onClaim={claimGoodDreamNow}
+              />
+            );
+          })()}
           <SeguraMinimo />
           </>
         ) : (

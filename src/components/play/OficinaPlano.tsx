@@ -137,7 +137,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
                 <Icon name={env.icon} size={20} tone="inherit" />{isPt ? env.pt : env.en}
               </button>)}
             </div>
-            <p style={{ ...sm2Hint, margin: 0 }}>{tx('Cada ambiente tem quatro materiais possíveis. Uma comida aleatória também participa do sorteio.', 'Each environment has four possible materials. A random food also joins the pool.')}</p>
+            <p style={{ ...sm2Hint, margin: 0 }}>{tx('Cada ambiente dá dois materiais. Às vezes vem uma comida no lugar.', 'Each environment gives two materials. Sometimes you get a food instead.')}</p>
           </fieldset>;
 
   return (

@@ -1,33 +1,11 @@
 /**
- * O SONHO DÁ O ITEM (F2, navegação do dono 01/10/2026).
- *
- * O dono leu o sonho "Esparramado no sofá" como "ganhei um sofá" e pediu um
- * botão "Equipar" ao lado do "Bom dia!". Um SONHO é uma cena do Dex
- * (`utils/restWindow.ts`), sem espaço no palco; o que existe de equipável é a
- * DECORAÇÃO da loja — e algumas cenas têm um gêmeo óbvio nela.
- *
- * Decisão do dono (01/10/2026, `docs/REGISTRO-DE-DECISOES.md`, economia e
- * decoração): quando a cena da manhã tem gêmeo, o jogador GANHA a decoração —
- * ela entra em `ownedFurniture` no mesmo updater que guarda o sonho — e o
- * "Equipar" aparece SEMPRE nesse caso, equipando na hora. A alternativa que
- * perdeu era a primeira versão deste arquivo: "só equipar se já tiver".
- *
- * Idempotente: sonhar de novo com o sofá não duplica o sofá (a lista é de
- * posse, não de quantidade). Funções PURAS: sem React, sem save; quem grava e
- * quem equipa é o App.
+ * O SONHO LENDÁRIO DÁ A DECORAÇÃO (dono, 20/12/2026; antes, em 01/10/2026, seis cenas davam sempre a decoração gêmea da loja).
+ * Regra e tabela em `dreamItems.ts`: só o lendário, só na PRIMEIRA vez que ele é sonhado (a coleção `rest.dreams` já registra isso, sem campo novo no save).
+ * Funções PURAS: quem grava e quem equipa é o App. Idempotente: repetir não duplica.
  */
 import type { SlotId } from './petStage';
 import { ALL_SHOP_ITEMS, type ShopItem } from './shop';
-
-/** Cena do Dex → decoração da loja que é a mesma coisa. Só pares óbvios. */
-export const DREAM_DECOR_TWIN: Readonly<Record<string, string>> = {
-  'dream-old-couch': 'furn-sofa',
-  'dream-campfire': 'furn-campfire',
-  'dream-quiet-library': 'furn-books',
-  'dream-rainy-window': 'furn-window',
-  'dream-lantern-river': 'furn-lantern',
-  'dream-mossy-stone': 'furn-rock',
-};
+import { DREAM_DECOR } from './dreamItems';
 
 export interface DreamTwin {
   decorId: string;
@@ -35,29 +13,21 @@ export interface DreamTwin {
   item: ShopItem;
 }
 
-/**
- * A decoração gêmea da cena — ou `null` quando não há sonho, quando a cena não
- * tem gêmeo, ou quando o gêmeo não está na loja como decoração com espaço.
- */
+/** A decoração do sonho lendário, ou `null` (sem sonho, sonho comum/raro, decoração fora do catálogo). */
 export function dreamTwin(dreamId: string | null | undefined): DreamTwin | null {
-  if (!dreamId) return null;
-  const decorId = DREAM_DECOR_TWIN[dreamId];
-  if (!decorId) return null;
-  const item = ALL_SHOP_ITEMS.find(i => i.id === decorId);
-  if (!item || item.kind !== 'furniture' || !item.slot) return null;
-  return { decorId, slot: item.slot, item };
+  const d = dreamId ? DREAM_DECOR[dreamId] : undefined;
+  if (!d) return null;
+  const item = ALL_SHOP_ITEMS.find(i => i.id === d.id);
+  return item && item.kind === 'furniture' ? { decorId: d.id, slot: d.slot, item } : null;
 }
 
-/**
- * A posse depois do sonho: a lista com o gêmeo, se a cena tiver um. Devolve a
- * MESMA referência quando não há nada a dar ou o jogador já o possui — o
- * updater do App pode comparar por identidade e não regravar à toa.
- */
+/** A posse depois do sonho: com o lendário na 1ª vez, a lista com a decoração; senão a MESMA referência. */
 export function grantDreamTwin(
   ownedFurniture: string[] | undefined,
   dreamId: string | null | undefined,
+  primeiraVez: boolean,
 ): string[] | undefined {
-  const twin = dreamTwin(dreamId);
+  const twin = primeiraVez ? dreamTwin(dreamId) : null;
   if (!twin) return ownedFurniture;
   const owned: readonly string[] = ownedFurniture ?? [];
   if (owned.includes(twin.decorId)) return ownedFurniture;

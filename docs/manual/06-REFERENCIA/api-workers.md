@@ -1371,6 +1371,7 @@ Frasco de Alma (30/11/2026): preço (60 Créditos) e presente único (3, `ent.fl
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `FLASK_PRICE` (const) — 60. `FLASK_GIFT` (const) — 3 frascos de presente.
+- `claimFrascos(env, saveId, agora?, betaFull?)` (20/12/2026, rota `claim-frascos`) — frascos por Pontos de Conquista e o mensal do assinante: `{ok, novos, entregues}` em marcas de `grants`; repetível. `mesUtc`, `chaveFrascoPontos`, `chaveFrascoMes`, `FRASCO_PREFIXO`. `manterMarcasDeFrasco(gravado, novo)` é chamado pelo `save.js`; `frascosDaContaExcluida(ent)` pelo `account.js`.
 - `claimFlaskGift(env, saveId, opId)` (function) — concede o presente uma vez por conta (outro `opId` depois é `already`); `{ ok, reason?, qty? }`.
 
 ### `functions/api/_recoveryShop.js`
@@ -1389,6 +1390,8 @@ Espelho de `sanitizeEssences` (`src/utils/essences.ts`) para o campo `essences` 
 ### `functions/api/_conquistas.js`
 **3 níveis (30/11/2026):** também exporta `sanitizeConquistasNiveisPagas` (`id@2`/`id@3`, lista fechada), `sanitizeConquistaBase` (foto do reset geral) e `sanitizeConquistaContagem` (`{evolucoes, megas, elementos}`); o app importa os três daqui. A foto grava `campeoes` (1º lugares) no lugar de `trofeus`/`elementos`.
 Espelho de `sanitizeConquistasPagas` (`src/utils/achievements.ts`) para o campo `conquistasPagas` do save (30/10/2026, prêmio em Bits das conquistas pago uma vez): lista fechada de ids de `ACHIEVEMENT_IDS`, sem repetir; sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Os Pontos de Conquista não são gravados (derivados). Régua: `conquistas.parity.test.js`.
+
+**20/12/2026:** passa a ser a FONTE de `ACHIEVEMENT_POINTS`, `CONQUISTAS_EXTRAS` (13 ids novos), `PONTOS_POR_FRASCO` (100), `pontosPagos(save)` e `sanitizeConquistasExtrasPagas`.
 
 ### `functions/api/_elementDex.js`
 Espelho de `sanitizeDefeatedElements` (`src/utils/elementDex.ts`) para o campo `defeatedElements` do save (dex de elementos, 27/10/2026): só a forma — strings `[a-z_]{2,24}`, sem repetir, teto 261 (01/11/2026: + 50 curados + neutro na Biblioteca); sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Régua: `elementDex.parity.test.js`, `save.elementDex.test.js`.

@@ -19,6 +19,7 @@ import type { FirstDayProgress } from '../../utils/firstDay';
 import { tx } from '../../utils/i18n';
 import { natalAtivo } from '../../utils/natalMissoes';
 import type { NatalEstado } from '../../utils/natal';
+import type { AchievementProgressMap } from '../AchievementLevelList';
 
 const WeeklyMissionList = lazy(() => import('../mercado/ShopShelf').then(m => ({ default: m.WeeklyMissionList })));
 const ConquistasSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.ConquistasSheet })));
@@ -37,9 +38,11 @@ const ORDER: readonly MissionsTab[] = ['daily', 'weekly', 'achievements'];
  * O Passeio é a EXCEÇÃO (07/10/2026, "Stroll fica com o NPC"): a experiência inteira vive no lote dele; aqui só há a linha
  * "Take a stroll" (`strollEntries`, dentro do `DailyMissionBoard`) — aponta, fica pronta quando o NPC concluiu, resgata.
  */
-export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special, natal, saveId }: {
+export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special, natal, saveId, achievementProgress }: {
   /** O save, para a aba "Evento" (Winterveil, §P3-NATAL); ausente (demo) ou fora da janela = sem aba. */
   natal?: NatalEstado;
+  /** As conquistas com nível (`achievementProgress`): a aba Conquistas lista junto das missões. */
+  achievementProgress?: AchievementProgressMap;
   /** Para o convite de amigo do evento. */
   saveId?: string;
   /** Missão especial do dia (REGISTRO §106): cartão mudo, sem Resgatar. */
@@ -178,10 +181,7 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
             {seen.has('achievements') && (
               <div role="tabpanel" hidden={tab !== 'achievements'} data-missions-panel="achievements">
                 <Section title={tx('Conquistas', 'Achievements')} mark={marks.conquistas} isPt={isPt} id="achievements">
-                  <p data-achievements-hint style={{ margin: '0 0 8px', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>
-                    {tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')}
-                  </p>
-                  <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} />
+                  <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} achievementProgress={achievementProgress} missoesNota={tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')} />
                 </Section>
               </div>
             )}

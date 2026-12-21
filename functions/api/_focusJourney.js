@@ -38,8 +38,8 @@ export function pickEssence(env, rng) {
 }
 /** Espelho de `FOCUS_ENVIRONMENTS[].materials` (`src/utils/focusExpedition.ts`). */
 export const ENV_MATERIALS = {
-  forest: ['moss', 'laurel', 'down', 'fang'], shore: ['pebble', 'prism', 'essence', 'keepsake'], cavern: ['ore', 'spark', 'cipher', 'crest'],
-  garden: ['moss', 'essence', 'page', 'prism'], workshop: ['gear', 'ink', 'spark', 'ribbon'], observatory: ['cipher', 'down', 'page', 'laurel'],
+  forest: ['fang', 'cipher'], shore: ['ore', 'fang'], cavern: ['ore', 'crest'],
+  garden: ['cipher', 'spark'], workshop: ['ink', 'spark'], observatory: ['cipher', 'crest'],
 };
 /** Espelho de `FOOD_BY_CATEGORY` (`src/constants/labels.ts`), na mesma ordem. */
 export const JOURNEY_FOODS = ['🥩', '🥗', '🍎', '☕', '🧃', '🍚', '🍕', '🍭'];

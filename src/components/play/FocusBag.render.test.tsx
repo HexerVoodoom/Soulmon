@@ -5,7 +5,7 @@ import { render } from '../../test/renderTx';
 import { FlyingItem, FocusBag } from './FocusBag';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); delete (Element.prototype as { animate?: unknown }).animate; });
-const ITEM = { kind: 'material' as const, id: 'moss' as const, qty: 1 };
+const ITEM = { kind: 'material' as const, id: 'ore' as const, qty: 1 };
 
 describe('FlyingItem', () => {
   it('anima do baú do mapa ao baú do canto e só avisa quando a animação termina', () => {

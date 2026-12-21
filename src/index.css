@@ -4147,6 +4147,8 @@ body {
 /* O toast do sonner não segura o toque do que está embaixo; só os botões dele respondem. */
 [data-sonner-toast].sm2-toast { pointer-events: none; }
 [data-sonner-toast].sm2-toast button { pointer-events: auto; }
+/* Ação do aviso ("Claim", "Undo"): alvo de toque de 44px; o padrão do sonner é ~24px. */
+[data-sonner-toast].sm2-toast [data-button] { min-height: 44px; min-width: 44px; padding: 0 16px; font-size: var(--sm2-text-sm); border-radius: var(--sm2-radius-md); }
 
 [data-sonner-toast].sm2-toast[data-styled='true'] {
   font-family: var(--sm2-font-text);
@@ -5898,6 +5900,12 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--sm2-muted);
+  /* o selo "Dia completo" ao lado de "Missão N/G" não pode quebrar linha a 360px: título + contador + selo numa linha só */
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
 }
 .sm3-hoje-titulo b { color: var(--sm2-gold-ink); font-weight: 800; margin-left: 6px; }
 /* REGISTRO §60 — indicador único `Missão N/G` (algarismos tabulares, sem caixa alta própria). */
@@ -6004,14 +6012,15 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
 }
 /* O selo do dia completo (mock `dia-completo`): cobre sólido, texto `on-gold`. */
 .sm3-selo {
-  margin-left: 8px;
-  padding: 2px 8px;
+  margin-left: 6px;
+  padding: 2px 6px;
   border-radius: 999px;
   background-color: var(--sm2-gold-fill);
   color: var(--sm2-on-gold);
   font-size: var(--sm2-text-xs);
-  letter-spacing: .1em;
+  letter-spacing: .06em;
   vertical-align: middle;
+  white-space: nowrap;
 }
 /* O "+" que abre o CreateModal: um círculo com o sinal — botão de TEXTO do
    mock, não ícone em caixa. Alvo de 44 no botão; o círculo desenhado tem 30. */
@@ -6259,7 +6268,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
   /* ALTURA FIXA, igual nas três abas (Comida, Especiais, Materiais): a área de conteúdo rola por dentro; nunca depende de quantos itens há. */
   max-width: 520px; height: 72vh; min-height: 56vh; max-height: 90vh; padding: 0; overflow: visible;
   background-color: var(--sm2-viewport-bg); border: 0; border-radius: 0; color: var(--sm2-viewport-ink);
-  --sm2-moldura-pad-x: calc(var(--u) * 5); --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-b: calc(var(--u) * 5);
+  --sm2-moldura-pad-x: calc(var(--u) * 5); --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-b: calc(var(--u) * 8);
 }
 .sm2-moldura-modal--files .sm2-moldura-modal__topo { top: calc(var(--u) * -4.86); height: calc(var(--u) * 20.28); background-image: url('./assets/soulmon/ui/files/files-topo.webp'); }
 .sm2-moldura-modal--files .sm2-moldura-modal__base { height: calc(var(--u) * 4.03); background-image: url('./assets/soulmon/ui/files/files-base.webp'); }
@@ -7573,7 +7582,7 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
    Mesmo método do painel (topo/base em `--u` com proporção da arte @720, lados repeat-y); medidas em u = 1% da largura = 7,2 px do arquivo.
    Arte em `assets/soulmon/ui/moldura/npc-*.webp` (fatias do P6). Cena `__fundo` recortada para DENTRO da madeira. */
 .sm2-moldura-modal--dono {
-  --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-x: calc(var(--u) * 2.8 + 8px); --sm2-moldura-pad-b: calc(var(--u) * 12); --sm2-moldura-pad-x-rodape: calc(var(--u) * 2.8 + 8px);
+  --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-x: calc(var(--u) * 2.8 + 8px); --sm2-moldura-pad-b: calc(var(--u) * 15); /* respiro de fim de lista: o cipó da base não cobre a última linha */ --sm2-moldura-pad-x-rodape: calc(var(--u) * 2.8 + 8px);
 }
 .sm2-moldura-modal--dono .sm2-moldura-modal__fundo { inset: calc(var(--u) * 3) calc(var(--u) * 2.5) calc(var(--u) * 6) calc(var(--u) * 2.5); border-radius: calc(var(--u) * 3); }
 .sm2-moldura-modal--dono .sm2-moldura-modal__lado { width: calc(var(--u) * 2.78); }

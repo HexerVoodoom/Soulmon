@@ -25,7 +25,7 @@ describe('conquista da Feira', () => {
 
   it('é conquista com fundo próprio (por ora com pintura emprestada) e abre com 1 compra', () => {
     const m = MISSIONS.find(x => x.id === ID)!;
-    expect(m).toMatchObject({ target: 1, bgReward: 'bg-mission-feira', material: 'ribbon' });
+    expect(m).toMatchObject({ target: 1, bgReward: 'bg-mission-feira', material: 'crest' });
     expect(SHOP_ITEMS.find(i => i.id === 'bg-mission-feira')?.unlock).toEqual({ kind: 'mission', missionId: ID });
     expect(PET_BACKGROUNDS['bg-mission-feira']?.css).toBeTruthy();
     const base = { evolutionStage: 'rookie', unlockedEvolutions: [], dungeonKills: 0, dungeonRunsCompleted: 0, dinoBest: 0, totalPerfectDays: 0, missionPerfectDays: 0 } as MissionState;
@@ -40,17 +40,17 @@ describe('conquista da Feira', () => {
     expect(applyServerFeiraHex(r, id, 10, true)).toBe(r);
   });
 
-  it('o resgate paga 1 fita UMA vez; no teto não passa; as outras conquistas não pagam material', () => {
+  it('o resgate paga 1 Bondroot UMA vez; no teto não passa; as outras conquistas não pagam material', () => {
     const a = claimMission<Est>({ missionsClaimed: [] }, DIA, ID);
-    expect(a.paid).toBe('ribbon');
-    expect(a.state.buildingQuests?.materials.ribbon).toBe(1);
+    expect(a.paid).toBe('crest');
+    expect(a.state.buildingQuests?.materials.crest).toBe(1);
     const b = claimMission(a.state, DIA, ID);
     expect(b.state).toBe(a.state);
     expect(b.paid).toBeNull();
-    const cheio: Est = { buildingQuests: { day: DIA, visited: [], claimed: [], materials: { ribbon: MATERIAL_CAP } } };
+    const cheio: Est = { buildingQuests: { day: DIA, visited: [], claimed: [], materials: { crest: MATERIAL_CAP, ribbon: MATERIAL_CAP } } };
     const c = claimMission(cheio, DIA, ID);
     expect(c.paid).toBeNull();
-    expect(c.state.buildingQuests?.materials.ribbon).toBe(MATERIAL_CAP);
+    expect(c.state.buildingQuests?.materials.crest).toBe(MATERIAL_CAP);
     expect(claimMission<Est>({}, DIA, 'mission-rank-gold').state.buildingQuests).toBeUndefined();
   });
 

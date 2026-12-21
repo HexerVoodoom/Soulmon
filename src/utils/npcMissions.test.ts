@@ -38,7 +38,7 @@ describe('missões dos NPCs (REGISTRO §314)', () => {
 
   it('a Vesca pede 30 essências elementais e paga o material do Centro de Evolução', () => {
     const v = NPC_MISSIONS.find(m => m.npc === 'laboratorio:evolucao')!;
-    expect(v).toMatchObject({ event: 'essencia', target: 30, building: 'laboratorio.evolucao', material: 'essence' });
+    expect(v).toMatchObject({ event: 'essencia', target: 30, building: 'laboratorio.evolucao', material: 'cipher' });
     expect(v.descPt).toBe('Colete 30 essências elementais');
     // sem "visitar" no catálogo do Centro de Evolução
     expect(FIRST_TIME_IDS).not.toContain('visit:laboratorio.evolucao');
@@ -120,7 +120,7 @@ describe('missões dos NPCs (REGISTRO §314)', () => {
     expect(s.claimed).toEqual(['n-vesca']);
   });
 
-  it('progresso e resgate: 30 essências (por qualquer fonte) deixam a Vesca pronta; resgata 1× (idempotente) e paga 1 Essência (material)', () => {
+  it('progresso e resgate: 30 essências (por qualquer fonte) deixam a Vesca pronta; resgata 1× (idempotente) e paga 1 material do Laboratório', () => {
     // Acha um dia em que a Vesca abre a lista
     let d = '';
     for (let i = 0; i < NPC_MISSIONS.length * 7; i += 7) { const c = iso(Date.UTC(2027, 0, 4) + i * 86400000); if (npcsOfWeek(c, BOND_MAX).some(x => x.id === 'n-vesca')) { d = c; break; } }
@@ -140,8 +140,8 @@ describe('missões dos NPCs (REGISTRO §314)', () => {
     st = { ...st, dailyMissions: bumpDaily(st.dailyMissions, d, 'essencia', 18) };
     expect(dailyStatus(st.dailyMissions, d, m)).toBe('ready');
     const r1 = claimDaily<Est>({ ...st, buildingQuests: undefined }, d, BOND_MAX, 'n-vesca');
-    expect(r1.paid).toBe('essence');
-    expect(r1.state.buildingQuests?.materials.essence).toBe(MATERIAL_PER_QUEST);
+    expect(r1.paid).toBe('cipher');
+    expect(r1.state.buildingQuests?.materials.cipher).toBe(MATERIAL_PER_QUEST);
     const r2 = claimDaily(r1.state, d, BOND_MAX, 'n-vesca');
     expect(r2.paid).toBeNull();
     expect(r2.state).toBe(r1.state);

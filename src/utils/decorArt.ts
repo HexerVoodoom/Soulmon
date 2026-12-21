@@ -3,6 +3,8 @@
 // caixa do slot que ocupa (DECOR_SLOTS em utils/petStage.ts) — nada aqui
 // redimensiona de forma não-uniforme, só encaixa.
 import { DECOR_ART_ALIASES } from './artAliases';
+import { DREAM_DECOR } from './dreamItems';
+import { DREAM_ITEM_ART } from './dreamItemArt';
 import furnSofa from '../assets/decor/furn-sofa.png';
 import furnChair from '../assets/decor/furn-chair.png';
 import furnBooks from '../assets/decor/furn-books.png';
@@ -86,6 +88,9 @@ export const DECOR_ART: Record<string, string> = {
   'furn-wind-chime': furnWindChime,
   'furn-clock': furnClock,
 };
+
+// As 9 decorações dos sonhos lendários usam a MESMA arte do objeto (`dream-items/<dream-id>.png`); sem PNG, o palco cai no ícone.
+for (const [dreamId, { id }] of Object.entries(DREAM_DECOR)) if (DREAM_ITEM_ART[dreamId]) DECOR_ART[id] = DREAM_ITEM_ART[dreamId];
 
 // Decorações novas que usam a arte de outra por ora (`artAliases.ts`): outro id, mesma imagem.
 function aplicarAliasesDeDecor(): void {

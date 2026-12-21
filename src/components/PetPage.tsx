@@ -25,7 +25,7 @@
  * identidade = mesmas skills, sem campo novo no save. Saves legados (sem
  * soulProfile) simplesmente não mostram a seção de habilidades.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CreatureStage, OracleInput } from '../utils/oracle';
 import { creatureFormId } from '../utils/oracle';
 import { getSpriteForStage } from '../utils/sprites';
@@ -40,15 +40,16 @@ import type { CompanheiroVisivel } from '../utils/soulProfile/ficha/companheiro'
 import { auraForElement } from '../utils/attackFxArt';
 import { sigilArt } from '../utils/sigilArt';
 import { ACHIEVEMENT_POINTS_ICON } from '../utils/achievementPointsIcon';
-import { ACHIEVEMENT_IDS, ACHIEVEMENT_LABELS, ACHIEVEMENT_HOW, achievementShortName, achievementTargetAt, achievementUnit, type AchievementId } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_LABELS, ACHIEVEMENT_HOW, achievementTargetAt, achievementUnit, type AchievementId } from '../utils/achievements';
 import { emblemArt } from '../utils/emblemArt';
 import { Viewport } from './ui/Viewport';
 import { Icon } from './ui/Icon';
+import { BitsAmount } from './ui/BitsAmount';
 import { PixelIcon } from './ui/PixelIcon';
 import { STATUS_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
 import { sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
-import { tx } from '../utils/i18n';
+import { tx, txEn } from '../utils/i18n';
 
 interface PetPageProps {
   stages: CreatureStage[];
@@ -60,6 +61,10 @@ interface PetPageProps {
   achievementPoints?: number;
   /** Nível alcançado (0 a 3) de cada conquista. */
   achievementLevels?: Partial<Record<AchievementId, number>>;
+  /** Contador, próximo alvo e prêmio de cada conquista (`achievementProgress`). */
+  achievementProgress?: Record<AchievementId, Progresso>;
+  /** Frascos de Alma por pontos (`FlaskRewards`), logo abaixo do total. */
+  recompensa?: ReactNode;
   /** Skills já persistidas no save (vêm da nuvem). */
   savedSkills?: Record<FichaStage, StageSkills>;
   /** PR15b: o comportamento gravado por estágio; a derivação local usa o MESMO registro que o save. */
@@ -201,32 +206,50 @@ function SkillRow({ skill, isPt }: { skill: StageSkill; isPt: boolean }) {
   );
 }
 
+type Progresso = { nivel: number; agora: number; meta: number | null; bits: number; pontos: number };
+/** Nível atual, barra até o próximo e o que ele paga. Tom de posse: "agora / alvo", nunca "faltam N". */
+function EmblemaDetalhe({ id, p, isPt }: { id: AchievementId; p?: Progresso; isPt: boolean }) {
+  const L = (t: { pt: string; en: string }) => (isPt ? t.pt : txEn(t.en));
+  return (
+    <>
+      <p style={{ ...sm2Text, margin: 0 }}><strong>{L(ACHIEVEMENT_LABELS[id])}</strong>{p && p.nivel > 0 && <span data-emblem-nivel>{` · ${tx('Nível', 'Level')} ${ROMANO[p.nivel]}`}</span>}</p>
+      <p style={{ ...sm2Hint, margin: 0 }}>{L(ACHIEVEMENT_HOW[id])}</p>
+      {p && p.nivel < 3 && (p.meta === null
+        ? <p style={{ ...sm2Hint, margin: 0 }}>{tx('Nível {n} ainda não disponível.', 'Level {n} not available yet.').replace('{n}', ROMANO[p.nivel + 1])}</p>
+        : (
+          <>
+            <div role="progressbar" aria-label={`${tx('Nível', 'Level')} ${ROMANO[p.nivel + 1]}`} aria-valuemin={0} aria-valuemax={p.meta} aria-valuenow={Math.min(p.agora, p.meta)}
+              style={{ height: 12, borderRadius: 'var(--sm2-radius-sm)', overflow: 'hidden', background: 'var(--sm2-surface-2)', border: '1px solid var(--sm2-muted)', boxSizing: 'border-box' }}>
+              <div style={{ width: `${Math.min(100, p.agora * 100 / p.meta)}%`, height: '100%', background: 'var(--sm2-primary-fill)' }} />
+            </div>
+            <p data-emblem-meta style={{ ...sm2Hint, margin: 0 }}><span className="sm2-num">{Math.min(p.agora, p.meta)} / {p.meta}</span> {L(achievementUnit(id))}</p>
+            <p data-emblem-premio style={{ ...sm2Text, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <span>{`${tx('Nível', 'Level')} ${ROMANO[p.nivel + 1]}:`}</span>
+              <BitsAmount value={p.bits} size={20} />
+              <img src={ACHIEVEMENT_POINTS_ICON} alt="" aria-hidden="true" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
+              <span className="sm2-num">{p.pontos}</span><span>{tx('Pontos', 'Points')}</span>
+            </p>
+          </>
+        ))}
+      {/* A decoração do nível 3 ainda não tem arte: só se promete onde o nível 3 existe. */}
+      {achievementTargetAt(id, 3) !== null && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Decoração exclusiva no nível 3: recompensa em breve.', 'Exclusive decoration at level 3: reward coming soon.')}</p>}
+    </>
+  );
+}
+const ROMANO = ['', 'I', 'II', 'III'];
+
 export function PetPage({
   stages,
-  dominantElement, achievements = [], achievementPoints, achievementLevels, unlockedEvolutions, currentStageId, demoCharacterId, petName,
+  dominantElement, achievements = [], achievementPoints, achievementLevels, achievementProgress, recompensa, unlockedEvolutions, currentStageId, demoCharacterId, petName,
   savedSkills, fichaJornada, onSkillsComputed, savedClassTitles, onClassTitlesComputed,
   savedCompanheiro, onCompanheiroComputed, language = 'pt-BR', headingLevel = 1,
 }: PetPageProps) {
   const isPt = language === 'pt-BR';
   const H = headingLevel === 2 ? 'h2' : 'h1';
-  const L = (t: { pt: string; en: string }) => (isPt ? t.pt : t.en);
+  const L = (t: { pt: string; en: string }) => (isPt ? t.pt : txEn(t.en));
 
   const [emblemaSel, setEmblemaSel] = useState<AchievementId | null>(null);
   const abertos = ACHIEVEMENT_IDS.filter(id => achievements.includes(id));
-  /** Nível alcançado e próximo alvo, em tom de posse (nunca "faltam N"). */
-  const textoNivel = (id: AchievementId) => {
-    const nivel = achievementLevels?.[id] ?? 0;
-    const partes = nivel > 0 ? [isPt ? `Nível ${nivel} de 3.` : `Level ${nivel} of 3.`] : [];
-    if (nivel < 3) {
-      const prox = (nivel + 1) as 1 | 2 | 3;
-      const meta = achievementTargetAt(id, prox);
-      if (meta === null) partes.push(isPt ? `Nível ${prox} ainda não disponível.` : `Level ${prox} not available yet.`);
-      else if (nivel > 0) partes.push(isPt ? `Próximo alvo: ${meta} ${achievementUnit(id).pt}.` : `Next goal: ${meta} ${achievementUnit(id).en}.`);
-    }
-    // A decoração do nível 3 ainda não tem arte: só se promete onde o nível 3 existe.
-    if (achievementTargetAt(id, 3) !== null) partes.push(tx('Decoração exclusiva no nível 3: recompensa em breve.', 'Exclusive decoration at level 3: reward coming soon.'));
-    return partes.join(' ');
-  };
   const rotuloConquistas = isPt
     ? `Conquistas · ${abertos.length} de ${ACHIEVEMENT_IDS.length}`
     : `Achievements · ${abertos.length} of ${ACHIEVEMENT_IDS.length}`;
@@ -389,26 +412,27 @@ export function PetPage({
                 <span>{tx('Pontos de Conquista', 'Achievement Points')}</span>
               </p>
             )}
+            {recompensa}
             <ul
               style={{
                 listStyle: 'none', margin: 0, padding: 0, width: '100%',
                 display: 'grid', gridTemplateColumns: `repeat(${EMBLEM_COLS}, minmax(0, 1fr))`, gap: 8,
               }}
             >
-              {ACHIEVEMENT_IDS.map(id => {
+              {ACHIEVEMENT_IDS.map((id, i) => {
                 const aberto = achievements.includes(id);
-                const nomeCompleto = isPt ? ACHIEVEMENT_LABELS[id].pt : ACHIEVEMENT_LABELS[id].en;
-                const curto = achievementShortName(id, isPt);
+                const nomeCompleto = L(ACHIEVEMENT_LABELS[id]);
+                const curto = nomeCompleto.split(' — ')[0];
                 const arte = emblemArt(id);
                 const sel = emblemaSel === id;
                 return (
-                  <li key={id} style={{ display: 'flex' }}>
+                  <li key={id} style={{ display: 'flex', order: 2 * Math.floor(i / EMBLEM_COLS) }}>
                     <button
                       type="button"
                       data-emblem-cell={id}
                       data-locked={aberto ? undefined : 'true'}
                       aria-pressed={sel}
-                      aria-label={`${nomeCompleto} — ${aberto ? tx('aberta', 'open') : tx('ainda fechada', 'not open yet')}`}
+                      aria-label={`${nomeCompleto} — ${aberto ? `${tx('Nível', 'Level')} ${ROMANO[achievementLevels?.[id] ?? 1]}` : tx('ainda fechada', 'not open yet')}`}
                       onClick={() => setEmblemaSel(sel ? null : id)}
                       style={{
                         flex: 1, minWidth: 0, minHeight: 48, padding: '8px 4px', boxSizing: 'border-box',
@@ -431,7 +455,10 @@ export function PetPage({
                           }}
                         />
                       ) : (
-                        <span aria-hidden="true" style={{ width: EMBLEM_SIZE, height: EMBLEM_SIZE }} />
+                        /* Sem arte própria ainda (`EMBLEMAS_SEM_ARTE`): o ícone dos Pontos de Conquista segura o lugar. */
+                        <span aria-hidden="true" style={{ width: EMBLEM_SIZE, height: EMBLEM_SIZE, display: 'grid', placeItems: 'center' }}>
+                          <img src={ACHIEVEMENT_POINTS_ICON} alt="" width={40} height={40} style={{ imageRendering: 'pixelated', filter: aberto ? undefined : 'grayscale(1) brightness(0.55)' }} />
+                        </span>
                       )}
                       <span
                         style={{
@@ -443,19 +470,18 @@ export function PetPage({
                         {curto}
                       </span>
                       {(achievementLevels?.[id] ?? 0) > 0 && (
-                        <span data-emblem-level className="sm2-num" style={sm2Hint}>{`${tx('Nível', 'Level')} ${achievementLevels![id]}`}</span>
+                        <span data-emblem-level className="sm2-num" style={sm2Hint}>{`${tx('Nível', 'Level')} ${ROMANO[achievementLevels![id]!]}`}</span>
                       )}
                     </button>
                   </li>
                 );
               })}
+              {/* Detalhe do emblema tocado, logo abaixo da fileira dele (`order`): são 36, no fim da grade ninguém veria. */}
+              <li data-emblem-how aria-live="polite"
+                style={{ gridColumn: '1 / -1', display: 'grid', gap: 6, textAlign: 'center', order: emblemaSel ? 2 * Math.floor(ACHIEVEMENT_IDS.indexOf(emblemaSel) / EMBLEM_COLS) + 1 : 999 }}>
+                {emblemaSel && <EmblemaDetalhe id={emblemaSel} p={achievementProgress?.[emblemaSel]} isPt={isPt} />}
+              </li>
             </ul>
-            {/* COMO se ganha — a linha de detalhe do emblema tocado (H9). */}
-            <p data-emblem-how aria-live="polite" style={{ ...sm2Text, textAlign: 'center', minHeight: 0, margin: 0 }}>
-              {emblemaSel
-                ? `${isPt ? ACHIEVEMENT_LABELS[emblemaSel].pt : ACHIEVEMENT_LABELS[emblemaSel].en}. ${isPt ? ACHIEVEMENT_HOW[emblemaSel].pt : ACHIEVEMENT_HOW[emblemaSel].en} ${textoNivel(emblemaSel)}`
-                : ''}
-            </p>
           </section>
 
           <div style={{ textAlign: 'center', maxWidth: 420 }}>

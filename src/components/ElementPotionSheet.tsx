@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ForgeResultModal } from './ForgeResultModal';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { potionArt } from '../utils/potionArt';
@@ -32,6 +32,8 @@ export interface ElementPotionSheetProps {
   inventory?: Record<string, number>;
   /** Compra 1 frasco de alma (o servidor cobra); sem ela o botão não aparece. */
   onBuyFlask?: () => Promise<unknown>;
+  /** Frascos de graça a receber (`FlaskRewards`), logo abaixo da contagem. */
+  recompensa?: ReactNode;
   onBack: () => void;
   /** Devolve `false` quando a criação foi recusada (saldo/bloqueio): aí o modal de resultado NÃO abre. */
   onCraft: (elementId: string) => void | boolean;
@@ -45,7 +47,7 @@ const PAGE = 30;
 /** Categorias do Drive na ordem de sempre: Base, compostos e o Especial por último (dono, 08/12/2026). */
 const ORDEM_SECOES = ELEMENTO_CATEGORIAS;
 
-export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
+export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, recompensa, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
   const isPt = language === 'pt-BR';
   const [slots, setSlots] = useState<(string | null)[]>(emptySlots);
   const [shown, setShown] = useState(PAGE);
@@ -167,6 +169,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
           <span style={{ flex: 1 }}>{t.flask}: <span className="sm2-num" data-flask-count>{flasks}</span></span>
           {onBuyFlask && <span style={{ marginLeft: 'auto' }}><FlaskBuyButton language={language} onBuy={onBuyFlask} /></span>}
         </div>
+        {!sel && recompensa}
         {done && <p role="status" style={sm2Text} data-potion-made>{t.made} ({elName(done, isPt)})</p>}
 
         {!sel && (

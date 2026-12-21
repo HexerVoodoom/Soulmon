@@ -1202,6 +1202,14 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `components/EvolutionPath.tsx`, `components/PetPage.tsx` (aura atrás da criatura no Viewport).
 **Régua:** `src/utils/attackFxArt.test.ts` (`ls src/utils/attackFxArt*.test.ts`, 21/09/2026 — dizia "nenhuma"; ajustado em `66e32d43` para as auras 96²).
 
+### `src/utils/flaskRewards.ts`
+
+Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pontos, assinante, grants, agora)` (previsão), `aplicarFrascos(s, novos, entregues)` (1 frasco por marca, uma vez), `chaveFrascoPontos`, `chaveFrascoMes`.
+
+### `src/utils/materialCopy.ts`
+
+`MATERIAL_COPY`: a tabela única dos 6 materiais (nome, lore, arte, emoji de reserva).
+
 ### `src/utils/achievements.ts`
 **3 níveis (30/11/2026):** `NIVEL_MULTIPLOS` (1, 3, 6) · `ACHIEVEMENT_GOAL` · `achievementTargetAt(id, nivel)` (`null` = inalcançável) · `achievementLevels(slice)` (0 a 3, contado desde `conquistaBase`) · `unlockedLevelKeys(slice)` (`id@2`/`id@3`) · `achievementOfKey` · tipos `AchievementLevelKey`, `AchievementKey`, `ConquistaBase`, `ConquistaContagem` · `contarEvolucao(save, stage)` (chamado pelo `handleEvolve`) · `achievementUnit(id)` · reexporta `sanitizeConquistasNiveisPagas`/`sanitizeConquistaBase`/`sanitizeConquistaContagem` de `_conquistas.js`. `settleAchievements` e `achievementPointsTotal` aceitam também chaves de nível.
 **Dono de:** as CONQUISTAS exibíveis (15 desde 30/10/2026: +6 do dex de elementos `dex-base-all`, `dex-fused-25/50/100/all`, `dex-all`, lendo `defeatedElements`; Pontos de Conquista `ACHIEVEMENT_POINTS`/`achievementPointsTotal` derivados, prêmio único em Bits `ACHIEVEMENT_BITS` controlado por `settleAchievements` + `conquistasPagas` no save). Antes eram 9 (emblemas de arte), DERIVADAS do save na leitura — nada persistido (única exceção: `conquistasHerdadas`, abaixo), nenhuma lê streak, **nenhuma conta tarefas** (desde `42b07bec`, decisão #30).
@@ -1215,7 +1223,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/achievements.test.ts` (cada gatilho, save vazio, as 9 com arte) e `src/contexts/GameStateContext.legacySave.test.tsx` (a herança única no load).
 **Pontos de Conquista (30/10/2026):** `ACHIEVEMENT_POINTS` (valor por conquista, por dificuldade; moeda NÃO gastável, só prestígio, sem ranking) · `ACHIEVEMENT_BITS` · `achievementPointsTotal(unlocked)` (DERIVADO das abertas, nunca persistido) · `sanitizeConquistasPagas(raw)` (lista fechada de ids, sem repetir; `undefined` se não for array) · `settleAchievements(unlocked, paid)` (o que pagar agora: `{ next, newly, bits }`; `paid` ausente = save anterior, semeia sem Bits retroativos; idempotente). Seis conquistas novas do dex (`dex-base-all`, `dex-fused-25/50/100/all`, `dex-all`) leem `defeatedElements` por `elementDex` (vencer composto libera só o composto). O ícone: `achievementPointsIcon.ts`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
-- `const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = ['rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop',…` — constante. Conquistas novas ainda SEM emblema de arte (a arte vem do P6, aprovada pelo dono).
+- `const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = ['rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop',…` — constante. Conquistas novas ainda SEM emblema de arte (a arte vem do P6, aprovada pelo dono). 20/12/2026: `acertarConquistas`, `achievementProgress`, `pontosDaConta`.
 - `const NIVEL_METAS: Partial<Record<AchievementId, readonly [number, number, number]>> =` — constante. Metas dos 3 níveis QUANDO NÃO são 1x/3x/6x (S45).
 - `const achievementBitsOf = (k: AchievementKey): number => ACHIEVEMENT_BITS[achievementOfKey(k)] * Number(k.split('@')[1] ?? 1);` — função. O nível 2 paga 2x e o 3 paga 3x os Bits do nível 1 (dono, 30/11/2026).
 
@@ -5656,11 +5664,23 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/restSetup.test.ts`.
 
 ### `src/utils/dreamDecorTwin.ts`
-**Dono de:** o sonho que DÁ o item (F2, decisão do dono 01/10/2026): sonho → decoração gêmea, que entra em `ownedFurniture` e ganha o "Equipar".
-**Exports:** `DREAM_DECOR_TWIN`, `dreamTwin(dreamId)`, `grantDreamTwin(ownedFurniture, dreamId)`, `DreamTwin`.
+**Dono de:** a decoração do sonho LENDÁRIO (dono, 20/12/2026): só na 1ª vez de cada um dos 9 lendários o objeto do sonho entra em `ownedFurniture` e ganha o "Equipar".
+**Exports:** `dreamTwin(dreamId)`, `grantDreamTwin(ownedFurniture, dreamId, primeiraVez)`, `DreamTwin`.
 **Chamado por:** `src/App.tsx`
-**Régua:** `src/utils/dreamDecorTwin.test.ts`, `src/components/MorningDream.render.test.tsx`.
-**Regra de negócio:** cena com gêmeo dá a decoração no mesmo updater que guarda o sonho; idempotente (quem já tem não ganha outro). A alternativa que perdeu ("só equipar se já tiver") está no `REGISTRO-DE-DECISOES.md` §5.6.
+**Régua:** `src/utils/dreamItems.test.ts`, `src/components/DreamScene.render.test.tsx`.
+**Regra de negócio:** comum e raro nunca dão decoração; repetir o lendário dá só o objeto; idempotente. Tabela em `dreamItems.ts` (`DREAM_DECOR`). Decisão em `REGISTRO-DE-DECISOES.md` §SONHO-OBJETO.
+
+### `src/utils/dreamItems.ts`
+**Dono de:** o OBJETO simbólico de cada um dos 31 sonhos (nome EN/PT) e a tabela das 9 decorações dos lendários (id da mobília + encaixe de palco).
+**Exports:** `DREAM_ITEMS`, `dreamItemName(dream, isPt)`, `DREAM_DECOR`, `DREAM_DECOR_ICON`.
+**Chamado por:** `src/utils/shop.ts`, `src/utils/dreamDecorTwin.ts`, `src/utils/decorArt.ts`, `src/components/DreamScene.tsx`, `src/components/DreamInvite.tsx`, `src/components/DreamDex.tsx`
+**Régua:** `src/utils/dreamItems.test.ts`.
+
+### `src/utils/dreamItemArt.ts`
+**Dono de:** a arte dos objetos dos sonhos (`assets/soulmon/dream-items/<dream-id>.png`, por `import.meta.glob`); sem PNG a chave não existe e quem desenha usa o emoji do sonho.
+**Exports:** `DREAM_ITEM_ART`.
+**Chamado por:** `src/utils/decorArt.ts`, `src/components/DreamScene.tsx`, `src/components/DreamInvite.tsx`
+**Régua:** `src/utils/dreamItems.test.ts`.
 
 ### `src/utils/soulTestAnswers.ts`
 **Dono de:** o formato no save das 20 respostas do teste longo (`GameState.soulTestAnswers`, decisão do dono 01/10/2026) — gravadas nos dois caminhos, lidas pelo ritual de upgrade para pular o teste.
