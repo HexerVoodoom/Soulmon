@@ -10,7 +10,7 @@ import type { MissionCategory } from './missions';
 import type { DailyMission } from './dailyMissions';
 
 /** Um prédio do Mapa, a Home (a ação mora no pet/lista), o CAMPO DE CONVERSA com o Soulmon (na Home) ou lugar nenhum. */
-export type GoTarget = BuildingId | 'home' | 'chat' | null;
+export type GoTarget = BuildingId | 'home' | 'chat' | 'missions:achievements' | null;
 
 export function weeklyTarget(id: WeeklyMissionId): GoTarget {
   switch (id) {
@@ -25,7 +25,7 @@ export function weeklyTarget(id: WeeklyMissionId): GoTarget {
     case 'buy-backdrop': return 'mercado.background';
     case 'cook-dish': return 'mercado.itens';
     case 'buy-item': return 'mercado.itens';
-    case 'claim-achievement': return 'mercado.conquistas';
+    case 'claim-achievement': return 'missions:achievements'; // resgata-se em Missões, não no prédio da Medra (dono, 21/12/2026)
     case 'rest-nights': case 'checkins': case 'haunted-done': case 'rub-days': case 'shower': case 'play-days': case 'mood-checkins':
       return 'home';
     case 'dream-new': return 'home';

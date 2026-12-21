@@ -773,7 +773,7 @@ export default function App() {
   /** O menu ícone da Home (D6). */
   /* Rodada 7 (M8): a lista de missões aberta pelo ícone da Home. */
   /** Os DOIS acessos de missão da Home (07/10/2026): a folha diária e a semanal, cada uma com a sua porta. */
-  const [missionsOpen, setMissionsOpen] = useState<null | 'daily'>(null);
+  const [missionsOpen, setMissionsOpen] = useState<null | 'daily' | 'achievements'>(null);
   const abrirMissoes = useCallback(() => setMissionsOpen('daily'), []);
   const fecharMissoes = useCallback(() => setMissionsOpen(null), []);
   const [pendingSheet, setPendingSheet] = useState<{ area: AreaId; lot: string; stallKind?: 'frames'; section?: string } | null>(null);
@@ -5175,7 +5175,8 @@ export default function App() {
 
   /* TODA missão com lugar LEVA até ele (dono, 14/10/2026, REGISTRO §62): fecha a folha e abre o prédio no Mapa (ou volta à Home,
      onde se cuida do bicho). Prédio fechado nem chega aqui: o cartão mostra o requisito em vez do Ir. */
-  const irAoDestinoDaMissao = useCallback((alvo: BuildingId | 'home' | 'chat') => {
+  const irAoDestinoDaMissao = useCallback((alvo: BuildingId | 'home' | 'chat' | 'missions:achievements') => {
+    if (alvo === 'missions:achievements') { setMissionsOpen('achievements'); return; }
     /* "Conte como você está se sentindo hoje" (11/11/2026): leva à Home e põe o foco no CAMPO DE CONVERSA com o Soulmon. */
     if (alvo === 'chat') { setMissionsOpen(null); if (currentViewRef.current !== 'home') goTo('home'); setChatFocusAt(Date.now()); return; }
     if (alvo === 'home') { setMissionsOpen(null); if (currentViewRef.current !== 'home') goTo('home'); return; }
@@ -9367,7 +9368,7 @@ export default function App() {
                 onVisitBuilding={visitarPredio}
                 buildingMarks={lotMissionMarks({
                   buildings: buildingMarks(gameState.buildingQuests, playerDayKey(new Date(), gameState.playerDayTz), bondLevelFor(gameState.totalXP ?? 0)),
-                  passeio: marcasDeMissao.passeio, weekly: marcasDeMissao.torneio, conquistas: marcasDeMissao.conquistas,
+                  passeio: marcasDeMissao.passeio, weekly: marcasDeMissao.torneio,
                   dailyMissions: gameState.dailyMissions, day: playerDayKey(new Date(), gameState.playerDayTz), bondLevel: bondLevelFor(gameState.totalXP ?? 0),
                   friendsAlert: amigosAlerta,
                 })}
@@ -10513,6 +10514,7 @@ export default function App() {
         onClose={() => setCheckInsAbertos(false)}
       /></Suspense>}
       {missionsOpen && <Suspense fallback={null}><MissionsSheet
+        key={missionsOpen}
         initialTab={missionsOpen}
         open
         onClose={fecharMissoes}

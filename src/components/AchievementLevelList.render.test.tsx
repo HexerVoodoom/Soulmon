@@ -43,6 +43,11 @@ describe('AchievementLevelList', () => {
 });
 
 describe('as duas abas', () => {
+  it('com conquista a resgatar, abre em Missões na categoria dela', () => {
+    render(<ConquistasSheet language="en-US" missionProgress={{ 'mission-kills-100': 100 }} claimed={[]} onClaim={vi.fn()} achievementProgress={progress} />);
+    expect(document.querySelector('[data-claim-mission="mission-kills-100"]')).not.toBeNull();
+  });
+
   it('ConquistasSheet abre em "Com nível" e deixa ir às missões antigas', () => {
     render(<ConquistasSheet language="pt-BR" missionProgress={{}} achievementProgress={progress} />);
     expect(document.querySelectorAll('[data-achievement-level]')).toHaveLength(36);

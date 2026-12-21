@@ -282,8 +282,10 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
   nav?: MissionNav;
 }) {
   const isPt = language === 'pt-BR';
-  const [cat, setCat] = useState<MissionCategory>(MISSION_CATEGORIES[0]);
-  const [visao, setVisao] = useState<'niveis' | 'missoes'>('niveis');
+  // Com algo a resgatar, abre direto onde se resgata (o "Ir lá" da semanal cai aqui).
+  const [pronta] = useState(() => (onClaim && claimed ? MISSIONS.find(m => m.bgReward && !claimed.includes(m.id) && isMissionComplete(m.id, missionProgress)) : undefined));
+  const [cat, setCat] = useState<MissionCategory>(pronta?.category ?? MISSION_CATEGORIES[0]);
+  const [visao, setVisao] = useState<'niveis' | 'missoes'>(pronta ? 'missoes' : 'niveis');
   /** Cenário tocado — abre a MESMA folha de prévia grande da lojinha de Background (ShopItemSheet). */
   const [preview, setPreview] = useState<ShopItem | null>(null);
   const list = missionsInQueueOrder(
