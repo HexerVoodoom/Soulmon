@@ -5834,7 +5834,7 @@ não desenha.
 `emblemFor`, o mapa tier → emblema usado pela cerimônia de marco).
 
 **Régua.** `src/utils/achievements.test.ts` — save novo abre nenhuma; cada uma
-abre pelo próprio contador e nenhuma lê streak; `EMBLEM_COUNT` é 9 e todo id tem
+abre pelo próprio contador e nenhuma lê streak; `EMBLEM_COUNT` é 36 e todo id tem
 arte.
 
 **Decisão.** Decisão do dono de 15/09/2026 registrada no cabeçalho de
@@ -5899,7 +5899,7 @@ cujo cabeçalho fixa uma regra de USO (o que pode e o que não pode ser desenhad
 | Módulo | O que mapeia | A regra que carrega | Consumidor em 20/09/2026 | Régua |
 |---|---|---|---|---|
 | `src/utils/attackFxArt.ts` → `attackFx`, `auraForElement`, `ATTACK_FX_COUNT` | FX de ataque por `'<elemento>:<estado>'` — 18 base (incl. neutro) + 136 derivados × 6 estados (`cast`/`aura`/`slash`/`impact`/`defended`/`orb`) = 924 | **Só `aura` é chamada** (decisão D9 do dono, 15/09/2026), pelo elemento dominante, na Evolução/Ficha. O combate segue genérico: `buildDungeonWave` sorteia por tier, e os popups de `DungeonGame`/`NightmareBattle` usam `fxArt.ts`. ⚰️ `derivedAttackFxArt.ts` (só os derivados) **não existe mais** — virou este módulo quando os base entraram; `derivedAttackFx` fica como alias `@deprecated`. ⚠️ O regex do glob era guloso e gravava `ataque/fx-fogo:aura`: 924 peças e **nenhuma encontrável**, a aura nunca foi desenhada até 20/09/2026 | `EvolutionPath.tsx`, `PetPage.tsx` | `src/utils/attackFxArt.test.ts` (`ATTACK_FX_COUNT` = 924, chave correta) |
-| `src/utils/emblemArt.ts` → `emblemArt`, `emblemFor`, `EMBLEM_COUNT` | os 9 emblemas de conquista | conquista nunca se compra; `emblemFor` é o mapa tier → emblema do marco | `PetPage.tsx`, `MilestoneCeremony.tsx` | `src/utils/achievements.test.ts` |
+| `src/utils/emblemArt.ts` → `emblemArt`, `emblemFor`, `EMBLEM_COUNT` | os 36 emblemas de conquista | conquista nunca se compra; `emblemFor` é o mapa tier → emblema do marco | `PetPage.tsx`, `MilestoneCeremony.tsx` | `src/utils/achievements.test.ts` |
 | `src/utils/sigilArt.ts` → `sigilArt`, `SIGIL_COUNT` | 45 sigilos do class-system (elementos/escolas base, estados de talento, `fam_*`, `prof_*`, `soullink`), chave = nome do arquivo | sem arte para a chave → `undefined` → o consumidor mostra **nada** (nunca emoji, nunca box). A chave vem de `ClassTitle.sigilo` ([§22](#oraculo)) | `PetPage.tsx` (Ficha, canto do visor) | `src/components/PetPage.render.test.tsx` (sigilo só quando a classe traz chave; chave sem arte = nada) |
 | `src/utils/placeholderArt.ts` → `PLACEHOLDER_ART` | `dormant` / `forming` / `glitch` — o cristal do meio da cena da Home (v4, 256² alfa) | **um estado, um significado**: apagado = ainda vai nascer; aceso = gerando; rachado = falhou e pode pedir de novo. Só para quem **não** é personagem pronto | `BirthCard.tsx` (nunca `glitch`), `EvolutionPath.tsx` | `src/components/BirthCard` e `EvolutionPath` render tests |
 | `src/utils/hudArt.ts` → `HUD_ART` | moldura de barra 96×8, segmento 6×6, moldura 9-slice 96² (`frameSlice` = 24) | HUD **dentro do visor** é pixel, não vetor (D3 do dono, 15/09/2026) | `pixel/VisorBar.tsx`, `ui/Viewport.tsx` (`frame`) | canvas Sistema SIS-05/X2 |
