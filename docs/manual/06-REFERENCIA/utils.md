@@ -805,7 +805,8 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `LOT_ICON_ART` (const) — arte PNG 96² do prédio na pílula do mapa, por chave `<área>:<lote>` (ex.: `mercado:itens`).
-- `lotIconArt` (const) — arte do prédio por `(areaId, lotId)`; `undefined` se não houver.
+- `lotPillArt` (const) — arte do prédio na pílula do mapa por `(areaId, lotId)`; `undefined` se não houver.
+- `lotIconArt` (const) — arte do botão "jogar de novo" (28 px, `icones-botao/`), com a da pílula como reserva.
 ### `src/utils/resultEssences.ts`
 **Dono de:** as essências na tela de resultado (04/11/2026, dono): junta os drops da partida por id e os entrega como linhas `kind: 'essence'` do livro "Ganhou" do `ResultScreen`. Puro; não credita nada (quem credita é `applyEssences`).
 **Exports:** `tallyEssences(drops)` · `essenceLedgerRows(drops)` · `essenceIconSrc(id)` · `essenceName` (reexport).
