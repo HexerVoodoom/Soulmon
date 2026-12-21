@@ -1,5 +1,7 @@
 # S45 — Conquistas em níveis, mais conquistas e recompensas (SPEC, 06/12/2026)
 
+> **20/12/2026:** parte disto já está no ar: 36 conquistas em 3 níveis (REGISTRO §ECONOMIA-FRASCOS). Diamantes e cosmético por nível seguem como proposta.
+
 SPEC sem código; depende de aprovação do dono. Estado de hoje: `src/utils/achievements.ts`.
 
 ## 1. O que já existe (não refazer)

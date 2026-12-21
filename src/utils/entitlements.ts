@@ -233,6 +233,20 @@ export async function claimConquistaCreditos(key: string): Promise<{ ok: true; g
   } catch { return { ok: false, reason: 'network' }; }
 }
 
+/** Frascos por Pontos de Conquista e pela assinatura: o servidor diz quais marcas faltam no save (repetir é seguro). */
+export async function claimFrascos(): Promise<{ ok: true; novos: string[]; entregues: string[] } | { ok: false; reason: string }> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  try {
+    const res = await fetch('/api/entitlements?action=claim-frascos', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.ok !== true || !Array.isArray(data.novos)) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+    return { ok: true, novos: data.novos, entregues: Array.isArray(data.entregues) ? data.entregues : [] };
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
 /** Pacote mensal da assinatura: o servidor diz o número do pacote do período (repetir é seguro). */
 export async function claimMemberPack(): Promise<{ ok: true; n: number } | { ok: false; reason: string }> {
   const id = currentSaveId();

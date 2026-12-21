@@ -2536,8 +2536,12 @@ Removido a pedido do dono (a folha com texto e botão intermediários não volta
 **Régua:** `src/components/nav/areaLotsNovos.test.ts`, `src/components/nav/AreaView.forja.render.test.tsx`.
 
 
+### `src/components/FlaskRewards.tsx`
+
+Frascos de Alma de graça (20/12/2026): `FlaskRewards({ pontos, grants, onClaim })` mostra a barra até o próximo frasco por pontos, o mensal da assinatura e o botão de receber (Ficha do Soulmon e Criar poção). `useFlaskNotice(pontos, grants, ligado, onClaim)` avisa com "Receber" quando há frasco esperando.
+
 ### `src/components/MaterialIcon.tsx`
-Ícone de MATERIAL de aprimoramento (REGISTRO §88, D1): a arte pixel `assets/soulmon/materiais/mat-<id>.png`, carregada SOB DEMANDA (fora do chunk de entrada); sem arte (ou enquanto carrega) cai no emoji de `MaterialDef.icon`. Usado no Soulsmith (`ForgeCard`) e na aba Materiais da Mochila (`home/Mochila.tsx`). Exporta também `materialArtIds()` (para teste).
+Ícone de MATERIAL de aprimoramento (REGISTRO §88, D1): a arte pixel `assets/soulmon/materiais/<art>.png` (nome em `materialCopy.ts`, 6 desde 20/12/2026), carregada SOB DEMANDA (fora do chunk de entrada); sem arte (ou enquanto carrega) cai no emoji de `MaterialDef.icon`. Usado no Soulsmith (`ForgeCard`) e na aba Materiais da Mochila (`home/Mochila.tsx`). Exporta também `materialArtIds()` (para teste).
 **Régua:** `src/components/ForgeCard.render.test.tsx`, `src/components/home/Mochila.render.test.tsx`.
 
 

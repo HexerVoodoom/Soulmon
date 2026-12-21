@@ -32,7 +32,7 @@ import { stockOf } from '../utils/buildingQuests';
 import { MATERIALS } from '../utils/buildingQuestsCopy';
 import { MaterialIcon } from './MaterialIcon';
 import { BackCircleButton } from './ui/BackCircleButton';
-import { nameOf } from './nav/BuildingQuestList';
+import { areaLabel, type AreaId } from '../navigation';
 import { FOCUS_ENVIRONMENTS } from '../utils/focusExpedition';
 import { VitraMap, type VitraChakra } from './forge/VitraMap';
 import { Icon } from './ui/Icon';
@@ -409,12 +409,12 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             {onde && (() => {
               const m = MATERIALS.find(x => x.id === onde);
               if (!m) return null;
-              const lugar = nameOf(m.building, isPt ? 'pt-BR' : 'en-US');
+              const lugar = areaLabel(m.building.split('.')[0] as AreaId, isPt);
               const amb = FOCUS_ENVIRONMENTS.filter(e => (e.materials as readonly string[]).includes(m.id)).map(e => (isPt ? e.pt : e.en)).join(', ');
               return (
                 <p role="note" className="sm2-stats-s sm2-vit-where" data-forge-where={m.id} style={{ margin: 0 }}>
                   <b>{isPt ? m.namePt : m.nameEn}</b>{' · '}
-                  {isPt ? `A missão de ${lugar} rende um por dia.` : `The ${lugar} mission pays one a day.`}
+                  {isPt ? `${lugar}: cada prédio rende um por dia.` : `${lugar}: each building pays one a day.`}
                   {amb && (isPt ? ` Também aparece nas expedições de foco: ${amb}.` : ` It also turns up on focus expeditions: ${amb}.`)}
                 </p>
               );

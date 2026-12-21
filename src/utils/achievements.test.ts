@@ -7,7 +7,7 @@ import { EMBLEM_COUNT, emblemArt } from './emblemArt';
 
 const vazio = {
   totalPerfectDays: 0, perfectDays: 0, habitRhythms: {}, unlockedEvolutions: ['rookie'],
-  evolutionStage: 'rookie', dungeonRunsCompleted: 0, trophies: [], conquistasHerdadas: [],
+  evolutionStage: 'rookie', dungeonRunsCompleted: 0, trophies: [], conquistasHerdadas: [], totalXP: 0, ownedBackgrounds: [],
 } as Parameters<typeof unlockedAchievements>[0];
 
 describe('conquistas (emblemas de arte)', () => {

@@ -8,7 +8,7 @@
  * Puro: tipos, sanitizador (dado do servidor nunca é confiável), a compra local e o "já mostrei". Nada de React nem de rede.
  */
 import { ALL_SHOP_ITEMS, type ShopItem } from './shop';
-import { MATERIAL_CAP, MATERIAL_IDS, type MaterialId } from './buildingQuests';
+import { addMaterial, currentMaterialId, materialCapOf, stockOf } from './buildingQuests';
 import { applyFeiraDish, dishById, type CookState } from './restaurant';
 import { potionKey } from './elementPotion';
 import { spendBitsPaidFirst } from './bitsOrigin';
@@ -86,7 +86,7 @@ export function sanitizeFeiraLoja(raw: unknown): FeiraLoja | null {
     // O cliente só vende o que o CATÁLOGO dele conhece (item de servidor novo, em cliente antigo, não aparece); hex tem de ser um id válido.
     if (type === 'shop' && !ALL_SHOP_ITEMS.some(s => s.id === id)) continue;
     if (type === 'hex' && !parseHexItem(id)) continue;
-    if (type === 'material' && !(MATERIAL_IDS as readonly string[]).includes(feiraLojaRef(id))) continue;
+    if (type === 'material' && !currentMaterialId(feiraLojaRef(id))) continue;
     if (type === 'dish' && !dishById(feiraLojaRef(id))) continue;
     if (type === 'potion' && !/^[a-z_]{2,24}$/.test(feiraLojaRef(id))) continue;
     const price = int(o.price, 1, 1_000_000);
@@ -114,7 +114,7 @@ export function shopItemOnOffer(offer: FeiraLojaItem): ShopItem | null {
 /**
  * Compra local pelo CAMINHO DE SEMPRE, ao preço da oferta (o servidor já conferiu a oferta e o limite de 1):
  *  · `shop` (Mercado e Honra em Bits): `applyShopBuy` (Bit pago primeiro, recusa por saldo/posse reconferida sobre o `prev`);
- *  · `material`: +1 no estoque (teto `MATERIAL_CAP`); `potion`: +1 poção na pastinha; `dish`: o prato pronto (`applyFeiraDish`).
+ *  · `material`: +1 no estoque (teto `materialCapOf`); `potion`: +1 poção na pastinha; `dish`: o prato pronto (`applyFeiraDish`).
  */
 export function applyFeiraLojaBuy<T extends ShopBuyState & Partial<CookState>>(prev: T, offer: FeiraLojaItem, now: number = Date.now()): { state: T; refused?: string } {
   const r = feiraLojaBuyRaw(prev, offer, now);
@@ -145,12 +145,12 @@ function feiraLojaBuyRaw<T extends ShopBuyState & Partial<CookState>>(prev: T, o
     const key = potionKey(ref);
     return { state: { ...paid, foodInventory: { ...prev.foodInventory, [key]: (prev.foodInventory[key] ?? 0) + 1 } } };
   }
-  if (!(MATERIAL_IDS as readonly string[]).includes(ref)) return { state: prev, refused: 'not-for-sale' };
+  const mat = currentMaterialId(ref); // oferta gravada antes da fusão traz o id antigo
+  if (!mat) return { state: prev, refused: 'not-for-sale' };
   const bq = prev.buildingQuests ?? { day: '', visited: [], claimed: [], materials: {} };
-  const had = bq.materials[ref as MaterialId] ?? 0;
   // No teto não cobra nem entrega: recusa ANTES de debitar (QA 2026-11-11, médio 2).
-  if (had >= MATERIAL_CAP) return { state: prev, refused: 'cap' };
-  return { state: { ...paid, buildingQuests: { ...bq, materials: { ...bq.materials, [ref]: Math.min(MATERIAL_CAP, had + 1) } } } };
+  if (stockOf(bq, mat) >= materialCapOf(mat)) return { state: prev, refused: 'cap' };
+  return { state: { ...paid, buildingQuests: { ...bq, materials: addMaterial(bq.materials, mat, 1) } } };
 }
 
 /**

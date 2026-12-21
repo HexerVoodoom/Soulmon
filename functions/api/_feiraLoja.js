@@ -158,13 +158,14 @@ export const FEIRA_LOJA_VENDEDORES = Object.freeze([
 ]);
 
 /** PRECOS POR CATEGORIA (decididos pelo dono, 10/11/2026; AJUSTAVEIS aqui). O desconto de 10% a 50% vale sobre eles. */
-export const PRECO_MATERIAL = 15;
+/** 20/12/2026: 15 -> 6. Com 6 materiais cada receita pede ~2,5x mais unidades, entao a unidade custa ~2,5x menos. */
+export const PRECO_MATERIAL = 6;
 export const PRECO_POCAO = 60;
 /** 1 Honra = 10 Bits (equipamentos de Honra vendidos em Bits; PERGUNTA AO DONO em PLANO-FEIRA-CHEFE.md §12). */
 export const HONRA_EM_BITS = 10;
 
 /** Materiais do jogo (espelho de `MATERIAL_IDS`, `src/utils/buildingQuests.ts`). */
-export const FEIRA_LOJA_MATERIAIS = Object.freeze(['spark', 'moss', 'prism', 'pebble', 'ore', 'ink', 'gear', 'fang', 'laurel', 'ribbon', 'essence', 'down', 'cipher', 'page', 'keepsake', 'crest']);
+export const FEIRA_LOJA_MATERIAIS = Object.freeze(['spark', 'ink', 'ore', 'fang', 'cipher', 'crest']);
 
 /** Pratos (espelho de `DISHES`, `src/utils/restaurant.ts`): [id, Bits do Restaurante, efeito de combate?]. Vendidos PRONTOS, sem ingrediente. Os de ENERGIA (chá, pão, ensopado) custam ×1,5 desde 16/11/2026 (§451). */
 export const FEIRA_LOJA_PRATOS = Object.freeze([

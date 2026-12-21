@@ -203,22 +203,22 @@ describe('Mochila - materiais (ingrediente-recurso: aparece SEMPRE, com ×0; toq
     return { ...r, sec };
   };
 
-  it('lista TODOS os 16 materiais do catálogo, mesmo com ×0, com ícone, nome e quantidade', async () => {
+  it('lista TODOS os 6 materiais do catálogo, mesmo com ×0, com ícone, nome e quantidade', async () => {
     const { sec } = await abrirMateriais();
-    expect(sec.querySelectorAll('[data-material]:not([data-material-extra])')).toHaveLength(16); // + os 3 recursos extras (Fragmento do Soulsmith, de Boss, Essências)
+    expect(sec.querySelectorAll('[data-material]:not([data-material-extra])')).toHaveLength(6); // + os 3 recursos extras (Fragmento do Soulsmith, de Boss, Essências)
     // ícone: o PNG de `MaterialIcon` (carregado sob demanda) ou, enquanto não chega, o emoji do material
-    const icone = within(sec).getByLabelText('Spark × 3').querySelector('.sm3-material-icone')!;
-    expect(icone.querySelector('img') !== null || (icone.textContent ?? '').includes('✨')).toBe(true);
-    expect(within(sec).getByLabelText('Gear × 12')).toBeTruthy();
-    expect(within(sec).getByLabelText('Moss × 0')).toBeTruthy();
+    const icone = within(sec).getByLabelText('Laughcap × 3').querySelector('.sm3-material-icone')!;
+    expect(icone.querySelector('img') !== null || (icone.textContent ?? '').includes('🍄')).toBe(true);
+    expect(within(sec).getByLabelText('Memory Copper × 12')).toBeTruthy();
+    expect(within(sec).getByLabelText('Riftglass × 0')).toBeTruthy();
   });
 
   it('sem NENHUM material no save a seção continua inteira (×0) e o vazio dos outros especiais segue', async () => {
     montar({ language: 'en-US', foodInventory: { '🍎': 1 }, materials: {} });
     fireEvent.click(screen.getByRole('tab', { name: 'Materials' }));
     const sec = await secMateriais();
-    expect(sec.querySelectorAll('[data-material]:not([data-material-extra])')).toHaveLength(16); // + os 3 recursos extras (Fragmento do Soulsmith, de Boss, Essências)
-    expect(within(sec).getByLabelText('Spark × 0')).toBeTruthy();
+    expect(sec.querySelectorAll('[data-material]:not([data-material-extra])')).toHaveLength(6); // + os 3 recursos extras (Fragmento do Soulsmith, de Boss, Essências)
+    expect(within(sec).getByLabelText('Laughcap × 0')).toBeTruthy();
     // os materiais NÃO moram mais na aba Especiais (C1): lá o vazio dos especiais aparece sem a seção
     fireEvent.click(screen.getByRole('tab', { name: 'Specials' }));
     expect(document.querySelector('[data-mochila-materiais]')).toBeNull();
@@ -232,12 +232,12 @@ describe('Mochila - materiais (ingrediente-recurso: aparece SEMPRE, com ×0; toq
 
   it('tocar no ícone abre o tooltip (aria-expanded) com ONDE conseguir; tocar de novo, Esc e toque fora fecham', async () => {
     const { sec } = await abrirMateriais();
-    const btn = within(sec).getByLabelText('Moss × 0');
+    const btn = within(sec).getByLabelText('Memory Copper × 12');
     expect(btn.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(btn);
     expect(btn.getAttribute('aria-expanded')).toBe('true');
-    const pop = document.querySelector('[data-material-pop="moss"]')!;
-    expect(pop.textContent).toMatch(/Found at Refuge, Focus expeditions/);
+    const pop = document.querySelector('[data-material-pop="ink"]')!;
+    expect(pop.textContent).toMatch(/Found at The Forge, Focus expeditions/);
     expect(pop.textContent).not.toMatch(/corra|hurry|only|acaba/i);
     fireEvent.click(btn);
     expect(document.querySelector('[data-material-pop]')).toBeNull();
@@ -254,7 +254,7 @@ describe('Mochila - materiais (ingrediente-recurso: aparece SEMPRE, com ×0; toq
     const onGo = vi.fn();
     const onClose = vi.fn();
     const { sec } = await abrirMateriais({ onGoToBuilding: onGo, onClose });
-    fireEvent.click(within(sec).getByLabelText('Ore × 0'));
+    fireEvent.click(within(sec).getByLabelText('Riftglass × 0'));
     fireEvent.click(document.querySelector('[data-material-go]')!);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onGo).toHaveBeenCalledWith('exploracao.fenda');
@@ -264,7 +264,7 @@ describe('Mochila - materiais (ingrediente-recurso: aparece SEMPRE, com ×0; toq
   it('PT: "Ir lá" e o texto em português', async () => {
     montar({ materials: {}, onGoToBuilding: () => {} });
     fireEvent.click(screen.getByRole('tab', { name: 'Materiais' }));
-    fireEvent.click(await screen.findByLabelText('Faísca × 0'));
+    fireEvent.click(await screen.findByLabelText('Riso-de-chapéu × 0'));
     expect(document.querySelector('[data-material-go]')!.textContent).toBe('Ir lá');
     expect(document.querySelector('[data-material-where]')!.textContent).toMatch(/^Encontrado em .*Expedições do Foco$/);
   });
@@ -272,10 +272,10 @@ describe('Mochila - materiais (ingrediente-recurso: aparece SEMPRE, com ×0; toq
   it('demo: prédio social bloqueado não recebe o "Go there" e diz que não está disponível; os liberados seguem', async () => {
     const onGo = vi.fn();
     const { sec } = await abrirMateriais({ demo: true, onGoToBuilding: onGo });
-    fireEvent.click(within(sec).getByLabelText('Fang × 0')); // Duelo (arena.duelo) — bloqueado na demo
+    fireEvent.click(within(sec).getByLabelText('Titanbone × 0')); // Duelo (arena.duelo) — bloqueado na demo
     expect(document.querySelector('[data-material-go]')).toBeNull();
     expect(document.querySelector('[data-material-demo]')!.textContent).toMatch(/Not available in the demo/);
-    fireEvent.click(within(sec).getByLabelText('Ore × 0')); // Masmorra — liberada
+    fireEvent.click(within(sec).getByLabelText('Riftglass × 0')); // Masmorra — liberada
     expect(document.querySelector('[data-material-go]')).toBeTruthy();
   });
   it('cabeçalho: Fechar (X redondo) e título no topo; o "i" no ornamento da moldura; Fechar tem alvo ≥44 e rótulo, e não existe "Voltar"', () => {
@@ -303,19 +303,15 @@ describe('Mochila — materiais: para que serve e onde usar (10/11/2026)', () =>
   };
   it('um material com uso mostra o Soulsmith (principal e apoio) e o Restaurante, derivados do código', async () => {
     await abrir();
-    fireEvent.click(document.querySelector('[data-material-btn="gear"]')!);
+    fireEvent.click(document.querySelector('[data-material-btn="ink"]')!);
     const usos = [...document.querySelectorAll('[data-material-use]')].map(e => e.textContent).join(' | ');
     expect(usos).toMatch(/^Usar em Soulsmith/);
   }, 60000);
-  it('material sem uso hoje diz isso (Cifra), em PT', async () => {
-    await abrir();
-    fireEvent.click(document.querySelector('[data-material-btn="cipher"]')!);
-    expect(document.querySelector('[data-material-no-use]')!.textContent).toBe('Ainda não tem uso: por enquanto só coleciona.');
-  }, 60000);
-  it('material sem uso hoje diz isso (Cipher), em EN', async () => {
+  it('a frase de lore do material aparece no detalhe', async () => {
     await abrir({ language: 'en-US' });
     fireEvent.click(document.querySelector('[data-material-btn="cipher"]')!);
-    expect(document.querySelector('[data-material-no-use]')!.textContent).toBe('No use yet: for now it is just collected.');
+    expect(document.querySelector('[data-material-lore]')!.textContent).toBe('Drips from crystals before they decide a shape.');
+    expect(document.querySelector('[data-material-use]')!.textContent).toMatch(/Soulsmith, Restaurant/);
   }, 60000);
   it('os recursos extras aparecem com a quantidade: Fragmento do Soulsmith e Fragmento de Boss; as Essências NÃO ficam na Bolsa', async () => {
     await abrir({ extras: { fragments: 7, bossShards: 2 } });

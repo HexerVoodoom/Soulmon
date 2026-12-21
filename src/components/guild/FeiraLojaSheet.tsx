@@ -25,6 +25,7 @@ import npcSalamandra from '../../assets/soulmon/npcs/npc-feira-salamandra.png';
 import npcVitra from '../../assets/soulmon/npcs/npc-feira-vitra.png';
 import npcSerpente from '../../assets/soulmon/npcs/npc-feira-serpente.png';
 import { MATERIALS } from '../../utils/buildingQuestsCopy';
+import { currentMaterialId } from '../../utils/buildingQuests';
 import { dishById } from '../../utils/restaurant';
 import { POTION_SPECIAL_ITEMS, potionKey } from '../../utils/elementPotion';
 import { feiraText, type FeiraKey } from '../../utils/feiraCopy';
@@ -154,7 +155,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
   };
 
   const hexLabel = (o: FeiraLojaItem): string => {
-    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === feiraLojaRef(o.id)); return m ? (isPt ? m.namePt : m.nameEn) : o.id; }
+    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === currentMaterialId(feiraLojaRef(o.id))); return m ? (isPt ? m.namePt : m.nameEn) : o.id; }
     if (o.type === 'dish') { const d = dishById(feiraLojaRef(o.id)); return d ? (isPt ? d.namePt : d.nameEn) : o.id; }
     if (o.type === 'potion') { const it = POTION_SPECIAL_ITEMS[potionKey(feiraLojaRef(o.id))]; return it ? (isPt ? it.namePt : it.nameEn) : o.id; }
     const p = parseHexItem(o.id);
@@ -164,7 +165,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
   /** A mesma arte do Mercado/Restaurante/Itens; sem arte, o emoji do catálogo. */
   const itemIcon = (o: FeiraLojaItem) => {
     const ref = feiraLojaRef(o.id);
-    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === ref); return m ? <MaterialIcon id={m.id} emoji={m.icon} size={32} /> : null; }
+    if (o.type === 'material') { const m = MATERIALS.find(x => x.id === currentMaterialId(ref)); return m ? <MaterialIcon id={m.id} emoji={m.icon} size={32} /> : null; }
     const src = o.type === 'dish' ? dishArt(ref) : ITEM_ART[potionKey(ref)];
     return src ? <img src={src} alt="" width={32} height={32} draggable={false} style={{ objectFit: 'contain', imageRendering: 'pixelated', flex: 'none' }} /> : <span aria-hidden="true">{o.type === 'dish' ? dishById(ref)?.icon : null}</span>;
   };
