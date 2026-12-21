@@ -157,7 +157,7 @@ const AURA_128: CSSProperties = {
   ...AURA, left: -32, top: -32, width: 256, height: 256,
 };
 const SIGIL: CSSProperties = {
-  position: 'absolute', left: 8, top: 8, width: 48, height: 48, imageRendering: 'pixelated',
+  position: 'absolute', left: 8, top: 8, width: 48, height: 48,
 };
 
 /**

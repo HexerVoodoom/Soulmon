@@ -149,8 +149,9 @@ describe('conquistas novas (S45) e metas por tabela', () => {
     expect(n['focus-prep']).toBe(1);
     expect(n.forms).toBe(1);
   });
-  it('as sem arte ainda são só as novas', () => {
-    expect(EMBLEMAS_SEM_ARTE.every(id => !emblemArt(id))).toBe(true);
+  it('toda conquista (36) tem emblema', () => {
+    expect(EMBLEMAS_SEM_ARTE).toEqual([]);
+    expect(EMBLEM_COUNT).toBe(36);
   });
 });
 

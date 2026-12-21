@@ -156,9 +156,8 @@ export const ACHIEVEMENT_HOW: Record<AchievementId, { pt: string; en: string }> 
   'tournament-regular': { pt: 'Termine torneios entre os premiados.', en: 'Finish tournaments among the prize places.' },
 };
 
-/** Conquistas novas ainda SEM emblema de arte (a arte vem do P6, aprovada pelo dono). A UI cai no rótulo; ao entrar a arte, tire o id daqui. */
-export const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = ['rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop', 'focus-prep', 'rest-nights',
-  'wild-drive', 'dreams', 'rank-climb', 'soul-barrage', 'obstacle-run', 'rps-wins', 'dungeon-floors', 'soulsmith', 'bond-level', 'boss-shards', 'hex-collector', 'decorator', 'tournament-regular'];
+/** Conquistas ainda SEM emblema de arte: a UI põe o ícone dos Pontos no lugar. Vazia desde 21/12/2026 (os 36 têm arte); conquista nova sem arte entra aqui. */
+export const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = [];
 
 type Slice = Pick<GameState,
   'totalPerfectDays' | 'perfectDays' | 'habitRhythms' | 'unlockedEvolutions'
