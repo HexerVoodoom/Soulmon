@@ -27,7 +27,7 @@ import { dishIdOfKey } from '../../utils/dishItems';
 import { dishById } from '../../utils/restaurantMenu';
 import { isReduceChipKey } from '../../utils/shop';
 export { isFoodKey } from '../../utils/shop';
-import { ITEM_ART } from '../../utils/itemArt';
+import { ITEM_ART, EXTRA_MATERIAL_ART } from '../../utils/itemArt';
 import { areaLabel, type AreaId } from '../../navigation';
 import { stockOf, type MaterialStock } from '../../utils/buildingQuests';
 import { MaterialIcon } from '../MaterialIcon';
@@ -122,6 +122,14 @@ interface Arrasto {
   y0: number;
   ativo: boolean;
   sobre: boolean;
+}
+
+/** Ícone de um recurso extra: a arte pixel (`EXTRA_MATERIAL_ART`); sem ela, o emoji de reserva. */
+function extraIcon(id: string, emoji: string, size: number) {
+  const art = EXTRA_MATERIAL_ART[id];
+  return art
+    ? <img src={art} alt="" aria-hidden="true" draggable={false} width={size} height={size} style={{ width: size, height: size, verticalAlign: '-0.3em', imageRendering: 'pixelated' }} />
+    : <span aria-hidden="true">{emoji}</span>;
 }
 
 function coords(e: { clientX?: number; clientY?: number }): [number, number] {
@@ -463,9 +471,9 @@ export function Mochila({
                     <li key={x.id} data-material={x.id} data-material-extra>
                       <button type="button" className="sm3-material-btn" data-material-btn={x.id} aria-expanded={aberto}
                         aria-controls={aberto ? 'sm3-material-pop' : undefined} aria-label={`${nome} × ${n}`}
-                        onPointerDown={(e) => onItemPointerDown(e, x.id, { icone: x.icon })}
+                        onPointerDown={(e) => onItemPointerDown(e, x.id, { icone: extraIcon(x.id, x.icon, 52) })}
                         onClick={() => { if (engolirCliqueRef.current) { engolirCliqueRef.current = false; return; } setMatAberto(aberto ? null : x.id); }}>
-                        <span aria-hidden="true" className="sm3-item-slot"><span className="sm3-material-icone">{x.icon}</span></span>
+                        <span aria-hidden="true" className="sm3-item-slot"><span className="sm3-material-icone">{extraIcon(x.id, x.icon, 32)}</span></span>
                         <span className="sm3-item-nome">{nome}</span>
                         <small className="sm2-num">×{n}</small>
                       </button>
@@ -480,7 +488,7 @@ export function Mochila({
                   const nome = isPt ? extra.namePt : extra.nameEn;
                   return (
                     <div ref={popRef} id="sm3-material-pop" className="sm3-material-pop" data-material-pop={extra.id} role="group" aria-label={nome}>
-                      <p className="sm3-material-pop-nome"><span aria-hidden="true">{extra.icon}</span> {nome} <span className="sm2-num">×{extraQty(extra.id)}</span></p>
+                      <p className="sm3-material-pop-nome">{extraIcon(extra.id, extra.icon, 20)} {nome} <span className="sm2-num">×{extraQty(extra.id)}</span></p>
                       <p className="sm3-material-pop-texto" data-material-where><strong>{tx('Encontrado em', 'Found at')}</strong> {g.sources}</p>
                       {g.uses.length > 0
                         ? <p className="sm3-material-pop-texto" data-material-use><strong>{tx('Usar em', 'Use')}</strong> {g.uses.join(', ')}</p>
