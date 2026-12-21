@@ -32,11 +32,15 @@ object WidgetVpet {
     /** Sprite column (left), full height of the safe area. */
     val sprite = Box(inner.l, inner.t, inner.l + 120, inner.b)
 
+    /** Real-time clock (a TextClock over the bitmap): text height and the band reserved for it at the top of the Cage LCD. */
+    const val CLOCK_PX = 24
+    const val CLOCK_H = 34
+
     /** Status icon row, bottom right of the LCD. */
     val iconRow = Box(sprite.r + 12, inner.b - ROW_H, inner.r, inner.b)
 
     /** Speech text, right of the sprite and above the icon row. */
-    val text = Box(sprite.r + 12, inner.t, inner.r, iconRow.t - 6)
+    val text = Box(sprite.r + 12, inner.t + CLOCK_H, inner.r, iconRow.t - 6)
 
     /**
      * Casing variants (owner, 04/11/2026): one per BASE element, drawable `moldura_vpet_<element>` (576x384, the SAME
@@ -95,6 +99,21 @@ object WidgetVpet {
         val textBox = Box(lcd.l, spriteBox.b + 6, lcd.r, row.t - 6)
         val z = Box(spriteBox.r - 34, spriteBox.t, spriteBox.r, spriteBox.t + 34)
         Layout(COMPANION_SIZE, COMPANION_SIZE, casingY, spriteBox, textBox, row, z, true)
+    }
+
+    data class Clock(val textDp: Float, val rightDp: Float, val topDp: Float)
+
+    /**
+     * Where the TextClock goes over a `fitCenter` casing bitmap inside a `boxW` x `boxH` dp view: inset from the view's right
+     * edge and from its top. In the Companion it sits over the creature (owner's call), legible by its shadow.
+     * `centred` = false when the view wraps the image height (Home).
+     */
+    fun clock(l: Layout, boxW: Float, boxH: Float, centred: Boolean): Clock {
+        val s = minOf(boxW / l.w, boxH / l.h)
+        val offX = (boxW - l.w * s) / 2
+        val offY = if (centred) (boxH - l.h * s) / 2 else 0f
+        // shortcut: 9dp floor for legibility; on launchers that misreport the widget size the clock can drift a few dp.
+        return Clock(maxOf(9f, CLOCK_PX * s), offX + (W - SCREEN_R + PAD) * s, offY + (l.casingY + SCREEN_T + 2) * s)
     }
 
     /** Breathing of the summon (D-47): frame 1 is this many px shorter, on the same floor (small widgets shift by paddingTop instead). */

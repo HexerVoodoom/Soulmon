@@ -435,10 +435,42 @@ object WidgetRenderer {
         renderVpetLike(context, mgr, appWidgetId, WidgetVpet.COMPANION, R.layout.widget_soulmon_companion)
 
     private fun renderVpetLike(context: Context, mgr: AppWidgetManager, appWidgetId: Int, geo: WidgetVpet.Layout, layoutId: Int) {
-        val views = RemoteViews(context.packageName, layoutId)
-        setVpet(views, vpetBitmaps(context, geo), vpetCasing(context, prefsOf(context).getString("vpet_frame", "")).res)
-        attachClick(context, views)
+        val frames = vpetBitmaps(context, geo)
+        val casing = vpetCasing(context, prefsOf(context).getString("vpet_frame", "")).res
+        val options = mgr.getAppWidgetOptions(appWidgetId)
+        fun build(size: SizeF?): RemoteViews {
+            val views = RemoteViews(context.packageName, layoutId)
+            setVpet(views, frames, casing)
+            setClock(context, views, size?.let { WidgetVpet.clock(geo, it.width, it.height, true) })
+            attachClick(context, views)
+            return views
+        }
+        val sizes = widgetSizes(options)
+        val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sizes.size > 1) {
+            RemoteViews(sizes.associateWith { build(it) })
+        } else build(sizes.firstOrNull())
         mgr.updateAppWidget(appWidgetId, views)
+    }
+
+    /** Sizes (dp) the launcher reports: every one on API 31+, else the portrait one (minWidth x maxHeight). Empty = unknown. */
+    private fun widgetSizes(options: Bundle): List<SizeF> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            @Suppress("DEPRECATION")
+            val list = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            if (!list.isNullOrEmpty()) return list
+        }
+        val w = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val h = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        return if (w > 0 && h > 0) listOf(SizeF(w.toFloat(), h.toFloat())) else emptyList()
+    }
+
+    /** Places the TextClock over the casing's LCD; with no known size it stays hidden rather than land on the casing. */
+    private fun setClock(context: Context, views: RemoteViews, clock: WidgetVpet.Clock?) {
+        views.setViewVisibility(R.id.widget_clock, if (clock != null) View.VISIBLE else View.GONE)
+        if (clock == null) return
+        val d = context.resources.displayMetrics.density
+        views.setViewPadding(R.id.widget_clock, 0, (clock.topDp * d).toInt(), (clock.rightDp * d).toInt(), 0)
+        views.setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_DIP, clock.textDp)
     }
 
     /** Os quadros nos 2 ImageViews do ViewFlipper; sem memória, a moldura [fallbackRes] parada nos dois. */
@@ -518,10 +550,12 @@ object WidgetRenderer {
         val top = vpetBitmaps(context, WidgetVpet.CAGE)
         val topFallback = vpetCasing(context, prefs.getString("vpet_frame", "")).res
 
-        fun build(withPet: Boolean): RemoteViews {
+        fun build(withPet: Boolean, size: SizeF?): RemoteViews {
             val views = RemoteViews(context.packageName, if (withPet) R.layout.widget_soulmon_home else R.layout.widget_soulmon_home_compact)
             if (withPet) {
                 setVpet(views, top, topFallback)
+                // 8 = the root's 4dp padding on each side; the casing is top-aligned in its wrap_content box.
+                setClock(context, views, size?.let { WidgetVpet.clock(WidgetVpet.CAGE, it.width - 8, it.height - 8, false) })
             }
             views.setTextViewText(R.id.widget_home_title, petName)
             views.setTextViewTextSize(R.id.widget_home_title, TypedValue.COMPLEX_UNIT_SP, title)
@@ -591,14 +625,20 @@ object WidgetRenderer {
             return views
         }
 
+        val sizes = widgetSizes(options)
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RemoteViews(WidgetHomeLayout.SIZE_KEYS.associate { SizeF(it.widthDp, it.heightDp) to build(it.withPet) })
+            // Real sizes when the launcher gives them (the clock sits on the casing); else the fixed breakpoints, without clock.
+            RemoteViews(
+                if (sizes.size > 1) sizes.associateWith { build(WidgetHomeLayout.showPet(it.width.toInt(), it.height.toInt()), it) }
+                else WidgetHomeLayout.SIZE_KEYS.associate { SizeF(it.widthDp, it.heightDp) to build(it.withPet, sizes.firstOrNull()) },
+            )
         } else {
             build(
                 WidgetHomeLayout.showPet(
                     options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
                     options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
                 ),
+                sizes.firstOrNull(),
             )
         }
         mgr.updateAppWidget(appWidgetId, views)
