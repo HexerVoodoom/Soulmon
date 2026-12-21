@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * Faixa C da revisão 2 (18/10/2026): C2 (Conquistas: cadeado / Comprar + preço) e C3 (lojinha da Panora separada em
+ * Faixa C da revisão 2 (18/10/2026): Medra (só a venda dos liberados) e C3 (lojinha da Panora separada em
  * Molduras / Backgrounds, com Bits / Honra dentro de cada uma).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, within } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
-import { MercadoStallSheet, ConquistasSheet } from './MercadoSheets';
+import { MercadoStallSheet, ConquistasSheet, MedraShop } from './MercadoSheets';
 import { MISSIONS } from '../../utils/missions';
 import { SHOP_ITEMS } from '../../utils/shop';
 import { FRAMES } from '../../utils/frames';
@@ -14,110 +14,51 @@ import { FRAMES } from '../../utils/frames';
 const m = MISSIONS.find(x => x.bgReward === 'bg-mission-dinoland')!;
 const reward = SHOP_ITEMS.find(i => i.id === m.bgReward)!;
 
-describe('C2 - Conquistas: bloqueado com cadeado, liberado com Comprar + preço', () => {
-  const abrir = (over: { progress?: Record<string, number>; claimed?: string[]; owned?: string[]; balance?: number; onBuy?: (id: string) => boolean }) =>
-    renderWithCss(
-      <ConquistasSheet
-        language="en-US"
-        missionProgress={over.progress ?? {}}
-        claimed={over.claimed ?? []}
-        shop={{ ownedBackgrounds: over.owned ?? [], balance: over.balance ?? 5000, onBuy: over.onBuy ?? (() => true) }}
-      />,
-    );
-  const irParaJogos = () => fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
+const ownership = (over: { progress?: Record<string, number>; claimed?: string[]; owned?: string[] }) => ({
+  ownedBackgrounds: over.owned ?? [], equippedBackground: null, ownedFurniture: [], equippedDecor: {},
+  missionProgress: over.progress ?? {}, missionClaimed: over.claimed ?? [],
+});
 
-  it('conquista não cumprida: o item mostra o cadeado e NÃO tem botão de comprar', () => {
-    abrir({});
-    irParaJogos();
-    const card = document.querySelector(`[data-mission="${m.id}"]`)!;
-    expect(card.querySelector('[data-mission-locked]')).toBeTruthy();
-    expect(card.querySelector('[data-mission-buy]')).toBeNull();
+describe('Medra: só a venda dos cenários liberados (dono, 21/12/2026)', () => {
+  const abrir = (over: Parameters<typeof ownership>[0] & { balance?: number; onBuy?: () => boolean }) =>
+    renderWithCss(<MedraShop language="en-US" points={over.balance ?? 5000} ownership={ownership(over)} actions={{ onBuy: over.onBuy ?? (() => true) } as never} />);
+  const itens = () => Array.from(document.querySelectorAll('[data-shop-item]')).map(e => e.getAttribute('data-shop-item'));
+
+  it('nada de lista de conquistas; travado, cumprido sem resgate e já comprado não aparecem', () => {
+    const r = abrir({});
+    expect(document.querySelector('[data-conquistas], [data-achievement-levels], [role="tab"]')).toBeNull();
+    expect(itens()).toEqual([]);
+    expect(document.querySelector('[data-claim-hint]')).toBeNull();
+    r.unmount();
+    const s = abrir({ progress: { [m.id]: m.target } });
+    expect(itens()).toEqual([]);
+    expect(document.querySelector('[data-claim-hint]')!.textContent).toContain('Missions');
+    s.unmount();
+    abrir({ progress: { [m.id]: m.target }, claimed: [m.id], owned: [reward.id] });
+    expect(itens()).toEqual([]);
   });
 
-  it('cumprida e resgatada: Comprar + preço; dois toques (Comprar, Confirmar) chamam onBuy com o id do cenário', () => {
+  it('liberado: aparece só ele, e a compra passa pela confirmação', () => {
     const onBuy = vi.fn(() => true);
     abrir({ progress: { [m.id]: m.target }, claimed: [m.id], onBuy });
-    irParaJogos();
-    const card = document.querySelector(`[data-mission="${m.id}"]`) as HTMLElement;
-    const buy = card.querySelector(`[data-mission-buy="${reward.id}"]`) as HTMLElement;
-    expect(buy.textContent).toContain(`${reward.price} Bits`);
-    expect(card.querySelector('[data-mission-locked]')).toBeNull();
-    fireEvent.click(buy);
+    expect(itens()).toEqual([reward.id]);
+    fireEvent.click(document.querySelector(`[data-shop-item="${reward.id}"]`)!);
+    fireEvent.click(document.querySelector('[data-item-primary]')!);
     expect(onBuy).not.toHaveBeenCalled();
-    fireEvent.click(card.querySelector(`[data-mission-buy-confirm="${reward.id}"]`)!);
+    fireEvent.click(document.querySelector('[data-purchase-ok]')!);
     expect(onBuy).toHaveBeenCalledWith(reward.id);
-    expect(card.querySelector('[data-mission-buy-flash]')!.textContent).toMatch(/purchased/);
-  });
-
-  it('cumprida mas NÃO resgatada continua bloqueada (resgatar libera a compra)', () => {
-    abrir({ progress: { [m.id]: m.target }, claimed: [] });
-    irParaJogos();
-    const card = document.querySelector(`[data-mission="${m.id}"]`)!;
-    expect(card.querySelector('[data-mission-locked]')).toBeTruthy();
-    expect(card.querySelector('[data-mission-buy]')).toBeNull();
-  });
-
-  it('sem saldo: avisa e não pede confirmação; já comprado: "Yours", sem botão', () => {
-    const r = abrir({ progress: { [m.id]: m.target }, claimed: [m.id], balance: 1 });
-    irParaJogos();
-    fireEvent.click(document.querySelector(`[data-mission-buy="${reward.id}"]`)!);
-    expect(document.querySelector('[data-mission-buy-confirm]')).toBeNull();
-    expect(document.querySelector('[data-mission-buy-flash]')!.textContent).toMatch(/Not enough Bits/);
-    r.unmount();
-    abrir({ progress: { [m.id]: m.target }, claimed: [m.id], owned: [reward.id] });
-    irParaJogos();
-    expect(document.querySelector('[data-mission-owned]')).toBeTruthy();
-    expect(document.querySelector('[data-mission-buy]')).toBeNull();
   });
 });
 
-describe('Conquistas: tocar no cenário abre a MESMA folha de prévia da lojinha (ShopItemSheet)', () => {
-  const abrir = (over: { progress?: Record<string, number>; claimed?: string[]; owned?: string[]; balance?: number; onBuy?: (id: string) => boolean; semLoja?: boolean }) =>
-    renderWithCss(
-      <ConquistasSheet
-        language="en-US"
-        missionProgress={over.progress ?? {}}
-        claimed={over.claimed ?? []}
-        shop={over.semLoja ? undefined : { ownedBackgrounds: over.owned ?? [], balance: over.balance ?? 5000, onBuy: over.onBuy ?? (() => true) }}
-      />,
-    );
-  const irParaJogos = () => fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
-
-  it('travado: abre a prévia grande (com zoom) e sem botão de comprar', () => {
-    abrir({});
-    irParaJogos();
-    expect(document.querySelector(`[data-item-sheet="${reward.id}"]`)).toBeNull();
+describe('Conquistas (Missões): tocar no cenário abre a prévia, sem comprar', () => {
+  it('cadeado no travado e prévia sem botão primário', () => {
+    renderWithCss(<ConquistasSheet language="en-US" missionProgress={{}} claimed={[]} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Games' }));
+    expect(document.querySelector(`[data-mission="${m.id}"] [data-mission-locked]`)).toBeTruthy();
     fireEvent.click(document.querySelector(`[data-mission-preview="${reward.id}"]`)!);
     const sheet = document.querySelector(`[data-item-sheet="${reward.id}"]`) as HTMLElement;
-    expect(sheet).toBeTruthy();
     expect(sheet.querySelector('[data-item-zoom]')).toBeTruthy();
     expect(sheet.querySelector('[data-item-primary]')).toBeNull();
-  });
-
-  it('liberado: o Comprar da folha leva ao Confirmar do card, e o Confirmar chama onBuy', () => {
-    const onBuy = vi.fn(() => true);
-    abrir({ progress: { [m.id]: m.target }, claimed: [m.id], onBuy });
-    irParaJogos();
-    fireEvent.click(document.querySelector(`[data-mission-preview="${reward.id}"]`)!);
-    const sheet = document.querySelector(`[data-item-sheet="${reward.id}"]`) as HTMLElement;
-    expect(sheet.textContent).toContain(String(reward.price));
-    fireEvent.click(sheet.querySelector('[data-item-primary]')!);
-    expect(onBuy).not.toHaveBeenCalled();
-    fireEvent.click(document.querySelector(`[data-mission-buy-confirm="${reward.id}"]`)!);
-    expect(onBuy).toHaveBeenCalledWith(reward.id);
-  });
-
-  it('já é seu ou sem loja (ícone de Missões): só a prévia, sem botão', () => {
-    const r = abrir({ progress: { [m.id]: m.target }, claimed: [m.id], owned: [reward.id] });
-    irParaJogos();
-    fireEvent.click(document.querySelector(`[data-mission-preview="${reward.id}"]`)!);
-    expect(document.querySelector(`[data-item-sheet="${reward.id}"] [data-item-primary]`)).toBeNull();
-    r.unmount();
-    abrir({ progress: { [m.id]: m.target }, claimed: [m.id], semLoja: true });
-    irParaJogos();
-    fireEvent.click(document.querySelector(`[data-mission-preview="${reward.id}"]`)!);
-    expect(document.querySelector(`[data-item-sheet="${reward.id}"]`)).toBeTruthy();
-    expect(document.querySelector(`[data-item-sheet="${reward.id}"] [data-item-primary]`)).toBeNull();
   });
 });
 

@@ -17,7 +17,7 @@ import { achievementTarget } from '../../utils/missionTargets';
 import { resolveGo, type MissionNav } from '../nav/MissionCard';
 import { UnlockNudge } from '../UnlockAccountModal';
 import { STALL_CURRENCIES, stallItems, type MercadoStall } from '../../utils/mercadoCatalog';
-import { MISSIONS, MISSION_CATEGORIES, isMissionComplete, type MissionCategory } from '../../utils/missions';
+import { MISSIONS, MISSION_CATEGORIES, hasUnclaimedMission, isMissionComplete, isShopItemUnlocked, type MissionCategory } from '../../utils/missions';
 import { SHOP_ITEMS, type ShopItem } from '../../utils/shop';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { MiniGlass } from '../ui/MiniGlass';
@@ -224,15 +224,50 @@ function categoryLabel(c: MissionCategory, isPt: boolean): string {
 }
 
 /**
+ * A MEDRA VENDE (dono, 21/12/2026): o prédio Conquistas do Mercado mostra SÓ os cenários que as conquistas já liberaram, na mesma
+ * prateleira das outras lojinhas (prévia, confirmação, "como conseguir"). Ver e resgatar conquistas fica em Missões.
+ */
+export function MedraShop({ language, points, ownership, actions }: { language: Language; points: number; ownership: ShopOwnership; actions: ShopActions }) {
+  const { flash, say } = useShopFlash();
+  const { missionProgress, missionClaimed } = ownership;
+  const items = MISSIONS.flatMap(m => SHOP_ITEMS.filter(i => i.id === m.bgReward))
+    .filter(i => isShopItemUnlocked(i, missionProgress, false, missionClaimed));
+  return (
+    <div data-medra-shop style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <ShopStatus flash={flash} idle={idleLine('bits', language === 'pt-BR')} language={language} />
+        </div>
+        <CurrencyBalance currency="bits" value={points} language={language} />
+      </div>
+      {hasUnclaimedMission(missionProgress, missionClaimed) && (
+        <p data-claim-hint style={{ ...sm2Hint, margin: 0 }}>{tx('Há conquista para resgatar em Missões (!) › Conquistas.', 'You have an achievement to claim in Missions (!) › Achievements.')}</p>
+      )}
+      <ShopShelf
+        language={language}
+        items={items}
+        currency="bits"
+        balance={points}
+        ownership={ownership}
+        actions={actions}
+        say={say}
+        flash={flash}
+        hideDecorRule
+        emptyHint={tx('Nada liberado ainda. Resgate uma conquista em Missões para o cenário dela aparecer aqui.', 'Nothing unlocked yet. Claim an achievement in Missions and its scene shows up here.')}
+      />
+    </div>
+  );
+}
+
+/**
  * CONQUISTAS — as missões permanentes (`utils/missions.ts`), filtradas por
  * CATEGORIA em vez de moeda. Cada uma libera a compra de um cenário exclusivo,
- * que é comprado na lojinha de Background (aqui só se lê — não há preço nesta
- * folha, e por isso não há moeda nenhuma nela).
+ * que a Medra vende (`MedraShop`); aqui não há preço nem moeda.
  *
  * WP4.12 (achado E4) vale aqui: sem progresso, NENHUM "0/N" — uma coluna de
  * zeros lê como boletim. A condição em palavras aparece sempre.
  */
-export function ConquistasSheet({ language, missionProgress, claimed, onClaim, nav, shop, achievementProgress, missoesNota }: {
+export function ConquistasSheet({ language, missionProgress, claimed, onClaim, nav, achievementProgress, missoesNota }: {
   /** Texto de apoio das missões antigas (só o ícone "!" de Missões usa); aparece na visão "Missões". */
   missoesNota?: string;
   language: Language;
@@ -241,21 +276,16 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
   missionProgress: Record<string, number>;
   /** Conquistas já resgatadas (REGISTRO §56). Ausente = save não migrado: cumprida já vale como resgatada. */
   claimed?: readonly string[];
-  /** O Resgatar (só no ícone "!" de Missões). Sem ele (prédio do Mercado) a cumprida só aponta onde resgatar. */
+  /** O Resgatar. Sem ele a cumprida só aponta onde resgatar. */
   onClaim?: (id: string) => void;
-  /** Para onde a conquista leva (REGISTRO §62): só no ícone "!" (no Mercado o jogador já está comprando). */
+  /** Para onde a conquista leva (REGISTRO §62). */
   nav?: MissionNav;
-  /** C2: só no prédio Conquistas do Mercado — liga o Comprar do cenário liberado. Sem isto (ícone "!" de Missões) o card só aponta o Mercado. */
-  shop?: { ownedBackgrounds: readonly string[]; balance: number; onBuy: (itemId: string) => boolean };
 }) {
   const isPt = language === 'pt-BR';
-  /** C2: compra em dois toques (Comprar -> Confirmar), como na prateleira (D1). */
-  const [confirmando, setConfirmando] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<{ id: string; ok: boolean; msg: string } | null>(null);
   const [cat, setCat] = useState<MissionCategory>(MISSION_CATEGORIES[0]);
   const [visao, setVisao] = useState<'niveis' | 'missoes'>('niveis');
   /** Cenário tocado — abre a MESMA folha de prévia grande da lojinha de Background (ShopItemSheet). */
-  const [preview, setPreview] = useState<{ item: ShopItem; missionId: string; buyable: boolean } | null>(null);
+  const [preview, setPreview] = useState<ShopItem | null>(null);
   const list = missionsInQueueOrder(
     MISSIONS.filter(m => m.category === cat),
     m => {
@@ -338,7 +368,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   <span data-mission-how style={{ display: 'block' }}>{isPt ? m.descPt : m.descEn}</span>
                   {rewardName && !done && (
                     <span style={{ display: 'block', marginTop: 6 }}>
-                      {tx('Cenário exclusivo: a lojinha de Background libera quando esta conquista fecha.', 'Exclusive scene: the Background stall unlocks it when this achievement is done.')}
+                      {tx('Cenário exclusivo: a Medra, no Mercado, libera a venda quando esta conquista for resgatada.', 'Exclusive scene: Medra, at the Market, sells it once this achievement is claimed.')}
                     </span>
                   )}
                 </InfoTip>
@@ -361,7 +391,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                     type="button"
                     data-mission-preview={reward!.id}
                     aria-label={isPt ? `Ver ${rewardName}` : `View ${rewardName}`}
-                    onClick={() => setPreview({ item: reward!, missionId: m.id, buyable: !!shop && resgatada && !shop.ownedBackgrounds.includes(reward!.id) })}
+                    onClick={() => setPreview(reward!)}
                     style={{ padding: 0, border: 'none', background: 'none', cursor: 'pointer', flex: 'none', display: 'flex' }}
                   >
                   <MiniGlass size={52} style={{ width: 96, height: 52, flex: 'none' }}>
@@ -376,47 +406,19 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                       {tx('O que ganha', 'What you get')}
                     </span>
                     <RewardPill><Icon name="palette" size={20} fill={1} tone="gold" />{rewardName}</RewardPill>
-                    {resgatada && !shop && (
-                      <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre na lojinha de Background, no Mercado.', 'Claimed — buy it in the Background stall at the Market.')}</span>
+                    {resgatada && (
+                      <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre com a Medra, no Mercado.', 'Claimed — buy it from Medra at the Market.')}</span>
                     )}
                     {done && !resgatada && (
                       <span style={sm2Hint}>{tx('Resgate para liberar a compra no Mercado.', 'Claim it to unlock buying at the Market.')}</span>
                     )}
-                    {aviso?.id === m.id && <span role="status" data-mission-buy-flash style={sm2Hint}>{aviso.msg}</span>}
                   </span>
-                  {/* C2: bloqueado = cadeado; liberado = Comprar + preço (ou "Seu" se já comprou). */}
-                  {!resgatada ? (
+                  {!resgatada && (
                     <span data-mission-locked aria-label={tx('bloqueado', 'locked')} style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       <PixelIcon src={STATUS_ICON_ART.cadeado} size={20} />
                       {tx('bloqueado', 'locked')}
                     </span>
-                  ) : shop && reward ? (
-                    shop.ownedBackgrounds.includes(reward.id) ? (
-                      <span data-mission-owned style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                        {tx('Seu', 'Yours')}
-                      </span>
-                    ) : confirmando === m.id ? (
-                      <button type="button" data-mission-buy-confirm={reward.id} aria-label={isPt ? `Confirmar ${reward.price} Bits` : `Confirm ${reward.price} Bits`} style={{ ...sm2Button('primary', false, 'sm'), flex: 'none' }}
-                        onClick={() => {
-                          setConfirmando(null);
-                          const ok = shop.onBuy(reward.id);
-                          setAviso({ id: m.id, ok, msg: ok ? (isPt ? `${rewardName} comprado.` : `${rewardName} purchased.`) : (isPt ? `Saldo insuficiente para ${rewardName}.` : `Not enough to buy ${rewardName}.`) });
-                        }}>
-                        {tx('Confirmar', 'Confirm')} <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
-                      </button>
-                    ) : (
-                      <button type="button" data-mission-buy={reward.id} style={{ ...sm2Button('primary', shop.balance < reward.price, 'sm'), flex: 'none' }}
-                        aria-label={isPt ? `Comprar ${rewardName} por ${reward.price} Bits` : `Buy ${rewardName} for ${reward.price} Bits`}
-                        onClick={() => {
-                          if (shop.balance < reward.price) { setAviso({ id: m.id, ok: false, msg: isPt ? `Faltam Bits para ${rewardName}. Eles vêm dos minijogos.` : `Not enough Bits for ${rewardName} yet. They come from the minigames.` }); return; }
-                          setAviso(null);
-                          setConfirmando(m.id);
-                        }}>
-                        {tx('Comprar', 'Buy')} · <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
-                      </button>
-                    )
-                  ) : null}
+                  )}
                 </div>
               )}
             </li>
@@ -424,23 +426,15 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
         })}
       </ul>
       <ShopItemSheet
-        item={preview?.item ?? null}
+        item={preview}
         language={language}
         currency="bits"
-        balance={shop?.balance ?? 0}
-        owned={!!preview && !!shop && shop.ownedBackgrounds.includes(preview.item.id)}
+        balance={0}
+        owned={false}
         equipped={false}
-        hidePrimary={!preview?.buyable}
+        hidePrimary
         onClose={() => setPreview(null)}
-        onBuy={it => {
-          const mid = preview?.missionId;
-          setPreview(null);
-          if (!shop || !mid) return;
-          const nome = isPt ? it.namePt : it.nameEn;
-          if (shop.balance < it.price) { setAviso({ id: mid, ok: false, msg: isPt ? `Faltam Bits para ${nome}. Eles vêm dos minijogos.` : `Not enough Bits for ${nome} yet. They come from the minigames.` }); return; }
-          setAviso(null);
-          setConfirmando(mid);
-        }}
+        onBuy={() => setPreview(null)}
         onEquip={() => setPreview(null)}
         bitsPrice={(v, dim) => <BitsAmount value={v} size={16} style={dim ? { color: 'var(--sm2-muted)' } : undefined} />}
         emblemPrice={(v) => <span className="sm2-num">{v}</span>}

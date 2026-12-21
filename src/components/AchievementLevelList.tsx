@@ -19,7 +19,7 @@ function ordem(p: AchievementProgressMap): AchievementId[] {
 }
 
 /**
- * As conquistas COM NÍVEL (`utils/achievements.ts`) para as abas de Missões (Ambra) e Mercado (Medra). Só exibe: o pagamento é
+ * As conquistas COM NÍVEL (`utils/achievements.ts`) para a aba Conquistas de Missões (Ambra). Só exibe: o pagamento é
  * automático (`acertarConquistas`), sem botão de resgate.
  */
 export function AchievementLevelList({ progress, language }: { progress: AchievementProgressMap; language: Language }) {

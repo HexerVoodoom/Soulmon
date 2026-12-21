@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { CtaButton, CtaTextButton } from '../ui/CtaButton';
 import { checkBoxStyle } from '../pixel/RitualPanel';
 import type { Language } from '../../utils/i18n';
 import { ICE_FIELDS, ICE_MAX, ICE_MIN, formatIceScore, iceScore, sanitizeIce, sortByIce, type Ice, type IceField } from '../../utils/iceScore';
@@ -73,8 +74,8 @@ export function IceSheet({ language, name, initial, onClose, onSave }: {
   const score = formatIceScore(iceScore(ice), isPt);
   return <ModalSheet open moldura="dono" fundoVazio title={tx('Prioridades', 'Priorities')} onClose={onClose} language={language}
     footer={<div className="sm2-hex-footer" style={{ display: 'grid', gap: 8 }}>
-      <button type="button" data-ice-save onClick={() => onSave(ice)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Salvar', 'Save')}</button>
-      {initial && <button type="button" data-ice-clear onClick={() => onSave(null)} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{tx('Tirar a classificação', 'Clear rating')}</button>}
+      <CtaButton data-ice-save onClick={() => onSave(ice)}>{tx('Salvar', 'Save')}</CtaButton>
+      {initial && <CtaTextButton data-ice-clear onClick={() => onSave(null)}>{tx('Tirar a classificação', 'Clear rating')}</CtaTextButton>}
     </div>}>
     <div data-ice-sheet className="sm2-nova-corpo" style={{ display: 'grid', gap: 14 }}>
       <p style={{ ...sm2Text, margin: 0, overflowWrap: 'anywhere', fontWeight: 600 }}>{name}</p>
