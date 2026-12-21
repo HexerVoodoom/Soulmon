@@ -34,9 +34,9 @@ function useFrameContext(saveId: string, owned: string[]): FrameContext {
 }
 
 /** EDITAR PERFIL: e-mail (em breve), moldura e foto. Só IDs de listas fechadas vão para o save. */
-export function ProfileEditor({ open, onClose, language, saveId, email, avatarId, equippedFrame, ownedFrames, fundadorPremios, petStage, petElement, onChangeAvatar, onChangeFrame, userName = '', onChangeName, petName = '', onOpenFrameShop, especialNome }: {
+export function ProfileEditor({ open, onClose, language, saveId, email, avatarId, equippedFrame, ownedFrames, fundadorPremios, petStage, petLine, petElement, onChangeAvatar, onChangeFrame, userName = '', onChangeName, petName = '', onOpenFrameShop, especialNome }: {
   open: boolean; onClose: () => void; language: Language; saveId: string; email?: string | null;
-  avatarId: string | null; equippedFrame: string | null; ownedFrames: string[]; fundadorPremios?: string[]; petStage: string; petElement?: string;
+  avatarId: string | null; equippedFrame: string | null; ownedFrames: string[]; fundadorPremios?: string[]; petStage: string; petLine?: string; petElement?: string;
   onChangeAvatar: (id: string) => void; onChangeFrame: (id: string | null) => void;
   /** Nome público do jogador (B8). Sem `onChangeName` o campo não aparece. */
   userName?: string; onChangeName?: (name: string) => void;
@@ -138,7 +138,7 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
         <p style={sm2Hint}>{tx('Trocar o e-mail: em breve.', 'Changing your email: coming soon.')}</p>
 
         <h3 style={sec}>{tx('Moldura', 'Frame')}</h3>
-        <FrameSelector ctx={ctx} equipped={frame.id} onEquip={onChangeFrame} previewSrc={lineIconForStage(petStage, 32) ?? getSpriteForStage(petStage)} isPt={isPt} petElement={petElement} onOpenShop={onOpenFrameShop ?? requestOpenFrameShop} />
+        <FrameSelector ctx={ctx} equipped={frame.id} onEquip={onChangeFrame} previewSrc={lineIconForStage(petStage, 32, petLine) ?? getSpriteForStage(petStage, petLine)} isPt={isPt} petElement={petElement} onOpenShop={onOpenFrameShop ?? requestOpenFrameShop} />
 
         <h3 style={sec}>{tx('Foto', 'Picture')}</h3>
         <Field type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tx('Buscar foto', 'Search pictures')} placeholder={tx('Buscar', 'Search')} />

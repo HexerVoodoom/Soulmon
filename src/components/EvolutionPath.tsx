@@ -843,7 +843,7 @@ export function EvolutionPath({
       ? arteVerdadeira
       : (spriteProprio
          ?? placeholderDoNo(stageId, estado)
-         ?? getSpriteForStage(stageId, isCurrent ? demoCharacterId : undefined));
+         ?? getSpriteForStage(stageId, demoCharacterId)); // a linha vale em TODO nó, senão entra criatura alheia
 
     /** A etiqueta de estado do nó (D-E10): Rubik 12/600, 24 de altura, pílula
      *  `surface-2` + `muted`; CURRENT em `primary-soft` + `primary-ink`;
@@ -935,7 +935,7 @@ export function EvolutionPath({
         const itens = lista.map(el => ({
           elemento: el,
           sprite: el === '__atual'
-            ? (displaySprite(real, fid)?.url ?? getSpriteForStage(fid, fid === currentStageId ? demoCharacterId : undefined))
+            ? (displaySprite(real, fid)?.url ?? getSpriteForStage(fid, demoCharacterId))
             : (real.sprites[altSpriteKey(fid, el, formasAlt)]?.url),
         }));
         const noAtual = fid === currentStageId;
