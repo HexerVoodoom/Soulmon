@@ -101,20 +101,19 @@ object WidgetVpet {
         Layout(COMPANION_SIZE, COMPANION_SIZE, casingY, spriteBox, textBox, row, z, true)
     }
 
-    data class Clock(val textDp: Float, val rightDp: Float, val edgeDp: Float)
+    data class Clock(val textDp: Float, val rightDp: Float, val topDp: Float)
 
     /**
      * Where the TextClock goes over a `fitCenter` casing bitmap inside a `boxW` x `boxH` dp view: inset from the view's right
-     * edge and from its top (or bottom, `atBottom`: the Companion's creature owns the top of its LCD).
+     * edge and from its top. In the Companion it sits over the creature (owner's call), legible by its shadow.
      * `centred` = false when the view wraps the image height (Home).
      */
-    fun clock(l: Layout, boxW: Float, boxH: Float, atBottom: Boolean, centred: Boolean): Clock {
+    fun clock(l: Layout, boxW: Float, boxH: Float, centred: Boolean): Clock {
         val s = minOf(boxW / l.w, boxH / l.h)
         val offX = (boxW - l.w * s) / 2
         val offY = if (centred) (boxH - l.h * s) / 2 else 0f
-        val edge = if (atBottom) l.h - (l.casingY + SCREEN_B - PAD) else l.casingY + SCREEN_T + 2
         // shortcut: 9dp floor for legibility; on launchers that misreport the widget size the clock can drift a few dp.
-        return Clock(maxOf(9f, CLOCK_PX * s), offX + (W - SCREEN_R + PAD) * s, offY + edge * s)
+        return Clock(maxOf(9f, CLOCK_PX * s), offX + (W - SCREEN_R + PAD) * s, offY + (l.casingY + SCREEN_T + 2) * s)
     }
 
     /** Breathing of the summon (D-47): frame 1 is this many px shorter, on the same floor (small widgets shift by paddingTop instead). */

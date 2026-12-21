@@ -441,7 +441,7 @@ object WidgetRenderer {
         fun build(size: SizeF?): RemoteViews {
             val views = RemoteViews(context.packageName, layoutId)
             setVpet(views, frames, casing)
-            setClock(context, views, size?.let { WidgetVpet.clock(geo, it.width, it.height, geo.spriteOverCasing, true) }, geo.spriteOverCasing)
+            setClock(context, views, size?.let { WidgetVpet.clock(geo, it.width, it.height, true) })
             attachClick(context, views)
             return views
         }
@@ -465,12 +465,11 @@ object WidgetRenderer {
     }
 
     /** Places the TextClock over the casing's LCD; with no known size it stays hidden rather than land on the casing. */
-    private fun setClock(context: Context, views: RemoteViews, clock: WidgetVpet.Clock?, atBottom: Boolean) {
+    private fun setClock(context: Context, views: RemoteViews, clock: WidgetVpet.Clock?) {
         views.setViewVisibility(R.id.widget_clock, if (clock != null) View.VISIBLE else View.GONE)
         if (clock == null) return
         val d = context.resources.displayMetrics.density
-        val edge = (clock.edgeDp * d).toInt()
-        views.setViewPadding(R.id.widget_clock, 0, if (atBottom) 0 else edge, (clock.rightDp * d).toInt(), if (atBottom) edge else 0)
+        views.setViewPadding(R.id.widget_clock, 0, (clock.topDp * d).toInt(), (clock.rightDp * d).toInt(), 0)
         views.setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_DIP, clock.textDp)
     }
 
@@ -556,7 +555,7 @@ object WidgetRenderer {
             if (withPet) {
                 setVpet(views, top, topFallback)
                 // 8 = the root's 4dp padding on each side; the casing is top-aligned in its wrap_content box.
-                setClock(context, views, size?.let { WidgetVpet.clock(WidgetVpet.CAGE, it.width - 8, it.height - 8, false, false) }, false)
+                setClock(context, views, size?.let { WidgetVpet.clock(WidgetVpet.CAGE, it.width - 8, it.height - 8, false) })
             }
             views.setTextViewText(R.id.widget_home_title, petName)
             views.setTextViewTextSize(R.id.widget_home_title, TypedValue.COMPLEX_UNIT_SP, title)
