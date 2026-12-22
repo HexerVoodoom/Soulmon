@@ -488,7 +488,7 @@ describe('re-recorte do raw guardado (sem provedor, sem cota de regeneracao)', (
 
 describe('motivo escolhido pelo jogador (estilo | recorte) e regra da chave', () => {
   const clausula = (hex, nome, sem) => `on a solid flat pure ${hex} ${nome} background (uniform, no gradient, no shadow), the creature itself contains ${sem}`;
-  const CORPO_SABA = 'Flat dark violet and ash-gray colors with red accents. Elemental theme: orange, charcoal and brown with royal violet, ink black, sickly green accents palette.';
+  const CORPO_SABA = 'Flat dark violet and ash-gray colors with crimson accents. Elemental theme: orange, charcoal and brown with royal violet, ink black, sickly green accents palette.';
   const promptCom = (hex, nome, sem) => `Retro virtual-pet sprite, 16x16 pixel art, isolated subject, ${clausula(hex, nome, sem)}: a violet serpent. ${CORPO_SABA}`;
   const P_VERDE = promptCom('#00FF00', 'chroma-green', 'no green and no green fringe');
   const P_AZUL = promptCom('#0000FF', 'chroma-blue', 'no blue and no blue fringe');

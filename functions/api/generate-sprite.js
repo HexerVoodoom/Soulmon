@@ -57,6 +57,7 @@
 // para os dois provedores igualmente.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { poderEmVerde } from './_poderVerde.js';
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
 import { guardAiRequest, bbRitmoLento, marcarBBFalhou, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
@@ -638,7 +639,9 @@ async function onRequestPostBruto({ request, env }) {
     if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
       return Response.json({ error: 'prompt required' }, { status: 400, headers: CORS });
     }
-    const { prompt, promptFallback, referenceImageUrls: refsCruas, id, formId } = corpo;
+    const { referenceImageUrls: refsCruas, id, formId } = corpo;
+    // Prompt gravado antes de 22/12/2026 pede vermelho no Poder: atualiza antes de mandar.
+    const prompt = poderEmVerde(corpo.prompt), promptFallback = poderEmVerde(corpo.promptFallback);
     // UMA geração por forma (dono, 11/10): sem `formId` não há dedupe nem teto
     // por forma — então não há geração.
     if (typeof formId !== 'string' || !formId) {

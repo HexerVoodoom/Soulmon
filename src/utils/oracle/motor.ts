@@ -8,6 +8,7 @@
  * de código do chunk de entrada (`oracleBundleSplit.contract.test.ts` cobra).
  * Testes e scripts que precisam do corpo síncrono importam daqui.
  */
+import { PODER_ACENTO, PODER_DETALHE } from '../../../functions/api/_poderVerde.js';
 import { escolherChaveDeMatiz } from '../../../functions/api/_chromaHue.js';
 import { semNomeProibido } from '../../../functions/api/_nomeProibido.js';
 import { SPRITE_FACING_PROMPT } from '../spritePose';
@@ -900,7 +901,7 @@ function countKeywordHits<K extends string>(text: string, dict: Record<K, string
 //
 // Parametrizamos as cores sem travar demais: a paleta base vem do POOL variado
 // do elemento (muda por seed) e o ACENTO marca o tipo p/ reconhecibilidade
-// (Poder=red, Harmonia=cyan, Benevolência=gold).
+// (Poder=verde pantanoso mínimo, Harmonia=cyan, Benevolência=gold).
 // ---------------------------------------------------------------------------
 
 // ===========================================================================
@@ -917,7 +918,7 @@ function countKeywordHits<K extends string>(text: string, dict: Record<K, string
 const BENEVOLENCE_ACCENT = 'soft rose-pink with small gold trim';
 const BENEVOLENCE_ACCENT_NO_GOLD = 'soft rose-pink';
 export const ALIGNMENT_ACCENT: Record<AlignmentId, string> = {
-  poder: 'red',
+  poder: PODER_ACENTO,
   harmonia: 'cyan',
   benevolencia: BENEVOLENCE_ACCENT,
 };
@@ -1746,12 +1747,12 @@ const ELEMENT_MANIFESTS: Record<ElementId, Array<{ en: string; pt: string }>> = 
 // perspicaz; nem todo Benevolência é angelical, mas é sempre nobre e protetor.
 const ALIGNMENT_DESIGNS: Record<AlignmentId, string[]> = {
   poder: [
-    'POWER-attribute design language: jagged asymmetric silhouette, sharp angular spikes, pointed claws, one aggressive blood-red accent, villainous but charming build',
-    'POWER-attribute design language: apex-predator build, lean muscular stance ready to pounce, scratch-mark motifs, one deep crimson accent, wild untamed build',
-    'POWER-attribute design language: gladiator bearing, broad armored frame, a chipped horn, burnt-orange war accent, veteran brawler build',
-    'POWER-attribute design language: cunning trickster energy, sharp angular ears or fins, mismatched asymmetric details, one toxic-purple accent, streetwise rogue build',
-    'POWER-attribute design language: stormy berserker energy, bristling fur or plating standing on end, jagged lightning-shaped marks, one electric-blue accent, untamable build',
-    'POWER-attribute design language: silent hunter poise, low crouched stance, arrow-sharp silhouette edges, one dark scarlet accent, ruthless precision build',
+    `POWER-attribute design language: jagged asymmetric silhouette, sharp angular spikes, pointed claws, ${PODER_DETALHE}, villainous but charming build`,
+    `POWER-attribute design language: apex-predator build, lean muscular stance ready to pounce, scratch-mark motifs, ${PODER_DETALHE}, wild untamed build`,
+    `POWER-attribute design language: gladiator bearing, broad armored frame, a chipped horn, ${PODER_DETALHE}, veteran brawler build`,
+    `POWER-attribute design language: cunning trickster energy, sharp angular ears or fins, mismatched asymmetric details, ${PODER_DETALHE}, streetwise rogue build`,
+    `POWER-attribute design language: stormy berserker energy, bristling fur or plating standing on end, jagged lightning-shaped marks, ${PODER_DETALHE}, untamable build`,
+    `POWER-attribute design language: silent hunter poise, low crouched stance, arrow-sharp silhouette edges, ${PODER_DETALHE}, ruthless precision build`,
   ],
   harmonia: [
     'HARMONY-attribute design language: clean symmetric silhouette, balanced geometric shapes with smooth rounded edges, one cool cyan accent, composed scholarly bearing',
@@ -2565,6 +2566,10 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
 
   const goldTrim = hashString(`${inputKey}|ouro`) % 4 === 0;
   const chroma = chromaFor(colorDesc, '', [dominantElement, ...(secondaryElement ? [secondaryElement] : [])]);
+  // Acento verde do Poder tira o fundo verde (o recorte comeria o detalhe).
+  const chromaDe = (accent: string) => accent.includes('swamp-green')
+    ? chromaFor(colorDesc, `${accent} accents`, [dominantElement, ...(secondaryElement ? [secondaryElement] : [])])
+    : chroma;
   const stages: CreatureStage[] = [];
 
   // COMPORTAMENTO — a metade que faltava na descrição por forma. Reusa sinal
@@ -2589,7 +2594,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       en: `${rookieName} is the base form: a small, simple little monster where ${family.mono ? `the ${fusionA.en} family` : `the ${fusionA.en}-${fusionB.en} blend`} already shows, ${alignTrait.en}. All 3 evolution lines branch from here. ${behaviorSentence.en}`,
     },
     ...composeSpritePrompts({
-      concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma,
+      concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
       ...visualFor(dominantAlignment),
       favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoRookie,
       levelBlock: rookieLevel,
@@ -2599,7 +2604,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   // ----- BB exclusivo (Onboarding Velado D31): com o Início BB ou o interruptor ligado; não consome o `rng` -----
   const bbPrompts = bbNoNascimento()
     ? composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma,
+        concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
         ...visualFor(dominantAlignment),
         favoriteCreature, rebirth: rebirthClause,
         levelBlock: BB_LEVEL_BLOCK,
@@ -2641,7 +2646,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         en: `${champName} — Champion of the ${lineEn}: ${rookieName} evolves into ${champShape.en}, ${bTrait.en}. Bigger and wilder, yet with the same face and crest. ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma, ...visualFor(branch),
+        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoChampion,
         levelBlock: `it has evolved into a larger, more defined version of its own species, ${champShape.en}, with ${champMotif.en}. Its body has grown ${roleGrowth}. Habitat trait: ${realmChamp.en}`,
       }),
@@ -2657,7 +2662,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         en: `${perfName} — Perfect of the ${lineEn}: full metamorphosis — it becomes ${perfShape.en}. Its element materializes (${bManifest.en}) and ${emblem.en} of the ${realmInfo.name.en} marks its body. Same face, same crest. ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma, ...visualFor(branch),
+        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoPerfeito,
         levelBlock: `it has transformed into ${perfShape.en}, with ${perfMotif.en}. Habitat trait: ${realmPerf.en}`,
       }),
@@ -2673,7 +2678,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         en: `${megaName} — Mega of the ${lineEn}: the apotheosis — it ascends as ${megaShape.en}. ${upperFirstText(bRegalia.en.split(':')[0])}. Its body partially transmutes into living ${elName.en}. ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma, ...visualFor(branch),
+        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoMega,
         levelBlock: `in its final form, it is ${megaShape.en}, with ${megaMotif.en}. It carries ${realmMass.en}`,
       }),
@@ -2694,7 +2699,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       en: `${ultraName} is the Ultra: the fusion of the three Megas — ${megaShapeByBranch.poder.en}, ${megaShapeByBranch.harmonia.en} and ${megaShapeByBranch.benevolencia.en} — into a single transcendent being uniting the ferocity of Power, the balance of Harmony and the nobility of Benevolence. The absolute apex of the archetype "${archetype.phrase.en}". ${behaviorSentence.en}`,
     },
     ...composeSpritePrompts({
-      concept: spriteConcept, colorDesc, accent: `red, cyan and ${accentFor('benevolencia', colorDesc, dominantElement, goldTrim)}`, chroma, ...visualFor(dominantAlignment),
+      concept: spriteConcept, colorDesc, accent: `${PODER_ACENTO}, cyan and ${accentFor('benevolencia', colorDesc, dominantElement, goldTrim)}`, chroma: chromaDe(PODER_ACENTO), ...visualFor(dominantAlignment),
       favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoUltra,
       levelBlock: `${pick(rng, ULTRA_LOOK)}, the ultra fusion of its three mega forms`,
     }),
