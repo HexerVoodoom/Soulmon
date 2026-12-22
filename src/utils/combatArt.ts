@@ -18,7 +18,7 @@
  */
 import { DERIVED_ELEMENT_PAIRS } from './soulProfile/derivedElements';
 import { curatedComponents } from './elementosCurados';
-import { ELEMENT_VISUAL } from './elementVisual.data';
+import { ELEMENT_CORES } from './elementCores.data';
 import { ELEMENTO_BG_MEAN as ELEMENTO_BG_MEAN_V1 } from './combatArtElementoMedias.data';
 import { ELEMENTO_BG_MEAN_V2 } from './combatArtElementoMedias2.data';
 
@@ -122,43 +122,40 @@ export function combatShield(id: string | null | undefined): string | undefined 
   return base ? ESCUDO[base] : undefined;
 }
 
-/** Assinatura CIELAB do ícone do elemento → hex sRGB, com luminosidade mínima (brilho legível sobre cenário escuro). */
-function labToHex(L: number, a: number, b: number): string {
-  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
-  const inv = (t: number) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787);
-  const X = 0.95047 * inv(fx), Y = inv(fy), Z = 1.08883 * inv(fz);
-  const lin = [3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z];
-  return '#' + lin.map(c => {
-    const g = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.max(c, 0) ** (1 / 2.4) - 0.055;
-    return Math.round(Math.min(1, Math.max(0, g)) * 255).toString(16).padStart(2, '0');
-  }).join('');
-}
-
 /**
- * Cor do brilho externo do especial: a do ELEMENTO de quem conjura (assinatura do ícone, `elementVisual.data.ts`).
- * Misto sem assinatura própria usa a do primeiro componente; sem nenhuma, `undefined` (o CSS cai no dourado).
+ * Cores do ÍCONE do elemento (`elementCores.data.ts`, gerado por `scripts/element-cores.py`; tabela legível em
+ * `docs/ELEMENTOS-CORES.md`): [externa, externa 2, interna, interna 2]. Mesma regra de queda do `elementIcon`.
  */
-export function combatGlowColor(id: string | null | undefined): string | undefined {
+export function combatCores(id: string | null | undefined): readonly [string, string, string, string] | undefined {
   if (!id) return undefined;
-  const v = ELEMENT_VISUAL[id] ?? ELEMENT_VISUAL[DERIVED_TO_BASE[id] ?? ''];
-  if (!v) return undefined;
-  return labToHex(Math.max(v[0], 58), v[1] * 1.15, v[2] * 1.15);
+  return ELEMENT_CORES[id] ?? ELEMENT_CORES[curatedComponents(id)?.[0] ?? DERIVED_TO_BASE[id] ?? ''];
 }
 
-/**
- * Par de cores do especial: [brilho externo, brilho de trás] = 1º e 2º componente do elemento (misto) ou a mesma cor (base).
- * Cada uma passa por `combatGlowColor`.
- */
+/** Brilho sobre cenário escuro: cor de ícone quase preta clareia (só o necessário), sem trocar de matiz. */
+function visivel(hex: string): string {
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const lum = () => rgb.reduce((s, c, i) => s + [0.2126, 0.7152, 0.0722][i] * (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4), 0);
+  while (lum() < 0.08) rgb = rgb.map(c => Math.min(255, Math.round(c * 1.15 + 4)));
+  return '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('');
+}
+
+/** As 4 cores do especial já prontas para a tela: externas (bordas, fios, faíscas) e internas (miolo, clarão). */
+export function combatEspecialCores(id: string | null | undefined): { fora: string; fora2: string; dentro: string; dentro2: string } | undefined {
+  const c = combatCores(id);
+  if (!c) return undefined;
+  const [e1, e2, i1, i2] = c;
+  return { fora: visivel(e1), fora2: visivel(e2 || e1), dentro: visivel(i1), dentro2: visivel(i2 || i1) };
+}
+
+/** Cor do brilho externo do especial; sem ícone, `undefined` (o CSS cai no dourado). */
+export function combatGlowColor(id: string | null | undefined): string | undefined {
+  return combatEspecialCores(id)?.fora;
+}
+
+/** [brilho externo, brilho de trás] = cor externa e cor interna do ícone. */
 export function combatGlowPair(id: string | null | undefined): [string | undefined, string | undefined] {
-  const comps = id ? (DERIVED_ELEMENT_PAIRS.find(d => d.id === id)?.componentes ?? curatedComponents(id)) : undefined;
-  if (!comps) { const c = combatGlowColor(id); return [c, c]; }
-  return [combatGlowColor(comps[0]), combatGlowColor(comps[1])];
-}
-
-/** As cores de CADA componente do elemento (base: a própria): os fios do rastro da faixa do especial. */
-export function combatGlowParts(id: string | null | undefined): Array<string | undefined> {
-  const comps = id ? (DERIVED_ELEMENT_PAIRS.find(d => d.id === id)?.componentes ?? curatedComponents(id)) : undefined;
-  return (comps ?? [id]).map(c => combatGlowColor(c));
+  const c = combatEspecialCores(id);
+  return [c?.fora, c?.dentro];
 }
 
 /** Guard de instalação: 17 cenários e 17 escudos dos elementos base + os do `neutro` (18). */

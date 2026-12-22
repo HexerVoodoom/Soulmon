@@ -3,7 +3,7 @@
  * BATTLE STAGE — a cena de combate em tela cheia (rodada 5 / I10).
  * O layout é PURO e é testado em números; a cena é testada pelo que ela desenha por ação.
  */
-import { combatGlowColor } from '../../utils/combatArt';
+import { combatGlowColor, combatGlowPair } from '../../utils/combatArt';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { SPECIAL_INTRO_MS } from '../../utils/combatFx';
@@ -352,13 +352,13 @@ describe('BattleStage — o que a cena desenha', () => {
     expect(glow('foe')).toBe(combatGlowColor('sombra'));
     expect(glow('me')).not.toBe(glow('foe'));
     const back = (container.querySelector('[data-stage-charging]') as HTMLElement).style.getPropertyValue('--bs-glow2');
-    expect(back).toBe(combatGlowColor('fogo'));
+    expect(back).toBe(combatGlowPair('fogo')[1]);
     expect((container.querySelector('[data-stage-sprite="me"]') as HTMLElement).style.transformOrigin).toBe('50% 100%');
   });
 
-  it('elemento misto: brilho externo = 1º componente, brilho de trás = 2º', () => {
+  it('elemento misto: brilho externo e de trás saem do ícone do PRÓPRIO elemento (externa e interna)', () => {
     const { container } = render(<BattleStage {...baseProps} charging me={{ ...me, energy: 1, element: 'vapor' }} />);
-    expect((container.querySelector('[data-stage-sprite="me"]') as HTMLElement).style.getPropertyValue('--bs-glow')).toBe(combatGlowColor('fogo'));
-    expect((container.querySelector('[data-stage-charging]') as HTMLElement).style.getPropertyValue('--bs-glow2')).toBe(combatGlowColor('agua'));
+    expect((container.querySelector('[data-stage-sprite="me"]') as HTMLElement).style.getPropertyValue('--bs-glow')).toBe(combatGlowColor('vapor'));
+    expect((container.querySelector('[data-stage-charging]') as HTMLElement).style.getPropertyValue('--bs-glow2')).toBe(combatGlowPair('vapor')[1]);
   });
 });

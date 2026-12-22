@@ -149,7 +149,7 @@ describe('§232 os 59 curados passam por todos os leitores', () => {
       expect(elementoNomeDe(id).en).not.toBe(id);
       expect(arenaTemaElementos(id)).toEqual([...c]);
       expect(petHasElement(c[0], id)).toBe(true);
-      expect(combatGlowPair(id)[0]).toBe(combatGlowPair(c[0])[0]);
+      expect(combatGlowPair(id)[0]).toMatch(/^#/);
       void combatBaseElement(id);
     }
     expect(elementoConhecido('neutro')).toBe(false);

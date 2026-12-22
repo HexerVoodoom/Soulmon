@@ -6959,7 +6959,7 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
    freia forte perto do centro, desliza devagar e some rápido; o rastro estica na velocidade. Cada efeito roda UMA vez.
    O borrão é desenhado com degradês (nada de `filter` em elemento que se move). Movimento reduzido (bloco canônico): parado
    com fade; rastros, faíscas e clarão somem. */
-.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; --bs-glow2: var(--bs-glow); --bs-core: var(--bs-glow); --bs-core2: var(--bs-core); transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
 @keyframes sm-bs-slam {
   0% { transform: translate3d(-108%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .2, 1); }
   17% { transform: translate3d(-3.2%, -50%, 0); opacity: 1; animation-timing-function: linear; }
@@ -6967,14 +6967,15 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   100% { transform: translate3d(22%, -50%, 0); opacity: 0; }
 }
 .sm-bs-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 128px; padding: 0 16px; }
-.sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-glow) 30%, #021011); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
+.sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-core) 36%, #000); --bs-edge: color-mix(in srgb, var(--bs-glow) 50%, #000); --bs-edge2: color-mix(in srgb, var(--bs-glow2) 50%, #000); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
   -webkit-mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-ink) 45%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-ink) 45%, transparent) 84%, transparent); }
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-edge) 55%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-edge2) 55%, transparent) 84%, transparent); }
 /* a textura do arrasto: riscas horizontais irregulares da cor, só nas faixas de cima e de baixo (o miolo, atrás das letras, fica escuro) */
-.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
+.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow2) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
 @keyframes sm-bs-streak { 0% { transform: scaleX(2.2) scaleY(.7); animation-timing-function: cubic-bezier(.2, .5, .2, 1); } 22% { transform: scaleX(1) scaleY(1); animation-timing-function: linear; } 84% { transform: scaleX(1.06); animation-timing-function: ease-in; } 100% { transform: scaleX(1.8) scaleY(.55); } }
 /* os fios do borrão: traços longos de ponta difusa, na cor cheia do elemento, nas bordas (nunca atrás das letras) */
 .sm-bs-streak i { position: absolute; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--bs-line, var(--bs-glow)) 40%, var(--bs-line, var(--bs-glow)) 78%, #fff 93%, transparent); }
+.sm-bs-streak i:nth-child(even) { --bs-line: var(--bs-glow2); }
 .sm-bs-streak i:nth-child(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
 .sm-bs-streak i:nth-child(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
 .sm-bs-streak i:nth-child(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
@@ -6983,7 +6984,7 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-streak i:nth-child(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
 .sm-bs-streak i:nth-child(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
 .sm-bs-streak i:nth-child(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
-.sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #02191a; paint-order: stroke fill; text-shadow: 3px 4px 0 #02191a, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #050505; paint-order: stroke fill; text-shadow: 3px 4px 0 #050505, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
 @keyframes sm-bs-slam-text { 0% { transform: translateX(-70px) skewX(-18deg) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) skewX(0deg) scale(1); } 100% { transform: translateX(8px) skewX(0deg) scale(1.05); } }
 .sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }
 .sm-bs-rays i:nth-child(1) { top: -34px; }
@@ -6994,7 +6995,7 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 @keyframes sm-bs-ray { 0% { opacity: 1; transform: scaleX(1.6); } 17% { opacity: .9; transform: scaleX(1); } 34%, 100% { opacity: 0; transform: translateX(45%) scaleX(.2); } }
 .sm-bs-burst { position: absolute; left: 6%; right: 6%; top: -34px; bottom: -34px; background: radial-gradient(ellipse 50% 50%, rgba(255, 255, 255, .7), color-mix(in srgb, var(--bs-glow) 55%, transparent) 45%, transparent 72%); animation: sm-bs-burst var(--bs-dur, 1500ms) ease-out 1 both; }
 @keyframes sm-bs-burst { 0%, 12% { opacity: 0; transform: scaleX(.4); } 18% { opacity: 1; transform: scaleX(1); } 40%, 100% { opacity: 0; transform: scaleX(1.25) scaleY(.5); } }
-.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, #7ff5e6 55%, #0e8f86); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
+.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, var(--bs-core) 55%, var(--bs-core2)); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
 @keyframes sm-bs-spark { 0%, 14% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 18% { opacity: 1; } 62% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } }
 /* FIM DA FAIXA ÉPICA */
 

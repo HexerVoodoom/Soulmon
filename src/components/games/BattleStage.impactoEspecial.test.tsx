@@ -15,7 +15,7 @@ vi.mock('../../utils/sounds', () => som);
 
 import { BattleStage, type StageAction, type StageFighter } from './BattleStage';
 import { especialAcertou, introMs, impactMs, SPECIAL_BANNER_MS } from '../../utils/combatFx';
-import { combatGlowColor, combatGlowParts } from '../../utils/combatArt';
+import { combatGlowColor, combatEspecialCores } from '../../utils/combatArt';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
@@ -36,6 +36,7 @@ function ate(action: StageAction, reduzido = false) {
 const treme = (c: HTMLElement) => /sm-bs-shake-[ab]/.test(c.querySelector('[data-stage-field]')?.className ?? '');
 const clarao = (c: HTMLElement) => c.querySelector('[data-stage-impact-flash]');
 
+const css = () => require('node:fs').readFileSync('src/index.css', 'utf8') as string;
 describe('o gatilho (ponto único: especialAcertou)', () => {
   it('só o especial que acerta', () => {
     expect(especialAcertou({ kind: 'special' })).toBe(true);
@@ -89,7 +90,6 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
     const { container } = render(<BattleStage {...base} specialLabel="Chama da Aurora Alta" action={golpe({ actor })} />);
     return container.querySelector('[data-stage-special]') as HTMLElement;
   };
-  const css = () => require('node:fs').readFileSync('src/index.css', 'utf8') as string;
 
   it('jogador: rastro de borrão (sem placa), dura SPECIAL_BANNER_MS, só o nome é texto e não pega toque', () => {
     const f = faixa('me');
@@ -129,16 +129,16 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
   });
 });
 
-describe('as cores do rastro (cor do próprio elemento; os fios mostram os componentes da fusão)', () => {
+describe('as cores do especial (as do ícone do elemento do ataque: externas nas bordas, internas no miolo)', () => {
   it.each(['fogo', 'plasma', 'supernova', 'genesis'])('%s', (element) => {
     const { container } = render(<BattleStage {...base} action={golpe({ element })} />);
     const f = container.querySelector('[data-stage-special]') as HTMLElement;
-    expect(f.style.getPropertyValue('--bs-glow')).toBe(combatGlowColor(element));
-    const fios = [...f.querySelectorAll<HTMLElement>('.sm-bs-streak i')].map(i => i.style.getPropertyValue('--bs-line'));
-    const partes = combatGlowParts(element);
-    expect(new Set(fios)).toEqual(new Set(partes));
+    const c = combatEspecialCores(element)!;
+    const v = (n: string) => f.style.getPropertyValue(n);
+    expect([v('--bs-glow'), v('--bs-glow2'), v('--bs-core'), v('--bs-core2')]).toEqual([c.fora, c.fora2, c.dentro, c.dentro2]);
   });
-  it('base tem 1 cor; dupla, tripla e quádrupla têm 2, 3 e 4 componentes', () => {
-    expect(['fogo', 'plasma', 'supernova', 'genesis'].map(e => combatGlowParts(e).length)).toEqual([1, 2, 3, 4]);
+  it('faíscas e fios não têm cor fixa de outra família', () => {
+    const b = css().slice(css().indexOf('FAIXA ÉPICA'), css().indexOf('FIM DA FAIXA ÉPICA'));
+    expect(b).not.toMatch(/#7ff5e6|#0e8f86|#021011|#02191a/);
   });
 });
