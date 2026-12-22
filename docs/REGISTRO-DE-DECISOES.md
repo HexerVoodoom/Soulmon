@@ -7738,3 +7738,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Alternativas que perderam:** (1) degrau de 1 andar inteiro a cada 25 camadas (dono: "dilua esse 1 em 25, para que ganhe muito pouco de força progressivamente"); (2) estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
 - **O que falsifica:** champion real com 0 andar em runs seguidas de HP cheio, ou champion chegando aos inimigos ultimate (andar 421).
 - **Régua:** `riftBalanco.sim.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §PODER-VERDE — O prompt do Poder pede verde pantanoso só em detalhezinho (22/12/2026, dono)
+
+- **Decisão:** no mesmo formato de Harmonia (azul) e Benevolência (amarelo), o Poder troca o acento vermelho por verde pantanoso, só em detalhes mínimos (runas finas, pequenas marcas); nunca cor do corpo nem aura grande ("É só em detalhezinho mesmo").
+- **Consequência:** prompt de Poder e Ultra deixa de usar fundo chroma verde (vira magenta ou azul). Texto antigo gravado é atualizado no servidor (`functions/api/_poderVerde.js`). Sprites já desenhados não mudam.

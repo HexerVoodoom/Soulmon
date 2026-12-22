@@ -3153,7 +3153,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Exports adicionais (cobertura 09/12/2026):**
 - `FAMILIA_PESO` (const) — peso de sorteio por família de criatura (calibrado por simulação, seed 20260928, para nivelar raridade; exportado mutável só para o script de calibração).
 - `ELEMENT_PALETTES` (const) — por elemento, pool de frases de paleta/textura em inglês para o prompt (sorteio semeado).
-- `ALIGNMENT_ACCENT` (const) — cor de acento por alinhamento (`poder` red, `harmonia` cyan, `benevolencia` com dourado raro).
+- `ALIGNMENT_ACCENT` (const) — cor de acento por alinhamento (`poder` verde pantanoso só em detalhe mínimo, `harmonia` cyan, `benevolencia` com dourado raro).
 - `accentFor` (function) — acento do alinhamento; na benevolência o detalhe dourado (`goldTrim`) sai se a paleta já é amarela ou o elemento é luz.
 - `ELEMENT_SECONDARY_HUE` (const) — 2ª cor de cada elemento base, usada quando há elemento secundário.
 - `chromaFor` (function) — cor do chroma (`green | magenta | blue`) mais distante em matiz das cores da criatura (planta conta verde).
