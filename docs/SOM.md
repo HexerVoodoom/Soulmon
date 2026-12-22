@@ -77,6 +77,7 @@ há um teste (`footgun 9`) que reprova a cópia.
   **Presença**, que toca **1×/sessão** pela **D11**. Dar som ao carinho seria dar som ao evento
   mais repetido do app — e um motivo que se repete está proibido. **Custo zero**: nenhuma
   amostra, nenhum byte, nenhuma categoria.
+  **22/12: revista pelo dono** — o carinho ganha ronrom próprio (`playCarinho`), uma vez por gesto.
 - **S12 — a Arena é muda.** Se um dia tiver som, será a classe **Arcade** genérica, **sem uma
   única amostra própria**: pela R-CAT, rodada de combate é impacto e rodada limpa é fim de
   partida, e as duas já estão na Arcade. A **R-NOVA** (regra 7) saiu daqui.

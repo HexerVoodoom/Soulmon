@@ -449,3 +449,11 @@ vive no `package.json` de cada uma.
 **Retirado em 21/10/2026:** "Slow Spell (Less Powerful)" (SilverIllusionist, Freesound 732245, CC BY 4.0) esteve brevemente como som do golpe à distância (D-88) e foi removido por exigir crédito visível; o D-88 voltou ao `thrusterFire_001` (Kenney, CC0). Nenhum arquivo CC BY está no app (§160).
 
 **21/10/2026:** o D-88 passou do `thrusterFire_001` (§152) para o `laserLarge_002` (Kenney, CC0), escolhido pelo dono entre 3 candidatos CC0 (§162). Nenhum arquivo com crédito obrigatório está no app.
+
+## Sons de cuidado sintetizados (22/12, escolhidos pelo dono)
+
+Síntese do zero em Node (osciladores e ruído filtrado), sem amostra nem gerador de terceiros.
+
+- `public/sounds/feed.webm` (playFeed) sha256 `7f3ae1b4e91aeb3e9bdcebaf6aa74dce9cd5d227d497abd98d9a3b424a6ade07`
+- `public/sounds/shower.webm` (playShower) sha256 `0b2d7befae5d534efc75e362d427cf9b7c3a86c28fe47e4b6262bd5e5cdd95ee`
+- `public/sounds/purr.webm` (playCarinho) sha256 `b32057654b898ccd3a11d38f975eaf471d3ccbf442a0076451e2b1a0794b072f`

@@ -109,6 +109,14 @@ export function playPresence(): void {
   });
 }
 
+/** Ronrom do carinho (decisão do dono em 22/12, revê a S11). Uma vez por gesto, quem guarda é o `CompanionHUD`. */
+export function playCarinho(): void {
+  playComAsset('playCarinho', (ctx, destino) => {
+    for (let i = 0; i < 18; i++) beep(ctx, destino, 70, i * 0.048, 0.035, 'sawtooth', 0.2);
+    return 0.86;
+  });
+}
+
 /** Short ascending 3-note arpeggio (C–E–G) */
 export function playTaskComplete(): void {
   playComAsset('playTaskComplete', (ctx, destino) => {
@@ -121,7 +129,7 @@ export function playTaskComplete(): void {
 
 /** Quick 2-note munch */
 export function playFeed(): void {
-  play('playFeed', (ctx, destino) => {
+  playComAsset('playFeed', (ctx, destino) => {
     beep(ctx, destino, 440, 0,    0.06, 'square', 0.250427);
     beep(ctx, destino, 330, 0.07, 0.09, 'square', 0.250427);
     return 0.16;
@@ -130,7 +138,7 @@ export function playFeed(): void {
 
 /** Water-drip bursts */
 export function playShower(): void {
-  play('playShower', (ctx, destino) => {
+  playComAsset('playShower', (ctx, destino) => {
     const pitches = [600, 750, 520, 680, 580, 720];
     pitches.forEach((freq, i) => {
       beep(ctx, destino, freq, i * 0.09, 0.06, 'sine', 0.232594);
