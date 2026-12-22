@@ -15,6 +15,7 @@ vi.mock('../../utils/sounds', () => som);
 
 import { BattleStage, type StageAction, type StageFighter } from './BattleStage';
 import { especialAcertou, introMs, impactMs, SPECIAL_BANNER_MS } from '../../utils/combatFx';
+import { combatGlowColor, combatGlowParts } from '../../utils/combatArt';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
@@ -125,5 +126,19 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
     expect(c).toMatch(/\.sm-bs-cutname, \.sm-bs-slam \{ animation-name: sm-bs-cutdim !important/);
     expect(c).toMatch(/\.sm-bs-slam-text \{ animation: none !important/);
     expect(c).toMatch(/\.sm-bs-slam-fx \{ display: none !important/);
+  });
+});
+
+describe('as cores do rastro (cor do próprio elemento; os fios mostram os componentes da fusão)', () => {
+  it.each(['fogo', 'plasma', 'supernova', 'genesis'])('%s', (element) => {
+    const { container } = render(<BattleStage {...base} action={golpe({ element })} />);
+    const f = container.querySelector('[data-stage-special]') as HTMLElement;
+    expect(f.style.getPropertyValue('--bs-glow')).toBe(combatGlowColor(element));
+    const fios = [...f.querySelectorAll<HTMLElement>('.sm-bs-streak i')].map(i => i.style.getPropertyValue('--bs-line'));
+    const partes = combatGlowParts(element);
+    expect(new Set(fios)).toEqual(new Set(partes));
+  });
+  it('base tem 1 cor; dupla, tripla e quádrupla têm 2, 3 e 4 componentes', () => {
+    expect(['fogo', 'plasma', 'supernova', 'genesis'].map(e => combatGlowParts(e).length)).toEqual([1, 2, 3, 4]);
   });
 });

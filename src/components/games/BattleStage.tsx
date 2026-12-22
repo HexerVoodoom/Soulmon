@@ -53,7 +53,7 @@ import {
 import { useCombatV3Art } from './useCombatV3Art';
 import { type RingGrade, type RingSpec } from '../../utils/energia';
 import { SpecialRing, DodgeButtons } from './PveMechanics';
-import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair } from '../../utils/combatArt';
+import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair, combatGlowColor, combatGlowParts } from '../../utils/combatArt';
 import { playAttack, playAttackRanged, playCharge, playDefend, playImpactoEspecial, playSpecial } from '../../utils/sounds';
 import { projectileScaleRange } from '../../utils/combate/projetilEscala';
 import { prepararSfxCombate } from '../../utils/sfxCombateCarga';
@@ -515,7 +515,8 @@ const Z_CONFIRM = 12;
 function SpecialCutscene({ label, epic, element }: { label: string; epic: boolean; element: string }) {
   // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
   const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
-  const glow = combatGlowPair(element)[0];
+  const glow = combatGlowColor(element); // a cor do PRÓPRIO elemento (assinatura do ícone), inclusive nas fusões
+  const partes = combatGlowParts(element);
   return (
     <>
       <div
@@ -534,7 +535,7 @@ function SpecialCutscene({ label, epic, element }: { label: string; epic: boolea
         >
           <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
           <div className="sm-bs-stage">
-            <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>
+            <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} style={partes[i % partes.length] ? { ['--bs-line' as string]: partes[i % partes.length] } as CSSProperties : undefined} />)}</div>
             <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
           </div>
           <div className="sm-bs-slam-fx sm-bs-burst" />

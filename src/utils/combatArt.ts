@@ -155,6 +155,12 @@ export function combatGlowPair(id: string | null | undefined): [string | undefin
   return [combatGlowColor(comps[0]), combatGlowColor(comps[1])];
 }
 
+/** As cores de CADA componente do elemento (base: a própria): os fios do rastro da faixa do especial. */
+export function combatGlowParts(id: string | null | undefined): Array<string | undefined> {
+  const comps = id ? (DERIVED_ELEMENT_PAIRS.find(d => d.id === id)?.componentes ?? curatedComponents(id)) : undefined;
+  return (comps ?? [id]).map(c => combatGlowColor(c));
+}
+
 /** Guard de instalação: 17 cenários e 17 escudos dos elementos base + os do `neutro` (18). */
 export const COMBAT_BG_COUNT = Object.keys(BG).length;
 export const COMBAT_SHIELD_COUNT = Object.keys(ESCUDO).length;
