@@ -1118,6 +1118,8 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `GREEN_KEEP_DISTANCE` (const) — 45°; a partir daqui o verde padrão é mantido.
 - `distanciaMinimaDaChave(key, cores)` (function) — distância mínima em graus da chave às cores não-acento do texto (180 se não há cor).
 
+**Bônus de assinante para o vitalício gravado (22/12/2026):** `_entitlements.js` › `isBetaLifetime` (pedido `beta-lifetime` vivo, conta não excluída) conta como membro em `isMemberActive`: pacote mensal, frasco do mês e Natal premium, um por período mesmo para quem também assina.
+
 ### `functions/api/_contaFull.js` (22/12/2026)
 
 `requireFullAccount(env, request, saveId)`: fonte única de "conta full" (`ent.tier` gravado, admin ou vitalício do beta por allowlist). Só o 402 consulta o token; falha de leitura segue 503. Usado por `generate-sprite`, `free-rookie` e `entitlements` (`bb-generic`, `rebirth-reset`). Portão novo de conta full usa esta função, nunca só `ent.tier`.
