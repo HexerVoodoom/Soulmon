@@ -60,10 +60,9 @@
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
 import { guardAiRequest, bbRitmoLento, marcarBBFalhou, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
-import { requirePaidTier, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import { readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { reserveRegen, completeRegen, refundRegen, REGEN_STALE_MS } from './_spriteRegen.js';
-import { verifiedAdmin } from './_admin.js';
-import { verifiedBetaFull } from './_betaFull.js';
+import { requireFullAccount } from './_contaFull.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { kvOrThrow } from './_kv.js';
 import { flagOn } from './_killSwitch.js';
@@ -676,18 +675,12 @@ async function onRequestPostBruto({ request, env }) {
       );
     }
 
-    const tier = await requirePaidTier(env, id);
     // `__freeGen`: só `free-rookie.js` monta esse env (D6); o corpo do cliente não alcança.
-    const tierOk = tier.ok || env.__freeGen === true || (tier.status === 402
-      && ((await verifiedAdmin(env, request, id)).admin || (await verifiedBetaFull(env, request, id)).betaFull));
-    if (!tierOk) {
-      return Response.json({ error: tier.reason }, { status: tier.status, headers: CORS });
-    }
-    // "Gerar de novo" é uma COMPRA em Créditos: só conta paga DE VERDADE (`ent.tier === 'paid'`). Admin e beta-full passam no
-    // direito de gerar acima, mas não têm Créditos a gastar por aqui; quem não é paga recebe 402 sem tocar em cota nem em saldo.
     const regenPago = corpo.regenPaid === true;
-    if (regenPago && !tier.ok) {
-      return Response.json({ error: 'paid-tier-required' }, { status: 402, headers: CORS });
+    // "Gerar de novo" é uma COMPRA em Créditos: exige conta FULL (vitalício do beta incluso) e saldo real; `__freeGen` não vale.
+    const tier = env.__freeGen === true && !regenPago ? /** @type {{ ok: true }} */ ({ ok: true }) : await requireFullAccount(env, request, id);
+    if (!tier.ok) {
+      return Response.json({ error: tier.reason }, { status: tier.status, headers: CORS });
     }
     // Kill-switch próprio da regeração paga (`SPRITE_REGEN_DISABLED`, plano de rollback do REGISTRO §34b): desliga SÓ o "Gerar de novo", antes de
     // qualquer débito, sem derrubar a geração gratuita. Sem deploy: é uma variável do painel.
@@ -819,7 +812,7 @@ async function onRequestPostBruto({ request, env }) {
     if (regenPago) {
       let r;
       try {
-        r = await reserveRegen(env, id, formId, corpo.opId);
+        r = await reserveRegen(env, id, formId, corpo.opId, Date.now(), true);
       } catch (err) {
         console.error('generate-sprite: reserva da regeração ilegível, recusando', err?.message);
         return Response.json({ error: 'ai-quota-unavailable' }, { status: 503, headers: CORS });
