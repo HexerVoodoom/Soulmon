@@ -30,3 +30,14 @@ export function decideUpdate(installed: number | null, cfg: AppVersionConfig | n
   if (installed < cfg.recommendedVersionCode) return 'suggest';
   return 'none';
 }
+
+/** Primeira versão com o relógio no widget e o botão Editar na aba Lista. */
+const WIDGET_NEWS_VERSION = 39;
+
+/**
+ * Novidades do widget no lugar do "sugerir" genérico. O interruptor é a própria recomendada do servidor:
+ * só vale quando o dono a sobe para 39 ou mais (depois da aprovação na Play); antes disso fica desligado.
+ */
+export function isWidgetNews(installed: number | null, cfg: AppVersionConfig | null): boolean {
+  return decideUpdate(installed, cfg) === 'suggest' && installed! < WIDGET_NEWS_VERSION && cfg!.recommendedVersionCode >= WIDGET_NEWS_VERSION;
+}
