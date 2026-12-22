@@ -4,7 +4,7 @@
  */
 import { kvOrThrow } from './_kv.js';
 import { readEntitlement, writeEntitlement, comTravaDoEnt, isMemberActive } from './_entitlements.js';
-import { marcosAlcancados, pontosPagos } from './_conquistas.js';
+import { marcoDaFrasco, marcosAlcancados, pontosPagos } from './_conquistas.js';
 
 export const FLASK_PRICE = 60;
 export const FLASK_GIFT = 3;
@@ -25,7 +25,7 @@ export async function claimFlaskGift(env, saveId, opId) {
 }
 
 /*
- * FRASCOS POR PONTOS E POR ASSINATURA (dono, 20/12/2026): 1 por marco de Pontos de Conquista (`marcoDePontos`; retroativo) e 1 por mes de assinatura ativa.
+ * FRASCOS POR PONTOS E POR ASSINATURA (dono, 20/12/2026): 1 nos marcos impares de Pontos de Conquista (`marcoDePontos`; retroativo) e 1 por mes de assinatura ativa.
  *
  * O que foi CONCEDIDO mora no `ent:` (`ent.frascos = { pts, meses }`): `pts` e o maior numero de marcos ja visto (antes de 22/12/2026: centenas; as marcas ja entregues contam, entao nada se repete), `meses` os meses UTC em
  * que a pessoa, assinante, pediu. O que foi ENTREGUE mora no save, uma marca por frasco em `grants` (`frasco_pts_7`, `frasco_mes_2026-12`),
@@ -56,15 +56,18 @@ export async function claimFrascos(env, saveId, agora = Date.now(), betaFull = f
     const mes = mesUtc(agora);
     const ganhaMes = (betaFull || isMemberActive(ent, agora)) && !jaMeses.includes(mes);
     const meses = ganhaMes ? [...jaMeses, mes].slice(-MESES_GUARDADOS) : jaMeses;
+    // `legado`: centenas concedidas na regra antiga (todas dao frasco); dali em diante so os marcos impares.
+    const legado = antes.v === 2 ? Number(antes.legado) || 0 : Number(antes.pts) || 0;
     if (ganhaMes || pts !== (Number(antes.pts) || 0)) {
-      ent.frascos = { ...antes, pts, meses };
+      ent.frascos = { ...antes, v: 2, legado, pts, meses };
       await writeEntitlement(env, saveId, ent);
     }
     const gastos = new Set([
       ...Array.from({ length: Number(antes.gastoPts) || 0 }, (_, i) => chaveFrascoPontos(i + 1)),
       ...(Array.isArray(antes.gastoMeses) ? antes.gastoMeses : []).map(chaveFrascoMes),
     ]);
-    const todas = [...Array.from({ length: pts }, (_, i) => chaveFrascoPontos(i + 1)), ...meses.map(chaveFrascoMes)];
+    const marcos = Array.from({ length: pts }, (_, i) => i + 1).filter((n) => n <= legado || marcoDaFrasco(n));
+    const todas = [...marcos.map(chaveFrascoPontos), ...meses.map(chaveFrascoMes)];
     const entregue = (k) => gastos.has(k) || save.grants?.[k] === true;
     return { ok: true, novos: todas.filter((k) => !entregue(k)), entregues: todas.filter(entregue) };
   });
@@ -78,4 +81,4 @@ export function manterMarcasDeFrasco(gravado, novo) {
 
 /** O que sobra no residuo da conta excluida: tudo o que ja foi concedido conta como gasto. @param {any} ent */
 export const frascosDaContaExcluida = (ent) => (ent?.frascos
-  ? { frascos: { pts: ent.frascos.pts, meses: ent.frascos.meses, gastoPts: ent.frascos.pts, gastoMeses: ent.frascos.meses } } : {});
+  ? { frascos: { v: ent.frascos.v, legado: ent.frascos.legado, pts: ent.frascos.pts, meses: ent.frascos.meses, gastoPts: ent.frascos.pts, gastoMeses: ent.frascos.meses } } : {});

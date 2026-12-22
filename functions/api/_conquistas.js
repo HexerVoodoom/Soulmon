@@ -25,7 +25,9 @@ export const ACHIEVEMENT_POINTS = {
 };
 /** Marcos da conquista "Pontos de Conquista" (dono, 22/12/2026): 100, 300, 600, 1000, 1500... o intervalo cresce 100 a cada um. */
 export const marcoDePontos = (n) => 50 * n * (n + 1);
-/** Quantos marcos `pontos` ja alcancou: 1 Frasco de Alma por marco. @param {number} pontos */
+/** As recompensas alternam: marco impar da frasco, par da Bits (`conquistaCosmeticos.ts`). */
+export const marcoDaFrasco = (n) => n % 2 === 1;
+/** Quantos marcos `pontos` ja alcancou. @param {number} pontos */
 export const marcosAlcancados = (pontos) => { let n = 0; while (pontos >= marcoDePontos(n + 1)) n++; return n; };
 
 /** @param {unknown} raw */

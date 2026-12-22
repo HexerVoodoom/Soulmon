@@ -17,8 +17,8 @@ import type { GameState } from '../contexts/GameStateContext';
 import { nightsTotalOf } from './restWindow';
 import { bondLevelFor } from './bond';
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS, dexUnlockedSet } from './elementDex';
-import { ACHIEVEMENT_POINTS as PONTOS, CONQUISTAS_EXTRAS, marcosAlcancados, pontosPagos, sanitizeConquistasPagas as pagasDoServidor } from '../../functions/api/_conquistas.js';
-export { marcoDePontos, marcosAlcancados, sanitizeConquistasExtrasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from '../../functions/api/_conquistas.js';
+import { ACHIEVEMENT_POINTS as PONTOS, CONQUISTAS_EXTRAS, marcoDaFrasco, marcosAlcancados, pontosPagos, sanitizeConquistasPagas as pagasDoServidor } from '../../functions/api/_conquistas.js';
+export { marcoDaFrasco, marcoDePontos, marcosAlcancados, sanitizeConquistasExtrasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from '../../functions/api/_conquistas.js';
 
 /** A foto do reset geral (`functions/api/_resetGeral.js`). Ausente = conta que nunca passou pelo reset: conta desde zero. */
 import type { ConquistaBase, ConquistaContagem } from '../../functions/api/_conquistas.js';

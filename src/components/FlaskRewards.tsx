@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ITEM_ART } from '../utils/itemArt';
 import { FLASK_KEY } from '../utils/potionCosts';
-import { marcoDePontos, marcosAlcancados, PONTOS_MAXIMOS } from '../utils/achievements';
+import { marcoDaFrasco, marcoDePontos, marcosAlcancados, PONTOS_MAXIMOS } from '../utils/achievements';
 import { PONTOS_BITS, PONTOS_DECOR, PONTOS_MOLDURA } from '../utils/conquistaCosmeticos';
 import { chaveFrascoMes, frascosAReceber } from '../utils/flaskRewards';
 import { useSubscriptionStatus } from '../utils/subscription';
@@ -23,7 +23,7 @@ export function FlaskRewards({ pontos, grants, onClaim }: FlaskRewardsProps) {
   const meta = feitos < niveis ? marcoDePontos(feitos + 1) : PONTOS_MAXIMOS;
   const titulo = tx('Conquista: Pontos de Conquista', 'Achievement: Achievement Points');
   const premio = (m: number) => [
-    tx('1 Frasco de Alma', '1 Soul Flask'),
+    marcoDaFrasco(m) ? tx('1 Frasco de Alma', '1 Soul Flask') : '',
     PONTOS_BITS[m] ? `${PONTOS_BITS[m]} Bits` : '',
     m === PONTOS_MOLDURA.marco ? tx('moldura Glória', 'Glory frame') : '',
     m === PONTOS_DECOR.marco ? tx('decoração Trono', 'Throne decoration') : '',
