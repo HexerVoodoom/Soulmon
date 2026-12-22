@@ -1666,7 +1666,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Quem chama:** só `games/BattleStage.tsx` (chunk preguiçoso da luta — não importar do chunk de entrada). Regra do cenário: `BattleStage` recebe `sceneElement`; Arena e Duelo passam o elemento do INIMIGO (luta-se no terreno dele); Pesadelo e Masmorra não passam (cena fixa / cenário por andar). O escudo do DEFENSOR substitui o flash `defended` do FX no bloqueio (sem arte → `defended`).
 **Régua:** `src/utils/combatArt.test.ts` (17 + 17, mapeamento, plataforma, e os 154 ícones de elemento) + `games/BattleStage.test.tsx` (escudo, fallback neutro, camada do cenário).
 **Cenário próprio do elemento fundido (30/10/2026; +151 compostos `.webp` 450×800 em 11/11/2026, `tools/instalar-cenarios-masmorra-compostos.py`, cores em `combatArtElementoMedias2.data.ts`):** `combate/elemento/<id>.{png,webp}` (glob) vem ANTES do `bg-<base>`; `sceneBgDoElemento` é o núcleo puro. `combatArtElementoMedias.data.ts` (cor média por id) é GERADO por `tools/instalar-cenarios-elemento.py`, que lê sempre `E:/Soulmon-assets/gerados-2026-10-29/combate-elementos/` (idempotente).
-**Mudou (30/10/2026):** ⚰️ `combatShadow` e as imagens `combate/sombra-clara.png`/`sombra-escura.png` (a plataforma sob os pés) saíram do módulo; a assinatura de cor do elemento vem de `elementVisual.data.ts` (CIELAB → hex com luminosidade mínima). `bg-` base próprio de `fada`, `industrial` e `planta` (o fallback de domínio só vale para save sem a arte).
+**Mudou (30/10/2026):** ⚰️ `combatShadow` e as imagens `combate/sombra-clara.png`/`sombra-escura.png` (a plataforma sob os pés) saíram do módulo; a cor do especial vem de `elementCores.data.ts` (externas e internas do ícone, 22/12/2026). `bg-` base próprio de `fada`, `industrial` e `planta` (o fallback de domínio só vale para save sem a arte).
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `combatDomainSceneBg(dominio, variante?)` (function) — `background` shorthand CSS do cenário `variante` (0..2) de um domínio; `undefined` se o domínio é nulo ou não tem arte instalada.
@@ -7721,6 +7721,6 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 ### `src/utils/especialDoJogador.ts` (21/12/2026)
 O nome do especial que o jogador definiu na Hexsmith (`gameState.especialNome`), guardado fora do chunk lazy do combate. `definirEspecialDoJogador(nome)` é chamado só pelo `App`; `especialDoJogador()` é lido só por `specialLabel` (`combatFx.ts`) como último recurso antes de "ESPECIAL!"/"SPECIAL!" quando a luta não tem ficha de skills.
 
-## elementCores.data.ts
+### `src/utils/elementCores.data.ts`
 
 Gerado por `scripts/element-cores.py`: cores externas e internas de cada ícone de elemento; lido por `combatArt.combatEspecialCores`. Tabela legível: `docs/ELEMENTOS-CORES.md`.
