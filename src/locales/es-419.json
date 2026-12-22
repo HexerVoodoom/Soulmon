@@ -2478,5 +2478,13 @@
  "One widget, 3 lists": "Un widget, 3 listas",
  "Update Later": "Actualizar después",
  "To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.": "Tareas, Agenda y Lista en tu pantalla de inicio: márcalas sin abrir la app. Ahora con reloj y un botón para editar la Lista.",
- "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "Teléfono con el widget de Soulmon en la pantalla de inicio: pestañas Tareas, Agenda y Lista y las tareas de hoy para marcar"
+ "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "Teléfono con el widget de Soulmon en la pantalla de inicio: pestañas Tareas, Agenda y Lista y las tareas de hoy para marcar",
+ "Soulmon of this element": "Soulmon de este elemento",
+ "You haven't met any Soulmon of this element yet.": "Aún no encontraste ningún Soulmon de este elemento.",
+ "Try": "Probar",
+ "Simulation": "Simulación",
+ "End simulation": "Terminar simulación",
+ "You won the simulation.": "Ganaste la simulación.",
+ "{name} won the simulation.": "{name} ganó la simulación.",
+ "The simulation couldn't open.": "No se pudo abrir la simulación."
 }

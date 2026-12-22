@@ -19,7 +19,7 @@ import { tx } from '../utils/i18n';
  */
 export { dexElementName };
 
-export function ElementDex({ defeated, language = 'en-US', isNew }: { defeated: readonly string[] | undefined; language?: string; isNew?: ReadonlySet<string> }) {
+export function ElementDex({ defeated, language = 'en-US', isNew, vistos }: { vistos?: readonly string[]; defeated: readonly string[] | undefined; language?: string; isNew?: ReadonlySet<string> }) {
   const isPt = language === 'pt-BR';
   const unlocked = useMemo(() => dexUnlockedSet(defeated), [defeated]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -83,7 +83,7 @@ export function ElementDex({ defeated, language = 'en-US', isNew }: { defeated: 
           </Acordeao>
         );
       })}
-      {openId && <ElementModal id={openId} unlocked={unlocked} isPt={isPt} onClose={() => setOpenId(null)} navIds={navIds} onNavigate={setUltimo} />}
+      {openId && <ElementModal sobreTelas={!!vistos} vistos={vistos} id={openId} unlocked={unlocked} isPt={isPt} onClose={() => setOpenId(null)} navIds={navIds} onNavigate={setUltimo} />}
     </section>
   );
 }
