@@ -7738,3 +7738,7 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Alternativas que perderam:** (1) degrau de 1 andar inteiro a cada 25 camadas (dono: "dilua esse 1 em 25, para que ganhe muito pouco de força progressivamente"); (2) estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
 - **O que falsifica:** champion real com 0 andar em runs seguidas de HP cheio, ou champion chegando aos inimigos ultimate (andar 421).
 - **Régua:** `riftBalanco.sim.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §WIDGET-39 — Versão recomendada sobe para 39: liga o pop-up do widget (22/12/2026, dono)
+
+Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).
