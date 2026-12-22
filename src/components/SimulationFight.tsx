@@ -135,7 +135,7 @@ export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEnt
         >
           {end && (
             <p role="status" data-simulation-end={won ? 'won' : 'lost'}
-              style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)', zIndex: 20, margin: 0, padding: 12, borderRadius: 'var(--sm2-radius-md, 8px)', background: 'var(--sm2-viewport-bg)', border: '1px solid var(--sm2-viewport-ring)', color: 'var(--sm2-viewport-ink)', fontWeight: 700, textAlign: 'center' }}>
+              style={{ position: 'absolute', left: 16, right: 16, top: 'calc(env(safe-area-inset-top, 0px) + 52px)', zIndex: 20, margin: 0, padding: 12, borderRadius: 'var(--sm2-radius-md, 8px)', background: 'var(--sm2-viewport-bg)', border: '1px solid var(--sm2-viewport-ring)', color: 'var(--sm2-viewport-ink)', fontWeight: 700, textAlign: 'center' }}>
               {won ? tx('Você venceu a simulação.', 'You won the simulation.') : tx('{name} venceu a simulação.', '{name} won the simulation.').replace('{name}', nome)}
             </p>
           )}

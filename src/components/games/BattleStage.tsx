@@ -303,8 +303,11 @@ export interface StageRect { left: number; top: number; width: number; height: n
  * Onde fica a caixa de HP/especial (as barras + o ícone do elemento) de um lutador — a MESMA conta que o `FighterBars`
  * desenha (pura; é a régua de que os marcadores de efeito nunca entram por baixo dela).
  */
-export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon: boolean, barsH: number, fieldW: number): StageRect & { blockWidth: number } {
-  const width = Math.round(Math.max(124, Math.min(200, spot.size * 0.95)));
+export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon: boolean, barsH: number, fieldW: number, minWidth = 0): StageRect & { blockWidth: number } {
+  const base = Math.round(Math.max(124, Math.min(200, spot.size * 0.95)));
+  // `minWidth` = o que o nome + HP pedem (1v1): a caixa alarga para não cortar o nome, até caber no campo.
+  const teto = fieldW > 0 ? fieldW - (hasElementIcon ? STAGE_EL_ICON_W : 0) - 4 : minWidth;
+  const width = Math.max(base, Math.min(minWidth, teto));
   const iconOnLeft = tone === 'cyan';
   const total = width + (hasElementIcon ? STAGE_EL_ICON_W : 0);
   const blockLeft = Math.round(spot.x - width / 2);
@@ -313,8 +316,17 @@ export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon:
   return { left, top: Math.round(spot.y - spot.size * SPRITE_TOP - barsH - BARS_LIFT), width: total, height: barsH, blockWidth: width };
 }
 
-function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt }: {
-  fighter: StageFighter; spot: Spot; tone: 'cyan' | 'gold'; numeric: boolean; barsH: number; fieldW: number; isPt: boolean;
+/**
+ * Largura que a caixa precisa para o nome inteiro (12px) ao lado do ícone de estágio e do HP.
+ * shortcut: estimativa por caractere (7px; CJK 12px), sem medir o DOM; trocar por medição se uma fonte mais larga cortar.
+ */
+export function plateTextWidth(name: string, hp = ''): number {
+  const px = [...name].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 12 : 7), 0);
+  return px + 20 + (hp ? 6 + hp.length * 7 : 0) + 14; // ícone 16 + gap 4; padding + borda 14
+}
+
+function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt, minWidth }: {
+  fighter: StageFighter; spot: Spot; tone: 'cyan' | 'gold'; numeric: boolean; barsH: number; fieldW: number; isPt: boolean; minWidth?: number;
 }) {
   const pending = energyPendingOf(fighter);
   const energy = fighter.energy;
@@ -323,7 +335,7 @@ function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt }: {
   // pelado (sem caixa) e com a MESMA altura do bloco. Elemento sem arte = nada (o bloco não muda).
   const iconSrc = elementIcon(fighter.element);
   const iconOnLeft = tone === 'cyan';
-  const { left, top, width: total, blockWidth: width } = stageBarsRect(spot, tone, !!iconSrc, barsH, fieldW);
+  const { left, top, width: total, blockWidth: width } = stageBarsRect(spot, tone, !!iconSrc, barsH, fieldW, minWidth);
   return (
     <div
       data-stage-bars-row
@@ -1110,9 +1122,11 @@ export function BattleStage({
   const cutActor = action?.kind === 'special' ? action.actor : null;
   const meBody = bodyCenter(layout.me);
   /** As caixas de HP/especial desenhadas agora (as dos inimigos de pé e a do pet): os marcadores de efeito desviam de todas. */
+  // Só no 1v1: com 2+ inimigos, alargar empilharia as caixas vizinhas.
+  const nameW = (f: StageFighter) => (foes.length === 1 ? plateTextWidth(f.name, `${Math.max(0, Math.round(f.maxHp))}/${f.maxHp}`) : 0);
   const barsRects: StageRect[] = [
-    ...(boss ? [] : foes.flatMap((f, i) => (layout.foes[i] && !f.down ? [stageBarsRect(layout.foes[i], 'gold', !!elementIcon(f.element), layout.barsH, w)] : []))),
-    stageBarsRect(layout.me, 'cyan', !!elementIcon(me.element), layout.barsH, w),
+    ...(boss ? [] : foes.flatMap((f, i) => (layout.foes[i] && !f.down ? [stageBarsRect(layout.foes[i], 'gold', !!elementIcon(f.element), layout.barsH, w, nameW(f))] : []))),
+    stageBarsRect(layout.me, 'cyan', !!elementIcon(me.element), layout.barsH, w, nameW(me)),
   ];
   const domainScene = combatDomainSceneBg(sceneDomain, sceneVariant);
   const elementScene = domainScene ?? combatSceneBg(sceneElement);
@@ -1190,9 +1204,9 @@ export function BattleStage({
         {foes.map((f, i) => {
           const s = layout.foes[i];
           if (!s || f.down || boss) return null;
-          return <FighterBars key={`p${f.key}`} fighter={f} spot={s} tone="gold" numeric={i === target} barsH={layout.barsH} fieldW={w} isPt={isPt} />;
+          return <FighterBars key={`p${f.key}`} fighter={f} spot={s} tone="gold" numeric={i === target} barsH={layout.barsH} fieldW={w} isPt={isPt} minWidth={nameW(f)} />;
         })}
-        <FighterBars fighter={me} spot={layout.me} tone="cyan" numeric barsH={layout.barsH} fieldW={w} isPt={isPt} />
+        <FighterBars fighter={me} spot={layout.me} tone="cyan" numeric barsH={layout.barsH} fieldW={w} isPt={isPt} minWidth={nameW(me)} />
         {boss && <BossPoolBar boss={boss} layout={layout} />}
 
         {/* PR11: os efeitos de status de cada lutador (vazio = nenhuma camada); alvo derrubado não carrega nada. */}
