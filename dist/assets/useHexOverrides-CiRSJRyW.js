@@ -1,0 +1,1 @@
+import{r}from"./vendor-sonner-BFkWhx6y.js";import{ck as a,a0 as m,cl as t,cm as c}from"./index-CxrnBw8G.js";function u(){const e=a()?.gameState,o=e?.hexsmith,s=m({soulmonMeta:e?.soulmonMeta??void 0});return r.useMemo(()=>s?{...c,...t(o)}:t(o),[o,s])}export{u};

@@ -1,0 +1,1 @@
+import{j as a,T as t}from"./dados-entrada-GKIEuCRQ.js";import{A as m}from"./AvatarFrame-sHe5CY6r.js";import{M as e}from"./MiniGlass-CFI-UUNf.js";function p({frameId:o,size:r,children:s}){return a.jsx(m,{frame:t(o),size:r,children:a.jsx(e,{size:r,children:s})})}export{p as R};

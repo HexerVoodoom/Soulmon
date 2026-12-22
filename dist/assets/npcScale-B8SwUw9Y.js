@@ -1,0 +1,1 @@
+const t=Math.round(6439.999999999999)/100,n=.04,s=1.3,P="50% 38%",e=18,o={"forja:hexsmith":{zoom:1.45,underSheet:.34,flushLeft:!0},"arena:duelo":{zoom:1.3,underSheet:.11,flushLeft:!0}};function T(_,A){return _&&A?o[`${_}:${A}`]:void 0}export{P as A,e as N,t as a,n as b,s as c,T as n};

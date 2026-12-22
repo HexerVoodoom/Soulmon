@@ -1108,6 +1108,12 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `HOLE_REJECT_FRACTION` (const) — 0,015; poeira de furos pequenos acima disso reprova o recorte.
 - `medirBuracosInternos(pngBytes)` (function) — mede furos internos pequenos (≤0,2% da silhueta cada) de um sprite RGBA recortado; devolve `{opaque, holes, holeFraction, components, reprovado}`. Determinístico.
 
+### `functions/api/_poderVerde.js` (22/12/2026)
+
+Acento do Poder no prompt de sprite: verde pantanoso só em detalhe mínimo (REGISTRO §PODER-VERDE). `PODER_ACENTO` e `PODER_DETALHE` (const) — o texto. `poderEmVerde(prompt)` (function) — atualiza prompt gravado antigo (vermelho) e troca o fundo verde por magenta/azul; idempotente.
+
+**Chamado por:** `src/utils/oracle/motor.ts`, `generate-sprite.js`, `_spriteReview.js`. **Régua:** `functions/api/_poderVerde.test.js`.
+
 ### `functions/api/_chromaHue.js` (10/11/2026, PR #752)
 **Dono de:** a escolha do fundo chroma por distância de matiz — `escolherChaveDeMatiz` (cores do texto PT/EN -> chave verde/magenta/azul de maior distância mínima, a 1ª cor citada pesa mais), `coresDoTexto`, `hueDist`, `semChaveSegura`, `COLOR_HUES`, `KEY_HUE`; `_chroma.js` ganhou `chromaKeyPngChecked`, `avaliarRiscoRecorte` e `medirBuracosInternos`.
 **Chamado por:** `src/utils/elementoCombinado.ts` (`escolherChroma`), `src/utils/oracle/motor.ts` (`chromaFor`), `_spriteReview.js` (`escolherChroma`, medição de buracos antes do Claude, `EVAL_VERSION`). **Régua:** `functions/api/_chromaHue.test.js`, `_chroma.checked.test.js`, `review-soulmon.buracos.test.js`.
