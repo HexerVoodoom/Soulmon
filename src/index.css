@@ -6861,8 +6861,9 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-impact-flash { animation: sm-bs-impact-flash 260ms ease-out 1 both; }
 
 /* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
-@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }
-.sm-bs-miss { animation: sm-bs-miss 280ms ease-out 1; }
+/* Elástico, uma vez: direita, esquerda, centro. */
+@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(28px); } 68% { transform: translateX(-22px); } }
+.sm-bs-miss { animation: sm-bs-miss var(--bs-miss-dur, 460ms) ease-in-out 1; }
 @keyframes sm-bs-miss-text {
   0% { opacity: 0; transform: translate(-50%, 6px); }
   45% { opacity: 1; transform: translate(-50%, -18px); }
