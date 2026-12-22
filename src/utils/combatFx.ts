@@ -277,6 +277,9 @@ export function specialTailMs(reduced: boolean): number {
   return Math.max(0, totalMs('special', reduced) - impactMs('special', reduced));
 }
 
+/** A faixa épica do nome do especial do JOGADOR: entra durante a introdução e sai antes da batida (não atrasa nada). */
+export const SPECIAL_BANNER_MS = 1500;
+
 /** A pausa de introdução de uma ação: só o especial tem. */
 export function introMs(kind: StageActionKind): number {
   return kind === 'special' ? SPECIAL_INTRO_MS : 0;

@@ -221,7 +221,8 @@ describe('a moldura chanfrada FECHA na quina', () => {
     // inteira `.sm-px-ritual-*` saiu do CSS (canvas Atividades, achado 4:
     // pixel fora do visor); a lista fica vazia de propósito, para quem
     // precisar da exceção declará-la aqui.
-    const semMoldura = new Set<string>([]);
+    // `sm-bs-plate-in` (faixa do especial): a borda de cobre é o `.sm-bs-plate::before`, um polígono inteiro atrás, que já fecha a quina.
+    const semMoldura = new Set<string>(['sm-bs-plate-in']);
     const faltando = [...chanfrosDeclarados().keys()]
       .filter(c => !comBanda.has(c) && !semMoldura.has(c));
     expect(faltando, `peças com clip-path chanfrado e SEM banda de quina: ${faltando.join(', ')}`).toEqual([]);

@@ -3785,7 +3785,10 @@ select:focus-visible {
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
   /* Cena do especial (PR18): o nome só aparece e some (sem crescer); o véu e a pausa continuam. */
-  .sm-bs-cutname { animation-name: sm-bs-cutdim !important; }
+  /* A duração volta (o bloco global a zera e o nome nem apareceria): parada, só o fade. Faixa do jogador idem, sem enfeites. */
+  .sm-bs-cutname, .sm-bs-slam { animation-name: sm-bs-cutdim !important; animation-duration: var(--bs-dur) !important; }
+  .sm-bs-slam-text { animation: none !important; }
+  .sm-bs-slam-fx { display: none !important; }
   .sm-bs-pop { animation-name: sm-bs-flash !important; }
   /* PR11: o loop de status para; o círculo de cast do especial vira o flash único; o selo de status só aparece. */
   .sm-bs-sheet { animation: none !important; }
@@ -6933,6 +6936,52 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 }
 .sm-bs-cutdim { animation: sm-bs-cutdim var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
 .sm-bs-cutname { animation: sm-bs-cutname var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
+
+/* FAIXA ÉPICA do nome do especial do jogador (21/12/2026, pedido do dono): placa chanfrada turquesa escura com borda de cobre,
+   circuito e cristais; a luz toma a cor do elemento (`--bs-glow`). Entra muito rápido pela esquerda, freia forte perto do
+   centro, desliza devagar e some rápido. Cada efeito roda UMA vez (um clarão só, na freada). Só transform/opacity.
+   Movimento reduzido (bloco canônico): placa parada com fade; rastros, varredura, faíscas e clarão somem. */
+.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
+@keyframes sm-bs-slam {
+  0% { transform: translate3d(-108%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .2, 1); }
+  17% { transform: translate3d(-3.2%, -50%, 0); opacity: 1; animation-timing-function: linear; }
+  84% { transform: translate3d(3%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  100% { transform: translate3d(22%, -50%, 0); opacity: 0; }
+}
+.sm-bs-plate { position: relative; max-width: 440px; margin: 0 auto; width: calc(100% - 24px); rotate: -3deg; }
+.sm-bs-plate::before { content: ''; position: absolute; inset: 0; background: linear-gradient(175deg, #ffe8c4, #f09a48 18%, #8a3f12 50%, #ffb163 82%, #a4541f); clip-path: polygon(34px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 34px), calc(100% - 34px) 100%, 14px 100%, 0 calc(100% - 14px), 0 34px); }
+.sm-bs-plate-in {
+  position: relative; margin: 6px; min-height: 116px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 14px 28px; box-sizing: border-box;
+  clip-path: polygon(31px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 31px), calc(100% - 31px) 100%, 12px 100%, 0 calc(100% - 12px), 0 31px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='92' fill='none' stroke='%237ff5e6' stroke-opacity='.28' stroke-width='1.5'%3E%3Cpath d='M0 16h30l10 10h26M120 76H88L78 66H52M0 70h16l8-8M120 20h-20l-9 9'/%3E%3Cg fill='%237ff5e6' fill-opacity='.45' stroke='none'%3E%3Ccircle cx='68' cy='26' r='2.5'/%3E%3Ccircle cx='50' cy='66' r='2.5'/%3E%3Ccircle cx='26' cy='60' r='2.5'/%3E%3Ccircle cx='89' cy='31' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 70% 90% at 50% 50%, color-mix(in srgb, var(--bs-glow) 28%, transparent), transparent 75%),
+    linear-gradient(180deg, #0d5a57, #06302f 55%, #031a1b);
+}
+.sm-bs-plate-in::before, .sm-bs-plate-in::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow) 20%, #fff 50%, var(--bs-glow) 80%, transparent); }
+.sm-bs-plate-in::before { top: 5px; }
+.sm-bs-plate-in::after { bottom: 5px; }
+.sm-bs-gem { position: absolute; top: 50%; width: 16px; height: 28px; margin-top: -14px; left: -5px; background: linear-gradient(135deg, #fff, #7ff5e6 35%, #0e8f86); clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%); }
+.sm-bs-gem + .sm-bs-gem { left: auto; right: -5px; }
+.sm-bs-soul { position: absolute; left: 50%; top: -26px; width: 26px; height: 38px; margin-left: -13px; background: linear-gradient(150deg, #fff, #8ffff0 30%, #12a89c 70%, #065a55); clip-path: polygon(50% 0, 66% 24%, 80% 16%, 100% 62%, 50% 100%, 0 62%, 20% 16%, 34% 24%); }
+.sm-bs-band { position: absolute; left: -6%; right: -6%; top: 6%; bottom: 6%; rotate: -3deg; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-glow) 55%, transparent) 25%, rgba(1, 18, 19, .92) 25% 75%, color-mix(in srgb, var(--bs-glow) 55%, transparent) 75%, transparent); transform: scaleY(0); animation: sm-bs-band var(--bs-dur, 1500ms) ease-out 1 both; margin: -26px 0; }
+@keyframes sm-bs-band { 0%, 6% { transform: scaleY(0); opacity: 1; } 18% { transform: scaleY(1.15); } 30%, 84% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(.2); opacity: 0; } }
+.sm-bs-slam-text { text-wrap: balance; position: relative; max-width: 100%; text-align: center; line-height: 1.12; letter-spacing: .05em; color: #fff; text-shadow: 0 3px 0 #02191a, 2px 0 0 #02191a, -2px 0 0 #02191a, 0 -2px 0 #02191a, 0 0 16px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
+@keyframes sm-bs-slam-text { 0% { transform: translateX(-60px) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) scale(1); } 100% { transform: translateX(6px) scale(1.04); } }
+.sm-bs-sweep { position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: sm-bs-sweep var(--bs-dur, 1500ms) ease-in-out 1 both; }
+@keyframes sm-bs-sweep { 0%, 14% { transform: translateX(-130%) skewX(-22deg); opacity: 1; } 52%, 100% { transform: translateX(430%) skewX(-22deg); opacity: 1; } }
+.sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }
+.sm-bs-rays i:nth-child(1) { top: -34px; }
+.sm-bs-rays i:nth-child(2) { top: -16px; right: 30%; width: 45%; }
+.sm-bs-rays i:nth-child(3) { top: 50%; right: 88%; width: 90%; height: 10px; }
+.sm-bs-rays i:nth-child(4) { bottom: -18px; right: 44%; }
+.sm-bs-rays i:nth-child(5) { bottom: -38px; right: 70%; width: 50%; }
+@keyframes sm-bs-ray { 0% { opacity: 1; transform: scaleX(1.6); } 17% { opacity: .9; transform: scaleX(1); } 34%, 100% { opacity: 0; transform: translateX(45%) scaleX(.2); } }
+.sm-bs-burst { position: absolute; left: 6%; right: 6%; top: -34px; bottom: -34px; background: radial-gradient(ellipse 50% 50%, rgba(255, 255, 255, .7), color-mix(in srgb, var(--bs-glow) 55%, transparent) 45%, transparent 72%); animation: sm-bs-burst var(--bs-dur, 1500ms) ease-out 1 both; }
+@keyframes sm-bs-burst { 0%, 12% { opacity: 0; transform: scaleX(.4); } 18% { opacity: 1; transform: scaleX(1); } 40%, 100% { opacity: 0; transform: scaleX(1.25) scaleY(.5); } }
+.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3px; background: #fff; box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
+@keyframes sm-bs-spark { 0%, 14% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 18% { opacity: 1; } 62% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } }
+/* FIM DA FAIXA ÉPICA */
 
 /* Botão Evoluir com a ARTE do dono (04/10/2026, `assets/icons/evoluir-btn.png`,
    633×146; placa dourada exclusiva da evolução, 29/11/2026): a moldura é a imagem — sai a placa, o contorno de

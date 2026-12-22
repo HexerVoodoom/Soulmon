@@ -14,7 +14,7 @@ const som = vi.hoisted(() => ({
 vi.mock('../../utils/sounds', () => som);
 
 import { BattleStage, type StageAction, type StageFighter } from './BattleStage';
-import { especialAcertou, introMs, impactMs } from '../../utils/combatFx';
+import { especialAcertou, introMs, impactMs, SPECIAL_BANNER_MS } from '../../utils/combatFx';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
@@ -80,5 +80,42 @@ describe('o impacto na cena', () => {
     expect(Math.max(...picos)).toBeLessThanOrEqual(8);
     expect(css).toMatch(/\.sm-bs-shake-a, \.sm-bs-shake-b[^}]*animation: none !important/); // reduzido no bloco canônico
     expect(css).toMatch(/\.sm-bs-impact-flash \{ display: none !important/);
+  });
+});
+
+describe('a faixa épica do nome (só o especial do jogador)', () => {
+  const faixa = (actor: 'me' | 'foe') => {
+    const { container } = render(<BattleStage {...base} specialLabel="Chama da Aurora Alta" action={golpe({ actor })} />);
+    return container.querySelector('[data-stage-special]') as HTMLElement;
+  };
+  const css = () => require('node:fs').readFileSync('src/index.css', 'utf8') as string;
+
+  it('jogador: placa chanfrada, dura SPECIAL_BANNER_MS, só o nome é texto e não pega toque', () => {
+    const f = faixa('me');
+    expect(f.querySelector('.sm-bs-plate')).not.toBeNull();
+    expect(f.textContent).toBe('Chama da Aurora Alta');
+    expect(f.style.pointerEvents).toBe('none');
+    expect(f.style.getPropertyValue('--bs-dur')).toBe(`${SPECIAL_BANNER_MS}ms`);
+    expect(SPECIAL_BANNER_MS).toBeGreaterThanOrEqual(1400);
+    expect(SPECIAL_BANNER_MS).toBeLessThanOrEqual(1800);
+    // some antes de o golpe acertar
+    expect(SPECIAL_BANNER_MS).toBeLessThan(introMs('special') + impactMs('special', false));
+  });
+  it('inimigo: segue o nome simples', () => {
+    expect(faixa('foe').querySelector('.sm-bs-plate')).toBeNull();
+  });
+  it('só transform/opacity, sem loop', () => {
+    const c = css();
+    const bloco = c.slice(c.indexOf('FAIXA ÉPICA'), c.indexOf('FIM DA FAIXA ÉPICA'));
+    const frames = [...bloco.matchAll(/@keyframes [\w-]+ \{((?:[^{}]|\{[^{}]*\})*)\}/g)].map(m => m[1]).join(' ');
+    expect(frames).toContain('translate');
+    expect(frames).not.toMatch(/(^|[;{\s])(left|top|margin|width|height|padding|filter|background[\w-]*)\s*:/);
+    expect(bloco).not.toContain('infinite');
+  });
+  it('movimento reduzido: faixa parada com fade; rastros, varredura, faíscas e clarão somem', () => {
+    const c = css();
+    expect(c).toMatch(/\.sm-bs-cutname, \.sm-bs-slam \{ animation-name: sm-bs-cutdim !important/);
+    expect(c).toMatch(/\.sm-bs-slam-text \{ animation: none !important/);
+    expect(c).toMatch(/\.sm-bs-slam-fx \{ display: none !important/);
   });
 });

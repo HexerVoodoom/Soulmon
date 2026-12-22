@@ -47,7 +47,7 @@ import { PixelIcon } from '../ui/PixelIcon';
 import { PixelMeter } from '../pixel/PixelKit';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import {
-  especialAcertou, fxFrame, impactMs, totalMs, introMs, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
+  especialAcertou, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
   type StageActionKind, type StageStatus, type StatusPolarity, type StrikeForm,
 } from '../../utils/combatFx';
 import { useCombatV3Art } from './useCombatV3Art';
@@ -512,7 +512,10 @@ const Z_CONFIRM = 12;
  * some), nunca a pausa. O véu não captura toque (`pointerEvents: none`): a torcida segue valendo por baixo.
  * A frase para o leitor de tela mora em `SpecialAnnounce` (região viva), não aqui (esta parte é `aria-hidden`).
  */
-function SpecialCutscene({ label }: { label: string }) {
+function SpecialCutscene({ label, epic, element }: { label: string; epic: boolean; element: string }) {
+  // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
+  const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere' }}>{label}</span>;
+  const glow = combatGlowPair(element)[0];
   return (
     <>
       <div
@@ -521,6 +524,34 @@ function SpecialCutscene({ label }: { label: string }) {
         className="sm-bs-cutdim"
         style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgba(0,0,0,.72)', ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms` } as CSSProperties}
       />
+      {epic ? (
+        // A placa (dono, 21/12/2026): só o especial do jogador. Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto.
+        <div
+          aria-hidden="true"
+          data-stage-special
+          className="sm-bs-slam"
+          style={{ position: 'absolute', left: 0, right: 0, top: '34%', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none', ['--bs-dur' as string]: `${SPECIAL_BANNER_MS}ms`, ...(glow ? { ['--bs-glow' as string]: glow } : null) } as CSSProperties}
+        >
+          <div className="sm-bs-slam-fx sm-bs-band" />
+          <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
+          <div className="sm-bs-plate">
+            <div className="sm-bs-plate-in">
+              <div className="sm-bs-slam-fx sm-bs-sweep" />
+              <div
+                className="sm-bs-slam-text"
+                style={{ fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: label.length > 12 ? 'clamp(24px, 8.2vw, 38px)' : 'clamp(32px, 12vw, 54px)' }}
+              >
+                {nome}
+              </div>
+            </div>
+            <i className="sm-bs-gem" /><i className="sm-bs-gem" /><i className="sm-bs-soul" />
+          </div>
+          <div className="sm-bs-slam-fx sm-bs-burst" />
+          <div className="sm-bs-slam-fx sm-bs-sparks">
+            {[[-150, -62], [-92, -80], [-20, -70], [70, -86], [140, -58], [-130, 66], [-46, 84], [40, 72], [118, 80], [168, 30]].map(([x, y], i) => <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px` } as CSSProperties} />)}
+          </div>
+        </div>
+      ) : (
       <div
         aria-hidden="true"
         data-stage-special
@@ -532,9 +563,9 @@ function SpecialCutscene({ label }: { label: string }) {
           ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms`,
         } as CSSProperties}
       >
-        {/* N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena. */}
-        <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere' }}>{label}</span>
+        {nome}
       </div>
+      )}
     </>
   );
 }
@@ -1260,7 +1291,7 @@ export function BattleStage({
 
       {/* O clarão do impacto: um só por especial (nunca mais de 1 a cada ~1,5 s), por cima da cena e sem pegar toque (pointer-events: none). */}
       {impacto > 0 && <div key={impacto} aria-hidden="true" data-stage-impact-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgb(235,255,250)' }} />}
-      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
+      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} epic={action.actor === 'me'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
       <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel) : null} />
 
       {/* O HUD do pé da cena (já sem a barra de CHEER: o ícone da torcida mora no canto, na `TorcidaLayer`, e o que ele já encheu aparece na barra de ENERGIA). */}
