@@ -10,12 +10,13 @@ import widgetTodo from '../assets/soulmon/popup-widget/todo.webp';
 import widgetAgenda from '../assets/soulmon/popup-widget/agenda.webp';
 import widgetList from '../assets/soulmon/popup-widget/list.webp';
 import { tx } from '../utils/i18n';
+import { readLocal, writeLocal } from '../utils/safeStorage';
 
 export const SNOOZE_KEY = 'soulmon_update_later_at';
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
 
 function silenciado(): boolean {
-  try { return Date.now() - Number(localStorage.getItem(SNOOZE_KEY)) < SNOOZE_MS; } catch { return false; }
+  return Date.now() - Number(readLocal(SNOOZE_KEY)) < SNOOZE_MS;
 }
 
 /**
@@ -49,7 +50,7 @@ export function AppUpdateGate({ language }: { language: Language }) {
   const block = decision === 'block';
   if (block) return <UpdateBlockScreen onUpdate={abrirLoja} />;
   const depois = () => {
-    try { localStorage.setItem(SNOOZE_KEY, String(Date.now())); } catch { /* sem storage: volta na próxima abertura */ }
+    writeLocal(SNOOZE_KEY, String(Date.now()), { silent: true });
     setDecision('none');
   };
   return (
