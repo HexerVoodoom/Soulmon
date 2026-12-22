@@ -110,7 +110,7 @@ export interface DungeonFoeKnobs {
  */
 export function dungeonFoe(L: number, slot: number, floor: number, knobs?: DungeonFoeKnobs): FightSide {
   const s = DUNGEON_SLOTS[Math.min(DUNGEON_SLOTS.length - 1, Math.max(0, Math.floor(slot)))];
-  const g = Math.max(0, Math.floor(floor) - 1);
+  const g = Math.max(0, floor - 1); // andar fracionário = rampa contínua do Rift (`effectiveFloor`)
   const growth = knobs?.growth ?? DUNGEON_FLOOR_GROWTH;
   const b = combatantAt(L, REFERENCE_BUILDS.balanced);
   let hp = b.hp * s.hp * (1 + growth.hp * g) * (knobs?.hp ?? 1);

@@ -1766,7 +1766,8 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `DUNGEON_ENERGY_PER_LAYER` (const) — energia gasta ao COMEÇAR cada camada: 1.
 - `DUNGEON_MAX_LAYER` (const) — a camada mais funda que existe: 999.
 - `comfortLayers` (function) — camadas atravessadas na dificuldade do andar 1 por Lv, curva quadrática (Lv 1 → 0, Lv 6 → 16, Lv 13 → 95, Lv 21 → 263, Lv 30 → 552, Lv 40 → 999).
-- `effectiveFloor` (function) — o "andar" que o núcleo de combate enxerga para a camada: 1 + max(0, camada − 1 − `comfortLayers(level)`).
+- `effectiveFloor` (function) — o "andar" que o núcleo de combate enxerga para a camada: 1 + max(0, camada − 1 − `comfortLayers(level)`) no rookie; do champion em diante o excesso é dividido por `RIFT_LAYERS_PER_FLOOR`, sem arredondar (valor fracionário).
+- `RIFT_LAYERS_PER_FLOOR` (const) — 25: quantas camadas além da zona de conforto valem 1 andar de força, do champion em diante (22/12/2026). Régua: `riftBalanco.sim.test.ts`.
 - `sanitizeDepthRecord` (function) — higieniza o recorde de profundidade: inteiro em [0, 999].
 - `canPayLayer` (function) — a energia atual paga a próxima camada?
 - `layersAffordable` (function) — quantas camadas a energia de agora paga.
