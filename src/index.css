@@ -3805,6 +3805,7 @@ select:focus-visible {
   .sm-bs-cutname, .sm-bs-slam { animation-name: sm-bs-cutdim !important; animation-duration: var(--bs-dur) !important; }
   .sm-bs-slam-text { animation: none !important; }
   .sm-bs-streak { animation: none !important; }
+  .sm-bs-stage .sm-bs-slam-text > span { animation: none !important; }
   .sm-bs-slam-fx { display: none !important; }
   .sm-bs-pop { animation-name: sm-bs-flash !important; }
   /* PR11: o loop de status para; o círculo de cast do especial vira o flash único; o selo de status só aparece. */
@@ -6997,6 +6998,25 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 @keyframes sm-bs-burst { 0%, 12% { opacity: 0; transform: scaleX(.4); } 18% { opacity: 1; transform: scaleX(1); } 40%, 100% { opacity: 0; transform: scaleX(1.25) scaleY(.5); } }
 .sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, var(--bs-core) 55%, var(--bs-core2)); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
 @keyframes sm-bs-spark { 0%, 14% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 18% { opacity: 1; } 62% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } }
+/* GLITCH do neutro (dono, 22/12/2026): fatias em preto e branco que saltam na entrada e na freada (primeiros 30%), sobre
+   scanlines. Acende e apaga UMA vez (nada pisca); só transform/opacity. */
+.sm-bs-glitch { position: absolute; inset: 0 -8%; pointer-events: none; animation: sm-bs-glitch var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-glitch::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, .45) 3px 4px); }
+@keyframes sm-bs-glitch { 0%, 28% { opacity: 1; } 36%, 100% { opacity: 0; } }
+.sm-bs-glitch i { position: absolute; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 9px, #000 9px 13px, #bbb 13px 27px, transparent 27px 34px); animation: sm-bs-slice var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+.sm-bs-glitch i:nth-child(1) { top: 8%; left: 6%; width: 38%; }
+.sm-bs-glitch i:nth-child(2) { top: 24%; left: 58%; width: 30%; height: 11px; --g: -1; }
+.sm-bs-glitch i:nth-child(3) { top: 41%; left: 0; width: 18%; height: 3px; }
+.sm-bs-glitch i:nth-child(4) { top: 58%; left: 76%; width: 22%; height: 4px; --g: -1; }
+.sm-bs-glitch i:nth-child(5) { top: 74%; left: 18%; width: 46%; height: 9px; --g: -1; }
+.sm-bs-glitch i:nth-child(6) { top: 90%; left: 50%; width: 34%; height: 4px; }
+@keyframes sm-bs-slice {
+  0% { transform: translateX(calc(var(--g, 1) * -34px)); } 6% { transform: translateX(calc(var(--g, 1) * 22px)); } 12% { transform: translateX(calc(var(--g, 1) * -12px)); }
+  18% { transform: translateX(calc(var(--g, 1) * 28px)); } 24% { transform: translateX(calc(var(--g, 1) * -6px)); } 30%, 100% { transform: translateX(0); }
+}
+/* o nome salta junto: `translate` no miolo do texto (o transform da entrada é do pai) */
+.sm-bs-stage:has(.sm-bs-glitch) .sm-bs-slam-text > span { animation: sm-bs-slice-text var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+@keyframes sm-bs-slice-text { 0% { transform: translateX(-9px); } 6% { transform: translateX(7px); } 12% { transform: translateX(-4px); } 18% { transform: translateX(8px); } 24%, 100% { transform: translateX(0); } }
 /* FIM DA FAIXA ÉPICA */
 
 /* Botão Evoluir com a ARTE do dono (04/10/2026, `assets/icons/evoluir-btn.png`,

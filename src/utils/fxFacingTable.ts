@@ -89,7 +89,7 @@ export const FX_FACING_TABLE: Readonly<Record<string, string>> = {
   eletricidade: 'RLS',
   encantamento: 'LLS',
   'encanto_traicoeiro': 'RLL',
-  entropia: 'RLL',
+  entropia: 'RLS',
   'entropia_final': 'RRL',
   enxofre: 'RLL',
   eon: 'LLL',

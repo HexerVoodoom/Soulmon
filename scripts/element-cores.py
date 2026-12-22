@@ -54,8 +54,8 @@ def extrair(path):
     if dentro.sum() < 20: dentro = keep
     return (*cores(rgb[fora]), *cores(rgb[dentro]))
 
-# Curadoria: onde a saturação elege um enfeite em vez da cor que se vê (neutro = orbe prateada, suporte de bronze pequeno).
-FIXAS = {'neutro': ('#a0aaba', '#662a22', '#78849c', '')}
+# Curadoria: o neutro é preto e branco no especial (dono, 22/12/2026), não a cor do ícone.
+FIXAS = {'neutro': ('#f2f2f2', '#8a8a8a', '#c8c8c8', '#5a5a5a')}
 
 def main():
     linhas = ['// GERADO por scripts/element-cores.py - nao edite a mao. Rode o script quando entrar ícone novo.',

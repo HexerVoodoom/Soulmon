@@ -142,3 +142,16 @@ describe('as cores do especial (as do ícone do elemento do ataque: externas nas
     expect(b).not.toMatch(/#7ff5e6|#0e8f86|#021011|#02191a/);
   });
 });
+
+describe('neutro: preto e branco com glitch (dono, 22/12/2026)', () => {
+  const faixa = (element: string) => render(<BattleStage {...base} action={golpe({ element })} />).container.querySelector<HTMLElement>('[data-stage-special]')!;
+  it('só o neutro tem as fatias de glitch', () => {
+    expect(faixa('neutro').querySelector('[data-stage-glitch]')).not.toBeNull();
+    cleanup();
+    expect(faixa('fogo').querySelector('[data-stage-glitch]')).toBeNull();
+  });
+  it('a faixa do neutro só usa cinzas', () => {
+    const el = faixa('neutro');
+    for (const v of ['--bs-glow', '--bs-glow2', '--bs-core', '--bs-core2']) expect(el.style.getPropertyValue(v), v).toMatch(/^#([0-9a-f]{2})\1\1$/);
+  });
+});

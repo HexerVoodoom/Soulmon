@@ -5,6 +5,8 @@ GERADO por `scripts/element-doc.py` (não edite à mão). As cores são as de `s
 - **Externas**: metade dos pixels mais perto da borda do ícone. No especial: bordas do rastro, fios, riscas, brilho e aura.
 - **Internas**: o miolo do ícone. No especial: miolo do rastro (escurecido), faíscas e clarão.
 - Cor quase preta clareia um pouco na tela para o brilho aparecer (mesmo matiz).
+- **Arte do golpe** (orbe, aura e os outros estados): onde destoava do ícone, foi recolorida pela paleta por `scripts/fx-recolor.py` (lista dos elementos no script).
+- **Neutro** é a exceção: rastro, golpe e faíscas em preto e branco, com glitch na entrada e na freada.
 
 | id | nome | ícone | externas | internas | prompt |
 |---|---|---|---|---|---|
@@ -202,7 +204,7 @@ GERADO por `scripts/element-doc.py` (não edite à mão). As cores são as de `s
 | mutacao | Mutation / Mutação | cristal magenta entre cipós verdes | #719d47 verde-limão, #381943 violeta escuro | #681482 violeta escuro, #739e47 verde-limão | não encontrado |
 | nascente | Spring / Nascente | cristal turquesa entre folhas | #77b347 verde-limão, #274c2a verde escuro | #6ba746 verde-limão, #325f2e verde escuro | não encontrado |
 | nebulosa | Nebula / Nebulosa | nuvem violeta-azul com estrela | #392d81 violeta, #6c56cf violeta | #4b42a7 violeta, #1b1a4c azul escuro | não encontrado |
-| neutro | Neutral / Neutro | orbe prateada em suporte de bronze | #a0aaba azul, #662a22 vermelho escuro | #78849c azul | não encontrado |
+| neutro | Neutral / Neutro | orbe prateada em suporte de bronze | #f2f2f2 branco, #8a8a8a cinza | #c8c8c8 cinza, #5a5a5a cinza | não encontrado |
 | nevasca | Blizzard / Nevasca | floco de neve em redemoinho branco | #98b9df azul claro | #8baad0 azul, #3b5372 azul | lote1: Pixel-art icon on a TRANSPARENT background (real alpha, no checkerboard, no background color). ONE object icon for the magic element Nevasca (agua + terra + ar): a swirling snowflake inside a gust of wind. Colours: ice blue and slate white with pewter shadows. Readable at 32 pixels: one dominant silhouette, big simple shapes, no fine detail, centred, filling the cell evenly. Flat pixel art, LARGE chunky pixels, HARD PIXEL EDGES, near-black outline, no gradients, no glow halo, no blur. Match the pixel style of the attached reference exactly. No creature, no hand, no character, no text, no labels, no frame. Soulmon touch: a tiny turquoise soul-flame crystal accent. No purple, no magenta, no gears. Square 1:1 full-bleed composition. |
 | nucleo | Core / Núcleo | esfera de lava com anéis ciano | #ca2d00 laranja, #611802 marrom escuro | #e33a00 laranja, #810e02 vermelho escuro | ChatGPT, folha 4x3 (modelo do PROMPTS.md do Beta3): Pixel art element emblem icon, front-facing symmetric emblem, dark outline: Núcleo: esfera de magma com campo magnetico. Paleta #ff5500 / #3b2b1a / #3fe0ff. |
 | nulo | Void / Nulo | anel negro e branco de fragmentos | #302f45 cinza, #6d6f89 azul | #d1d0da cinza, #2f2e42 cinza | ChatGPT, folha 4x3 (modelo do PROMPTS.md do Beta3): Pixel art element emblem icon, front-facing symmetric emblem, dark outline: Nulo: anel vazio quebrado que absorve. Paleta #f0f0f0 / #202020 / #a0a0b0. |

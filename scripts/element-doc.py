@@ -37,7 +37,9 @@ md = ['# Elementos: ícone, prompt e cores', '',
       'GERADO por `scripts/element-doc.py` (não edite à mão). As cores são as de `src/utils/elementCores.data.ts`, a mesma tabela que o especial usa no combate.', '',
       '- **Externas**: metade dos pixels mais perto da borda do ícone. No especial: bordas do rastro, fios, riscas, brilho e aura.',
       '- **Internas**: o miolo do ícone. No especial: miolo do rastro (escurecido), faíscas e clarão.',
-      '- Cor quase preta clareia um pouco na tela para o brilho aparecer (mesmo matiz).', '',
+      '- Cor quase preta clareia um pouco na tela para o brilho aparecer (mesmo matiz).',
+      '- **Arte do golpe** (orbe, aura e os outros estados): onde destoava do ícone, foi recolorida pela paleta por `scripts/fx-recolor.py` (lista dos elementos no script).',
+      '- **Neutro** é a exceção: rastro, golpe e faíscas em preto e branco, com glitch na entrada e na freada.', '',
       '| id | nome | ícone | externas | internas | prompt |', '|---|---|---|---|---|---|']
 for i in sorted(cores):
     c = cores[i]; pr = prompts.get(i)

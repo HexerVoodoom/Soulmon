@@ -47,7 +47,7 @@ import { PixelIcon } from '../ui/PixelIcon';
 import { PixelMeter } from '../pixel/PixelKit';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import {
-  especialAcertou, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
+  especialAcertou, fxElementId, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
   type StageActionKind, type StageStatus, type StatusPolarity, type StrikeForm,
 } from '../../utils/combatFx';
 import { useCombatV3Art } from './useCombatV3Art';
@@ -515,7 +515,8 @@ const Z_CONFIRM = 12;
 function SpecialCutscene({ label, epic, element }: { label: string; epic: boolean; element: string }) {
   // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
   const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
-  const cores = combatEspecialCores(element); // as cores do ÍCONE do elemento do ATAQUE (externas e internas)
+  const glitch = fxElementId(element) === 'neutro'; // o neutro é a exceção (dono, 22/12/2026): preto e branco com glitch
+  const cores = combatEspecialCores(glitch ? 'neutro' : element); // as cores do ÍCONE do elemento do ATAQUE (externas e internas)
   return (
     <>
       <div
@@ -536,6 +537,7 @@ function SpecialCutscene({ label, epic, element }: { label: string; epic: boolea
           <div className="sm-bs-stage">
             <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} />)}</div>
             <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
+            {glitch && <div className="sm-bs-slam-fx sm-bs-glitch" data-stage-glitch>{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>}
           </div>
           <div className="sm-bs-slam-fx sm-bs-burst" />
           <div className="sm-bs-slam-fx sm-bs-sparks">

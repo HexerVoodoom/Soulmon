@@ -195,7 +195,7 @@ export const ELEMENT_CORES: Readonly<Record<string, readonly [string, string, st
   mutacao: ['#719d47', '#381943', '#681482', '#739e47'],
   nascente: ['#77b347', '#274c2a', '#6ba746', '#325f2e'],
   nebulosa: ['#392d81', '#6c56cf', '#4b42a7', '#1b1a4c'],
-  neutro: ['#a0aaba', '#662a22', '#78849c', ''],
+  neutro: ['#f2f2f2', '#8a8a8a', '#c8c8c8', '#5a5a5a'],
   nevasca: ['#98b9df', '', '#8baad0', '#3b5372'],
   nucleo: ['#ca2d00', '#611802', '#e33a00', '#810e02'],
   nulo: ['#302f45', '#6d6f89', '#d1d0da', '#2f2e42'],
