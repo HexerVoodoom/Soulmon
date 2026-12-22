@@ -2,6 +2,7 @@ import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import { resolveLanguage, type Language, tx } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
+import { playBotaoCancelar, playBotaoPrincipal } from '../utils/sounds';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -45,10 +46,10 @@ export function ConfirmDialog({
         /* "Cancel" `outline` + "Redo" `primary`, D-87: empilhados, CTA em cima (destrutivo = `danger`), MESMA largura
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
         <div className="sm2-acoes">
-          <button type="button" onClick={onConfirm} style={confirmStyle}>
+          <button type="button" onClick={() => { if (!destructive) playBotaoPrincipal(); onConfirm(); }} style={confirmStyle}>
             {confirmLabel ?? tx('Confirmar', 'Confirm')}
           </button>
-          <button type="button" onClick={onClose} style={sm2Button('outline')}>
+          <button type="button" onClick={() => { playBotaoCancelar(); onClose(); }} style={sm2Button('outline')}>
             {cancelLabel ?? tx('Cancelar', 'Cancel')}
           </button>
         </div>
