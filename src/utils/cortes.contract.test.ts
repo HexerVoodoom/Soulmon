@@ -240,7 +240,8 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
    */
   it('A-3 — nenhuma superfície toca `play*` sem estar declarada no inventário', () => {
     const DECLARADOS: Record<string, string[]> = {
-      playPresence: ['components/CompanionHUD.tsx'],
+      playCarinho: ['components/CompanionHUD.tsx'],
+  playPresence: ['components/CompanionHUD.tsx'],
       // C-11 (30/09/2026): Dino e PPT saíram — vencer minijogo não é concluir tarefa.
       playTaskComplete: ['App.tsx'],
       playFeed: ['App.tsx'],

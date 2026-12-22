@@ -45,10 +45,10 @@ export interface AssetDeSom {
   categoria: CategoriaSom;
   /** Duração ÚTIL (sem o pré-rolo), em segundos — fecha os duckings D-1/D-2. */
   duracaoS: number;
-  origem: 'higgsfield/seed_audio' | 'higgsfield/sonilo_music';
+  origem: 'higgsfield/seed_audio' | 'higgsfield/sonilo_music' | 'sintese/propria';
   /** Onde está o prompt literal (não o texto — o texto fica fora do bundle). */
   promptRef: string;
-  geradoEm: '2026-09-21';
+  geradoEm: '2026-09-21' | '2026-12-22';
 }
 
 export const ASSETS_DE_SOM = {
@@ -71,6 +71,36 @@ export const ASSETS_DE_SOM = {
     origem: 'higgsfield/seed_audio',
     promptRef: 'squad-alpha-runs/som-01/prototyper/pacote-prompts.md §2.12',
     geradoEm: '2026-09-21',
+  },
+  playFeed: {
+    url: '/sounds/feed.webm',
+    sha256: '7f3ae1b4e91aeb3e9bdcebaf6aa74dce9cd5d227d497abd98d9a3b424a6ade07',
+    bytes: 7714,
+    categoria: 'cuidado',
+    duracaoS: 1.01,
+    origem: 'sintese/propria',
+    promptRef: 'docs/Attributions.md (sons de cuidado sintetizados)',
+    geradoEm: '2026-12-22',
+  },
+  playShower: {
+    url: '/sounds/shower.webm',
+    sha256: '0b2d7befae5d534efc75e362d427cf9b7c3a86c28fe47e4b6262bd5e5cdd95ee',
+    bytes: 8129,
+    categoria: 'cuidado',
+    duracaoS: 1.24,
+    origem: 'sintese/propria',
+    promptRef: 'docs/Attributions.md (sons de cuidado sintetizados)',
+    geradoEm: '2026-12-22',
+  },
+  playCarinho: {
+    url: '/sounds/purr.webm',
+    sha256: 'b32057654b898ccd3a11d38f975eaf471d3ccbf442a0076451e2b1a0794b072f',
+    bytes: 12662,
+    categoria: 'presenca',
+    duracaoS: 1.23,
+    origem: 'sintese/propria',
+    promptRef: 'docs/Attributions.md (sons de cuidado sintetizados)',
+    geradoEm: '2026-12-22',
   },
   playTaskComplete: {
     url: '/sounds/task-complete.webm',

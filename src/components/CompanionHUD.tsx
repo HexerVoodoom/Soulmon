@@ -45,7 +45,7 @@ import { CareSystem, CareEvent } from './CareSystem';
 // por gesto — montada na primeira abertura, ver `mochilaMontada`.
 const ChatBox = lazy(() => import('./ChatBox').then(m => ({ default: m.ChatBox })));
 import { Language, tx } from '../utils/i18n';
-import { playShower, playVisorTune, playPresence } from '../utils/sounds';
+import { playShower, playVisorTune, playPresence, playCarinho } from '../utils/sounds';
 import { getStageLevel } from '../types/progression';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readFlag, writeFlag } from '../utils/safeStorage';
@@ -1169,10 +1169,12 @@ export const CompanionHUD = memo(function CompanionHUD({
   // Rub-to-heal ("carinho"): rub the pet (drag over it) to make little hearts
   // pop out; every ~2s of active rubbing restores half a heart (via onPet).
   // The 100ms ticker only exists while the pointer is down (battery-friendly).
+  const ronronouRef = useRef(false);
   const rubIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startRub = (e: React.PointerEvent) => {
     rubPressedRef.current = true;
     rubMovedRef.current = false;
+    ronronouRef.current = false;
     rubLastMoveRef.current = Date.now();
     rubAccumRef.current = 0;
     try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* noop */ }
@@ -1211,6 +1213,7 @@ export const CompanionHUD = memo(function CompanionHUD({
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.repeat || teclaRubRef.current) return;
     setIsRubbing(true);
+    playCarinho();
     spawnRubHearts();
     teclaRubRef.current = setTimeout(() => {
       teclaRubRef.current = null;
@@ -1252,6 +1255,7 @@ export const CompanionHUD = memo(function CompanionHUD({
       const active = rubPressedRef.current && now - rubLastMoveRef.current < 180;
       setIsRubbing(active);
       if (!active) return;
+      if (!ronronouRef.current) { ronronouRef.current = true; playCarinho(); }
       // Every ~500ms emit a small BURST of hearts drifting out from the center.
       rubHeartTickRef.current += 1;
       if (rubHeartTickRef.current % 5 === 0) spawnRubHearts();

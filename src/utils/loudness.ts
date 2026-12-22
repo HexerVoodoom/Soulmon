@@ -131,6 +131,7 @@ export const ORDEM_DA_ESCADA: CategoriaSom[] = [
 export const CATEGORIA_DO_SOM: Record<string, CategoriaSom> = {
   playEvolve: 'marco',
   playPresence: 'presenca',
+  playCarinho: 'presenca',
   playDegenerate: 'degeneracao',
   playVisorTune: 'sintonia',
   playFeed: 'cuidado',
@@ -188,6 +189,7 @@ export const OFFSET_MAX_DB = 20;
  */
 export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playPresence: 18.053,
+  playCarinho: 0, // só o fallback procedural; o asset já sai no alvo
   playTaskComplete: -0.538,
   playFeed: 6.39,
   playShower: 10.433,
