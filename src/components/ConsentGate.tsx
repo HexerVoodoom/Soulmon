@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /**
  * REACEITE DOS TERMOS (QA-13, decisão do dono de 28/10/2026 — REGISTRO §185).
@@ -20,13 +21,14 @@ export function ConsentGate({ language, onAccept }: { language: Language; onAcce
   const isPt = language === 'pt-BR';
   const lang: 'pt-BR' | 'en-US' = isPt ? 'pt-BR' : 'en-US';
   const [checked, setChecked] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onAccept, { closeOnEscape: false });
   const titleId = useId();
   const boxId = useId();
   const link = { ...sm2Button('outline', false, 'sm'), textDecoration: 'none' } as const;
   const novaAba = tx('(abre em nova aba)', '(opens in a new tab)');
   return (
     <div
-      role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate
+      role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate ref={dialogRef}
       style={{
         position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: 16, backgroundColor: 'var(--sm2-bg)', overflowY: 'auto',
