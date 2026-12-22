@@ -152,6 +152,7 @@ import type { Manifestacao } from './utils/soulProfile/ficha/manifestacaoSave';
 import { skillsTemFamilia, fichaStageOf } from './utils/soulProfile/ficha/stageSkillsFor';
 import type { FichaStage } from './utils/soulProfile/ficha/types';
 import { comNomeDoEspecial } from './utils/soulProfile/ficha/especialNome';
+import { definirEspecialDoJogador } from './utils/especialDoJogador';
 import { registrarEstagio, completarEstagios, ESTAGIOS_COM_JANELA } from './utils/fichaJornada';
 import { COMPANHEIRO_INVOCADO, aplicarEvocacao, migrarEvocacao } from './utils/companheiroInvocado';
 import { applyDecorEquip, type SlotId } from './utils/petStage';
@@ -6412,6 +6413,7 @@ export default function App() {
     return () => { vivo = false; };
   }, [starterDoSave, starterSkillsProntas, jornadaDasSkills, handleSkillsComputed]);
   // O nome do especial escolhido pelo jogador, por cima da ficha (só leitura: o cache do save não muda).
+  useEffect(() => { definirEspecialDoJogador(gameState.especialNome); }, [gameState.especialNome]);
   const skillsDoJogador = useMemo(() => comNomeDoEspecial(gameState.soulmonSkills, gameState.especialNome), [gameState.soulmonSkills, gameState.especialNome]);
   const manifestacaoAtual = gameState.soulmonManifestacao?.[getStageLevel(gameState.evolutionStage) as keyof Manifestacao];
 

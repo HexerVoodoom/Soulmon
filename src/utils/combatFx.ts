@@ -18,6 +18,7 @@
  * Este arquivo só decide QUAL arte e QUANTO tempo; não desenha nada.
  * Nenhuma regra de jogo mora aqui (dano, gauge, golpe: `arena.ts`/`_duel.js`).
  */
+import { especialDoJogador } from './especialDoJogador';
 import { ATAQUE_TIPO_MOTOR, ataqueTipoOverride } from './soulmonOverrides';
 import { lineElementOf } from './spriteElement';
 import { rosterEntryOfKey } from './enemyRoster';
@@ -223,7 +224,7 @@ export function specialLabel(
 ): string {
   // o nome segue a família que VALE na luta (a Coroa da Hexsmith troca a família sem trocar o texto)
   const nome = (skill ? nomeParaFamilia(skill, familiaEfetiva).nome : undefined)?.[isPt ? 'pt' : 'en']?.trim();
-  return nome || (isPt ? SPECIAL_LABEL.pt : SPECIAL_LABEL.en);
+  return nome || especialDoJogador() || (isPt ? SPECIAL_LABEL.pt : SPECIAL_LABEL.en);
 }
 
 /**
