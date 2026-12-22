@@ -72,17 +72,18 @@ function temPrimeiraGeracao(ent, formId) {
  *   { ok: true, credits: number, month: string }
  * | { ok: false, status: number, reason: string, op?: { s: string, f: string, m: string, at: number } }>}
  */
-export async function reserveRegen(env, saveId, formId, opId, now = Date.now()) {
-  return comTravaDoEnt(env, saveId, () => reservar(env, saveId, formId, opId, now));
+export async function reserveRegen(env, saveId, formId, opId, now = Date.now(), full = false) {
+  return comTravaDoEnt(env, saveId, () => reservar(env, saveId, formId, opId, now, full));
 }
 
-async function reservar(env, saveId, formId, opId, now) {
+async function reservar(env, saveId, formId, opId, now, full) {
   if (typeof opId !== 'string' || !REGEN_OP_RE.test(opId)) return { ok: false, status: 400, reason: 'regen-op-id-required' };
   const ent = await readEntitlement(env, saveId);
   const ops = opsOf(ent);
   // Repetição do MESMO gesto: nunca debita de novo. Quem chama decide o que responder (imagem guardada, "ainda gerando", etc.).
   if (ops[opId]) return { ok: false, status: 409, reason: 'regen-duplicate', op: ops[opId] };
-  if (ent.tier !== 'paid') return { ok: false, status: 402, reason: 'paid-tier-required' };
+  // `full`: a rota já provou o direito pelo token (`requireFullAccount`), que o `ent` não guarda.
+  if (!full && ent.tier !== 'paid') return { ok: false, status: 402, reason: 'paid-tier-required' };
   if (!temPrimeiraGeracao(ent, formId)) return { ok: false, status: 409, reason: 'regen-needs-first-generation' };
   const month = regenMonthOf(now);
   const usados = sanitizeRegenUsed(ent.aiRegen) ?? {};

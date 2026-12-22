@@ -81,6 +81,7 @@ import { bondLevelFor } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { verifiedAdmin, adminPublicView, logAdminSession } from './_admin.js';
 import { verifiedBetaFull, betaFullPublicView } from './_betaFull.js';
+import { requireFullAccount } from './_contaFull.js';
 import { buyBitsPack, bitsBoughtToday, bitsPackLeftToday, ancoraDeLeitura, bitsDayResetAt } from './_bitsPacks.js';
 import { tzDe } from './_amigos.js';
 
@@ -313,7 +314,8 @@ async function onRequestPostBruto({ request, env }) {
 
   if (action === 'bb-generic') {
     // §P5-BB-DEMORA: só conta completa verificada (admin/beta-full vêm do token). Quem concede o Golden é o servidor.
-    if (!admin && !betaFull && (await readEntitlement(env, saveId)).tier !== 'paid') return json({ ok: false, reason: 'paid-tier-required' }, 402);
+    const full = await requireFullAccount(env, request, saveId);
+    if (!full.ok) return json({ ok: false, reason: full.reason }, full.status);
     const consultar = body?.consultar === true;
     const r = await escolherBBGenerico(env, saveId, { consultar });
     if (!consultar) log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
@@ -413,8 +415,7 @@ async function onRequestPostBruto({ request, env }) {
     // duas regras de `rebirthRefusal` no app. Antes bastava `state.rebirth` forjado no save para zerar `aiLifetime.sprite` de graca.
     // O tier vem do entitlement do servidor (ou do admin pelo token), nunca do save; o Vinculo, do `totalXP` do save (limite
     // honesto de sempre: o cliente escreve o save). Conta que renasceu legitimamente passa nas duas.
-    const tierAtual = (admin || betaFull) ? 'paid' : publicView(await readEntitlement(env, saveId)).tier;
-    if (tierAtual !== 'paid') return json({ ok: false, reason: 'not-paid' }, 403);
+    if (!(await requireFullAccount(env, request, saveId)).ok) return json({ ok: false, reason: 'not-paid' }, 403);
     if (!gateFor('renascimento', bondLevelFor(state?.totalXP)).open) return json({ ok: false, reason: 'low-bond' }, 403);
 
     const { ent, jaFeito } = await resetSpriteLifetimeOnRebirth(env, saveId);
