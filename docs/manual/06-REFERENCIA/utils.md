@@ -7717,3 +7717,6 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/focoModos.ts` · `src/utils/focoRitmoPref.ts` (20/12/2026 — REGISTRO §RITMO-LAPIS)
 `focoModos.ts`: lista única dos ritmos de foco (`FOCO_MODE_IDS` = p15, p25, p50, p90; `FocoModeId`, `DEFAULT_FOCO_MODE` = p25, `isFocoMode`), sem imports. `focoRitmoPref.ts`: `loadRitmoPref` / `saveRitmoPref` leem e gravam o ritmo na preferência da jornada (`FOCO_JOURNEY_PREFS`), só no aparelho; lixo vira 25/5. Minutos em `FOCO_MODES` (`focoTimer.ts`), baús em `JOURNEY_MODES` (`focusJourney.ts` e `functions/api/_focusJourney.js`), descanso em `REST_MIN` (`focusRest.ts`).
+
+### `src/utils/especialDoJogador.ts` (21/12/2026)
+O nome do especial que o jogador definiu na Hexsmith (`gameState.especialNome`), guardado fora do chunk lazy do combate. `definirEspecialDoJogador(nome)` é chamado só pelo `App`; `especialDoJogador()` é lido só por `specialLabel` (`combatFx.ts`) como último recurso antes de "ESPECIAL!"/"SPECIAL!" quando a luta não tem ficha de skills.
