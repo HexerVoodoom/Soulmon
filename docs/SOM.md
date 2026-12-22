@@ -128,6 +128,24 @@ pico ≈ −11,5 dBFS. **Único chamador: `components/LevelUpOverlay.tsx`**, e a
 e com o áudio JÁ liberado por um gesto da sessão (`barramentoAtual()?.ctx.state === 'running'`) — o level up que
 aparece na abertura do app (evento pendente de uma sessão anterior) nasce mudo. Falta o gate humano de escuta (S8).
 
+### 3.3 Os sons de interface (pedido do dono, 22/12/2026)
+
+Sete sons próprios, aprovados em prévia, sintetizados no aparelho (`utils/sonsInterface.ts` + `sonsInterfaceSimples.ts` /
+`sonsInterfaceEpicos.ts`, chunk sob demanda, zero byte de asset). Referências de caráter foram ouvidas; nenhum áudio delas é
+lido nem embarcado.
+
+| Evento | `play*` | Categoria | Onde |
+|---|---|---|---|
+| Compra ok | `playCompra` | transação | handlers de compra do `App.tsx` |
+| Compra recusada / botão `aria-disabled` | `playErro` | arcade | `App.tsx`, `utils/somBotaoBloqueado.ts` |
+| Botão principal | `playBotaoPrincipal` | arcade | `PixelButton` `primary` e `ConfirmDialog` |
+| Botão cancelar | `playBotaoCancelar` | arcade | `ConfirmDialog` |
+| Especial anunciado | `playSpecial` | arcade | `BattleStage`, na entrada da faixa |
+| Vitória / derrota | `playVictory` / `playDefeat` | arcade | telas de luta |
+
+`playSpecial`, `playVictory` e `playDefeat` deixaram de usar o sample CC0 e o procedural do §3.1 (removidos). Os botões só
+soam nos componentes padrão (decisão do dono). O gate de escuta em aparelho (S8) segue aberto.
+
 ## 4. Mudar ou acrescentar um som
 
 - **Mudar o ganho:** provavelmente errado. O nível é derivado da categoria. Se o som está longe

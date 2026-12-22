@@ -36,6 +36,7 @@ import { join, relative } from 'node:path';
 import * as sounds from './sounds';
 import { esquecerJanelaDeCoincidencia } from './audioBus';
 import { prepararSfxCombate } from './sfxCombateCarga';
+import { prepararSonsInterface } from './sonsInterfaceCarga';
 
 /* ── 1. Mudo total ──────────────────────────────────────────────────────── */
 
@@ -103,7 +104,7 @@ let audio: ReturnType<typeof instalarAudioFalso>;
 
 // Os 7 efeitos de combate vêm de um chunk sob demanda (`prepararSfxCombate`, a cena de luta o pede ao montar): o contrato
 // 'todo play* cria nó' vale com o módulo já carregado, como na luta de verdade.
-beforeAll(async () => { await prepararSfxCombate(); });
+beforeAll(async () => { await prepararSfxCombate(); await prepararSonsInterface(); });
 
 beforeEach(() => {
   instalarStorageEmMemoria();
@@ -114,7 +115,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('o mudo é global, não por som', () => {
   it('a reflexão encontra os caminhos de áudio (o teste não pode passar por lista vazia)', () => {
-    expect(CAMINHOS.length).toBe(22); // 8 + os 3 do combate (PR18) + playAttackRanged + playLevelUp (11/10/2026) + playDefend/playCharge/playDefeat (19/10/2026) + playRewardPop/playCoinRoll/playCoinLand (28/10/2026) + playImpactoEspecial/playAvisoPesadelo (21/12/2026)
+    expect(CAMINHOS.length).toBe(26); // + compra/erro/botão principal/cancelar (22/12/2026) · 8 + os 3 do combate (PR18) + playAttackRanged + playLevelUp (11/10/2026) + playDefend/playCharge/playDefeat (19/10/2026) + playRewardPop/playCoinRoll/playCoinLand (28/10/2026) + playImpactoEspecial/playAvisoPesadelo (21/12/2026)
   });
 
   it('MUDO: nenhum `play*` constrói AudioContext nem cria nó', () => {

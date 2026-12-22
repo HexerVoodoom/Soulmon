@@ -144,7 +144,7 @@ describe('(b) a cena do especial — nome → fundo some → golpe', () => {
 });
 
 describe('(c) sons nos eventos', () => {
-  it('o golpe básico soa no IMPACTO; o especial sobe no fim da cena e estoura quando o golpe sai', () => {
+  it('o golpe básico soa no IMPACTO; o especial é anunciado na entrada da faixa', () => {
     vi.useFakeTimers();
     render(<BattleStage {...base} action={{ id: 1, actor: 'me', foe: 0, kind: 'ranged', element: 'fogo' }} />);
     act(() => { vi.advanceTimersByTime(impactMs('ranged', false) - 10); });
@@ -157,9 +157,7 @@ describe('(c) sons nos eventos', () => {
     cleanup();
     vi.clearAllMocks();
     render(<BattleStage {...base} action={especial()} />);
-    act(() => { vi.advanceTimersByTime(SPECIAL_INTRO_MS - 310); });
-    expect(som.playSpecial).not.toHaveBeenCalled();
-    act(() => { vi.advanceTimersByTime(20); });
+    act(() => { vi.advanceTimersByTime(5); });
     expect(som.playSpecial).toHaveBeenCalledTimes(1);
     act(() => { vi.advanceTimersByTime(5000); });
     expect(som.playAttack).not.toHaveBeenCalled(); // o especial não soma o som do básico

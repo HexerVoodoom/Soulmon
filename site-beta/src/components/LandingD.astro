@@ -58,6 +58,10 @@ const prod = PRODUCAO[lang];
 const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
 const CTA_EXT = CTA_HREF === PLAY_URL ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => { const [p, r] = prod.faq[q] ?? [q, a]; return !PLAY_ABERTA && (q === 'Quando vou ter acesso?' || q === 'When will I get access?') ? [p, prod.breve.quando] : [p, r]; }), prod.steam.faq] : x.faq.itens;
+// Só pt tem tradução: os outros idiomas saem em inglês, como no ar.
+const [HERO_SUB, HERO_MICRO] = lang === 'pt'
+  ? ['Um RPG de criaturas para Android guiado pelos seus hábitos. Conclua tarefas reais, crie e evolua um Soulmon feito da sua personalidade.', 'Grátis para entrar · Só Android · 18+ · Acesso antecipado · Recompensas da pré-temporada até 31 de dez']
+  : ['A habit-tracking creature RPG for Android. Finish real tasks, raise and evolve a Soulmon made from your personality.', 'Free to join · Android only · 18+ · Early access · Pre-season rewards end Dec 31'];
 const PASSO_HREF = ['https://groups.google.com/g/soulmon-testers', 'https://play.google.com/apps/testing/com.soulmon', 'https://play.google.com/store/apps/details?id=com.soulmon'];
 const PLAY = '<svg class="loja-ico" viewBox="0 0 24 26" width="28" height="30" aria-hidden="true"><path fill="#00d7fe" d="M1.2.6 13.4 12.9 1.2 25.2C.8 25 .5 24.5.5 23.9V2C.5 1.4.8.9 1.2.6Z"/><path fill="#00f076" d="M17.6 8.7 13.4 12.9 1.2.6c.4-.3 1-.3 1.6 0Z"/><path fill="#ff3a44" d="M17.6 17.1 2.8 25.3c-.6.3-1.2.3-1.6-.1l12.2-12.3Z"/><path fill="#ffd400" d="m17.6 8.7 4.6 2.6c1.3.7 1.3 2.2 0 2.9l-4.6 2.9-4.2-4.2Z"/></svg>';
 const COLETE: Record<string, Record<string, [string, string][]>> = {
@@ -118,6 +122,9 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <div class="hero-texto veu-h">
         <img class="hero-logo" src={logo} srcset={`${b('/site/logo-240.webp')} 240w, ${b('/site/logo-320.webp')} 320w, ${logo} 480w`} sizes="(min-width: 1024px) 300px, 156px" width="480" height="503" fetchpriority="high" alt={t.logoAlt} />
         <h1 id="hero-h">{H1}</h1>
+        <p class="hero-sub">{HERO_SUB}</p>
+        <p class="hero-cta"><a class="botao primario grande" href={CTA_HREF} {...CTA_EXT} data-cta data-sa="d-cta-hero">{x.cta}</a></p>
+        <p class="hero-micro">{HERO_MICRO}</p>
       </div>
     </div>
   </section>

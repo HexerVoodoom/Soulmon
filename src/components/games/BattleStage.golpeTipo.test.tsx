@@ -128,17 +128,16 @@ describe('(D-86..D-90, 19/10/2026) o mapa evento → efeito da cena de combate',
     expect(chamados()).toEqual(['playAttack']);
   });
 
-  it('D-89/D-90: o especial do INIMIGO carrega no começo da cena e SOLTA ~300 ms antes do fim da introdução', () => {
+  it('D-90: o especial é ANUNCIADO no começo da cena, uma vez, sem som de carga', () => {
     vi.useFakeTimers();
     render(<BattleStage {...base} action={{ ...acao('special', 'ranged'), actor: 'foe' }} />);
     act(() => { vi.advanceTimersByTime(5); });
-    expect(chamados()).toEqual(['playCharge']);
-    act(() => { vi.advanceTimersByTime(SPECIAL_INTRO_MS - 300); });
-    expect(chamados()).toEqual(['playCharge', 'playSpecial']);
-    expect(som.playCharge).toHaveBeenCalledTimes(1);
+    expect(chamados()).toEqual(['playSpecial']);
+    act(() => { vi.advanceTimersByTime(SPECIAL_INTRO_MS); });
+    expect(som.playSpecial).toHaveBeenCalledTimes(1);
   });
 
-  it('D-89: o jogador que MIROU o anel (`charging`) já ouviu a carga — o especial dele não a repete', () => {
+  it('D-89: o jogador que MIROU o anel (`charging`) ouve a carga uma vez e, ao soltar, o anúncio', () => {
     vi.useFakeTimers();
     const r = render(<BattleStage {...base} charging />);
     expect(som.playCharge).toHaveBeenCalledTimes(1);
@@ -148,14 +147,14 @@ describe('(D-86..D-90, 19/10/2026) o mapa evento → efeito da cena de combate',
     expect(som.playSpecial).toHaveBeenCalledTimes(1);
   });
 
-  it('D-89: especial automático (sem anel) carrega na hora; o seguinte, de novo', () => {
+  it('D-90: especial automático (sem anel): cada um é anunciado', () => {
     vi.useFakeTimers();
     const r = render(<BattleStage {...base} action={acao('special', 'melee')} />);
     act(() => { vi.advanceTimersByTime(5); });
-    expect(som.playCharge).toHaveBeenCalledTimes(1);
     r.rerender(<BattleStage {...base} action={{ ...acao('special', 'melee'), id: 2 }} />);
     act(() => { vi.advanceTimersByTime(5); });
-    expect(som.playCharge).toHaveBeenCalledTimes(2);
+    expect(som.playSpecial).toHaveBeenCalledTimes(2);
+    expect(som.playCharge).not.toHaveBeenCalled();
   });
 
   it('os 7 efeitos são `arcade` (R-CAT: o evento é combate)', () => {
