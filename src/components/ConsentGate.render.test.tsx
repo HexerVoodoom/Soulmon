@@ -5,7 +5,7 @@ import { render } from '../test/renderTx';
 import { ConsentGate } from './ConsentGate';
 import { buildConsentRecord, isConsentCurrent, PRIVACY_VERSION, TERMS_VERSION } from '../utils/consent';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('ConsentGate (reaceite, REGISTRO §185)', () => {
   it('só libera "Aceitar" com a caixa marcada e mostra os dois links', () => {
@@ -25,6 +25,25 @@ describe('ConsentGate (reaceite, REGISTRO §185)', () => {
     render(<ConsentGate language="en-US" onAccept={() => {}} />);
     expect(document.querySelector('a[href="/termos.html"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Accept and continue' })).toBeTruthy();
+  });
+});
+
+describe('ConsentGate: teclado (U-01)', () => {
+  it('foco inicial dentro, Tab preso e Esc não aceita nem fecha', () => {
+    const onAccept = vi.fn();
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    render(<ConsentGate language="pt-BR" onAccept={onAccept} />);
+    const gate = document.querySelector('[data-consent-gate]') as HTMLElement;
+    expect(document.activeElement?.tagName).toBe('A');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onAccept).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-consent-gate]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('checkbox'));
+    const btn = screen.getByRole('button', { name: 'Aceitar e continuar' });
+    btn.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(gate.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.tagName).toBe('A');
   });
 });
 

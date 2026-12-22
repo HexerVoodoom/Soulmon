@@ -9,6 +9,7 @@ import { decideUpdate, isWidgetNews, parseAppConfig, parseInstalledBuild, type U
 import widgetPhone from '../assets/soulmon/popup-widget/phone.webp';
 import { tx } from '../utils/i18n';
 import { readLocal, writeLocal } from '../utils/safeStorage';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 export const SNOOZE_KEY = 'soulmon_update_later_at';
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
@@ -100,8 +101,9 @@ function abrirLoja() {
 
 /** Atualização obrigatória: tela cheia, sem fechar nem voltar; o único caminho é a loja. */
 export function UpdateBlockScreen({ onUpdate }: { onUpdate: () => void }) {
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onUpdate, { closeOnEscape: false });
   return (
-    <div role="alertdialog" aria-modal="true" aria-labelledby="app-update-title" data-app-update-block
+    <div ref={dialogRef} role="alertdialog" aria-modal="true" aria-labelledby="app-update-title" data-app-update-block
       style={{ position: 'fixed', inset: 0, zIndex: 10000, background: `#0b2a2a url(${splashHexsmith}) center top / cover no-repeat`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
       <div style={{ padding: '64px 24px calc(32px + env(safe-area-inset-bottom))', background: 'linear-gradient(transparent, rgba(4,20,20,.92) 45%)', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center', textAlign: 'center' }}>
         <h1 id="app-update-title" style={{ ...sm2TitleStyle, margin: 0, color: '#EAFBF8' }}>{tx('Uma nova versão está disponível', 'A new version is available')}</h1>
