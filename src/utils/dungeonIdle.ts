@@ -121,7 +121,7 @@ export function formatarEspera(ms: number, pt: boolean): string {
 //  2. A PROFUNDIDADE vai de 1 a `DUNGEON_MAX_LAYER` (999). O inimigo continua RELATIVO ao level (combate v3,
 //     `dungeonFoe` intocado, `DUNGEON_FLOOR_GROWTH` intocado): o que muda com a força do Soulmon é a ZONA DE
 //     CONFORTO (`comfortLayers`) — as camadas até ela lutam na dificuldade do andar 1; daí para baixo a
-//     dificuldade sobe como sempre subiu, e a parede medida (andar efetivo ~5–6) cai `comfortLayers(L)` camadas
+//     dificuldade sobe (rookie: a cada camada; do champion em diante: a cada `RIFT_LAYERS_PER_FLOOR`), e a parede cai `comfortLayers(L)` camadas
 //     mais fundo. Quem fez tarefas e hábitos com constância tem Lv mais alto (dias completos + estágio), e por
 //     isso desce mais. NÃO há teto de profundidade por Lv nem por Vínculo (16/11/2026): quem limita a descida é só a energia (sem
 //     limite por dia, REGISTRO §451); a profundidade só escala a dificuldade.
@@ -150,9 +150,17 @@ export function comfortLayers(level: number): number {
   return Math.round(DUNGEON_MAX_LAYER * ((L - 1) / (TOP_LEVEL - 1)) ** 2);
 }
 
+/**
+ * Do champion em diante, além da zona de conforto o inimigo ganha 1 andar de força a cada tantas CAMADAS (no rookie, a cada camada).
+ * Dono, 22/12/2026: champion perdia para rookie e travava em 0 camada por run; o alvo é ≥ 1 por run sem poção. Só recalibre medindo:
+ * `riftBalanco.sim.test.ts`.
+ */
+export const RIFT_LAYERS_PER_FLOOR = 25;
+
 /** O "andar" que o núcleo de combate enxerga (`dungeonFoe`/`buildDungeonWave`) para a camada `layer`. */
 export function effectiveFloor(layer: number, level: number): number {
-  return 1 + Math.max(0, Math.max(1, int(layer, 1)) - 1 - comfortLayers(level));
+  const alem = Math.max(0, Math.max(1, int(layer, 1)) - 1 - comfortLayers(level));
+  return 1 + Math.floor(alem / (int(level, 1) > STAGE_LEVEL_CAPS[0] ? RIFT_LAYERS_PER_FLOOR : 1));
 }
 
 /** Higieniza o recorde vindo do save/nuvem: inteiro em [0, 999]. */
