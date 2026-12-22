@@ -22,12 +22,12 @@ beforeEach(() => { h.native = true; h.build = '38'; recommended = 39; localStora
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 describe('pop-up de novidades do widget (versionCode 39)', () => {
-  it('versão antiga com o interruptor ligado: 3 imagens com alt, Update e Update Later', async () => {
+  it('versão antiga com o interruptor ligado: mockup do celular com alt, Update e Update Later', async () => {
     abrir();
     await screen.findByRole('dialog');
     expect(news()).not.toBeNull();
     const imgs = [...news()!.querySelectorAll('img')];
-    expect(imgs).toHaveLength(3);
+    expect(imgs).toHaveLength(1);
     expect(imgs.every(i => (i.getAttribute('alt') ?? '').length > 10)).toBe(true);
     expect(screen.getByRole('button', { name: 'Update Later' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));

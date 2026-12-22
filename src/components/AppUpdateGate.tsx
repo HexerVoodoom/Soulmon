@@ -6,9 +6,7 @@ import splashHexsmith from '../assets/soulmon/hexsmith/splash-atualizacao.webp';
 import type { Language } from '../utils/i18n';
 import { SoulmonReview } from '../plugins/SoulmonReviewPlugin';
 import { decideUpdate, isWidgetNews, parseAppConfig, parseInstalledBuild, type UpdateDecision } from '../utils/appUpdate';
-import widgetTodo from '../assets/soulmon/popup-widget/todo.webp';
-import widgetAgenda from '../assets/soulmon/popup-widget/agenda.webp';
-import widgetList from '../assets/soulmon/popup-widget/list.webp';
+import widgetPhone from '../assets/soulmon/popup-widget/phone.webp';
 import { tx } from '../utils/i18n';
 import { readLocal, writeLocal } from '../utils/safeStorage';
 
@@ -80,25 +78,18 @@ export function AppUpdateGate({ language }: { language: Language }) {
   );
 }
 
-/** As imagens são representação dos layouts do widget (`widget_soulmon_home.xml`), em inglês. */
+/** O mockup é representação do layout do widget (`widget_soulmon_home.xml`) num celular genérico, em inglês. */
 function NovidadesWidget() {
-  const telas = [
-    [widgetTodo, tx('Widget na aba To Do: tarefas e hábitos de hoje com caixas de marcar', 'Widget on the To Do tab: today\'s tasks and habits with checkboxes')],
-    [widgetAgenda, tx('Widget na aba Agenda: compromissos de hoje com horário', 'Widget on the Agenda tab: today\'s appointments with times')],
-    [widgetList, tx('Widget na aba Lista: itens para marcar e botão Editar', 'Widget on the List tab: items to check off and an Edit button')],
-  ];
   return (
     <div data-widget-news>
       <p style={{ ...sm2Text, margin: '0 0 12px' }}>
         {tx('To Do, Agenda e Lista na tela inicial, para marcar sem abrir o app. Agora com relógio e botão Editar na Lista.',
           'To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.')}
       </p>
-      <div role="group" tabIndex={0} aria-label={tx('Telas do widget', 'Widget screens')}
-        style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory' }}>
-        {telas.map(([src, alt]) => (
-          <img key={src} src={src} alt={alt} width={616} height={868} style={{ flex: '0 0 78%', width: '78%', height: 'auto', scrollSnapAlign: 'start' }} />
-        ))}
-      </div>
+      <img src={widgetPhone} width={720} height={1200}
+        alt={tx('Celular com o widget do Soulmon na tela inicial: abas To Do, Agenda e Lista e tarefas de hoje para marcar',
+          'Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today\'s tasks to check off')}
+        style={{ display: 'block', margin: '0 auto', width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: '46dvh' }} />
     </div>
   );
 }
