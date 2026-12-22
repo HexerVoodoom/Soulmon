@@ -7743,3 +7743,7 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 
 - **Decisão:** no mesmo formato de Harmonia (azul) e Benevolência (amarelo), o Poder troca o acento vermelho por verde pantanoso, só em detalhes mínimos (runas finas, pequenas marcas); nunca cor do corpo nem aura grande ("É só em detalhezinho mesmo").
 - **Consequência:** prompt de Poder e Ultra deixa de usar fundo chroma verde (vira magenta ou azul). Texto antigo gravado é atualizado no servidor (`functions/api/_poderVerde.js`). Sprites já desenhados não mudam.
+
+## §WIDGET-39 — Versão recomendada sobe para 39: liga o pop-up do widget (22/12/2026, dono)
+
+Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).

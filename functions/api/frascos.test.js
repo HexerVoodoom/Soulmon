@@ -1,7 +1,7 @@
 // Frascos por Pontos de Conquista e pela assinatura (dono, 20/12/2026): uma vez por marca, entre aparelhos, reenvio e save reiniciado.
 import { describe, it, expect } from 'vitest';
 import { claimFrascos, frascosDaContaExcluida, mesUtc } from './_flaskShop.js';
-import { ACHIEVEMENT_IDS, ACHIEVEMENT_POINTS, CONQUISTAS_EXTRAS, pontosPagos } from './_conquistas.js';
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_POINTS, CONQUISTAS_EXTRAS, marcosAlcancados, pontosPagos } from './_conquistas.js';
 import { ENT_PREFIX, readEntitlement } from './_entitlements.js';
 import { onRequest } from './save.js';
 
@@ -21,42 +21,51 @@ function env(save, ent) {
   } };
 }
 const sub = (product, until = T + 40 * DIA) => ({ tier: 'demo', credits: 0, subs: [{ product, until, rootHash: 'r' }] });
-/** 265 pontos: 2 frascos. */
-const save265 = { conquistasPagas: ['dex-all', 'dex-fused-all', 'mega-form', 'rift-depth', 'dex-fused-25'], conquistasNiveisPagas: ['dungeon-10@2'] };
+/** 315 pontos: 2 marcos (100 frasco, 300 Bits). */
+const save315 = { conquistasPagas: ['dex-all', 'dex-fused-all', 'mega-form', 'rift-depth', 'dex-fused-25', 'dex-base-all', 'tournament-champion'], conquistasNiveisPagas: ['dungeon-10@2'] };
 
 describe('frascos por pontos', () => {
-  it('1 a cada 100, só do que o save registrou como pago', async () => {
-    expect(pontosPagos(save265)).toBe(265);
-    expect(await claimFrascos(env(save265), ID, T)).toEqual({ ok: true, novos: ['frasco_pts_1', 'frasco_pts_2'], entregues: [] });
+  it('1 por marco ímpar, só do que o save registrou como pago', async () => {
+    expect(pontosPagos(save315)).toBe(315);
+    expect(await claimFrascos(env(save315), ID, T)).toEqual({ ok: true, novos: ['frasco_pts_1'], entregues: [] });
     expect((await claimFrascos(env({ conquistaContagem: { evolucoes: 999 } }), ID, T)).novos).toEqual([]);
     expect(await claimFrascos(env(), ID, T)).toEqual({ ok: false, reason: 'no-save' });
   });
+  it('os marcos são 100, 300, 600, 1000, 1500', () => {
+    expect([99, 100, 299, 300, 600, 999, 1000, 1500, 2060].map(marcosAlcancados)).toEqual([0, 1, 1, 2, 3, 3, 4, 5, 5]);
+  });
+  it('migração: quem recebeu 1 a cada 100 não perde nada nem recebe de novo', async () => {
+    const grants = { frasco_pts_1: true, frasco_pts_2: true, frasco_pts_3: true };
+    const e = env({ ...save315, grants }, { frascos: { pts: 3, meses: [] } });
+    expect((await claimFrascos(e, ID, T)).novos).toEqual([]);
+    expect((await readEntitlement(e, ID)).frascos.pts).toBe(3);
+  });
   it('resposta perdida repete as mesmas marcas; entregue não volta', async () => {
-    const e = env(save265);
+    const e = env(save315);
     const a = await claimFrascos(e, ID, T);
     expect(await claimFrascos(e, ID, T)).toEqual(a);
-    e.store.set(ID, JSON.stringify({ ...save265, grants: { frasco_pts_1: true, frasco_pts_2: true } }));
-    expect(await claimFrascos(e, ID, T)).toEqual({ ok: true, novos: [], entregues: ['frasco_pts_1', 'frasco_pts_2'] });
+    e.store.set(ID, JSON.stringify({ ...save315, grants: { frasco_pts_1: true, frasco_pts_2: true } }));
+    expect(await claimFrascos(e, ID, T)).toEqual({ ok: true, novos: [], entregues: ['frasco_pts_1'] });
   });
   it('reiniciar o save não reabre: o save.js repõe as marcas gravadas', async () => {
-    const e = env(save265);
+    const e = env(save315);
     const post = state => onRequest({ env: e, request: new Request(`https://x/api/save?id=${ID}`, { method: 'POST', body: JSON.stringify({ state }) }) });
-    await post({ ...save265, grants: { frasco_pts_1: true, frasco_pts_2: true } });
-    await post({ ...save265, grants: { outra: true } });
+    await post({ ...save315, grants: { frasco_pts_1: true, frasco_pts_2: true } });
+    await post({ ...save315, grants: { outra: true } });
     expect(JSON.parse(e.store.get(ID)).grants).toEqual({ outra: true, frasco_pts_1: true, frasco_pts_2: true });
-    await post({ ...save265 });
+    await post({ ...save315 });
     expect((await claimFrascos(e, ID, T)).novos).toEqual([]);
   });
   it('o teto vitalício é o total de pontos que existe', async () => {
     const tudo = { conquistasPagas: [...ACHIEVEMENT_IDS, ...ACHIEVEMENT_IDS, 'lixo'], conquistasNiveisPagas: ACHIEVEMENT_IDS.flatMap(i => [`${i}@2`, `${i}@3`]), conquistasExtrasPagas: CONQUISTAS_EXTRAS.flatMap(i => [i, `${i}@2`, `${i}@3`]) };
     const total = Object.values(ACHIEVEMENT_POINTS).reduce((a, b) => a + b, 0) * 3;
-    expect((await claimFrascos(env(tudo), ID, T)).novos).toHaveLength(Math.floor(total / 100));
+    expect((await claimFrascos(env(tudo), ID, T)).novos).toHaveLength(Math.ceil(marcosAlcancados(total) / 2));
   });
   it('conta excluída e recriada não recebe de novo o que já tinha sido concedido', async () => {
-    const e = env(save265, sub('soulmon_member_1m'));
+    const e = env(save315, sub('soulmon_member_1m'));
     await claimFrascos(e, ID, T);
     const residuo = frascosDaContaExcluida(await readEntitlement(e, ID));
-    expect((await claimFrascos(env(save265, { ...sub('soulmon_member_1m'), ...residuo }), ID, T)).novos).toEqual([]);
+    expect((await claimFrascos(env(save315, { ...sub('soulmon_member_1m'), ...residuo }), ID, T)).novos).toEqual([]);
     expect(frascosDaContaExcluida({})).toEqual({});
   });
 });

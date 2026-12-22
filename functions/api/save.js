@@ -746,7 +746,7 @@ async function onRequestBruto({ request, env }) {
       }
     }
     // Marca de Frasco de Alma entregue nunca some (`_flaskShop.js`): reiniciar o save nao reabre frasco, que vale dinheiro.
-    if (typeof prev?.value === 'string' && prev.value.includes('"frasco_')) {
+    if (typeof prev?.value === 'string' && (prev.value.includes('"frasco_') || prev.value.includes('"pontos_bits_'))) {
       try { manterMarcasDeFrasco(JSON.parse(prev.value), state); } catch { /* gravado ilegivel: nada a preservar */ }
     }
     // D-95: o contador de trocas do nome do Soulmon só sobe (zerar no cliente daria a troca grátis de novo).

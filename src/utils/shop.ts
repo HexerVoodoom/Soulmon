@@ -749,6 +749,11 @@ export const CONCESSOES_ITEMS: ShopItem[] = [
     id, kind: 'furniture', icon, slot, fits: 'any', namePt, nameEn, descPt, descEn, price: 0,
     unlock: { kind: 'mission', missionId: 'conquista-nivel-3' },
   })),
+  // Conquista "Pontos de Conquista" (22/12/2026): decoração no 5º marco e o fundo do nível máximo.
+  { id: 'conq-trono', kind: 'furniture', icon: '👑', slot: 'floor-left', fits: 'any', namePt: 'Trono da Glória', nameEn: 'Throne of Glory',
+    descPt: 'Para quem chegou a 1500 Pontos de Conquista.', descEn: 'For whoever reached 1500 Achievement Points.', price: 0, unlock: { kind: 'mission', missionId: 'conquista-pontos' } },
+  { id: 'bg-throne-room', kind: 'bg', icon: '👑', namePt: 'Sala do Trono', nameEn: 'Throne Room',
+    descPt: 'Todas as conquistas obtidas.', descEn: 'Every achievement earned.', price: 0, unlock: { kind: 'mission', missionId: 'conquista-pontos' } },
 ];
 /** Cosmético de conquista (nível 3)? Nunca comprável, venha de onde vier. */
 export const isConquistaReward = (item: Pick<ShopItem, 'id'>): boolean => item.id.startsWith('conq-') && CONCESSOES_ITEMS.some(c => c.id === item.id);
