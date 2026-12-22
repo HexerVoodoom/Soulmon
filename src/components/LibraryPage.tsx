@@ -694,7 +694,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
               <BestiaryCollection seen={bestiary} defeatedElements={defeatedElements} language={language} isNew={novos.bestiary} players={strayPlayersSeen} playersNew={novos.strays} bases={wildBases} />
             </>
           )}
-          {libTab === 'element' && <ElementDex defeated={defeatedElements} language={language} isNew={novos.elements} />}
+          {libTab === 'element' && <ElementDex defeated={defeatedElements} language={language} isNew={novos.elements} vistos={bestiary ?? []} />}
         </div>
       )}
 

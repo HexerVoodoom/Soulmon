@@ -928,6 +928,8 @@ export interface BattleStageProps {
   /** Glifo do botão do canto: `close` (X, padrão) ou `map` (o ícone ilustrado do mapa, sem círculo — Masmorra, 14/10/2026). */
   closeIcon?: 'close' | 'map';
   onClose: () => void;
+  /** Sem o botão redondo do canto: a tela que envolve desenha a própria saída (simulação). */
+  hideClose?: boolean;
   /** Sair perde progresso? Então o X pede confirmação antes. */
   exitConfirm?: { title: string; stay: string; leave: string; /** Uma terceira saída (Masmorra: "Retirar da masmorra"), em largura cheia abaixo das duas. */ alt?: { label: string; onClick: () => void } };
   /** A cena pausa a luta enquanto a confirmação está aberta. */
@@ -1013,7 +1015,7 @@ function bannerLabel(
 
 /** A cena inteira. Envolva-a numa `TorcidaLayer style={BATTLE_LAYER_STYLE} mascot`. */
 export function BattleStage({
-  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, closeIcon = 'close', onClose, exitConfirm, onPauseChange, hud, status,
+  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, hideClose = false, closeIcon = 'close', onClose, exitConfirm, onPauseChange, hud, status,
   charging = false, fast = false, ring, onRingGrade, dodge, onDodge, petDodge, mechLabels, specialLabel, foeSpecialLabel, isPt = false, boss, summon, children,
 }: BattleStageProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -1140,14 +1142,14 @@ export function BattleStage({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 }}>
-          <BackCircleButton
+          {!hideClose && <BackCircleButton
             onClick={tryClose}
             label={closeLabel}
             icon={closeIcon === 'map' ? 'map' : 'arrow_back'}
             overScene
             data-stage-close=""
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, justifyContent: 'flex-end', textAlign: 'right' }}>
+          />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, marginLeft: 'auto', justifyContent: 'flex-end', textAlign: 'right' }}>
             <p style={{ ...sm2Text, margin: 0, fontWeight: 500, color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{title}</p>
             {badge}
           </div>
