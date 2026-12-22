@@ -514,7 +514,7 @@ const Z_CONFIRM = 12;
  */
 function SpecialCutscene({ label, epic, element }: { label: string; epic: boolean; element: string }) {
   // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
-  const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere' }}>{label}</span>;
+  const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
   const glow = combatGlowPair(element)[0];
   return (
     <>
@@ -525,26 +525,17 @@ function SpecialCutscene({ label, epic, element }: { label: string; epic: boolea
         style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgba(0,0,0,.72)', ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms` } as CSSProperties}
       />
       {epic ? (
-        // A placa (dono, 21/12/2026): só o especial do jogador. Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto.
+        // A faixa (dono, 21 e 22/12/2026): só o especial do jogador. Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto.
         <div
           aria-hidden="true"
           data-stage-special
           className="sm-bs-slam"
           style={{ position: 'absolute', left: 0, right: 0, top: '34%', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none', ['--bs-dur' as string]: `${SPECIAL_BANNER_MS}ms`, ...(glow ? { ['--bs-glow' as string]: glow } : null) } as CSSProperties}
         >
-          <div className="sm-bs-slam-fx sm-bs-band" />
           <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
-          <div className="sm-bs-plate">
-            <div className="sm-bs-plate-in">
-              <div className="sm-bs-slam-fx sm-bs-sweep" />
-              <div
-                className="sm-bs-slam-text"
-                style={{ fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: label.length > 12 ? 'clamp(24px, 8.2vw, 38px)' : 'clamp(32px, 12vw, 54px)' }}
-              >
-                {nome}
-              </div>
-            </div>
-            <i className="sm-bs-gem" /><i className="sm-bs-gem" /><i className="sm-bs-soul" />
+          <div className="sm-bs-stage">
+            <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>
+            <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
           </div>
           <div className="sm-bs-slam-fx sm-bs-burst" />
           <div className="sm-bs-slam-fx sm-bs-sparks">
@@ -1033,7 +1024,7 @@ export function BattleStage({
   const confirming = confirmingRaw && !!exitConfirm;
 
   // Os 7 efeitos de combate são um chunk à parte (orçamento de bytes): puxa já na montagem, antes do 1º golpe.
-  useEffect(() => { void prepararSfxCombate(); }, []);
+  useEffect(() => { void prepararSfxCombate(); void document.fonts?.load?.("italic 900 32px Kanit"); }, []); // a fonte da faixa já pronta no 1º especial
   useEffect(() => { if (!exitConfirm) setConfirming(false); }, [exitConfirm]);
   useEffect(() => { onPauseChange?.(confirming); }, [confirming, onPauseChange]);
 

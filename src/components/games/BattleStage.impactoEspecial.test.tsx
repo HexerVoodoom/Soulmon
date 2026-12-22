@@ -90,9 +90,10 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
   };
   const css = () => require('node:fs').readFileSync('src/index.css', 'utf8') as string;
 
-  it('jogador: placa chanfrada, dura SPECIAL_BANNER_MS, só o nome é texto e não pega toque', () => {
+  it('jogador: rastro de borrão (sem placa), dura SPECIAL_BANNER_MS, só o nome é texto e não pega toque', () => {
     const f = faixa('me');
-    expect(f.querySelector('.sm-bs-plate')).not.toBeNull();
+    expect(f.querySelector('.sm-bs-streak')).not.toBeNull();
+    expect(f.querySelector('.sm-bs-plate')).toBeNull();
     expect(f.textContent).toBe('Chama da Aurora Alta');
     expect(f.style.pointerEvents).toBe('none');
     expect(f.style.getPropertyValue('--bs-dur')).toBe(`${SPECIAL_BANNER_MS}ms`);
@@ -102,7 +103,14 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
     expect(SPECIAL_BANNER_MS).toBeLessThan(introMs('special') + impactMs('special', false));
   });
   it('inimigo: segue o nome simples', () => {
-    expect(faixa('foe').querySelector('.sm-bs-plate')).toBeNull();
+    expect(faixa('foe').querySelector('.sm-bs-streak')).toBeNull();
+  });
+  it('a fonte é local (OFL registrada) e cai para a Rubik/sistema no que ela não cobre', () => {
+    const fs = require('node:fs');
+    expect(css()).toContain("url('/fonts/kanit-900i-latin.woff2')");
+    expect(css()).toMatch(/\.sm-bs-slam-text \{[^}]*font-family: 'Kanit', 'Rubik', system-ui/);
+    expect(fs.existsSync('public/fonts/kanit-OFL.txt')).toBe(true);
+    expect(fs.readFileSync('docs/Attributions.md', 'utf8')).toContain('kanit-900i-latin.woff2');
   });
   it('só transform/opacity, sem loop', () => {
     const c = css();
