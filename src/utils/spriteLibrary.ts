@@ -321,6 +321,21 @@ export function isSafeSpriteSrc(url: unknown): url is string {
   return limpa.toLowerCase().startsWith('https:') ? hostDeSpritePermitido(limpa) : true;
 }
 
+/**
+ * A imagem abre? Só `false` quando o navegador DISSE que falhou (`error`); sem resposta em `ms` (ou sem `Image`) vale `true`, para a
+ * checagem nunca travar quem não consegue medir. Usada antes de a adoção automática trocar o rosto do bicho (§2.3.1).
+ */
+export function imagemCarrega(url: string, ms = 5000): Promise<boolean> {
+  if (typeof Image === 'undefined') return Promise.resolve(true);
+  return new Promise(resolve => {
+    const img = new Image();
+    const t = setTimeout(() => resolve(true), ms);
+    img.onload = () => { clearTimeout(t); resolve(true); };
+    img.onerror = () => { clearTimeout(t); resolve(false); };
+    img.src = url;
+  });
+}
+
 export function emptySpriteLibrary(): SpriteLibrary {
   return { sprites: {}, failures: {}, pendingTune: null, reverted: [], tunedUnseen: [] };
 }
