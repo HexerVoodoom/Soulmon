@@ -109,8 +109,8 @@ export interface GroupBattleOptions {
   /** `false` = sem torcida (Masmorra e Pesadelo, contexto §2.19): `cheer()` não faz nada e nenhuma descarga entra no núcleo. Padrão: `true`. */
   torcida?: boolean;
   /** AVANÇO RÁPIDO (11/10/2026, REGISTRO §36): fator do relógio da cena (1 = tempo real). Só encurta a ESPERA entre eventos; o núcleo
-   *  decide a luta pela semente, então o resultado é o mesmo em qualquer fator. Acima de 1 as animações ficam no modo reduzido
-   *  (flash no alvo) para a arte acompanhar o relógio. Pode mudar no meio da luta sem reiniciá-la. */
+   *  decide a luta pela semente, então o resultado é o mesmo em qualquer fator. Acima de 1 o golpe básico fica no modo reduzido
+   *  (flash no alvo; o especial roda em tempo real) para a arte acompanhar o relógio. Pode mudar no meio da luta sem reiniciá-la. */
   speed?: number;
   /** ESPECIAL AUTOMÁTICO (11/10/2026, REGISTRO §36): com ele o anel e a esquiva NÃO abrem — a nota de cada especial vem daqui
    *  (sorteio com semente, `dungeonFight.autoRingGrade/autoDodgeGrade`). Sem ele (Arena, Duelo, Pesadelo) o jogador toca e desliza como antes. */
@@ -252,15 +252,17 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
     const factor = (): number => Math.max(1, Math.min(8, optsRef.current.speed ?? 1));
     /** Movimento reduzido de verdade OU avanço rápido: sem investida/projétil, a arte acompanha o relógio. */
     const reduced = (): boolean => optsRef.current.reduced || factor() > 1;
+    /** O ESPECIAL não acelera (dono, 22/12/2026): tempo real e encenação inteira; só a preferência do sistema o reduz. */
+    const sceneWait = (ms: number) => wait(ms, true);
 
-    /** Espera `ms` de relógio de luta (a pausa congela). Devolve false se a luta foi cancelada. */
-    const wait = (ms: number) => new Promise<boolean>((resolve) => {
+    /** Espera `ms` de relógio de luta (a pausa congela). `real` = o especial, sempre em tempo real. Devolve false se a luta foi cancelada. */
+    const wait = (ms: number, real = false) => new Promise<boolean>((resolve) => {
       let left = ms;
       const tick = () => {
         if (!alive()) { resolve(false); return; }
         if (left <= 1e-6) { resolve(true); return; }
         // `left` é tempo de LUTA; a fatia de parede é `fatia/fator`. O fator é lido a cada fatia (o botão muda no meio da luta).
-        const f = factor();
+        const f = real ? 1 : factor();
         const slice = Math.min(SLICE_MS, left / f);
         const id = setTimeout(() => {
           timers.delete(id);
@@ -444,7 +446,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             if (nx) queue.unshift(nx);
             // PR18: a cena do especial (nome + fundo escuro) vem antes do golpe; é só pausa de apresentação (nenhum `pull`
             // acontece nela, então a ordem e o resultado do motor não mudam).
-            if (!(await wait(introMs('special') + impactMs('special', reduced())))) return;
+            if (!(await sceneWait(introMs('special') + impactMs('special', optsRef.current.reduced)))) return;
             // PESADELO (22/11/2026): o ataque extra do companheiro (`comp`) é o 2º golpe: sai DEPOIS do especial, em cena própria
             const extra = batch.filter((e) => e.comp);
             const main = batch.filter((e) => !e.comp);
@@ -456,7 +458,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             startStatus(0, player.area === 'area' ? foesNow.flatMap((h, i) => (h > EPS ? [i + 1] : [])) : [target + 1], (batch.length ? batch[batch.length - 1] : ev).fx);
             // 11/10/2026: UM especial de cada vez — o efeito termina de aparecer ANTES de qualquer golpe (de qualquer lado)
             // começar; o relógio da luta segue parado (`wait` não o avança), então nada é pulado: só retomado depois.
-            if (!(await wait(specialTailMs(reduced())))) return;
+            if (!(await sceneWait(specialTailMs(optsRef.current.reduced)))) return;
             if (extra.length) {
               const kindX: StageActionKind = scene.playerKind(false);
               setAction({ id: ++seq.current, actor: 'me', foe: hitFoe(extra[extra.length - 1], foesNow), kind: kindX, impacto: scene.playerImpact?.(false), element: scene.playerElement(false) });
@@ -477,12 +479,12 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             selfOnly: isSelfOnlySpecial(foes[casterFoe]?.special?.family), // §198
           });
           if (hasSp[casterFoe]) { fEn[casterFoe] = Math.max(0, fEn[casterFoe] - ENERGY_TRIGGER); setFoeEnergy(fEn.slice()); }
-          if (!(await wait(introMs('special')))) return;
+          if (!(await sceneWait(introMs('special')))) return;
           const scaleFor = (d: DodgeGrade) => round.castScale({ who: ev!.who, ring: null, dodge: d, foesHp: ev!.foesHp });
           const autoD = optsRef.current.autoSpecial;
           if (autoD) {
             // ESPECIAL AUTOMÁTICO (§36): sem janela de esquiva — o projétil voa o tempo dele e a nota é o sorteio com semente.
-            if (!(await wait(spec.impactMs))) return;
+            if (!(await sceneWait(spec.impactMs))) return;
             dodgeG = autoD.dodge(nDodge - 1);
           } else {
             dodgeAt.current = null;
@@ -490,7 +492,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             setDodge({ spec, key: ++seq.current });
             setPhaseBoth('dodge');
             // a esquiva é decidida no fim da janela: o núcleo só recebe a nota depois
-            if (!(await wait(spec.impactMs))) return;
+            if (!(await sceneWait(spec.impactMs))) return;
             dodgeG = dodgeGrade(dodgeAt.current, spec);
             setDodge(null); setPhaseBoth('idle');
           }
@@ -503,7 +505,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
           const golpes = batch.filter((e) => e.kind === 'attack');
           if (golpes.length && golpes.every((e) => e.frac <= EPS && !e.absorbed)) setAction((a) => a && { ...a, miss: true });
           startStatus(ev.who, [0], (batch.length ? batch[batch.length - 1] : ev).fx); // o inimigo mira o pet; cura/escudo/buff ficam nele mesmo
-          if (!(await wait(specialTailMs(reduced())))) return; // UM especial de cada vez (ver o do pet, acima)
+          if (!(await sceneWait(specialTailMs(optsRef.current.reduced)))) return; // UM especial de cada vez (ver o do pet, acima)
           ev = pull();
           continue;
         }

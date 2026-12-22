@@ -103,8 +103,27 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
     // some antes de o golpe acertar
     expect(SPECIAL_BANNER_MS).toBeLessThan(introMs('special') + impactMs('special', false));
   });
-  it('inimigo: segue o nome simples', () => {
-    expect(faixa('foe').querySelector('.sm-bs-streak')).toBeNull();
+  it('inimigo: a mesma faixa, espelhada (direita para a esquerda) e com contorno vermelho (dono, 22/12/2026)', () => {
+    const f = faixa('foe');
+    expect(f.querySelector('.sm-bs-streak')).not.toBeNull();
+    expect(f.classList.contains('sm-bs-slam-foe')).toBe(true);
+    expect(faixa('me').classList.contains('sm-bs-slam-foe')).toBe(false);
+    const c = css();
+    expect(c).toMatch(/@keyframes sm-bs-slam-foe \{\s*0% \{ transform: translate3d\(108%/);
+    expect(c).toMatch(/\.sm-bs-slam-foe \.sm-bs-slam-text \{[^}]*-webkit-text-stroke-color: #d4141c/);
+    expect(c).not.toMatch(/\.sm-bs-slam-foe[^{]*\{[^}]*[;{\s]color:/); // o preenchimento segue branco
+  });
+  it('avanço rápido: o especial tem projétil e tremor normais; o golpe básico segue acelerado', () => {
+    vi.useFakeTimers();
+    for (const actor of ['me', 'foe'] as const) {
+      const r = render(<BattleStage {...base} fast action={golpe({ actor })} />);
+      expect(r.container.querySelector('[data-stage-fx="sm-bs-fly"]')).not.toBeNull();
+      act(() => { vi.advanceTimersByTime(introMs('special') + impactMs('special', false) + 50); });
+      expect(treme(r.container)).toBe(true);
+      cleanup();
+    }
+    const b = render(<BattleStage {...base} fast action={basico} />);
+    expect(b.container.querySelector('[data-stage-fx="sm-bs-fly"]')).toBeNull();
   });
   it('a fonte é local (OFL registrada) e cai para a Rubik/sistema no que ela não cobre', () => {
     const fs = require('node:fs');
@@ -123,7 +142,7 @@ describe('a faixa épica do nome (só o especial do jogador)', () => {
   });
   it('movimento reduzido: faixa parada com fade; rastros, varredura, faíscas e clarão somem', () => {
     const c = css();
-    expect(c).toMatch(/\.sm-bs-cutname, \.sm-bs-slam \{ animation-name: sm-bs-cutdim !important/);
+    expect(c).toMatch(/\.sm-bs-slam \{ animation-name: sm-bs-cutdim !important/);
     expect(c).toMatch(/\.sm-bs-slam-text \{ animation: none !important/);
     expect(c).toMatch(/\.sm-bs-slam-fx \{ display: none !important/);
   });
