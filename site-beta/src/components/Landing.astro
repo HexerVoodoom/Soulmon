@@ -36,7 +36,7 @@ const NAV = [...SECOES, 'preco', 'steam', 'perguntas'];
 const FAQ = [0, 1, 2, 6, 11].map((i) => x.faq.itens[i]).map(([q, a]) => prod.faq[q] ?? [q, a]);
 const PLAY = '<svg class="loja-ico" viewBox="0 0 24 26" width="28" height="30" aria-hidden="true"><path fill="#00d7fe" d="M1.2.6 13.4 12.9 1.2 25.2C.8 25 .5 24.5.5 23.9V2C.5 1.4.8.9 1.2.6Z"/><path fill="#00f076" d="M17.6 8.7 13.4 12.9 1.2.6c.4-.3 1-.3 1.6 0Z"/><path fill="#ff3a44" d="M17.6 17.1 2.8 25.3c-.6.3-1.2.3-1.6-.1l12.2-12.3Z"/><path fill="#ffd400" d="m17.6 8.7 4.6 2.6c1.3.7 1.3 2.2 0 2.9l-4.6 2.9-4.2-4.2Z"/></svg>';
 ---
-<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={rotaB(lang === 'pt' ? 'en' : 'pt')} aqui={rotaB(lang)} canonico={t.home} pagina="home" preload>
+<Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={rotaB(lang === 'pt' ? 'en' : 'pt')} aqui={rotaB(lang)} canonico={t.home} pagina="home" preload noindex>
   <a class="pular" href="#conteudo">{t.pular}</a>
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>

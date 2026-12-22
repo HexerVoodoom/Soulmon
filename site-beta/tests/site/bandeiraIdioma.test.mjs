@@ -34,7 +34,7 @@ describe('idioma padrão = inglês (dono, 12/12)', () => {
   });
   it('redirects: URLs PT antigas vão para /pt/ e a raiz nunca é redirecionada', () => {
     const r = readFileSync('edge/_redirects', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
-    for (const l of ['/privacidade/ /pt/privacidade/ 301', '/press/ /pt/press/ 301', '/b /pt/ 302', '/beta/ /pt/ 301']) expect(r).toContain(l);
+    for (const l of ['/privacidade/ /pt/privacidade/ 301', '/press/ /pt/press/ 301', '/b /en/b/ 302', '/beta/ /pt/ 301']) expect(r).toContain(l);
     expect(r.filter((l) => /^\/ /.test(l))).toEqual([]);
   });
 });
