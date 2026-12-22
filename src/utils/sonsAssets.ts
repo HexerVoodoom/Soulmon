@@ -179,21 +179,6 @@ export const SFX_DE_COMBATE_LIVRES = {
       processamento: 'derivado: leitura com velocidade 0,7x→1,7x (curva quadrática), passa-baixa que abre, crescendo (u^2) de 1,2 s',
     },
   },
-  playSpecial: {
-    id: 'D-90', url: '/sounds/sfx-combate-special.webm', categoria: 'arcade', duracaoS: 0.715, medidoLufsM: -24.97, medidoTruePeakDbtp: -11.39,
-    sha256: 'e3ec62f3c969c43958ca0475d36f9c7c4d4a844f6e6825005dcfe183c2a1ecc3', bytes: 6128,
-    fonte: KENNEY('Sci-Fi Sounds', 'sci-fi-sounds', 'explosionCrunch_000.ogg', '4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69'),
-  },
-  playVictory: {
-    id: 'D-91', url: '/sounds/sfx-combate-victory.webm', categoria: 'arcade', duracaoS: 1.134, medidoLufsM: -25.0, medidoTruePeakDbtp: -11.91,
-    sha256: '3bad651252787f25852c21c9e3a57223fbd91bd86af090e2fa0d53282526093f', bytes: 9530,
-    fonte: KENNEY('Music Jingles', 'music-jingles', 'jingles_HIT15.ogg', 'e2929ad1acb0ff929f2367eb06d4a57d3c543be9f5a8b6a7fad7e44e440474e1'),
-  },
-  playDefeat: {
-    id: 'D-92', url: '/sounds/sfx-combate-defeat.webm', categoria: 'arcade', duracaoS: 1.494, medidoLufsM: -24.97, medidoTruePeakDbtp: -12.76,
-    sha256: '4c39dd150f05105fdb1bdc4a506078d5e2f277c47cbe8c7688b059015985087f', bytes: 12446,
-    fonte: KENNEY('Music Jingles', 'music-jingles', 'jingles_STEEL07.ogg', '206b5cb18870c1faa393047cb857eda28441b9682380c9eb5910119ea04c2ece'),
-  },
 } as const satisfies Record<NomeSfxCombate, AssetDeSfxLivre>;
 
 /** Teto de peso por efeito de combate livre, em bytes. */

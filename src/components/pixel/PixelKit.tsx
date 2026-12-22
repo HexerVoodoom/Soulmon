@@ -28,6 +28,7 @@
  *      cobre — crítico é leitura, não cobrança (HANDOFF §7, `01-VISAO` §7).
  *   5. `prefers-reduced-motion` corta as transições no bloco canônico do CSS.
  */
+import { playBotaoPrincipal } from '../../utils/sounds';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../../utils/i18n';
@@ -115,7 +116,7 @@ export function PixelButton({
   return (
     <button
       type={type}
-      onClick={off ? undefined : onClick}
+      onClick={off ? undefined : variant === 'primary' ? () => { playBotaoPrincipal(); onClick?.(); } : onClick}
       disabled={off}
       aria-busy={busy || undefined}
       title={title}

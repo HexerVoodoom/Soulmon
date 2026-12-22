@@ -189,7 +189,9 @@ import { sanitizeTalentPicks } from './utils/talents';
 import { soulLevel, soulLevelLine, soulCombatant, nextStatFloor } from './utils/soulXP';
 import { ROGUE_PER_FLOOR, type RogueRun } from './utils/rogueDungeonSave';
 import { applyPoopDrain, cleanPoop, pendingPoopEvent, POOP_DRAIN_PERIOD_MS, remainingDrainToday } from './utils/poopDrain';
-import { isMuted, setMuted, playTaskComplete, playFeed, playEvolve, playDegenerate, playSleep } from './utils/sounds';
+import { isMuted, setMuted, playTaskComplete, playFeed, playEvolve, playDegenerate, playSleep, playCompra, playErro } from './utils/sounds';
+import { prepararSonsInterface } from './utils/sonsInterfaceCarga';
+import { ouvirBotaoBloqueado } from './utils/somBotaoBloqueado';
 import { pausarTrilha, retomarTrilha } from './utils/trilha';
 import { entrarNaSuperficie } from './utils/musica';
 import { showNotification } from './utils/notifications';
@@ -799,7 +801,8 @@ export default function App() {
   glitchBuyStateRef.current = gameState;
   const comprarGlitchtama = useCallback((): GlitchtamaBuyRefusal | undefined => {
     const refused = glitchtamaBuyRefusal(glitchBuyStateRef.current as never, new Date());
-    if (refused) return refused;
+    if (refused) { playErro(); return refused; }
+    playCompra();
     setGameState(prev => buyGlitchtama(prev as never, new Date()).state as never);
     return undefined;
   }, [setGameState]);
@@ -818,6 +821,7 @@ export default function App() {
   const [idiomaEscolhido, setIdiomaEscolhido] = useState(() => readLocal(STORAGE_KEYS.LANGUAGE) !== null);
   /* ONBOARDING_VELADO: a sequência narrativa roda uma vez, depois do nascimento. Quem já tinha onboarding ao abrir é jogador estabelecido: nunca interrompe. */
   const [sequenciaVista, setSequenciaVista] = useState(() => readFlag(STORAGE_KEYS.ONBOARDING_VELADO_VISTO) || readFlag(STORAGE_KEYS.ONBOARDING_COMPLETE));
+  useEffect(() => { void prepararSonsInterface(); return ouvirBotaoBloqueado(); }, []);
   const currentViewRef = useRef(currentView);
   currentViewRef.current = currentView;
   // Id estável de comunidade (Tournament/Biblioteca) — mesmo id do cloud save.
@@ -5568,11 +5572,13 @@ export default function App() {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     const r = await buyEssence(element, qty);
     if (!r.ok) {
+      playErro();
       toast(r.reason === 'insufficient'
         ? tx('Diamantes insuficientes.', 'Not enough diamonds.')
         : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return false;
     }
+    playCompra();
     setGameState(prev => ({ ...applyEssences(prev, [{ id: r.element, qty: r.qty }]), ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}) }));
     return true;
   }, [language, setGameState, gameState, refuseDemo]);
@@ -5585,11 +5591,13 @@ export default function App() {
     comprandoFrascoRef.current = true;
     const r = await buyFlask().finally(() => { comprandoFrascoRef.current = false; });
     if (!r.ok) {
+      playErro();
       toast(r.reason === 'insufficient'
         ? tx('Diamantes insuficientes.', 'Not enough diamonds.')
         : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return;
     }
+    playCompra();
     setGameState(prev => ({
       ...prev, foodInventory: { ...prev.foodInventory, [FLASK_KEY]: (prev.foodInventory[FLASK_KEY] ?? 0) + r.qty },
       ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}),
@@ -5626,9 +5634,10 @@ export default function App() {
     if (isDemoMode(gameState)) { refuseDemo(); return { ok: false, reason: 'demo' }; }
     const gs = gameStateRef.current;
     const cheio = kind === 'energy' ? gs.energyPoints >= getMaxEnergyForStage(gs.evolutionStage) : gs.healthPoints >= gs.maxHealthPoints;
-    if (cheio) return { ok: false, reason: 'full' };
+    if (cheio) { playErro(); return { ok: false, reason: 'full' }; }
     const r = await buyRecovery(kind);
-    if (!r.ok) return { ok: false, reason: r.reason };
+    if (!r.ok) { playErro(); return { ok: false, reason: r.reason }; }
+    playCompra();
     setGameState(prev => {
       const base = { ...prev, ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}) };
       if (kind === 'energy') {
@@ -5730,7 +5739,8 @@ export default function App() {
     // reconfere sobre o `prev` (utils/shopBuy.ts). Enquanto era só esta, dois
     // cliques no mesmo lote com saldo exatamente igual ao preço passavam os
     // dois — saldo negativo, e o cenário entrando duas vezes na lista de posse.
-    if (shopBuyRefusal(gameState, item)) return false;
+    if (shopBuyRefusal(gameState, item)) { playErro(); return false; }
+    playCompra();
 
     // Missão da Lamela (diária, 12/11/2026, REGISTRO §314): comprar no Mercado (recusa devolve o MESMO `prev`).
     // Lasca e Panora (16/11/2026) são SEMANAIS e contam por tipo: decoração (`furniture`) e cenário (`bg`).
@@ -5755,13 +5765,15 @@ export default function App() {
   /** FEIRA DE VERDADE: o servidor já conferiu a oferta e o limite de 1; aqui só se debita o PREÇO DA OFERTA pelo caminho de sempre (`applyShopBuy`, Bit pago primeiro, recusa reconferida sobre o `prev`). */
   const handleFeiraLojaBuy = useCallback((offer: FeiraLojaItem): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
-    if (applyFeiraLojaBuy(gameState, offer).refused) return false;
+    if (applyFeiraLojaBuy(gameState, offer).refused) { playErro(); return false; }
+    playCompra();
     setGameState(prev => applyFeiraLojaBuy(prev, offer).state);
     return true;
   }, [gameState, refuseDemo, setGameState]);
 
   /** FEIRA DE VERDADE (Hexsmith): o servidor cobrou o preço da oferta (sem ingredientes) e entregou o item; o save local o acompanha. */
   const handleFeiraHexBought = useCallback((itemId: string, price: number, paid: boolean) => {
+    playCompra();
     setGameState(prev => applyServerFeiraHex(prev, itemId, price, paid));
   }, [setGameState]);
 
@@ -5770,7 +5782,8 @@ export default function App() {
    *  o Mercado só entrega a posse. Devolve se a compra passou. */
   const handleFrameBuy = useCallback((frameId: string, equipar = false): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
-    if (frameBuyRefusal(gameState, frameId)) return false;
+    if (frameBuyRefusal(gameState, frameId)) { playErro(); return false; }
+    playCompra();
     setGameState(prev => {
       const { state: comprado, refused } = applyFrameBuy(prev, frameId);
       if (refused) return comprado;
@@ -5931,7 +5944,8 @@ export default function App() {
   const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(gameStateRef.current.equippedHomeSkin ?? null, id, (ui, tema) => { setUiSkin(ui); setThemeMode(tema); }), [setUiSkin, setThemeMode]);
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
-    if (homeSkinBuyRefusal(gameState, id)) return false;
+    if (homeSkinBuyRefusal(gameState, id)) { playErro(); return false; }
+    playCompra();
     setGameState(prev => {
       const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
       return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
@@ -6004,6 +6018,7 @@ export default function App() {
     if (isDemoMode(gameState)) { refuseDemo(); return { ok: false, reason: 'demo' }; }
     const result = await purchase(widgetFrameProductId(element));
     if (!result.ok) return { ok: false, reason: result.reason };
+    playCompra();
     setPaidWidgetFramesFromEntitlement(result.ent);
     syncEntitlement(result.ent);
     handleSelectWidgetFrame(element);
@@ -6029,6 +6044,7 @@ export default function App() {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     const result = await purchase(pack.id);
     if (!result.ok) return false;
+    playCompra();
     syncEntitlement(result.ent);
     const chave = result.orderKey ?? `${pack.id}:${Date.now()}`;
     registrarCompra(chave, pack.credits);

@@ -160,6 +160,11 @@ export const CATEGORIA_DO_SOM: Record<string, CategoriaSom> = {
   // 21/12/2026 (pedido do dono, ouvidos no trailer): baque do especial que acerta e aviso do Pesadelo — EVENTOS de combate → `arcade` (R-CAT).
   playImpactoEspecial: 'arcade',
   playAvisoPesadelo: 'arcade',
+  // 22/12/2026 (pedido do dono, `sonsInterface.ts`): compra ok é a Transação; os toques de botão repetem muito → `arcade`.
+  playCompra: 'transacao',
+  playErro: 'arcade',
+  playBotaoPrincipal: 'arcade',
+  playBotaoCancelar: 'arcade',
 };
 
 /**
@@ -202,9 +207,6 @@ export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playDefend: -5.765,
   playAttackRanged: -12.816,
   playCharge: -13.5,
-  playSpecial: -8.656,
-  playVictory: -9.975,
-  playDefeat: -13.378,
   // 11/10/2026: -16,0 (alvo de `marco`) - (-17,893 LUFS-M do recorte a ganho 0,12), medido em Chromium
   // (OfflineAudioContext + K-weighting BS.1770, o MESMO arnês que reproduz playTaskComplete -22,00). Pico -11,5 dBFS.
   // Falta o gate humano de escuta (S8).
@@ -217,6 +219,14 @@ export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playWindChime: 1.9,
   playImpactoEspecial: 10.914,
   playAvisoPesadelo: 9.206,
+  // 22/12/2026: `alvo − LUFS-M` dos buffers de `sonsInterface.ts` (os aprovados em prévia), medido em Node por `sonsInterface.loudness.test.ts`.
+  playCompra: -2.650,
+  playErro: -0.193,
+  playBotaoPrincipal: -1.096,
+  playBotaoCancelar: 6.282,
+  playSpecial: -6.226,
+  playVictory: -2.820,
+  playDefeat: -5.407,
 };
 
 /** dB → linear. A conversão mora aqui porque o alvo mora aqui. */

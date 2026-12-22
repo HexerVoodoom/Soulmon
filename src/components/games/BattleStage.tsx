@@ -55,6 +55,7 @@ import { type RingGrade, type RingSpec } from '../../utils/energia';
 import { SpecialRing, DodgeButtons } from './PveMechanics';
 import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair, combatGlowColor, combatEspecialCores } from '../../utils/combatArt';
 import { playAttack, playAttackRanged, playCharge, playDefend, playImpactoEspecial, playSpecial } from '../../utils/sounds';
+import { prepararSonsInterface } from '../../utils/sonsInterfaceCarga';
 import { projectileScaleRange } from '../../utils/combate/projetilEscala';
 import { prepararSfxCombate } from '../../utils/sfxCombateCarga';
 import type { ImpactoMelee } from '../../utils/combate/golpeImpacto';
@@ -1026,7 +1027,7 @@ export function BattleStage({
   const confirming = confirmingRaw && !!exitConfirm;
 
   // Os 7 efeitos de combate são um chunk à parte (orçamento de bytes): puxa já na montagem, antes do 1º golpe.
-  useEffect(() => { void prepararSfxCombate(); void document.fonts?.load?.("italic 900 32px Kanit"); }, []); // a fonte da faixa já pronta no 1º especial
+  useEffect(() => { void prepararSfxCombate(); void prepararSonsInterface(['playSpecial', 'playVictory', 'playDefeat']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []); // a fonte da faixa já pronta no 1º especial
   useEffect(() => { if (!exitConfirm) setConfirming(false); }, [exitConfirm]);
   useEffect(() => { onPauseChange?.(confirming); }, [confirming, onPauseChange]);
 
@@ -1060,15 +1061,13 @@ export function BattleStage({
 
   const hits = hit ? (Array.isArray(hit) ? hit : [hit]) : [];
   const missOn = (side: 'me' | number) => (reduced ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
-  /** Os sons do combate (PR18; D-86..D-90, 19/10/2026). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à
-      distância) — e, se foi BLOQUEADO, o que soa é a DEFESA. O especial CARREGA (energia subindo) e SOLTA (estouro) quando
-      o golpe sai; se o golpe do especial é bloqueado, a defesa soa na batida. A carga já tocou quando o jogador mirou o
-      anel (`charging`), então a cena do especial dele não repete; a do inimigo (e o especial automático) carrega na hora.
+  /** Os sons do combate (PR18; D-86..D-90). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à distância) — e, se
+      foi BLOQUEADO, o que soa é a DEFESA. O especial é ANUNCIADO na entrada da faixa (`playSpecial`); no impacto, o baque
+      ou a defesa. A carga toca só enquanto o jogador mira o anel (`charging`).
       Só toca a partir de uma luta que o jogador abriu (D11); o gate de mudo e a R-EX moram em `sounds.ts`/`audioBus.ts`. */
   const actionRef = useRef(action);
   actionRef.current = action;
   const actionId = action?.id;
-  const cargaJaTocouRef = useRef(false);
   const mecanicaRef = useRef(false);
   mecanicaRef.current = !!(ring || dodge);
   /** Conta os impactos de especial já desenhados; a paridade alterna a classe para a animação recomeçar. */
@@ -1076,7 +1075,6 @@ export function BattleStage({
   const tremor = impacto > 0 ? (impacto % 2 ? 'a' : 'b') : null;
   useEffect(() => {
     if (!charging) return;
-    cargaJaTocouRef.current = true;
     playCharge();
   }, [charging]);
   useEffect(() => {
@@ -1088,10 +1086,7 @@ export function BattleStage({
     const ids: number[] = [];
     const agendar = (fn: () => void, ms: number) => { ids.push(window.setTimeout(fn, Math.max(0, ms))); };
     if (special) {
-      const jaCarregou = a.actor === 'me' && cargaJaTocouRef.current;
-      cargaJaTocouRef.current = false;
-      if (!jaCarregou) agendar(() => playCharge(), 0);
-      agendar(() => playSpecial(), SPECIAL_INTRO_MS - 300);
+      agendar(() => playSpecial(), 0); // o ANÚNCIO, junto com a entrada da faixa (dono, 22/12/2026)
       if (bloqueado) agendar(() => playDefend(), impacto);
       // O IMPACTO (dono, 21/12/2026): baque + tremor curto + clarão único no instante em que o especial ACERTA. O tremor e o
       // clarão só existem sem movimento reduzido e fora da mecânica de anel/esquiva (os botões dela não saem do lugar).
