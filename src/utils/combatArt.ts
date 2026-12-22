@@ -155,10 +155,19 @@ export function combatGlowPair(id: string | null | undefined): [string | undefin
   return [combatGlowColor(comps[0]), combatGlowColor(comps[1])];
 }
 
-/** As cores de CADA componente do elemento (base: a própria): os fios do rastro da faixa do especial. */
+/** Cor VIVA de cada elemento base, só para o rastro das FUSÕES (dono, 22/12/2026): a média do ícone sai acinzentada. */
+export const COR_VIVA: Record<string, string> = {
+  fogo: '#ff5a14', agua: '#1e8cff', terra: '#d08a2a', ar: '#6fdcff', eletricidade: '#ffd21f', arcano: '#a24dff', sombra: '#6a3ad6',
+  luz: '#ffdf6b', vileza: '#8fd61f', morte: '#1fc9a0', vida: '#38d957', vigor: '#ff3d5a', marcial: '#7f9be0', tempo: '#ffa51f',
+  gravidade: '#7a5cff', espaco: '#2f5bff', som: '#ff4fc3', planta: '#5fc21f', industrial: '#ff8a2a', fada: '#ff7ad9',
+};
+/** Quanto (%) da cor viva entra na tinta escura atrás das letras; o resto é #021011. Testado para AA com branco. */
+export const BS_INK_MIX = 46;
+
+/** As cores de CADA componente do elemento (fusão: as vivas; base: a própria): os fios e o degradê do rastro do especial. */
 export function combatGlowParts(id: string | null | undefined): Array<string | undefined> {
   const comps = id ? (DERIVED_ELEMENT_PAIRS.find(d => d.id === id)?.componentes ?? curatedComponents(id)) : undefined;
-  return (comps ?? [id]).map(c => combatGlowColor(c));
+  return comps ? comps.map(c => COR_VIVA[c] ?? combatGlowColor(c)) : [combatGlowColor(id)];
 }
 
 /** Guard de instalação: 17 cenários e 17 escudos dos elementos base + os do `neutro` (18). */

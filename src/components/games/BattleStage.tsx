@@ -53,7 +53,7 @@ import {
 import { useCombatV3Art } from './useCombatV3Art';
 import { type RingGrade, type RingSpec } from '../../utils/energia';
 import { SpecialRing, DodgeButtons } from './PveMechanics';
-import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair, combatGlowColor, combatGlowParts } from '../../utils/combatArt';
+import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair, combatGlowColor, combatGlowParts, BS_INK_MIX } from '../../utils/combatArt';
 import { playAttack, playAttackRanged, playCharge, playDefend, playImpactoEspecial, playSpecial } from '../../utils/sounds';
 import { projectileScaleRange } from '../../utils/combate/projetilEscala';
 import { prepararSfxCombate } from '../../utils/sfxCombateCarga';
@@ -535,7 +535,9 @@ function SpecialCutscene({ label, epic, element }: { label: string; epic: boolea
         >
           <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
           <div className="sm-bs-stage">
-            <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} style={partes[i % partes.length] ? { ['--bs-line' as string]: partes[i % partes.length] } as CSSProperties : undefined} />)}</div>
+            <div className={partes.length > 1 ? 'sm-bs-streak sm-bs-fusao' : 'sm-bs-streak'}>
+              {partes.length > 1 && <b className="sm-bs-ink" data-bs-cores={partes.join(' ')} style={{ background: `linear-gradient(90deg, ${partes.map((c, i) => `color-mix(in srgb, ${c} ${BS_INK_MIX}%, #021011) ${Math.round(28 + 44 * i / (partes.length - 1))}%`).join(', ')})` }} />}
+              {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} style={partes[i % partes.length] ? { ['--bs-line' as string]: partes[i % partes.length] } as CSSProperties : undefined} />)}</div>
             <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
           </div>
           <div className="sm-bs-slam-fx sm-bs-burst" />
