@@ -11,7 +11,7 @@ import { renderWithCss } from '../test/renderEnv';
 import { ArenaGame } from './ArenaGame';
 import { elementIcon } from '../utils/elementIconArt';
 
-vi.mock('../utils/sounds', () => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playTaskComplete: vi.fn(), playFeed: vi.fn() }));
+vi.mock('../utils/sounds', () => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playTaskComplete: vi.fn(), playFeed: vi.fn() }));
 vi.mock('../utils/sprites', () => ({
   spriteUrlFacesLeft: () => false,
   getDungeonEnemySprite: () => ({ sprite: 'x.png', name: 'x', line: 'x' }),

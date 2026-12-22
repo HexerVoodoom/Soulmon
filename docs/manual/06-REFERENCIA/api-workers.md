@@ -1118,6 +1118,12 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `GREEN_KEEP_DISTANCE` (const) — 45°; a partir daqui o verde padrão é mantido.
 - `distanciaMinimaDaChave(key, cores)` (function) — distância mínima em graus da chave às cores não-acento do texto (180 se não há cor).
 
+**Bônus de assinante para o vitalício gravado (22/12/2026):** `_entitlements.js` › `isBetaLifetime` (pedido `beta-lifetime` vivo, conta não excluída) conta como membro em `isMemberActive`: pacote mensal, frasco do mês e Natal premium, um por período mesmo para quem também assina.
+
+### `functions/api/_contaFull.js` (22/12/2026)
+
+`requireFullAccount(env, request, saveId)`: fonte única de "conta full" (`ent.tier` gravado, admin ou vitalício do beta por allowlist). Só o 402 consulta o token; falha de leitura segue 503. Usado por `generate-sprite`, `free-rookie` e `entitlements` (`bb-generic`, `rebirth-reset`). Portão novo de conta full usa esta função, nunca só `ent.tier`.
+
 ### `functions/api/_betaFull.js` (18/10/2026, PR #397)
 **Dono de:** o beta-full — e-mail da allowlist `BETA_EMAILS` entra como se já tivesse o plano pago, sem comprar. **Exports:** `verifiedBetaFull(env, request, saveId?)` → `{ betaFull }` (ID token Firebase verificado em `verifyIdToken`, com `email_verified === true`; e-mail na allowlist `BETA_EMAILS`; com `saveId`, o token tem de ser do dono daquele save; fail-closed em qualquer falha) · `betaFullPublicView(view)` (devolve `tier: 'paid'`, `provider` `'beta'` se vazio e `betaFull: true`) · `logBetaFull(route)` (log `beta_full_session` sem PII). **Derivado na leitura:** nunca gravado em `ent:<saveId>`; tirar o e-mail da lista revoga na leitura seguinte e uma compra real soma por cima sem conflito.
 **Rota:** `GET /api/entitlements?action=beta-full` (antes do save existir; só o token decide) → `{ betaFull }`. **Chamado por:** `functions/api/entitlements.js` (admin vence: com `admin`, `betaFull` é falso). **Régua:** `functions/api/betaFull.test.js`.

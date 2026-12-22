@@ -17,7 +17,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Economia (moedas, loja, monetização)** — [`backgrounds.ts`](#srcutilsbackgroundsts), [`cosmeticosNovos.ts`](#srcutilscosmeticosnovosts), [`cosmeticosNovosCores.ts`](#srcutilscosmeticosnovoscorests), [`honraDecor.ts`](#srcutilshonradecorts), [`cristalFundador.ts`](#srcutilscristalfundadorts), [`fundador.ts`](#srcutilsfundadorts), [`fundadorCatalogo.ts`](#srcutilsfundadorcatalogots), [`currencies.ts`](#srcutilscurrenciests), [`desktopStore.ts`](#srcutilsdesktopstorets), [`entitlements.ts`](#srcutilsentitlementsts), [`mercadoCatalog.ts`](#srcutilsmercadocatalogts), [`missions.ts`](#srcutilsmissionsts), [`monetization.ts`](#srcutilsmonetizationts), [`offerMoment.ts`](#srcutilsoffermomentts), [`playBilling.ts`](#srcutilsplaybillingts), [`priceLabel.ts`](#srcutilspricelabelts), [`seasons.ts`](#srcutilsseasonsts), [`shop.ts`](#srcutilsshopts), [`shopBuy.ts`](#srcutilsshopbuyts), [`weeklyMissions.ts`](#srcutilsweeklymissionsts)
 **Jogos (arena, masmorra, torneio)** — [`arena.ts`](#srcutilsarenats), [`arenaSorteio.ts`](#srcutilsarenasorteiots), [`arenaComponentes.ts`](#srcutilsarenacomponentests), [`arenaTema.ts`](#srcutilsarenatemats), [`dungeon.ts`](#srcutilsdungeonts), [`profissaoMasmorra.ts`](#srcutilsprofissaomasmorrats), [`dungeonScenes.ts`](#srcutilsdungeonscenests), [`visorScenes.ts`](#srcutilsvisorscenests), [`fxArt.ts`](#srcutilsfxartts), [`tournamentSeason.ts`](#srcutilstournamentseasonts), [`tournamentTiers.ts`](#srcutilstournamenttiersts)
 **Oráculo, ficha e sprites** — [`adventureArt.ts`](#srcutilsadventureartts), [`decorArt.ts`](#srcutilsdecorartts), [`decorLuz.ts`](#srcutilsdecorluzts), [`achievements.ts`](#srcutilsachievementsts), [`animArt.ts`](#srcutilsanimartts), [`attackFxArt.ts`](#srcutilsattackfxartts), [`emblemArt.ts`](#srcutilsemblemartts), [`gainArt.ts`](#srcutilsgainartts), [`generateCharacterUses.ts`](#srcutilsgeneratecharacterusests), [`hudArt.ts`](#srcutilshudartts), [`placeholderArt.ts`](#srcutilsplaceholderartts), [`sigilArt.ts`](#srcutilssigilartts), [`dreamArt.ts`](#srcutilsdreamartts), [`elementIconArt.ts`](#srcutilselementiconartts), [`gateDraft.ts`](#srcutilsgatedraftts), [`itemArt.ts`](#srcutilsitemartts), [`libraryNpcs.ts`](#srcutilslibrarynpcsts), [`newReading.ts`](#srcutilsnewreadingts), [`oracle.ts`](#srcutilsoraclets), [`oracleDraft.ts`](#srcutilsoracledraftts), [`pixelizer.ts`](#srcutilspixelizerts), [`soulProfile/astrology/chart.ts`](#srcutilssoulprofileastrologychartts), [`soulProfile/astrology/labels.ts`](#srcutilssoulprofileastrologylabelsts), [`soulProfile/astrology/prominence.ts`](#srcutilssoulprofileastrologyprominencets), [`soulProfile/astrology/types.ts`](#srcutilssoulprofileastrologytypests), [`soulProfile/axes.ts`](#srcutilssoulprofileaxests), [`soulProfile/bestiary/select.ts`](#srcutilssoulprofilebestiaryselectts), [`soulProfile/cities.ts`](#srcutilssoulprofilecitiests), [`soulProfile/derivedElements.ts`](#srcutilssoulprofilederivedelementsts), [`soulProfile/essenceLabels.ts`](#srcutilssoulprofileessencelabelsts), [`soulProfile/ficha/buildSheet.ts`](#srcutilssoulprofilefichabuildsheetts), [`soulProfile/ficha/capture.ts`](#srcutilssoulprofilefichacapturets), [`soulProfile/ficha/companheiro.ts`](#srcutilssoulprofilefichacompanheirots), [`soulProfile/ficha/cascata.ts`](#srcutilssoulprofilefichacascatats), [`soulProfile/ficha/classTitle.ts`](#srcutilssoulprofilefichaclasstitlets), [`soulProfile/ficha/comportamento.ts`](#srcutilssoulprofilefichacomportamentots), [`soulProfile/ficha/comportamentoSimulacao.ts`](#srcutilssoulprofilefichacomportamentosimulacaots), [`soulProfile/ficha/fromInput.ts`](#srcutilssoulprofilefichafrominputts), [`soulProfile/ficha/manifestacao.ts`](#srcutilssoulprofilefichamanifestacaots), [`soulProfile/ficha/manifestacaoSave.ts`](#srcutilssoulprofilefichamanifestacaosavets), [`soulProfile/ficha/realEngine.ts`](#srcutilssoulprofileficharealenginets), [`soulProfile/ficha/elementoNome.ts`](#srcutilssoulprofilefichaelementonomets), [`soulProfile/ficha/nomeEspecial.ts`](#srcutilssoulprofilefichanomeespecialts), [`soulProfile/ficha/strikeForm.ts`](#srcutilssoulprofilefichastrikeformts), [`soulProfile/ficha/realSkillPower.ts`](#srcutilssoulprofileficharealskillpowerts), [`soulProfile/ficha/skills.ts`](#srcutilssoulprofilefichaskillsts), [`soulProfile/ficha/types.ts`](#srcutilssoulprofilefichatypests), [`soulProfile/identity.ts`](#srcutilssoulprofileidentityts), [`soulProfile/index.ts`](#srcutilssoulprofileindexts), [`soulProfile/numerology.ts`](#srcutilssoulprofilenumerologyts), [`soulProfile/perfisSinteticos.ts`](#srcutilssoulprofileperfissinteticosts), [`soulProfile/personality/labels.ts`](#srcutilssoulprofilepersonalitylabelsts), [`soulProfile/personality/questions.ts`](#srcutilssoulprofilepersonalityquestionsts), [`soulProfile/personality/scoring.ts`](#srcutilssoulprofilepersonalityscoringts), [`soulProfile/personality/types.ts`](#srcutilssoulprofilepersonalitytypests), [`soulProfile/pipeline.ts`](#srcutilssoulprofilepipelinets), [`soulProfile/profile.ts`](#srcutilssoulprofileprofilets), [`soulProfile/ritualAnswers.ts`](#srcutilssoulprofileritualanswersts), [`soulProfile/types.ts`](#srcutilssoulprofiletypests), [`spriteCopy.ts`](#srcutilsspritecopyts), [`spriteDoPerfil.ts`](#srcutilsspritedoperfilts), [`spriteGen.ts`](#srcutilsspritegents), [`spriteLibrary.ts`](#srcutilsspritelibraryts), [`spriteRunner.ts`](#srcutilsspriterunnerts), [`spriteTrigger.ts`](#srcutilsspritetriggerts), [`sprites.ts`](#srcutilsspritests)
-**Som** — [`audioBus.ts`](#srcutilsaudiobusts), [`loudness.ts`](#srcutilsloudnessts), [`musica.ts`](#srcutilsmusicats), [`sfxCombate.ts`](#srcutilssfxcombatets), [`sfxCombateCarga.ts`](#srcutilssfxcombatecargats), [`sonsAssets.ts`](#srcutilssonsassetsts), [`sounds.ts`](#srcutilssoundsts), [`trilha.ts`](#srcutilstrilhats)
+**Som** — [`audioBus.ts`](#srcutilsaudiobusts), [`loudness.ts`](#srcutilsloudnessts), [`musica.ts`](#srcutilsmusicats), [`sfxCombate.ts`](#srcutilssfxcombatets), [`sfxCombateCarga.ts`](#srcutilssfxcombatecargats), [`somBotaoBloqueado.ts`](#srcutilssombotaobloqueadots), [`sonsInterface.ts`](#srcutilssonsinterfacets), [`sonsInterfaceCarga.ts`](#srcutilssonsinterfacecargats), [`sonsInterfaceEpicos.ts`](#srcutilssonsinterfaceepicosts), [`sonsInterfaceSimples.ts`](#srcutilssonsinterfacesimplests), [`sonsAssets.ts`](#srcutilssonsassetsts), [`sounds.ts`](#srcutilssoundsts), [`trilha.ts`](#srcutilstrilhats)
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
 **Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
@@ -1666,7 +1666,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Quem chama:** só `games/BattleStage.tsx` (chunk preguiçoso da luta — não importar do chunk de entrada). Regra do cenário: `BattleStage` recebe `sceneElement`; Arena e Duelo passam o elemento do INIMIGO (luta-se no terreno dele); Pesadelo e Masmorra não passam (cena fixa / cenário por andar). O escudo do DEFENSOR substitui o flash `defended` do FX no bloqueio (sem arte → `defended`).
 **Régua:** `src/utils/combatArt.test.ts` (17 + 17, mapeamento, plataforma, e os 154 ícones de elemento) + `games/BattleStage.test.tsx` (escudo, fallback neutro, camada do cenário).
 **Cenário próprio do elemento fundido (30/10/2026; +151 compostos `.webp` 450×800 em 11/11/2026, `tools/instalar-cenarios-masmorra-compostos.py`, cores em `combatArtElementoMedias2.data.ts`):** `combate/elemento/<id>.{png,webp}` (glob) vem ANTES do `bg-<base>`; `sceneBgDoElemento` é o núcleo puro. `combatArtElementoMedias.data.ts` (cor média por id) é GERADO por `tools/instalar-cenarios-elemento.py`, que lê sempre `E:/Soulmon-assets/gerados-2026-10-29/combate-elementos/` (idempotente).
-**Mudou (30/10/2026):** ⚰️ `combatShadow` e as imagens `combate/sombra-clara.png`/`sombra-escura.png` (a plataforma sob os pés) saíram do módulo; a assinatura de cor do elemento vem de `elementVisual.data.ts` (CIELAB → hex com luminosidade mínima). `bg-` base próprio de `fada`, `industrial` e `planta` (o fallback de domínio só vale para save sem a arte).
+**Mudou (30/10/2026):** ⚰️ `combatShadow` e as imagens `combate/sombra-clara.png`/`sombra-escura.png` (a plataforma sob os pés) saíram do módulo; a cor do especial vem de `elementCores.data.ts` (externas e internas do ícone, 22/12/2026). `bg-` base próprio de `fada`, `industrial` e `planta` (o fallback de domínio só vale para save sem a arte).
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `combatDomainSceneBg(dominio, variante?)` (function) — `background` shorthand CSS do cenário `variante` (0..2) de um domínio; `undefined` se o domínio é nulo ou não tem arte instalada.
@@ -1766,7 +1766,8 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `DUNGEON_ENERGY_PER_LAYER` (const) — energia gasta ao COMEÇAR cada camada: 1.
 - `DUNGEON_MAX_LAYER` (const) — a camada mais funda que existe: 999.
 - `comfortLayers` (function) — camadas atravessadas na dificuldade do andar 1 por Lv, curva quadrática (Lv 1 → 0, Lv 6 → 16, Lv 13 → 95, Lv 21 → 263, Lv 30 → 552, Lv 40 → 999).
-- `effectiveFloor` (function) — o "andar" que o núcleo de combate enxerga para a camada: 1 + max(0, camada − 1 − `comfortLayers(level)`).
+- `effectiveFloor` (function) — o "andar" que o núcleo de combate enxerga para a camada: 1 + max(0, camada − 1 − `comfortLayers(level)`) no rookie; do champion em diante o excesso é dividido por `RIFT_LAYERS_PER_FLOOR`, sem arredondar (valor fracionário).
+- `RIFT_LAYERS_PER_FLOOR` (const) — 25: quantas camadas além da zona de conforto valem 1 andar de força, do champion em diante (22/12/2026). Régua: `riftBalanco.sim.test.ts`.
 - `sanitizeDepthRecord` (function) — higieniza o recorde de profundidade: inteiro em [0, 999].
 - `canPayLayer` (function) — a energia atual paga a próxima camada?
 - `layersAffordable` (function) — quantas camadas a energia de agora paga.
@@ -4434,6 +4435,39 @@ dominância populacional — por isso ±15%. Régua nova:
 **Chamado por:** `src/utils/sounds.ts`, `src/components/games/BattleStage.tsx`.
 **Depende de:** `src/utils/sfxCombate.ts` (dinâmico).
 **Régua:** `src/utils/sfxCombate.test.ts` e `src/utils/sounds.contract.test.ts` (pré-carregam antes da CONTRAPROVA 'todo `play*` cria nó').
+
+### `src/utils/somBotaoBloqueado.ts`
+**Dono de:** o som de "erro" no toque em botão bloqueado (`aria-disabled`), por delegação no `document`. Botão com `disabled` nativo não dispara clique e fica mudo.
+**Exports:**
+- `function ouvirBotaoBloqueado()` — liga o ouvinte e devolve a função que desliga.
+**Chamado por:** `src/App.tsx`.
+
+### `src/utils/sonsInterface.ts`
+**Dono de:** os sete sons de interface (compra, erro, vitória, derrota, especial anunciado, botão principal, cancelar), sintetizados no aparelho, com render cacheado.
+**Exports:**
+- `type NomeSomInterface` · `const NOMES_SONS_INTERFACE` · `SR`.
+- `function canaisDoSom(nome)` — os canais (1 ou 2) do som a `SR` Hz.
+**Chamado por:** `sonsInterfaceCarga.ts` (só por `import()` dinâmico).
+**Régua:** `sonsInterface.loudness.test.ts`.
+
+### `src/utils/sonsInterfaceCarga.ts`
+**Dono de:** a carga sob demanda do chunk de `sonsInterface.ts`, fora do bundle inicial.
+**Exports:**
+- `function sonsInterfaceProntos()` — o módulo, se já carregado.
+- `function prepararSonsInterface(aquecer = [])` — carrega e, opcionalmente, pré-renderiza sons.
+**Chamado por:** `sounds.ts`.
+
+### `src/utils/sonsInterfaceEpicos.ts`
+**Dono de:** a síntese de COMPRA (moedas caindo), ESPECIAL ANUNCIADO (só a carga) e VITÓRIA.
+**Exports:**
+- `SR` · `function compra()` · `function especial()` · `function vitoria()` — cada uma devolve os canais.
+**Chamado por:** `sonsInterface.ts`.
+
+### `src/utils/sonsInterfaceSimples.ts`
+**Dono de:** a síntese de ERRO, DERROTA e dos botões principal e cancelar (mono).
+**Exports:**
+- `SR` · `function erro()` · `function derrota()` · `function cancelar()` · `function principal()`.
+**Chamado por:** `sonsInterface.ts`.
 
 ### `src/utils/sonsAssets.ts`
 ⚰️ 20/10/2026 (§136): removido `CAMADAS_DA_TRILHA`, `CamadaDaTrilha`, `TRILHA_BASE` e os dois arquivos `trilha-base`/`trilha-ritmo`; restam os 3 SFX. O texto abaixo que os descreve é histórico.
@@ -7717,3 +7751,10 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/focoModos.ts` · `src/utils/focoRitmoPref.ts` (20/12/2026 — REGISTRO §RITMO-LAPIS)
 `focoModos.ts`: lista única dos ritmos de foco (`FOCO_MODE_IDS` = p15, p25, p50, p90; `FocoModeId`, `DEFAULT_FOCO_MODE` = p25, `isFocoMode`), sem imports. `focoRitmoPref.ts`: `loadRitmoPref` / `saveRitmoPref` leem e gravam o ritmo na preferência da jornada (`FOCO_JOURNEY_PREFS`), só no aparelho; lixo vira 25/5. Minutos em `FOCO_MODES` (`focoTimer.ts`), baús em `JOURNEY_MODES` (`focusJourney.ts` e `functions/api/_focusJourney.js`), descanso em `REST_MIN` (`focusRest.ts`).
+
+### `src/utils/especialDoJogador.ts` (21/12/2026)
+O nome do especial que o jogador definiu na Hexsmith (`gameState.especialNome`), guardado fora do chunk lazy do combate. `definirEspecialDoJogador(nome)` é chamado só pelo `App`; `especialDoJogador()` é lido só por `specialLabel` (`combatFx.ts`) como último recurso antes de "ESPECIAL!"/"SPECIAL!" quando a luta não tem ficha de skills.
+
+### `src/utils/elementCores.data.ts`
+
+Gerado por `scripts/element-cores.py`: cores externas e internas de cada ícone de elemento; lido por `combatArt.combatEspecialCores`. Tabela legível: `docs/ELEMENTOS-CORES.md`.

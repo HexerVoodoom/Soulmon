@@ -6,8 +6,8 @@
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { freeRookie } from './_freeGen.js';
 import { reservarVaga, vagaDe } from './_freeSlot.js';
-import { requirePaidTier, comEntitlementLegivel } from './_entitlements.js';
-import { verifiedBetaFull } from './_betaFull.js';
+import { comEntitlementLegivel } from './_entitlements.js';
+import { requireFullAccount } from './_contaFull.js';
 import { onRequestPost as generateSprite } from './generate-sprite.js';
 
 async function post({ request, env }) {
@@ -23,7 +23,7 @@ async function post({ request, env }) {
   const { id, formId, prompt, promptFallback } = corpo;
   if (reserva) {
     // Quem já paga (ou é beta-full) segue a regra de pagante e não ocupa vaga.
-    const pago = (await requirePaidTier(env, id)).ok || (await verifiedBetaFull(env, request, id)).betaFull;
+    const pago = (await requireFullAccount(env, request, id)).ok;
     return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id, auth.provider) });
   }
   const hash = await vagaDe(env, auth.email);

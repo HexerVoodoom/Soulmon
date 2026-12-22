@@ -80,3 +80,27 @@ export function parciaisSinoDeVento(variacao = 0): Parcial[] {
   });
   return out;
 }
+
+/**
+ * O IMPACTO DO ESPECIAL e o AVISO DO PESADELO (dono, 21/12/2026, ouvidos no trailer): procedurais próprios, mesma lista
+ * medida em `sonsImpacto.loudness.test.ts` e tocada por `sounds.ts`. Só seno/triângulo, como o resto do arquivo.
+ */
+/** Baque grave do golpe especial que ACERTA: sub que cai, corpo médio e um clique de ataque. */
+export function parciaisImpactoEspecial(): Parcial[] {
+  const g = GANHO_NOMINAL_RECOMPENSA;
+  return [
+    { type: 'sine', f0: 95, f1: 38, t: 0, dur: 0.38, gain: g },
+    { type: 'triangle', f0: 150, f1: 55, t: 0, dur: 0.22, gain: g * 0.6 },
+    { type: 'triangle', f0: 900, f1: 200, t: 0, dur: 0.04, gain: g * 0.4 },
+  ];
+}
+
+/** Aviso do Pesadelo: tropeço digital (6 rajadas curtas de alturas trocadas) sobre uma queda grave. */
+export function parciaisAvisoPesadelo(): Parcial[] {
+  const g = GANHO_NOMINAL_RECOMPENSA;
+  const picos = [1900, 520, 2400, 380, 1500, 260];
+  return [
+    { type: 'sine', f0: 1100, f1: 80, t: 0, dur: 0.34, gain: g * 0.8 },
+    ...picos.map((f, i) => ({ type: 'triangle' as const, f0: f, f1: f * 0.8, t: i * 0.05, dur: 0.04, gain: g * 0.7 })),
+  ];
+}

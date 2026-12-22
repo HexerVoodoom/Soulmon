@@ -5,13 +5,14 @@ import { render, cleanup, renderHook, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { BattleStage, type StageAction, type StageFighter } from './BattleStage';
 import { useGroupBattle, type GroupRound } from './useGroupBattle';
+import { COMBAT_V3_ART_IDS, loadCombatV3Art } from '../../utils/combatV3Art';
 import { dungeonFight, dungeonFightSeed, type DungeonPlayerCfg } from '../../utils/dungeonFight';
 import { dungeonWaveOf } from '../../utils/dungeonAway';
 import { soulCombatant } from '../../utils/soulXP';
 
-const som = vi.hoisted(() => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
+const som = vi.hoisted(() => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
 vi.mock('../../utils/sounds', () => som);
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
 const me: StageFighter = { key: 'me', sprite: 'me.png', name: 'Eu', hp: 40, maxHp: 80, element: 'fogo' };
 const foe: StageFighter = { key: 0, sprite: 'foe.png', name: 'Inimigo', hp: 30, maxHp: 60, element: 'agua' };
@@ -36,8 +37,23 @@ describe('BattleStage — Miss', () => {
     expect(text.textContent).toBe('Miss');
   });
 
-  it('movimento reduzido: sem deslize (o texto fica, só com fade)', () => {
+  it('avanço rápido: o elástico e o "Miss" continuam, só mais curtos', () => {
     render(<BattleStage {...base} action={action} hit={hit} fast />);
+    const el = document.querySelector<HTMLElement>('.sm-bs-miss')!;
+    expect(el.style.getPropertyValue('--bs-miss-dur')).toBe('300ms');
+    expect(document.querySelector('.sm-bs-miss-text')).not.toBeNull();
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/@keyframes sm-bs-miss \{[^\n]*30% \{ transform: translateX\(28px\)[^\n]*68% \{ transform: translateX\(-22px\)/);
+  });
+
+  it('avanço rápido: o efeito de status (burn) segue em loop', async () => {
+    await Promise.all(COMBAT_V3_ART_IDS.map((id) => loadCombatV3Art(id)));
+    render(<BattleStage {...base} me={{ ...me, status: [{ kind: 'dot', turns: 2 }] }} fast />);
+    expect(document.querySelector('[data-stage-fx-loop="dot"]')).not.toBeNull();
+  }, 90_000);
+
+  it('movimento reduzido: sem deslize (o texto fica, só com fade)', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    render(<BattleStage {...base} action={action} hit={hit} />);
     expect(document.querySelector('.sm-bs-miss')).toBeNull();
     expect(document.querySelector('.sm-bs-miss-text')).not.toBeNull();
     const css = readFileSync('src/index.css', 'utf8');

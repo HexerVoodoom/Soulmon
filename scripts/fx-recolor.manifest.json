@@ -1,0 +1,1647 @@
+{
+"fx-aceleracao-aura-96.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "9a44a62e66c8f7813c44bbde13585e7d10cf9525",
+"saida": "dca53f4181ef3fb90a47cf7831b517741dd7eb57"
+},
+"fx-aceleracao-aura.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "43ec783be236d5a0d3201343adcfa9130005fe4e",
+"saida": "9416a7740babc4f0c7af9e5c69e9d93fa9a44a6d"
+},
+"fx-aceleracao-cast.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "883a29be1bb08333dbcc0c6485250072a1785cc1",
+"saida": "87d3fba4bccbf7956f6a5355e0f62ce1c7db8bd3"
+},
+"fx-aceleracao-defended.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "a46ffb0fb5e38012cb465fce5a870d3365313d66",
+"saida": "1956159b368fef92c892bd9ef921cbb377130a1c"
+},
+"fx-aceleracao-impact.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "5748496da6c0fc173d00cb63276ee9c31156fd80",
+"saida": "77651289e4a1dec073b01fe552598abbb98e4ebc"
+},
+"fx-aceleracao-orb.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "6f67c4c0bed84ffc7fab8f0fe2a51f1ec5ddab04",
+"saida": "fd303ef6c9d71aace4bfba300119d2d1c87daaa2"
+},
+"fx-aceleracao-slash.png": {
+"chave": "1:#70c1ca,,#4fb3bf,#0e4962",
+"original": "e455e7cbac7881d029eee14279862418c2a1dc1a",
+"saida": "df261aa8dc4f7fe1708821f5556e1769331e2a61"
+},
+"fx-ariete-aura-96.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "1bfe69496a728a73a74c10d827d72a613c31a44a",
+"saida": "aba9e3025c300f8ad5a20065682fd7b148379276"
+},
+"fx-ariete-aura.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "fd0c350e7ccd49a3b550529e9285b15a566a2d25",
+"saida": "9d5d2e1a676faedcb5ad3da0ad5efaa81349a0dd"
+},
+"fx-ariete-cast.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "ee3cc985c0d2df90cb95ab191b603c9b56e1569c",
+"saida": "d77a7a7cecde0286e920fcfa1af6e68054f051e1"
+},
+"fx-ariete-defended.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "028676beb93679c9cd29e3fd5ecf9760d7707f74",
+"saida": "bb50f018120a3cc9037125fb806e8e3777c3c57a"
+},
+"fx-ariete-impact.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "20c61f6b6e6e2593d3738c7c4cb33de3bac70523",
+"saida": "9190a54ebb2cefcb25367b3ba599d0e9e7d6fbb8"
+},
+"fx-ariete-orb.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "a0db8899167d2c1d4de14456a4a611a3b756519a",
+"saida": "4a48f5d915c30639e8ba52f8f98cd30459dfbf7c"
+},
+"fx-ariete-slash.png": {
+"chave": "1:#570715,#1f2a46,#ad2b2a,#600a17",
+"original": "1c2ee210da37c74ac81299587e2f2d10e8054f11",
+"saida": "cb745cd33148807f92f3ad812220c5616799c28f"
+},
+"fx-arsenal-aura-96.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "54d33fb85cbcdf96ac1535fc89378d9a689bf7ae",
+"saida": "6e2409306e40682dc16dc5978cc7f224b1b99ac2"
+},
+"fx-arsenal-aura.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "06fc0bc9205eeb9d2e6a94a06082f89e77b70528",
+"saida": "85fba0f9b6fe00862d4a12a693c087568555b193"
+},
+"fx-arsenal-cast.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "b88c146a1797bd46df303c6c1d9317c4e11bec13",
+"saida": "069d9ddaec88f25e2b4d95f0d38a1f71309aa11d"
+},
+"fx-arsenal-defended.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "58fdcadcb3ad3f8f3666c722d025f29e1b23d877",
+"saida": "ac23f7f933d34c0ff8f14a1f9d75ed95f3e4e044"
+},
+"fx-arsenal-impact.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "8299088c985292d599d8969f62ac709ca5ff624d",
+"saida": "60363a8adb0bd71ee9a63b254009ea118bb18597"
+},
+"fx-arsenal-orb.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "764e46b521dc68531fce91af7f04c0ad0f146fa6",
+"saida": "f02331ebde244b7a9b34cb58f65a8aa02415f5e8"
+},
+"fx-arsenal-slash.png": {
+"chave": "1:#6b28da,#301396,#7638ea,#0d0c46",
+"original": "bab43f827f4183b254d3f7e037bfc70732d5c935",
+"saida": "5af8d0888407076b282f1cf5ce0d2104976b2ea8"
+},
+"fx-artificio-aura-96.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "16bf98a76b397da05e890d2d0758bcb4b8aacf3f",
+"saida": "6ae1a7da943c9d757ea4d65ec67fa1025651ee2d"
+},
+"fx-artificio-aura.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "e9d86e11b9815e13acc1e2609ddbb2b40f21bd13",
+"saida": "e8ac698796c10b9324f8e6e79a0eb5841fb0a51e"
+},
+"fx-artificio-cast.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "7d9820f4a5928660e9b45ad1b64012c68c45ed3e",
+"saida": "09d117121beea548921e7cffd7fc05d0c978cb37"
+},
+"fx-artificio-defended.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "9b09cd9e6c533f02293b07893b5728ae543ce4dc",
+"saida": "63308e83699de994d835cd6338d8f4113a97954d"
+},
+"fx-artificio-impact.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "c85cee2c68d40712cd4c85c5f06224d381f2d352",
+"saida": "f40378febfd6252a976999a63165ef471ffd51bb"
+},
+"fx-artificio-orb.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "1f08005090771c3359d0672559ed8879cda63562",
+"saida": "f9cbd463d981ad4eabff330587856f0b708a00c4"
+},
+"fx-artificio-slash.png": {
+"chave": "1:#802dd1,#813f27,#7d35bf,#562b28",
+"original": "8f2dd40648e57c217327fbda242b212b75fceb02",
+"saida": "6420266cf6176303331ac4f4117f0cec20df4bba"
+},
+"fx-assassinio-aura-96.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "ce9d03600f8afcffa902d698166fbfff91ee4a90",
+"saida": "2a88e602cce4bd94f52dcce643ba90ab179f61a7"
+},
+"fx-assassinio-aura.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "8238f9c1243e22a74dcc5ec6770a54a21b70a104",
+"saida": "9d1284f43a357cb6035d835fc51389a4ee7ee8be"
+},
+"fx-assassinio-cast.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "251806571dc96c66712846fc893946ba20d30439",
+"saida": "bc02b434f1a5369a0e2188722884b1765a2d92c7"
+},
+"fx-assassinio-defended.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "a70696e1dd984dc629d27af20746eb98b5a4879a",
+"saida": "aaadc21a059a0bfada4f9b56c21860f86ac7bcbb"
+},
+"fx-assassinio-impact.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "572b13ff5eabd10165bbbc84f296bb13f320f63d",
+"saida": "1774f3d1fce1eeae4465d758344ea3414e78db25"
+},
+"fx-assassinio-orb.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "daff8e91672e53892c7998b3380b77585c3a97fa",
+"saida": "502849e0d3d8a4c2a80de0c08d7991ec0072c8a2"
+},
+"fx-assassinio-slash.png": {
+"chave": "1:#df0546,#341e61,#ed104d,#2d1a54",
+"original": "b819718497e57e77f1294034330cb05ded7368bc",
+"saida": "b0846185e40dd23afa112082246ac41710ee4d68"
+},
+"fx-asteroide-aura-96.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "7c258d7b2852da2c767238b12e1fe1606465f644",
+"saida": "3997f3defd2d2c0d7deede2ef3554cea52e73f44"
+},
+"fx-asteroide-aura.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "27764b0400598132ea243c718e2d0e46326db297",
+"saida": "4d5034f602a7a20e163eac26c29fe31d63406f49"
+},
+"fx-asteroide-cast.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "ae70702b38442e7848eb30401dfc53649676c978",
+"saida": "938239821112780c887f5392ce1196c748b5fb35"
+},
+"fx-asteroide-defended.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "9f64007c5a669d95c0f590b64fd045d518ba8bd6",
+"saida": "35ccf5a9ef60657a1f1f47de55ce414ac98a3fa6"
+},
+"fx-asteroide-impact.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "71b30c524117dc7f364c5158c7a74d0c9ed4e6f1",
+"saida": "6edeacc7efe5532faa6b8723a619eb91ae028a8d"
+},
+"fx-asteroide-orb.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "b86b327b1010b0206ac8152c74f25f7e2e89a35d",
+"saida": "729c79db0b5c84054ad506f574dac1540cceaaf3"
+},
+"fx-asteroide-slash.png": {
+"chave": "1:#708941,#364c2d,#768f46,#93765c",
+"original": "4dd6118a299a01bb12cc30f1cb8aa4361c5973a7",
+"saida": "f00ddc685771ae024c95da329c91f8b361a6a895"
+},
+"fx-brado-aura-96.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "ab8655f1b3fa1cf89e8ecc71485bd6a7ee58ab55",
+"saida": "b7218e2bc3e156a46f2ae6e162b80e20739cb1c7"
+},
+"fx-brado-aura.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "92b3c22d73b9d434c0875a11ce8894b3c1354b69",
+"saida": "2bfec5b653e1e72023f6af90c0d35f677fdcfc58"
+},
+"fx-brado-cast.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "5d5b70ca470736addf1006844b673ed3e02c1970",
+"saida": "42599bc33e35530f2652b4e02a646f76b5940738"
+},
+"fx-brado-defended.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "ea6f5648d04eca8ebd071dc1c8b31f10480ffe24",
+"saida": "91a571cea176b79b3a46416b4c782e38547c8d46"
+},
+"fx-brado-impact.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "410db8463f38b35f0afc5e8f3474067e168fdf3f",
+"saida": "38530d104bfb5bf693201a6ec7658561eedac369"
+},
+"fx-brado-orb.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "466186027c0262cafc3f4715b2cb35fdec837ba6",
+"saida": "7433f45cfd384fd7dbbd5dbaf9efce5d76fd890d"
+},
+"fx-brado-slash.png": {
+"chave": "1:#d21e10,#f9741d,#e64618,#fb972f",
+"original": "99a12ec6c908dc56f625bee7aa519153c0bd602d",
+"saida": "625033e7e3f62ffc3fd3d5ec2773fa9285ee5105"
+},
+"fx-cadencia-aura-96.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "8a7855e36d4361f43f1f9b11eda1aeed7cb85ee5",
+"saida": "77a801fb9ece75f153b343cc92b282d1e15302a0"
+},
+"fx-cadencia-aura.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "f5bb8d8ad5f0ce9d967ae39d4c86dd44cadaec12",
+"saida": "161e094281e5eec03141e48378619127dc30a689"
+},
+"fx-cadencia-cast.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "ddc8ebb854dcb635dbe44b3c93bd1bc548b7b09d",
+"saida": "76a99ab112c54cd64a6ccc002f1f296aa94c17f4"
+},
+"fx-cadencia-defended.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "ab65d245ff9a51828ae083357d3573e72a7816a3",
+"saida": "0547fda2c882b150555d3bc337f253f6a8572c53"
+},
+"fx-cadencia-impact.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "a57fccd603c601516c4918ab1a6a4329d8d17678",
+"saida": "f9805003af1249e94adb8f05f7578cab99efa653"
+},
+"fx-cadencia-orb.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "2ff197912403d2bca21710880780340121fec7b2",
+"saida": "1b3c52a7b10ee9d96dbdc788415d322895a4d228"
+},
+"fx-cadencia-slash.png": {
+"chave": "1:#ca293d,#750822,#d52e41,",
+"original": "b60fc06fa2564407e86119f1dd977df0c4b2c15b",
+"saida": "85c2b20f327178c46a2dfe4d8ba1d3da55f142e3"
+},
+"fx-carnificina-aura-96.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "34fe03f7e41f86532654823670bb380d0fc6bfe0",
+"saida": "286bb920e8d917cb7f15530268c299792cb70d86"
+},
+"fx-carnificina-aura.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "ddc5002404c8dbff6a230b8657bc035ae06bcb06",
+"saida": "77ec2527a12ea5558efb00efe41b2dd485a133eb"
+},
+"fx-carnificina-cast.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "295789080aa2856fe15e64f10bbffbe5cfd96be7",
+"saida": "d639b2831bc12f6186901e00a77485d309cd409a"
+},
+"fx-carnificina-defended.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "189e9b7b12318ca889841513e12ab86daf3d88e7",
+"saida": "dd95c19ad8c46cbecb061d18bf6b5de5695f580c"
+},
+"fx-carnificina-impact.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "3e57ae4defaf4c5c8509bb7babce96b8a85adbf6",
+"saida": "928799e85baff627a2aaf6d974bca0a86b0e06dd"
+},
+"fx-carnificina-orb.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "5a037b6d7109978f7f2f62038cd10163e9c9df79",
+"saida": "2c2b6aeb1bef7b9dd99a925b093b813a9b84e054"
+},
+"fx-carnificina-slash.png": {
+"chave": "1:#d43046,#890a30,#cb2740,",
+"original": "558b86bf317ae3b7be0ce60c73a5ee442bad1245",
+"saida": "883eed13a8c08bffb4b8c6693dc647e9de358d8a"
+},
+"fx-ceifa-aura-96.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "576dba2336a36eaeac93d8e8da8ff2e2686455e8",
+"saida": "efd52dd5348f6bc81807b83854f3bbb9dcb59c81"
+},
+"fx-ceifa-aura.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "688a867c0699d422f4837160ac32aaacbf42932d",
+"saida": "7efc74dce20e71936d280ae00ad92ea4850c7b0e"
+},
+"fx-ceifa-cast.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "9434c940f2c95d197e9ee6178cf1217bae7342a5",
+"saida": "bda96e402685f421c9d72e08511089e36e0626dd"
+},
+"fx-ceifa-defended.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "00a8ca04599cac6343c12b4bc4b66714dc58b7c5",
+"saida": "462a0b30d908b4463cd217e608b2579bf5ed73de"
+},
+"fx-ceifa-impact.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "d9ca5ce2b97fada318113561afb365018da4730e",
+"saida": "595ace743c74cb2f6e31bffeafbed6339937f9bd"
+},
+"fx-ceifa-orb.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "2e03af0ea9bfb0804cf9d9b31d03b7f7d6009e33",
+"saida": "1b55a5df236e51d1062e3aa1dbdaffe6189bcf75"
+},
+"fx-ceifa-slash.png": {
+"chave": "1:#618e3b,#325a2e,#6c983d,#1f414f",
+"original": "540cd8024e282e2d0f1a975113db5890144719ef",
+"saida": "ca7f62fc7213b6c068e5c2fdbfefd9e593192058"
+},
+"fx-correnteza-aura-96.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "86a8c12462d62d6c41cab0d0bd2c879e463bc3dc",
+"saida": "2626b0b26891b911570da1c725dc7cd2a3bb9b7d"
+},
+"fx-correnteza-aura.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "d5b8225635446b14d0b39b84d55c5e7f6178bdd0",
+"saida": "f76306462ad96afbc7f7b8d9849ac789a1eef3f8"
+},
+"fx-correnteza-cast.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "14bdc47834a5badb86d3f3359519753cd640bd51",
+"saida": "642ef3dcbf9d64b6270d25fcd09a738fe58b152d"
+},
+"fx-correnteza-defended.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "9c8984413a94c1c2ca207e57fe7007fbbeb1cb00",
+"saida": "206d08c358839e1c3df454454b5c68cbc9b18538"
+},
+"fx-correnteza-impact.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "8c8fb131f819029480845bbf8f04b1dbc62c5254",
+"saida": "e32d2f09128e075695ace1f6d96033464f72eb61"
+},
+"fx-correnteza-orb.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "847e2f3ba8c4cce5fd4a57b173b37026c814dc9a",
+"saida": "df3a5fc69659a2268a6d4c0c13d458064770dc4a"
+},
+"fx-correnteza-slash.png": {
+"chave": "1:#067a9a,#67d7de,#034460,#54d6db",
+"original": "8175a65ae375ca1274eebd9eb8ed733afa13327a",
+"saida": "5bb8359c9656be280f55e97cabc64182790e374a"
+},
+"fx-corte_feerica-aura-96.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "7739da94b0bfe293be88057c425548fb024a73b6",
+"saida": "88ebede0b586db5f1680f45408dd79cc6dbe4601"
+},
+"fx-corte_feerica-aura.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "ebfd4e3fbcb3508470352c3680a49d808913f1f6",
+"saida": "c1e78ea8a977d00ff97035bfb2d2b56bdce57f6b"
+},
+"fx-corte_feerica-cast.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "2ad9aae8026a240a4125f2e7f9feab87681a07ad",
+"saida": "684bb9f06caae9bda3444c702ad50a70c84da2ea"
+},
+"fx-corte_feerica-defended.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "c3a6b7a951e19416ecb84422afb8ac33fcc92fc4",
+"saida": "02c3486059736537def988faa695e25588de5945"
+},
+"fx-corte_feerica-impact.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "e6121123c674cb71a8a1289517cd27413e4ad03c",
+"saida": "6fc7f7db6cf6c23d29abf85535a6473872843657"
+},
+"fx-corte_feerica-orb.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "18e507e61b251e23df73f7b9f0fd4b09eafa587c",
+"saida": "4be5bc85362d5927d10866bdd0e21c496b5f9057"
+},
+"fx-corte_feerica-slash.png": {
+"chave": "1:#d98130,#ebcc71,#f5b150,#9b4a24",
+"original": "379125bfe771cfb491e618cda67840c7587bae63",
+"saida": "97a72042cb0129ee9aa964b1dfcf2041af6587ba"
+},
+"fx-cronomancia-aura-96.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "f450c393ca80ec206ff7aa994d983ca682411c55",
+"saida": "8a57ad92a1cb11e825a834ee00ab99e66b62b000"
+},
+"fx-cronomancia-aura.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "5504cc191d8b396950da40d1851c196324056b72",
+"saida": "58a8220f1bf23d52555b27782c1270a45db905fc"
+},
+"fx-cronomancia-cast.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "4a170d4b61eb5db47ed1ecf9b21d80f9cc071459",
+"saida": "225e36ac38717e71a40d3aef971add4ca60e4034"
+},
+"fx-cronomancia-defended.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "b83daab7bb02f760792045dc7909aa8a68159a03",
+"saida": "f00a32b8639d4ce97b49e6e0ae2214da8b0b339f"
+},
+"fx-cronomancia-impact.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "b87c25a58666c7627dccebe8dd2e7145f9c078fe",
+"saida": "207d29d0afd57c3f792349539e97e3ecdf1f5593"
+},
+"fx-cronomancia-orb.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "467a90d94f073f41acdf43349a39adab0559a47b",
+"saida": "1e0b7e3da467f4661bf0daf8c17627a40c8aac9e"
+},
+"fx-cronomancia-slash.png": {
+"chave": "1:#bd6fd9,#7738b9,#6e34bb,#be70db",
+"original": "293c747006ea75aa91f4d5f636f2c91369980f85",
+"saida": "b4e30a5a5c83a7d50deea6b8739bc6eb9a596acc"
+},
+"fx-devorador-aura-96.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "1c02e222aa7badf038356eafa84b42da43a01214",
+"saida": "36e022513b197d873784c178d4f934e75c4d350c"
+},
+"fx-devorador-aura.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "dcdec929877310bb91b9f0bd9ab4cb2e4a385f2b",
+"saida": "a6584eed00b54e042c90cb115ffee9c66c3c3a0c"
+},
+"fx-devorador-cast.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "84864df10dc9375e3618ac94be871fcb32f567a6",
+"saida": "3c7f8dba17b8cad3ea2dbd9c30211106ed9cc294"
+},
+"fx-devorador-defended.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "cb85583eeb07dbf5ddcb6a09d6bab5ab10c39363",
+"saida": "24cd057df749a09f88c524e95c484e3a6a57c7a3"
+},
+"fx-devorador-impact.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "632368fbdc55b9025600d497da30cefe13bd425f",
+"saida": "ec8cb6ca75642deb2d60cb6afaa951df96285dfe"
+},
+"fx-devorador-orb.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "31d9b1b70c40021f7e91f2b8d311ab3954a5c068",
+"saida": "6675735b3f5dcb874a8c6b2b7afc0e6b40dbf860"
+},
+"fx-devorador-slash.png": {
+"chave": "1:#1f1945,,#c23186,#271747",
+"original": "7e8c7cbab5d12f0448a9eec607f6a7d3dee39c09",
+"saida": "e437089ad2e17f1da8c385a829c1fbaeba4961a7"
+},
+"fx-dissonancia-aura-96.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "21ad3e8c1281b85b183fd8ca2302748858a78f9a",
+"saida": "6f182c7a64d6c4a795e2b2ccff2cba393b4adf9a"
+},
+"fx-dissonancia-aura.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "a685076889f5d944b36c9c40f10f13f59a1b89c0",
+"saida": "a98ca576d7c503751f1762f9e7645a10bd73b9cc"
+},
+"fx-dissonancia-cast.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "3c7f592149eddde4cfc8e221480f4e9627efa27c",
+"saida": "66c2fd10ec68b9358daf3aa2bb8fd66ba5a15b94"
+},
+"fx-dissonancia-defended.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "0e6d8ebbcda58bf618db4dbbad9fd49c36ae6a3b",
+"saida": "325a012a97d61d40f79f868b36beb9d1e6cda1df"
+},
+"fx-dissonancia-impact.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "0357b2b4740b0ac009ce96a72e92e3758779a7c6",
+"saida": "36e6b353e616440bf954a8fc9882876a8c7571d1"
+},
+"fx-dissonancia-orb.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "03d4fc3dc217f315ac31e3f6aeaf9565d78edad1",
+"saida": "7a4a3c4019d407c642f252484e3c4396d520dfd0"
+},
+"fx-dissonancia-slash.png": {
+"chave": "1:#e02144,#8d0e2d,#e1284a,",
+"original": "52c484811c4790ee631010d240c8f2db5820b550",
+"saida": "bb6a07adfd103e855cb89c4e7e768ae063882b93"
+},
+"fx-duelista_temporal-aura-96.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "1ec95ebc3c38f7515bc4e1a4ceafc4b11b952e60",
+"saida": "ef903dbe3944d041797e26d4eb9d311361c6a999"
+},
+"fx-duelista_temporal-aura.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "1527dc071af53ac45db562b0c9a3568cfc8f777e",
+"saida": "4f198d6abe2769ed9a5fa7f1ba272471fc99511e"
+},
+"fx-duelista_temporal-cast.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "4ed11e7fc2c593e4d87c3508c7aebbe751525682",
+"saida": "c46aa85e37bf0b281e4a6add4b1eb237042f77bc"
+},
+"fx-duelista_temporal-defended.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "3e7d5772853c4dc2d381731ea7a0d1c45efc931c",
+"saida": "9c4213511ba8553cd8dfa24c28b3351e63ba686a"
+},
+"fx-duelista_temporal-impact.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "508c47507de4bb9f1a79da8ef4f9c668ab8ec805",
+"saida": "b55841c9c8ae53e580c52c415634648552b9f469"
+},
+"fx-duelista_temporal-orb.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "d176b6d5f1b4351d38b82f1f1e9bbe23dac4cc16",
+"saida": "ea71dca3ed9c6cf96e6ec6bd862b5343c00d651b"
+},
+"fx-duelista_temporal-slash.png": {
+"chave": "1:#dcb340,#7a5f1f,#d9b03f,#7a5c24",
+"original": "0615c7ffc8fe179e0570978793f06af901e148f5",
+"saida": "f251ea4794e81ea9f9b3a70aeae9a425f43f7d49"
+},
+"fx-entropia-aura-96.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "7ef7109bd560d7f3558c318ce772a9caf5646d31",
+"saida": "0b89ffb3f08d4e300b721cbfe19bb425029ee078"
+},
+"fx-entropia-aura.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "95ef9fe06bccc2912d0885adda07d74fc93966cf",
+"saida": "24ec48436c9e989a7a3568375214f0df79e92837"
+},
+"fx-entropia-cast.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "192bf7c6e43716bab38f0bb8e961da1a02d81283",
+"saida": "c3d17f0c9822eaec180e2bbacb7204d5eaa5ad51"
+},
+"fx-entropia-defended.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "1c18eff63661cfe79884c8ebfb8712ecd3d0d273",
+"saida": "db35e3ca6a1fed81108c2b1aad38d211ced37d5c"
+},
+"fx-entropia-impact.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "aa4e7d316742d74d1a2525408929c02d5b7f8ea2",
+"saida": "76a536a6867b19938fe8dedc79fe2dc2474a6146"
+},
+"fx-entropia-orb.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "6e3ad09454d49335ae513fd83e75623ca42da123",
+"saida": "425ba3cbf6c27e915a74d7d391c283eea2ba6cea"
+},
+"fx-entropia-slash.png": {
+"chave": "1:#342642,,#88468f,#2e233c",
+"original": "b31a90a5fee8177e91d803d906b842049e1827ff",
+"saida": "dc841fe19ed7832b2e89ed739099279c176f7333"
+},
+"fx-espectro-aura-96.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "e13707c3421ff724e8eaa035d442a247d0b49a8d",
+"saida": "cb03dbcb47849c0aeecd8605fa4e8450f608f28e"
+},
+"fx-espectro-aura.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "643193d2fd46aa2b0e5c8737b34fff67ec197bd7",
+"saida": "97b13c19b5fa5c5879a60096d2158518a4cb6589"
+},
+"fx-espectro-cast.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "2f10a1ed78f0cbb8d37d210e6fb3c1c7e4fdabb9",
+"saida": "141f6553d232dac8601845b4020bb54bf144174b"
+},
+"fx-espectro-defended.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "e899013733e842d50ce18447fa6dfadf1499ea19",
+"saida": "a4f3cd852a2cf3d5989d9bc5af85ea7f65b8745e"
+},
+"fx-espectro-impact.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "d9807eb5ff5fc8c54dcfda66c42d790e44ba2ee1",
+"saida": "119663e25e5fba61ed4ac328a356bd3a8a26cfd0"
+},
+"fx-espectro-orb.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "e33057dcf4da1890cf5d1167a5a94ce968a0c878",
+"saida": "96b897604c05a6d99a5522aea0723068ce6ba8ea"
+},
+"fx-espectro-slash.png": {
+"chave": "1:#262064,,#5657cd,#60d7e8",
+"original": "3ffe8cac33501fcbebe154dc466fed2cd5413a7c",
+"saida": "29f4f1d66c39a173c300af3badff379babbb422e"
+},
+"fx-fogo_feiticeiro-aura-96.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "f32fa83fd0cf4dfc078346e7d67ba6acd4a9671c",
+"saida": "757bf105220a427be905ed74a2c2d532171f3e84"
+},
+"fx-fogo_feiticeiro-aura.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "32f0d25fcdcc15e256aad8e5f6e9e57c85c499f9",
+"saida": "980b110b0a1c4ef602d1f617644990f881f23d71"
+},
+"fx-fogo_feiticeiro-cast.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "942b4b5bc3a0d588345298fdd273e95787b91a7f",
+"saida": "8b71a33ae1e42fe922d4ea5e07540c7433fc03a5"
+},
+"fx-fogo_feiticeiro-defended.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "53ce5ace9454129be8bf8114bc4bcce680e26905",
+"saida": "5d18434ff278f3935c740673f79d5740af3f7c16"
+},
+"fx-fogo_feiticeiro-impact.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "3485aa2e0de0fefb7e4efa5d2251611b69ad9388",
+"saida": "36b4034a8626ab0a1ce46858d51fab2f86a0dc56"
+},
+"fx-fogo_feiticeiro-orb.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "a13ec5d2d2e067fe18093aa3f73599159ccfa994",
+"saida": "67d60c4781cc8205140aa9dbfbd9fd8839459e79"
+},
+"fx-fogo_feiticeiro-slash.png": {
+"chave": "1:#8d32ea,,#e42b09,#9933ec",
+"original": "0c7221da49822bc4932ecd2c2cc98cdade10fe23",
+"saida": "6102d66c3dca292c8519a0627df4d0208101c520"
+},
+"fx-fogo_infernal-aura-96.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "873334bfc0c6c0ff28b6a0f30599afac92267006",
+"saida": "935ae055b79679d50d0fbafa6d22c45435344348"
+},
+"fx-fogo_infernal-aura.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "130ac524ecc91b71b9d63d3e086a7d5133ee0c5e",
+"saida": "b69b971e42c36e4e1693e42da16bdc7c0b5a2877"
+},
+"fx-fogo_infernal-cast.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "ccb7f6c546771d8c7036c23752a4d6c997fbb521",
+"saida": "bbada69c1866c963b0da42cbd80a7abf895d774c"
+},
+"fx-fogo_infernal-defended.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "d9ec5cfab45306d94dfb09264303606935f23c6b",
+"saida": "4c2c4c60280e0deefc1be07995b180f37ea976ca"
+},
+"fx-fogo_infernal-impact.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "2cc63e58d548db73a66510a6495b3bfc41ffe626",
+"saida": "ad287867d85e9e0bc91ffd1bb332db406be89dce"
+},
+"fx-fogo_infernal-orb.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "a2c9ea4d43cd3b5a59621a13174f20f283367848",
+"saida": "c4439d8df4f018154e5f548d7040d18059d3313e"
+},
+"fx-fogo_infernal-slash.png": {
+"chave": "1:#9f0317,#60051e,#f9363a,",
+"original": "fd5cc6dd37cf999dc389d0748b57b01702181758",
+"saida": "aa607ec111239cde7c7fda61abecc9f5931d0a65"
+},
+"fx-fogo_negro-aura-96.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "9106688d13b69255b609c1f68fa079e9e03c1f9a",
+"saida": "634a60cc4e3dc45eabe57cf7fe871fe5d5173fa6"
+},
+"fx-fogo_negro-aura.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "3b39338ea274fa40801265316ec3935bc898e1bb",
+"saida": "166382fcebaa80568d252a4750f4b680a7a3d2e9"
+},
+"fx-fogo_negro-cast.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "7025b319951cef1d731ebfab34d5f89afbf68e56",
+"saida": "65b7847b8a5bb0208052858b8be623a498597354"
+},
+"fx-fogo_negro-defended.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "2e424d7500a67b9aede27b1485d65fdd49719b0c",
+"saida": "1bf9b22a21740d187d0e3f24dcf458370acbafd5"
+},
+"fx-fogo_negro-impact.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "22f7521b1e470e4846e9686e88a296b6d127829e",
+"saida": "54ca4b11e4d1bed2cc50fb11e3ab6669ff7fdb51"
+},
+"fx-fogo_negro-orb.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "0748953aacc4989c64d21eb00d058b5dc0f21b0a",
+"saida": "823f9f442a999be3b6a446755d333132d18c1ed4"
+},
+"fx-fogo_negro-slash.png": {
+"chave": "1:#501b85,#810536,#f31932,#7b0436",
+"original": "3029558a4481bfbb9a28bff87e77255cc8be23c0",
+"saida": "22a790ba9e7a478be9b17e9d78f05f59d231d658"
+},
+"fx-frenesi-aura-96.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "e458016a3854714d5b02be1fa893da22e1c96ad2",
+"saida": "c76163a810dbb84556c7cb29fc8382e23841070c"
+},
+"fx-frenesi-aura.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "57f103cbab0a92dad6e8862718528749a57ae321",
+"saida": "ad9831bfc1c2be21194514b41a00112cf414de9c"
+},
+"fx-frenesi-cast.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "158e2693b2a7893fc7fda437e09234a369a1884d",
+"saida": "4b6b0845d1093227174c3a59094d39102c229ebd"
+},
+"fx-frenesi-defended.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "a7336f7958281db50a51de4ac299c10c142a28f7",
+"saida": "58816fd9d1ad7c82eea7b8b010cdb5bc4abb0f5b"
+},
+"fx-frenesi-impact.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "b41b1f526f77cf654a9c866730a79280abc3198b",
+"saida": "3e83850af48d5fb4df0f983810411912ec1fdecd"
+},
+"fx-frenesi-orb.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "dbb20ada91df7454bf3af29e68cfdfbbdc329eb4",
+"saida": "8066fd0f936d25dff946e927372e2576822e584d"
+},
+"fx-frenesi-slash.png": {
+"chave": "1:#afd05f,#4fa66d,#b4d55f,#7ee7d1",
+"original": "f9ab51c9b12dd632709b37dd546040fdffe84218",
+"saida": "4e71a4b545cd7f8d47da023dbeb5cf19ec6198fe"
+},
+"fx-fungo-aura-96.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "cb07dcf4b651918172104dffa948bea243e26e1d",
+"saida": "4e20d7e89f63c778d78c62b4c3962af5dac4dd69"
+},
+"fx-fungo-aura.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "ad606122dc8b835ac05164859063ec2c5db800b0",
+"saida": "e3b123a838d7563ab9f8e83e2b01a2cebb18ea82"
+},
+"fx-fungo-cast.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "fdabe9a4defbf98924c3f1fb2fd99f19a07b2720",
+"saida": "1a18f2499ae18b36d7b4178669bea21228b49e63"
+},
+"fx-fungo-defended.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "a6337c2479298ce615ae1e5bbd0ef6376904a392",
+"saida": "57c9d0a677b68902694b707573c53d09ffffea3a"
+},
+"fx-fungo-impact.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "71cc471e48b458a691e7ccd1a0df3baf6a77a6dc",
+"saida": "bd8301008e6a96b33fb09a98a6a3ccdf69dcd580"
+},
+"fx-fungo-orb.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "582490dff4475df77a5fae02f798a3a67397bf7d",
+"saida": "eb50ad5e04a12dbfa5810587d42a062d49df2aae"
+},
+"fx-fungo-slash.png": {
+"chave": "1:#4c3261,#f6da9f,#c0d945,#f6e0a8",
+"original": "0eaf7c1433c08c21b1a1e6b2f9f5a64ad4f9abb1",
+"saida": "aeb2cdd825c82f7343f6775a514a645b8454ed23"
+},
+"fx-genesis-aura-96.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "a9ef63b61d8535b4950441ce039f5488fdbb7824",
+"saida": "976ab9c5d0a96466a2ba7367f7737d8170261f1e"
+},
+"fx-genesis-aura.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "8d6c96955e86ccb29ea97cfb877a5dc478f6c5a9",
+"saida": "0ff1e278401dd673cadcba35241ce6222d659a9f"
+},
+"fx-genesis-cast.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "bc1949fcedc75458fc32d29298b9a010b41b8319",
+"saida": "5b420c779c4470583045ab47d3a65217f4ce74d6"
+},
+"fx-genesis-defended.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "97e54625206864ff4c6fdae0dce5a369074424b4",
+"saida": "b399b17777327cfe31753a01352f4566a5789a16"
+},
+"fx-genesis-impact.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "ca45a00650bf21a469d25e6ef5f2245870d711ec",
+"saida": "a9ae9fb59e623b6a4bcfc019076f125864083ae3"
+},
+"fx-genesis-orb.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "03bd16975e98a225b4fe7e0aff07f3c70f6146c4",
+"saida": "3337f3c40b4315fbcddb843818be74006e007e5d"
+},
+"fx-genesis-slash.png": {
+"chave": "1:#debb42,#0a5a88,#0c4a79,#46b0de",
+"original": "70275cf227c56e48291e2df1f0fb7d4f3c33e925",
+"saida": "4a532e925d9c047fb2e128424de193b235db1cd0"
+},
+"fx-gigante_estelar-aura-96.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "d455ce22435c8b3674bcd35ca9abaa94c638bfb5",
+"saida": "a61afe449488cea8fa3495c88155ece560ff651f"
+},
+"fx-gigante_estelar-aura.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "5e928db292de671a246366aab840c05159cbf822",
+"saida": "900c1bdd5e27792bd0b1b1f8ac1a1839ada36590"
+},
+"fx-gigante_estelar-cast.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "15a095b84cea9b0b7a08c948c62aa4acddf02fd0",
+"saida": "f84595185ec682eb86103ecfb5407cade341007b"
+},
+"fx-gigante_estelar-defended.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "c75b3ae241dd924867ae8c170e930f299c87d634",
+"saida": "3e13f964baf775b6fe19233e5ecce8d7d0428e71"
+},
+"fx-gigante_estelar-impact.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "0e32ca15faa1b49d7122ffe73146e99809d46d4e",
+"saida": "15a4dcbcdf5f7d941ffe137e07233ccee8562732"
+},
+"fx-gigante_estelar-orb.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "f108775dde201fd97c053aed7ef21bbaae8fd87b",
+"saida": "75331bf73302c862a62d2786b7a23f49364403fa"
+},
+"fx-gigante_estelar-slash.png": {
+"chave": "1:#6fcc98,#54d2cf,#102c42,#4bced1",
+"original": "e3c198a3fd46aef7ca3781e4554c7af479b0076d",
+"saida": "4a7b6512f56307e728be69e8a3d4917a9cfb3121"
+},
+"fx-heresia-aura-96.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "c4d9e8cb5c1215a9f9c1854dfed45e2208ddc1ba",
+"saida": "75790a204708b6b93f8d8f8c46ce6772da114f5b"
+},
+"fx-heresia-aura.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "2cbb4b647d48742acad2386382adff4f25171e98",
+"saida": "bc6e0103ebbf04a2fafbeb01e1cf62bfebf451f9"
+},
+"fx-heresia-cast.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "de85076ed9ddb94a94f7a872af05c5b2c3e8aa46",
+"saida": "27b202f51070044dbbdcd570639dd460448f16a0"
+},
+"fx-heresia-defended.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "7da8b87600046583d26db0b6a47d71fc4e9c2569",
+"saida": "355442ff41f20c2af88c3ace6156bab911061c6a"
+},
+"fx-heresia-impact.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "75323c884aea7eb6536bd9fd8b16113fc204e44b",
+"saida": "0e892763126e63fd8c343ea33329d84a24fe1800"
+},
+"fx-heresia-orb.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "c4935854d3900053e7a575d29742cd7a282eeb9b",
+"saida": "b782f09b114ea6ad0a4502a85eb0779220acea33"
+},
+"fx-heresia-slash.png": {
+"chave": "1:#dfa054,#3b1945,#e6aa60,#fce2ab",
+"original": "4fbc424a3c5be5c3b7f05d1b7fac65e2092b8ecc",
+"saida": "7d848eef49f13d2b99de2c360a5b4278f5eef608"
+},
+"fx-impeto-aura-96.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "ebe14a74cafe330a152390e57ddcb269781ba30a",
+"saida": "09ce4b3e074d771246177677253796c3a8284519"
+},
+"fx-impeto-aura.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "66815f7eb823ef5de2d1e389996f9a4a5df3efc9",
+"saida": "f53b70c576430f871fe62a8d4071490d38c4ec84"
+},
+"fx-impeto-cast.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "68f1bccc40ec67359c90f66bf5c5e6510bff1f42",
+"saida": "3f969b5089d873d1ce3cc07b2e216f35bdbe927a"
+},
+"fx-impeto-defended.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "231c80d51259007117f25b3223904754454c9709",
+"saida": "d5b3b267450ab3b04068609abceccae978b8fcc4"
+},
+"fx-impeto-impact.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "3f98bb718169778228ca0770ad58bc50f7fa868e",
+"saida": "78123693dd1209e431fd716588be2b231bb6e47f"
+},
+"fx-impeto-orb.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "863e68729fbd947ac6b100196f00450199461eb9",
+"saida": "1ef701ae612d157f962ed31cacd5f2f328c93b87"
+},
+"fx-impeto-slash.png": {
+"chave": "1:#ea881b,#63c8c6,#e37a19,#7bc1c1",
+"original": "a4d96ea9ed15826fa752aa9addc7cecd9bea1cbe",
+"saida": "70dffe3e7d30d117ad159b8dd229ed4fbe353ebd"
+},
+"fx-jugo-aura-96.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "f76af198e3f32807ff1e8bb3a5f77e6d90b90971",
+"saida": "b26f4bb389ffc5e62ce2abde1846665228fb9c68"
+},
+"fx-jugo-aura.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "2fd243226ca05a7dbab7549eece2b3178e072803",
+"saida": "fd5747ef34887704cf7167c98a20ba8ac847fa50"
+},
+"fx-jugo-cast.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "4300ee0e5c97bb6d410d4151fb63cf38658beda0",
+"saida": "494e7404cb216d9d3e06112977b733691ae33804"
+},
+"fx-jugo-defended.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "cfaa61c8aee3f72c63b7648ae364389f75a4778c",
+"saida": "be2e01b0af2d30921d396fc477feec35feff8d36"
+},
+"fx-jugo-impact.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "d60ffc3e8445ed2b5489f6d9d990c2ec97107561",
+"saida": "bfd9f0d58e7b28fc5024642ba51d72571e73dbdd"
+},
+"fx-jugo-orb.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "716a1627863c3153ce93e75ee63c0b6630901f70",
+"saida": "f32c0b8f8f70087fe6e27b2b8af0713c173db69b"
+},
+"fx-jugo-slash.png": {
+"chave": "1:#9209b9,#23304e,#8e0ab5,#4a057a",
+"original": "5fbd257a67bda469d1c802e369db84c0e5c0acc0",
+"saida": "40e437067d1e7553fc8d262da0b7200693b122ac"
+},
+"fx-julgamento-aura-96.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "eefe046be4fdf89e5173b8b7994b5c63d42dbe7d",
+"saida": "40f0998fd83bce15771b81ee1f4c6526ddfca8d2"
+},
+"fx-julgamento-aura.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "3545b6a0acc7d9a6e3ea669d528c51d766391cd5",
+"saida": "92ff632662673f7405c268c496911a29cc306e0b"
+},
+"fx-julgamento-cast.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "b7349b16effc2e0e2603bfbed83375e8489de576",
+"saida": "ac5368c7f8b45c17b3c189fcaec37a74a0532256"
+},
+"fx-julgamento-defended.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "4f6fbecb9a7bb14b3fa1e7b66bba88032bcb3193",
+"saida": "93c5cd7f87bc91b88022b055ab67a0256a83ec77"
+},
+"fx-julgamento-impact.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "2880697a030a03d71d7ff3ba009080ef07bf0cc7",
+"saida": "44c7457c96c4baec9a0b1d47b6d03cc0391a6a54"
+},
+"fx-julgamento-orb.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "c1f6fad52c5c06d3015905aeeb2e4c3e7f74684c",
+"saida": "b36fbfb067b9585de5cefac7f2e52fad9cda821a"
+},
+"fx-julgamento-slash.png": {
+"chave": "1:#3c2147,,#492e58,#9398bb",
+"original": "787aef852ba3c21a1013cad8236f30259e56cdae",
+"saida": "d1b277d860b02c6e3eaeb7bd7e13abe09d11095d"
+},
+"fx-lamina_oculta-aura-96.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "0b739e81912bb2be271041b83977d90b2b1334ed",
+"saida": "a385395dcdccbe441ff76e74793049044430af17"
+},
+"fx-lamina_oculta-aura.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "921709926632f85fb8f3523e644f49df5301c63d",
+"saida": "bb7473f96ac544b020c7b578fb03a1f3cc79e806"
+},
+"fx-lamina_oculta-cast.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "0ee042194028d74e7c3e5fa56f0bf6245be269a1",
+"saida": "2e43132428cf5330ce78ef9042c4bea7d29e8be4"
+},
+"fx-lamina_oculta-defended.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "7e94404980583f784d95594c83be432409f9babe",
+"saida": "017248545ba44022c8f1ffcf1cda1e6de4ab0984"
+},
+"fx-lamina_oculta-impact.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "38a2c5218291954867b729e255011aa72b8321ae",
+"saida": "aca279a44176633c51e370ca459d1b08f846b2f4"
+},
+"fx-lamina_oculta-orb.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "fe328a1dc82b2e2b440149abca4133add15c1618",
+"saida": "3bb2c81ffaf802aed731c4bf489349c4f2d1aa8a"
+},
+"fx-lamina_oculta-slash.png": {
+"chave": "1:#231d40,,#b282de,#2a224c",
+"original": "a1e4110ce9a394d90ec67d9bafc1ca785971b766",
+"saida": "fa1236c2ccb33d4819f1047ae1f0e784c81c62c8"
+},
+"fx-leveza-aura-96.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "56af0f68d6fccf3362b27dfa1efaf7089ecb9289",
+"saida": "3ea94c3cc9fae3f8bdb725b3403ed8161c2afcca"
+},
+"fx-leveza-aura.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "ad77aaebc7761f6a1f35a4c5d197ec9bae51a40c",
+"saida": "ffc1f89a983b93060ef0db15bdb6a274bddc3d27"
+},
+"fx-leveza-cast.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "d768860973dfaf7e4e515dddb778bc654d74b70b",
+"saida": "5c545f89cf35327a79c1de69408b538134abf434"
+},
+"fx-leveza-defended.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "f2071d47f259d9db2aa3a05b0c536781a17645ae",
+"saida": "a9dd4003501accf73e4c1a2d0b248c46bae146df"
+},
+"fx-leveza-impact.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "fc22452345ef735d44e1fd0f046385847b7baedb",
+"saida": "55ce4b945f412d6bd836d5f3776ae2d8607f622d"
+},
+"fx-leveza-orb.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "298f9afa1ee768ad43eaf30eeb9bb9dc517e3fe6",
+"saida": "ddda9ef8906d7715cdb75f1d77649f7c981120ff"
+},
+"fx-leveza-slash.png": {
+"chave": "1:#0f1f4b,#3f749e,#b4e6fa,#f3d2fa",
+"original": "2e5a8b04a26e4db00d373a734f03208241be06ac",
+"saida": "6ee19750db293edf737568491c486f8bac8f6383"
+},
+"fx-magnetar-aura-96.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "5bab3c9a4a0acb5a48affef5c482a717c129ecca",
+"saida": "b6683cb8b72025fbcc3a31d43d58abf4ca0438a9"
+},
+"fx-magnetar-aura.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "14790eac530c6c04c8b19457ebeea1ce59c36db2",
+"saida": "1d740c786f7b595cfe23fac74f21e73415dfa2c3"
+},
+"fx-magnetar-cast.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "1846f38fab132655d9ccdb98009101e4a0f43383",
+"saida": "0711a58ba22b9678b0f3be1639c7457d57eba489"
+},
+"fx-magnetar-defended.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "1005a05fcc625e20e4bc28a453850f7e4924c93f",
+"saida": "fb21d74c1013ff5c5a8acd330172c166951b9582"
+},
+"fx-magnetar-impact.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "6b206baca8d952354107431451fed14493e381c1",
+"saida": "f3f6356f55407e6b590063336807629e8b23d684"
+},
+"fx-magnetar-orb.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "b80d681dbe3c36da0062a5a7a824427a2df53bfc",
+"saida": "ce79e190313b9e01a3e84c4cb611ae3d67ff4eab"
+},
+"fx-magnetar-slash.png": {
+"chave": "1:#0c094f,#421dad,#5020c3,#181677",
+"original": "753ef9e8d77c4202ff3849c601fb8b19294ef774",
+"saida": "014551906604c5c9155aa8247985f305ba706d53"
+},
+"fx-ocaso-aura-96.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "a1926309331e14826de0aede064492fe03ff9dbb",
+"saida": "537954a53d2955974bb9354ff50d510532892031"
+},
+"fx-ocaso-aura.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "bd8467a263192784c45658c5088d1a4a51159fbf",
+"saida": "2e8cc25b7671172fd8e12d4124a4f846ef0e1e30"
+},
+"fx-ocaso-cast.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "0186d961af9d75b615b8449308e8fe9be67530e7",
+"saida": "ff4575a72dab2d64514b5862dd8960db43bb814b"
+},
+"fx-ocaso-defended.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "046cdb4761aa4a84426314e14f701293b2cc2067",
+"saida": "1a3c0107680bce53520ce965ee20aad90b0268c7"
+},
+"fx-ocaso-impact.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "f69a7e8d7203bb6c1053b59a01e1f3727e808c1a",
+"saida": "525ab26f420aab88051bf3bb0b95525a443d0042"
+},
+"fx-ocaso-orb.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "41a29142e8ec8b79cc87c042a05e04a091c15704",
+"saida": "b5121650a381e8d76735d3fa972582cd219f387e"
+},
+"fx-ocaso-slash.png": {
+"chave": "1:#3a2e6a,#857cb3,#453778,",
+"original": "4406190a0d71f23b85657ae3c6bf2c5b4044c3fb",
+"saida": "9ae066ca99ccf2a6c6d3f5afb840ec0361458be1"
+},
+"fx-ossuario-aura-96.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "0fe66d89d01c43d138dfb891af0678a016a6b764",
+"saida": "e13ee3fad3d0efe0fea564f194d9e55a004d44c5"
+},
+"fx-ossuario-aura.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "6a34f1ec4938318132c379abae0d706b379bad0d",
+"saida": "d6506d9394aa7c224a086c176b6026763fee23da"
+},
+"fx-ossuario-cast.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "a9509e1ec0d1ae0c3c4fd26412b1ffc54311dd5b",
+"saida": "27b5f7754af0e223c24bea69f0e41b9fea681c1d"
+},
+"fx-ossuario-defended.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "2093213094b10eec98a7aa69c4ff71e9b6f08abf",
+"saida": "f34415a33b687daef7b0db95681ea4da1f8762ce"
+},
+"fx-ossuario-impact.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "820e6c309e9538b9947433f2d567d30de8830823",
+"saida": "a7051b8acd6da0b9c3c8296c7010faf2b011fdcb"
+},
+"fx-ossuario-orb.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "76a35500e504a76ef8829963c0f97b0d1882c990",
+"saida": "44b154e0987aaadc2b6386e106cdc6aa8f283d67"
+},
+"fx-ossuario-slash.png": {
+"chave": "1:#342651,#716990,#e6dbc6,#594f58",
+"original": "2e636f3206104495e960d1f68d36144953427507",
+"saida": "32f7ca140f75ba02349f9ddaf7490136bc02d5e3"
+},
+"fx-pacto-aura-96.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "5986767d8910e5f6770be117f781a3eb53181b99",
+"saida": "81ec2e21e6940e684cfce0e83bd0515fee78f88b"
+},
+"fx-pacto-aura.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "a9b79342c42f164664a11192961f975fa42bd55d",
+"saida": "1408a0e02e3103b0ef96572a2018e697bda95362"
+},
+"fx-pacto-cast.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "c75968bc3cd16a31246a993af1401bdfc56a4b4f",
+"saida": "ea79c1c7efe0c4ea3102017563c3264ec385bc99"
+},
+"fx-pacto-defended.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "9a8ac3f62f8850ea82817e07d446cad47697b96c",
+"saida": "3d59e388e48c39dd0cc99d828008c9582a89edee"
+},
+"fx-pacto-impact.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "32de6a121ce4abe89c1cd0a63c15de6dc38a138b",
+"saida": "3002377c98f7027698f0276e52775c8ea9a04854"
+},
+"fx-pacto-orb.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "287c9f012d36f4a3cc2133bd94dcafd67c263a26",
+"saida": "6dbd3511735aaa431d0c3a5c23555b33571ce251"
+},
+"fx-pacto-slash.png": {
+"chave": "1:#200a48,#5b197c,#6c28cd,#5d1a7b",
+"original": "eabed2a0dcd1be74e416963ddd7ecdc190983bd3",
+"saida": "4e50e15c69499dc2b73a9e1105575643a712ad58"
+},
+"fx-praga-aura-96.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "603154fedb5b514ee2f029c2c2e5bdabc7cea471",
+"saida": "be03776ee73c2311873b7e4979f092e71e83f3bd"
+},
+"fx-praga-aura.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "e0ed4e196bb70ab61906aefed6382c914bba9fc4",
+"saida": "42ad3ce20913955bc5b6c3ece628a26646a0374c"
+},
+"fx-praga-cast.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "eac0dd1766e1a139fe2cb7a80b262ef2f8e52df4",
+"saida": "638d7b865c96f01060934eb0081b1515371114c3"
+},
+"fx-praga-defended.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "21bd3dab9cd94b824f1dbeefc3d83bdde76acaf3",
+"saida": "8aa65425e9c8e7a42ad7c9e5d29f3425097c4cbd"
+},
+"fx-praga-impact.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "8ff50a184de21e4a0644dc0e8c0c0989573f8f41",
+"saida": "27f2347626267acbd417b0af3c3c185412c6a79c"
+},
+"fx-praga-orb.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "bb3fa83fff2c724a8b4790e41bc4e381f2ba92c5",
+"saida": "4dc3c8a21db08b7c19838818dae5aea6341e8790"
+},
+"fx-praga-slash.png": {
+"chave": "1:#31123c,,#6d118b,#531a60",
+"original": "cf905f5129b15dac0f5bc304ec78ce29d36c4798",
+"saida": "54568b786e67a5d283b313cdbe339c495a29477d"
+},
+"fx-pulsar-aura-96.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "e50a27c6a42c903a5b03fef73c92b43c15ddf8ad",
+"saida": "6a296b6e49fe73861ce31d028f7e4f9d183f15cb"
+},
+"fx-pulsar-aura.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "459b24cef0ed85fe768e79f3f26382b7996cbeb8",
+"saida": "e2dedac8006cc20e7a6056abb706e0f7214277d1"
+},
+"fx-pulsar-cast.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "95033713e6cbacf6e94efb67f8d81df8ffec5dbe",
+"saida": "82acd0fc02d795332f8b421faf1f178bffbb2cad"
+},
+"fx-pulsar-defended.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "39a98bd6ef34e36cd0c230306786b8132165e11d",
+"saida": "1800d3b13faf125cb658f57836f7bb4f26df42b4"
+},
+"fx-pulsar-impact.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "b400f700427bebb83edca1c171d7e8f20f2d5509",
+"saida": "0f094589ad77f3ab4487bfeccf159a14ffe5bcb8"
+},
+"fx-pulsar-orb.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "a3382d6da8ca1113a3f75ff71cf7ec9af6492d50",
+"saida": "843ade735ee4a716494bc4ec426c687a598e2c74"
+},
+"fx-pulsar-slash.png": {
+"chave": "1:#024b89,,#014a8b,#021d40",
+"original": "7eb22f8301ff3051d2279b827199a2b9f8f8cb7e",
+"saida": "333c2f504b4d0e86c8bbaea8009dcd809b9a193b"
+},
+"fx-reflexo-aura-96.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "1abe08e769d09aa994433034bcbeba7b20c12627",
+"saida": "b2807e19da90f1e298c3dfef7e698e30ceb543e7"
+},
+"fx-reflexo-aura.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "d4c3cd8c602f7764b843ed23806703bc69c5139e",
+"saida": "4e71ed838ca77e4cb6d6dd09ccc95949bba0517e"
+},
+"fx-reflexo-cast.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "726251af68ee0a88cef0896664c01eaeb302b7c0",
+"saida": "0f89b818d863a1f8f1480a91df821ac1e6fce175"
+},
+"fx-reflexo-defended.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "8b92adf6e1ef400a8bdbf376dd10689d85d10dd3",
+"saida": "ed91abd213125847b5161b64416d24a5a7e7841f"
+},
+"fx-reflexo-impact.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "8fa78061c51d678a030308b57cef8d57682e9f03",
+"saida": "179fde28f781ccf7fb2c8714dc4ec677bf783082"
+},
+"fx-reflexo-orb.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "4b84b74d698fcc824a475583fa26a4c2352ce423",
+"saida": "f8c7f1ba9cefe4ac6f00b46e9b18486f7d745182"
+},
+"fx-reflexo-slash.png": {
+"chave": "1:#f3ce76,#56d8ef,#92edf5,#1fb3d6",
+"original": "7ede18e37cdf349ed03aa59409633aed6105807d",
+"saida": "9afcd2028e73b26ff118cd9087a816ba4fb13902"
+},
+"fx-requiem-aura-96.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "cc63fe7d7e56542062b5fe7de1af3bd044610d2b",
+"saida": "9607df362b6e21494063602e3189752ff5639964"
+},
+"fx-requiem-aura.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "839e8fcebc1bc6798951e55cc778d879915a6540",
+"saida": "db5a6266dd9445411329989d3209b54c13c63ed6"
+},
+"fx-requiem-cast.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "a6f53ec76e349721fff1af520739f3093122f53f",
+"saida": "86b0529630780b953c58b6a9f7927d2e4ce0630e"
+},
+"fx-requiem-defended.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "85a8d2c8cf903ac83e4828dd8fad56b4567eb96e",
+"saida": "b1e591416014ebced53569d8cf5f97f97e5f5ccb"
+},
+"fx-requiem-impact.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "f8d47d43818faafe66ffe05d455473e224fd00f2",
+"saida": "3fb3d2357934b79fb94ffa73a68116f1d113153f"
+},
+"fx-requiem-orb.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "62bb085b57290206ceefd7888da8a9a1ade391f9",
+"saida": "ee6a760297116a302f4b7a7ea3e26473d40190cf"
+},
+"fx-requiem-slash.png": {
+"chave": "1:#3f3e72,,#4c4e88,#9d9dd7",
+"original": "3b5e0dca96d6f4bd9ea3c8010c4b4dd320102d42",
+"saida": "150fab3a91d7e40a612906a9d1d3b4d34491e526"
+},
+"fx-ruina-aura-96.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "24d4aec6d349939db5e03618e7967772373d25ed",
+"saida": "99d04483f86aefb4a01a8dcbae84d2905f06ccf3"
+},
+"fx-ruina-aura.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "493b44df752d479efdcaf082dfb037c345cc4567",
+"saida": "431c8528da029a3b462a3c22010460fb82a259cc"
+},
+"fx-ruina-cast.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "f71b3a369e8dfa6b3aea52d99d05f43bd5017cb6",
+"saida": "3b29efaac9c6493cc2f0d2ee63dff1b60e62b35b"
+},
+"fx-ruina-defended.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "e1c7f2ab0548026bd7930eba8146658d6ec1609b",
+"saida": "6d4974e9bfb1692e213b0566d4f3f906fae68bd6"
+},
+"fx-ruina-impact.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "55560ac2554ddc20a42eb14cf15c5d1292b31f92",
+"saida": "587d610351d51612f7005479a5e5d9731d78e621"
+},
+"fx-ruina-orb.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "9f5cb6a0d8842a2cb01b374c66c2491b25ca0143",
+"saida": "8f89c6989e441ce746ca0f8e6694ea197a37eab8"
+},
+"fx-ruina-slash.png": {
+"chave": "1:#8c0f2f,#440527,#cf1b43,#640d30",
+"original": "22c1905af7587372615cf963212a680d8aec1554",
+"saida": "9554721d9f6e6ff6153cdc186b0d23698cea5c3e"
+},
+"fx-serrilha-aura-96.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "a0a379ac42d99f8a200100a3a3a11813b26862c0",
+"saida": "122ce1710a62cdd794ccc3d15374ee23995801fe"
+},
+"fx-serrilha-aura.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "34365c307c4c2d4e1ca66810aafc225d114cc038",
+"saida": "088bdb39f91b60d438929bbd9af0d67d50841eb5"
+},
+"fx-serrilha-cast.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "9cb38587c7316e8d2a0d7d2326cf68b90f1b9d38",
+"saida": "07cfb491069361ffa9e7ce81175218b3ccbac5c7"
+},
+"fx-serrilha-defended.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "c63aa19aa132c0199e035a199d83bb55f0c25703",
+"saida": "92ca47a41a47bdb312ba6306143f3b3f424ccb75"
+},
+"fx-serrilha-impact.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "0628dd9c58244f0d8f8a26ef9b2a85fc691981e1",
+"saida": "2d61d775de7d6d5bdcc3e7314ed29c5817dec027"
+},
+"fx-serrilha-orb.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "1299f5e2101131cacfbf7083403edc608eeaf9ca",
+"saida": "66a507ea8fe7ca65db599f0ae5a7e32257bd1291"
+},
+"fx-serrilha-slash.png": {
+"chave": "1:#b50421,#7b041f,#d40825,#98031f",
+"original": "f394a06935c8da6627887b3084e954279411c597",
+"saida": "dd8d6eff59f51c5df48c3447b2b1029a90c70800"
+},
+"fx-solo_profano-aura-96.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "9b2c605353c089585adb1fd15d7326c97803fcdd",
+"saida": "5bbf4097178ea4bf5ec1c3d20452d054bd28fac3"
+},
+"fx-solo_profano-aura.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "c24c0828aa54d2a807aa7af2521d25f70d228ff5",
+"saida": "68c52dcd9b0d325c905b66f06ea1414ee9d0cf3f"
+},
+"fx-solo_profano-cast.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "1b17c79f1b57ef0b01c342dcee79b2085e5bfbd0",
+"saida": "51db685c48ed7e53cc285f736f9a798d607f6a9a"
+},
+"fx-solo_profano-defended.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "801dcdca8778c4c565033debfdbba3cf7ba1e8b8",
+"saida": "81691d187a1b42b874c8432189373fb7af20725e"
+},
+"fx-solo_profano-impact.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "102cded6ee77b9d111b4642557178c18e2ce23d3",
+"saida": "3f563e246082576a1d9a46f033969ed9e66ce1ce"
+},
+"fx-solo_profano-orb.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "85a6aae0a5ec2787c2e36175653aff8b8319decc",
+"saida": "83ce5e3de15236a672f34fbb9a471fdace169f38"
+},
+"fx-solo_profano-slash.png": {
+"chave": "1:#63041c,,#b22030,#5c031a",
+"original": "cb15bbbe7603f2df63c3a6ad7fd81b9c3e42af73",
+"saida": "aaae59ce2bf296a62d4a36c26b2ee35e0e42fb64"
+},
+"fx-sussurro-aura-96.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "ef0352ccac69a0604f69e3a94f0b10807114b3d7",
+"saida": "fa75ac3649f735467aff15f2209051894601baa4"
+},
+"fx-sussurro-aura.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "e709e8a2a019edd5bb87600100869d48869cd2ef",
+"saida": "f7e0d6537a196a5af4adfd5d38ece1d85d030cb3"
+},
+"fx-sussurro-cast.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "09a009520b9e137881549e804b9c0f8bcc1e291b",
+"saida": "2045db9937d679ec65e60c7c6cf8300eac60f117"
+},
+"fx-sussurro-defended.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "291670b1d671597cee98d300f4000d325f97affd",
+"saida": "8e13c086ec49544bbe33619a2c3bedd11fef4b55"
+},
+"fx-sussurro-impact.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "af132dec0b6c48dbd0173920509d26668e67a14b",
+"saida": "a4991dc4a1462684a2777bda9402c71cd8ce00eb"
+},
+"fx-sussurro-orb.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "6baa4c06ab6ceae0bbd8e4086e2ddc73c2778d21",
+"saida": "6e8cd0245145d32a5f57dbfcd9f50f874de96ee9"
+},
+"fx-sussurro-slash.png": {
+"chave": "1:#2a2750,,#7435de,#312f5f",
+"original": "d0e157f6b1c3331ecf3556021a179758988ba756",
+"saida": "5e1faf5e2dd8190fc54f875a9152b4d989599d95"
+},
+"fx-terror-aura-96.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "707f16a7130d769b9ac809d118b355402bc8e537",
+"saida": "213ca93588f7432f7262bf4d10369438bb91aa97"
+},
+"fx-terror-aura.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "a9a68bddfa80c3bbd953899d076b40ed95269454",
+"saida": "3ae0fb113376bbbe9607daee00315143b7ab4a8d"
+},
+"fx-terror-cast.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "bdf5217f257ffaae1d5c32c4f429f0149742cdd2",
+"saida": "2d315d3755f039d87385da07d9c5c21f9ce62ca8"
+},
+"fx-terror-defended.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "4d7219a283f17fbac6dc507057441417367c9f2f",
+"saida": "81520e64e6d10c90a08f92db42667016d43a0978"
+},
+"fx-terror-impact.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "a9c7286b76f943e2e38d124bf66348eaa8590757",
+"saida": "9f9f01f79e5da815ce83795b40fd9fb14c6f866f"
+},
+"fx-terror-orb.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "b7d37438b558f2fd008f471e97cc74911855f0ae",
+"saida": "e41dbe83315ac4dcfcb55ee4e442fcb4dcab713c"
+},
+"fx-terror-slash.png": {
+"chave": "1:#201441,,#de1052,#96054f",
+"original": "1640f470cc7144107867f0c49f3868c47ce71ac9",
+"saida": "9ea0375eaf3ce8fedbc84d0a9e9dffdbbaab765b"
+},
+"fx-tormento-aura-96.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "255c2e068b190cf1f201832b60aa2b5498170d12",
+"saida": "6e3a8ec5d0bc484f29faa28b667d79f5e0f597dc"
+},
+"fx-tormento-aura.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "6f1a9db648b204e8a08e4ad6312101e7c9b4c909",
+"saida": "194e74eaeae7ab0527c3b7d677c67d5ab377b1ee"
+},
+"fx-tormento-cast.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "5e2f9410034722557c79edd4db853cf8e4b76d40",
+"saida": "c352cff77ef160e113d4b78c2e53fda50838fc80"
+},
+"fx-tormento-defended.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "51222d078e408457d78a4e51796fe2439cff2a81",
+"saida": "a48fdcbd3320ee61789a3503c385abd85613feb1"
+},
+"fx-tormento-impact.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "4aff07b549272ce6263d2b1b55b50f55eb446cc0",
+"saida": "4ccc7fa08a5907707f4156d44ad7f0b090ed0e92"
+},
+"fx-tormento-orb.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "b1fa20c42321b1eb30b565203acba9f1b8261dab",
+"saida": "d4f0ff91e5463a7431aa712e9485586ba978b7c9"
+},
+"fx-tormento-slash.png": {
+"chave": "1:#a2128a,#130e41,#45e3fa,#011b51",
+"original": "d2497554a613507ec62827cd692a599c1126bd18",
+"saida": "7c44ba2fe01a930ca52689270ecb4fa3e3a2606e"
+},
+"fx-trovao_negro-aura-96.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "7c33ed9c2e95dfba0d49eae3b034c3a7fa63bff9",
+"saida": "aa79799dcbd9f6824d9693aee6cb8c7f15bc39b0"
+},
+"fx-trovao_negro-aura.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "0a6cb87558b48a719b07151af2ea81ed90501f02",
+"saida": "4bf44328321983a9ac26e363f0d653c4bdafbd79"
+},
+"fx-trovao_negro-cast.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "6f8e8523124656305c927c8285acfd68668955b0",
+"saida": "e5cad1116ccd1ed055a7504bb3a769b9441332a8"
+},
+"fx-trovao_negro-defended.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "4eea24fbc55e128ff5af6ffc8c6bc6e672aa75f3",
+"saida": "a4a9696543663d1834f5485aed196487ce1cdee3"
+},
+"fx-trovao_negro-impact.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "c5867ad6251a20d6d9f692bc23e63cad37e80b26",
+"saida": "c6179602c9f536416c86c363949b71ff58d472d7"
+},
+"fx-trovao_negro-orb.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "add84a407fde5b60a4375f33da3ad74b1c3f19dd",
+"saida": "319520fb75da514e60ea245a58764d5c5e071ef1"
+},
+"fx-trovao_negro-slash.png": {
+"chave": "1:#2d2751,#2c15d6,#3e1ce9,#372e5b",
+"original": "f9ccbf6cc441bb238ef4ed2499ea624acc96bf27",
+"saida": "ff59a04d64d908527b50162631fd53b85dfdebec"
+},
+"fx-vitalidade-aura-96.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "8fc8b926117bb01cabb507efba66a163df66c481",
+"saida": "8c4604a56f89bc8062c8c751b85073aeae8d7a45"
+},
+"fx-vitalidade-aura.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "6a1fb7d561e166d2f125f914b1a6d223937bed35",
+"saida": "a8e885d0c6831efbe5ef78c594323a3d86fd4554"
+},
+"fx-vitalidade-cast.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "0b0426d63ff1b4b859f6f5be55c0f11340af84d4",
+"saida": "ba24cc12052b60885572504e887ff58925166413"
+},
+"fx-vitalidade-defended.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "9b6bbfe9733b3790fc1be7918c9de13c68489986",
+"saida": "638023034fa1169769f837d9de0d5220bc6b22c8"
+},
+"fx-vitalidade-impact.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "6b476089a27b1db74a0a968962f2cf88f29903f4",
+"saida": "fee1d7916c93d9b9dcfaa5482fef95da5480b4da"
+},
+"fx-vitalidade-orb.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "ee7f5d5e12de19f2d3d6457e7ce29141dc92037e",
+"saida": "03991051405fd9eabbffb132e278a17be85955a2"
+},
+"fx-vitalidade-slash.png": {
+"chave": "1:#47793a,,#49e2cf,#06817c",
+"original": "10cac817edaae4eb8c391dc9322553ab00c84d29",
+"saida": "120a4bf947611371c3f5c2d8e464682eeb177f1f"
+}
+}

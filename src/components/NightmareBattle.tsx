@@ -75,7 +75,7 @@ import { stageSkillsFor, type FichaSkills } from '../utils/soulProfile/ficha/sta
 import { fighterIdentity } from '../utils/fighterIdentity';
 import { fxElementId, prefersReducedMotion, elementStrikeForm, pesadeloGolpe, specialLabel, foeSpecialLabel, familiaDoNomeInimigo } from '../utils/combatFx';
 import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto';
-import { playDefeat, playVictory } from '../utils/sounds';
+import { playAvisoPesadelo, playDefeat, playVictory } from '../utils/sounds';
 import {
   EMPTY_TALLY,
   NIGHTMARE_INTRO_TITLE,
@@ -326,6 +326,7 @@ export function NightmareBattle({
 
   const start = () => {
     if (wave.length === 0) return;
+    playAvisoPesadelo(); // dono, 21/12/2026: o tropeço digital do trailer ao encarar (sai de um toque: D11)
     setIdx(0);
     idxRef.current = 0;
     hpCarryRef.current = 1;

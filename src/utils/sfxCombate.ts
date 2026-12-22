@@ -24,13 +24,10 @@
  *   D-87 DEFESA (golpe bloqueado)       → `playDefend`        escudo: baque grave + tinido de metal
  *   D-88 ataque MÁGICO (projétil)       → `playAttackRanged`  poder mágico: glissando brilhante + sino FM + cintilar
  *   D-89 CARREGANDO o especial          → `playCharge`        energia subindo (crescendo)
- *   D-90 SOLTANDO o especial            → `playSpecial`       estouro: sub-grave + estalo + varredura + acorde brilhante
- *   D-91 VITÓRIA (curta)                → `playVictory`       corrida pentatônica + acorde que segura
- *   D-92 DERROTA (curta, neutra)        → `playDefeat`        três notas suaves descendo, sem dissonância nem escárnio
  */
 
 export type NomeSfxCombate =
-  | 'playAttack' | 'playDefend' | 'playAttackRanged' | 'playCharge' | 'playSpecial' | 'playVictory' | 'playDefeat';
+  | 'playAttack' | 'playDefend' | 'playAttackRanged' | 'playCharge';
 
 export interface SfxDeCombate {
   /** O item do pedido do dono (`docs/.../2026-10-19-refino-ui-notificacoes-mercado-exploracao.md`, §11). */
@@ -50,9 +47,6 @@ export const SFX_DE_COMBATE: Record<NomeSfxCombate, SfxDeCombate> = {
   playDefend: { id: 'D-87', evento: 'defesa / bloqueio', duracaoS: 0.4, tetoS: 1.2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
   playAttackRanged: { id: 'D-88', evento: 'ataque mágico', duracaoS: 0.75, tetoS: 1.2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
   playCharge: { id: 'D-89', evento: 'carregando o especial', duracaoS: 0.95, tetoS: 1.2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
-  playSpecial: { id: 'D-90', evento: 'soltando o especial', duracaoS: 1.05, tetoS: 1.2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
-  playVictory: { id: 'D-91', evento: 'vitória', duracaoS: 1.3, tetoS: 2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
-  playDefeat: { id: 'D-92', evento: 'derrota (tom neutro)', duracaoS: 1.3, tetoS: 2, origem: 'procedural próprio', licenca: 'projeto (código próprio)' },
 };
 
 export const NOMES_SFX_DE_COMBATE = Object.keys(SFX_DE_COMBATE) as NomeSfxCombate[];
@@ -247,58 +241,11 @@ function renderCarga(sr: number): Float32Array {
   return fechar(o, sr);
 }
 
-/** D-90 — SOLTANDO: o estouro — sub-grave que cai, estalo de ruído, varredura brilhante descendo e um acorde que cintila. */
-function renderEspecial(sr: number): Float32Array {
-  const o = buf(1.05, sr);
-  somarVoz(o, sr, { t0: 0, dur: 0.55, f0: 130, f1: 38, onda: 'sine', ganho: 1, tau: 0.16 });
-  somarRuido(o, sr, { t0: 0, dur: 0.25, f0: 1800, q: 0.6, ganho: 1, ataque: 0.002, tau: 0.05, semente: 90 });
-  somarVoz(o, sr, { t0: 0, dur: 0.4, f0: 2600, f1: 260, onda: 'saw', ganho: 0.45, tau: 0.12 });
-  [[659, 0.35], [988, 0.28], [1319, 0.2]].forEach(([f, g]) => {
-    somarVoz(o, sr, { t0: 0.05, dur: 0.95, f0: f, onda: 'sine', ganho: g, ataque: 0.01, tau: 0.3 });
-    somarVoz(o, sr, { t0: 0.05, dur: 0.95, f0: f * 1.004, onda: 'sine', ganho: g * 0.6, ataque: 0.01, tau: 0.3 });
-  });
-  return fechar(o, sr);
-}
-
-/** D-91 — VITÓRIA: corrida pentatônica ascendente (G4–C5–E5–G5) que cai num acorde de dó maior que segura e se apaga. */
-function renderVitoria(sr: number): Float32Array {
-  const o = buf(1.3, sr);
-  [[392, 0], [523, 0.11], [659, 0.22], [784, 0.33]].forEach(([f, t]) => {
-    somarVoz(o, sr, { t0: t, dur: 0.2, f0: f, onda: 'tri', ganho: 0.6, ataque: 0.006, tau: 0.09 });
-    somarVoz(o, sr, { t0: t, dur: 0.2, f0: f * 2, onda: 'sine', ganho: 0.18, ataque: 0.006, tau: 0.06 });
-  });
-  [523, 659, 784, 1047].forEach((f, i) => {
-    somarVoz(o, sr, { t0: 0.46, dur: 0.8, f0: f, onda: 'tri', ganho: 0.45 - i * 0.04, ataque: 0.01, tau: 0.32 });
-    somarVoz(o, sr, { t0: 0.46, dur: 0.8, f0: f * 2, onda: 'sine', ganho: 0.1, ataque: 0.01, tau: 0.2 });
-  });
-  eco(o, sr, 0.13, 0.22, 1);
-  return fechar(o, sr);
-}
-
-/**
- * D-92 — DERROTA, tom NEUTRO. Três notas suaves e lentas descendo (lá–fá–ré), timbre de seno/triângulo, ataque macio,
- * resolvendo numa terça menor consonante com um pedal grave — sem dissonância, sem glissando "de trombone", sem
- * vibrato choroso. É um "fim de rodada", não um "você falhou" (a derrota do Soulmon nunca cobra: `CLAUDE.md`, C-6).
- */
-function renderDerrota(sr: number): Float32Array {
-  const o = buf(1.3, sr);
-  [[440, 0, 0.4, 0.2], [349.2, 0.34, 0.4, 0.2], [293.7, 0.68, 0.62, 0.34]].forEach(([f, t, d, tau]) => {
-    somarVoz(o, sr, { t0: t, dur: d, f0: f, onda: 'sine', ganho: 0.6, ataque: 0.03, tau });
-    somarVoz(o, sr, { t0: t, dur: d, f0: f, onda: 'tri', ganho: 0.18, ataque: 0.03, tau });
-  });
-  somarVoz(o, sr, { t0: 0.68, dur: 0.62, f0: 146.8, onda: 'sine', ganho: 0.3, ataque: 0.05, tau: 0.34 });
-  eco(o, sr, 0.16, 0.2, 1);
-  return fechar(o, sr);
-}
-
 const RENDERIZADORES: Record<NomeSfxCombate, (sr: number) => Float32Array> = {
   playAttack: renderAtaque,
   playDefend: renderDefesa,
   playAttackRanged: renderMagia,
   playCharge: renderCarga,
-  playSpecial: renderEspecial,
-  playVictory: renderVitoria,
-  playDefeat: renderDerrota,
 };
 
 /** O sinal NOMINAL (pico `PICO_NOMINAL`, sem offset) de um efeito, a `sr` Hz. Determinístico. */

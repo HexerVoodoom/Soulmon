@@ -18,11 +18,11 @@ import { prepararSfxCombate } from './sfxCombateCarga';
 const SR = 48000;
 
 describe('os 7 efeitos de combate — manifesto', () => {
-  it('são exatamente os 7 do pedido, um por ID D-86..D-92, todos "procedural próprio"', () => {
+  it('são os 4 do golpe, um por ID D-86..D-89 (D-90..D-92 foram para `sonsInterface.ts`), todos "procedural próprio"', () => {
     expect([...NOMES_SFX_DE_COMBATE].sort()).toEqual(
-      ['playAttack', 'playAttackRanged', 'playCharge', 'playDefeat', 'playDefend', 'playSpecial', 'playVictory'],
+      ['playAttack', 'playAttackRanged', 'playCharge', 'playDefend'],
     );
-    expect(NOMES_SFX_DE_COMBATE.map(n => SFX_DE_COMBATE[n].id).sort()).toEqual(['D-86', 'D-87', 'D-88', 'D-89', 'D-90', 'D-91', 'D-92']);
+    expect(NOMES_SFX_DE_COMBATE.map(n => SFX_DE_COMBATE[n].id).sort()).toEqual(['D-86', 'D-87', 'D-88', 'D-89']);
     for (const n of NOMES_SFX_DE_COMBATE) {
       expect(SFX_DE_COMBATE[n].origem, n).toBe('procedural próprio');
       expect(CATEGORIA_DO_SOM[n], `${n}: R-CAT (o evento é combate)`).toBe('arcade');
@@ -43,7 +43,7 @@ describe.each(NOMES_SFX_DE_COMBATE)('%s', (nome: NomeSfxCombate) => {
   it('duração: a declarada no manifesto e dentro do teto do pedido (efeitos ≤ 1,2 s; vitória/derrota ≤ 2 s)', () => {
     expect(nominal.length / SR).toBeCloseTo(meta.duracaoS, 2);
     expect(meta.duracaoS).toBeLessThanOrEqual(meta.tetoS);
-    expect(meta.tetoS).toBe(nome === 'playVictory' || nome === 'playDefeat' ? 2 : 1.2);
+    expect(meta.tetoS).toBe(1.2);
   });
 
   it('é determinístico (o mesmo sinal em toda renderização) e não tem NaN', () => {

@@ -10,7 +10,9 @@ import { assetPronto, prepararAssets, prepararSfxLivres, sfxLivrePronto, tocarBu
 import { aoGestoSonoro } from './trilha';
 import type { NomeSfxCombate } from './sfxCombate';
 import { prepararSfxCombate, sfxCombatePronto } from './sfxCombateCarga';
-import { ATAQUE_S, PISO, duracaoDe, parciaisDing, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
+import { prepararSonsInterface, sonsInterfaceProntos } from './sonsInterfaceCarga';
+import type { NomeSomInterface } from './sonsInterface';
+import { ATAQUE_S, PISO, duracaoDe, parciaisAvisoPesadelo, parciaisDing, parciaisImpactoEspecial, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
 
 const MUTED_KEY = STORAGE_KEYS.SOUND_MUTED;
 
@@ -239,14 +241,44 @@ export function playAttackRanged(): void { playSfx('playAttackRanged'); }
 /** D-89 — CARREGANDO o especial: energia subindo em crescendo (até ~0,95 s). */
 export function playCharge(): void { playSfx('playCharge'); }
 
-/** D-90 — SOLTANDO o especial: o estouro (sub-grave + estalo + varredura + acorde que cintila). */
-export function playSpecial(): void { playSfx('playSpecial'); }
+/* ── OS SONS DE INTERFACE (dono, 22/12/2026) ─────────────────────────────────────────────────────────────────
+   Síntese própria de `sonsInterface.ts`, aprovada em prévia. Chunk sob demanda, pedido pelo App ao montar; se ainda não
+   chegou, este toque sai mudo e o próximo toca. */
+function tocarInterface(nome: NomeSomInterface): void {
+  const mod = sonsInterfaceProntos();
+  if (!mod && !isMuted()) void prepararSonsInterface();
+  play(nome, (ctx, destino) => {
+    if (!mod) return 0;
+    const canais = mod.canaisDoSom(nome);
+    const buffer = ctx.createBuffer(canais.length, canais[0].length, mod.SR);
+    canais.forEach((c, i) => buffer.getChannelData(i).set(c));
+    const fonte = ctx.createBufferSource();
+    const vol = ctx.createGain();
+    vol.gain.value = db2lin(OFFSET_POR_SOM_DB[nome]);
+    fonte.buffer = buffer;
+    fonte.connect(vol);
+    vol.connect(destino);
+    fonte.start(ctx.currentTime);
+    return buffer.length / mod.SR;
+  });
+}
 
-/** D-91 — VITÓRIA (curta): corrida pentatônica que cai num acorde de dó maior. */
-export function playVictory(): void { playSfx('playVictory'); }
+/** O especial ANUNCIADO (a entrada da faixa com o nome). O impacto é `playImpactoEspecial`. */
+export function playSpecial(): void { tocarInterface('playSpecial'); }
+/** Compra que passou (Transação). */
+export function playCompra(): void { tocarInterface('playCompra'); }
+/** Compra recusada ou toque em botão bloqueado. */
+export function playErro(): void { tocarInterface('playErro'); }
+/** Botão principal dos componentes padrão. */
+export function playBotaoPrincipal(): void { tocarInterface('playBotaoPrincipal'); }
+/** Botão cancelar dos componentes padrão. */
+export function playBotaoCancelar(): void { tocarInterface('playBotaoCancelar'); }
 
-/** D-92 — DERROTA (curta, tom NEUTRO): três notas suaves descendo, consonantes. Sem culpa nem escárnio (C-6). */
-export function playDefeat(): void { playSfx('playDefeat'); }
+/** VITÓRIA ("criatura digital", `sonsInterface.ts`). */
+export function playVictory(): void { tocarInterface('playVictory'); }
+
+/** DERROTA (`sonsInterface.ts`): duas notas que descem e um lamento curto. */
+export function playDefeat(): void { tocarInterface('playDefeat'); }
 
 /* ── O SOM DO LEVEL UP (pedido do dono, 11/10/2026) ───────────────────────
    Subir de Vínculo é um MARCO (categoria `marco`, por `CATEGORIA_DO_SOM` — o EVENTO decide, R-CAT).
@@ -384,7 +416,7 @@ export function playVisorTune(): void {
    **D11 mora no CHAMADOR** (`useRewardReveal`): aba visível + áudio já liberado por um gesto da sessão. Os parciais vêm de
    `sonsRecompensa.ts` — a mesma lista que o teste de loudness renderiza e mede. NÃO OUVIDOS (sem escuta humana ainda — S8). */
 function tocarParciais(
-  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime',
+  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime' | 'playImpactoEspecial' | 'playAvisoPesadelo',
   parciais: readonly Parcial[],
 ): void {
   play(nomeDoSom, (ctx, destino) => {
@@ -421,3 +453,8 @@ export function playCoinLand(): void { tocarParciais('playCoinLand', parciaisDin
 
 /** Sino de vento da decoração (`variacao` escolhe uma das badaladas). D11 mora no chamador (`useWindChime`). */
 export function playWindChime(variacao = 0): void { tocarParciais('playWindChime', parciaisSinoDeVento(variacao)); }
+
+/** Baque do golpe especial que ACERTA (junto do tremor e do clarão da cena de combate). D11 mora no chamador (`BattleStage`). */
+export function playImpactoEspecial(): void { tocarParciais('playImpactoEspecial', parciaisImpactoEspecial()); }
+/** Aviso do Pesadelo ao "Encarar" (tropeço digital). D11: sai de um toque do jogador (`NightmareBattle`). */
+export function playAvisoPesadelo(): void { tocarParciais('playAvisoPesadelo', parciaisAvisoPesadelo()); }

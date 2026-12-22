@@ -12,6 +12,7 @@
  * nenhum número por pessoa existe na vista. A barra é o crescimento COLETIVO da planta, sem texto de razão.
  * Os botões mostram só o que a pessoa pode fazer agora: o que já foi feito hoje vira o fato, sem botão.
  */
+import { comNomeDoEspecial } from '../../utils/soulProfile/ficha/especialNome';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
 import type { SoulXPState } from '../../utils/soulXP';
@@ -259,7 +260,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                   {v.wateredToday && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-regado>{t('guild.plantio.regado')}</p>}
                   {v.protectedToday && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-protegido>{t('guild.plantio.protegido')}</p>}
                   {defendendo && v.task === 'protect' ? (
-                    <Defesa t={t} isPt={language === 'pt-BR'} estado={estado} evolutionStage={gs?.evolutionStage} demoCharacterId={gs?.demoCharacterId} skills={gs?.soulmonSkills} petElement={gs ? petElementOf(gs) : undefined} mySprite={mySprite} niveis={niveis} ocupado={ocupado} onVenceu={() => { setDefendendo(false); void fazer('claProteger'); }} />
+                    <Defesa t={t} isPt={language === 'pt-BR'} estado={estado} evolutionStage={gs?.evolutionStage} demoCharacterId={gs?.demoCharacterId} skills={comNomeDoEspecial(gs?.soulmonSkills, gs?.especialNome)} petElement={gs ? petElementOf(gs) : undefined} mySprite={mySprite} niveis={niveis} ocupado={ocupado} onVenceu={() => { setDefendendo(false); void fazer('claProteger'); }} />
                   ) : v.task ? (
                     /* BOTÃO ÚNICO: sem a meta do dia fica inativo (o toque mostra Lilia); liberado, diz a função do dia. */
                     <>

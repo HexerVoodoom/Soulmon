@@ -128,6 +128,24 @@ pico ≈ −11,5 dBFS. **Único chamador: `components/LevelUpOverlay.tsx`**, e a
 e com o áudio JÁ liberado por um gesto da sessão (`barramentoAtual()?.ctx.state === 'running'`) — o level up que
 aparece na abertura do app (evento pendente de uma sessão anterior) nasce mudo. Falta o gate humano de escuta (S8).
 
+### 3.3 Os sons de interface (pedido do dono, 22/12/2026)
+
+Sete sons próprios, aprovados em prévia, sintetizados no aparelho (`utils/sonsInterface.ts` + `sonsInterfaceSimples.ts` /
+`sonsInterfaceEpicos.ts`, chunk sob demanda, zero byte de asset). Referências de caráter foram ouvidas; nenhum áudio delas é
+lido nem embarcado.
+
+| Evento | `play*` | Categoria | Onde |
+|---|---|---|---|
+| Compra ok | `playCompra` | transação | handlers de compra do `App.tsx` |
+| Compra recusada / botão `aria-disabled` | `playErro` | arcade | `App.tsx`, `utils/somBotaoBloqueado.ts` |
+| Botão principal | `playBotaoPrincipal` | arcade | `PixelButton` `primary` e `ConfirmDialog` |
+| Botão cancelar | `playBotaoCancelar` | arcade | `ConfirmDialog` |
+| Especial anunciado | `playSpecial` | arcade | `BattleStage`, na entrada da faixa |
+| Vitória / derrota | `playVictory` / `playDefeat` | arcade | telas de luta |
+
+`playSpecial`, `playVictory` e `playDefeat` deixaram de usar o sample CC0 e o procedural do §3.1 (removidos). Os botões só
+soam nos componentes padrão (decisão do dono). O gate de escuta em aparelho (S8) segue aberto.
+
 ## 4. Mudar ou acrescentar um som
 
 - **Mudar o ganho:** provavelmente errado. O nível é derivado da categoria. Se o som está longe
@@ -530,3 +548,11 @@ Pedido do dono: as superfícies `respiracao` (`RespiracaoGame`) e `chama` (`Cham
 Medido com ffmpeg-static `ebur128`, depois do encode (a mesma régua dá −28,0 / −28,1 / −15,1 na `tema-meditacao.webm` instalada). Trim: respiracao 0; chama −0,3 dB, porque +12 dB de reprodução daria integrado −15,8, acima do teto S3. Encode: `libopus -b:a 64k -vbr on -application audio` e `aac -b:a 64k -movflags +faststart`, `-vn -map_metadata -1`, 48 kHz, estéreo. Cada formato ≤ 2,5 MiB, fora do S6 e do pré-cache.
 
 **Loop:** o player não faz loop sem emenda; recomeça o arquivo depois de `pausaEntreVoltasS` com fade-in. As duas: fade-out na masterização, 8 s de respiro, fade-in de 3 s, como a "Meditation Theme". Nenhum agente ouviu as faixas; a escuta é do dono. Procedência: `Attributions.md`.
+
+## 16. O impacto do especial e o aviso do Pesadelo (21/12/2026, pedido do dono, vistos no trailer épico v2)
+
+**16.1 O que soa.** `playImpactoEspecial()` — baque grave procedural — no instante em que o golpe ESPECIAL **acerta** (não errou, não foi bloqueado, tem alvo: `especialAcertou` em `utils/combatFx.ts`), junto do tremor e do clarão. Único chamador: `components/games/BattleStage.tsx`, o motor compartilhado de Arena, Masmorra, Fenda, Pesadelo e Duelo. `playAvisoPesadelo()` — tropeço digital procedural — no "Encarar o pesadelo" (`NightmareBattle.tsx`, que sai de um toque: D11). Os dois são `arcade`, parciais em `sonsRecompensa.ts`, offsets medidos (+10,914 e +9,206 dB; `sonsImpacto.loudness.test.ts`). Falta o gate humano de escuta (S8).
+
+**16.2 Por que procedural e não os arquivos do trailer.** O trailer usou `x-impact-bass-1`/`x-glitch-1` da biblioteca local `sfx-library` (Pixabay Content License, sem ID nem URL por arquivo). A S9 exige procedência por arquivo, que não existe ali; por isso nada disso entrou no app. Os sons de golpe/especial/vitória do trailer já eram os do jogo (Kenney CC0).
+
+**16.3 Visual.** Tremor de ~360 ms só em `transform` (pico 8 px, queda exponencial) no campo da cena e no cenário (este com `scale(1.04)` para não mostrar borda), e um clarão único de ~260 ms (opacidade máx. 0,3). Sem tremor e sem clarão com `prefers-reduced-motion`, com o avanço rápido da Masmorra e enquanto o anel/a esquiva estão na tela (os botões não saem do lugar). O baque (som) segue o mudo do app, não o movimento reduzido.

@@ -2915,6 +2915,22 @@ select:focus-visible {
   src: url('/fonts/rubik-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+@font-face {
+  font-family: 'Kanit';
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/kanit-900i-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Kanit';
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/kanit-900i-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Material Symbols Rounded, VARIÁVEL (opsz/wght/FILL/GRAD), subset por
    `icon_names`: 99 ícones, 145 KB. A fonte inteira tem 5,3 MB — num PWA que
    precisa caber no cache do celular isso não é uma opção. O inventário de
@@ -3778,11 +3794,19 @@ select:focus-visible {
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
   .sm-bs-miss { animation: none !important; }
   .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
+  /* Impacto do especial (21/12/2026): sem tremor e sem clarão — o som e o flash do alvo (`sm-bs-pop`) já dizem que acertou. */
+  .sm-bs-shake-a, .sm-bs-shake-b, .sm-bs-shake-bg-a, .sm-bs-shake-bg-b { animation: none !important; }
+  .sm-bs-impact-flash { display: none !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
   /* Cena do especial (PR18): o nome só aparece e some (sem crescer); o véu e a pausa continuam. */
-  .sm-bs-cutname { animation-name: sm-bs-cutdim !important; }
+  /* A duração volta (o bloco global a zera e o nome nem apareceria): parada, só o fade. Faixa do jogador idem, sem enfeites. */
+  .sm-bs-cutname, .sm-bs-slam { animation-name: sm-bs-cutdim !important; animation-duration: var(--bs-dur) !important; }
+  .sm-bs-slam-text { animation: none !important; }
+  .sm-bs-streak { animation: none !important; }
+  .sm-bs-stage .sm-bs-slam-text > span { animation: none !important; }
+  .sm-bs-slam-fx { display: none !important; }
   .sm-bs-pop { animation-name: sm-bs-flash !important; }
   /* PR11: o loop de status para; o círculo de cast do especial vira o flash único; o selo de status só aparece. */
   .sm-bs-sheet { animation: none !important; }
@@ -6805,9 +6829,41 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 }
 .sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
 
+/* IMPACTO DO ESPECIAL (21/12/2026, pedido do dono; ref.: trailer, tremor 15 Hz com queda exp. de 90 ms, clarão de 0,3 e 90 ms):
+   quando o golpe especial ACERTA, o campo treme ~360 ms (pico 8 px, só translate; o cenário treme junto com scale 1,04 para não
+   mostrar borda) e um clarão único de ~260 ms cobre a cena. Duas cópias de cada keyframe (-a/-b) só para reiniciar a animação
+   num segundo especial seguido sem remontar o campo. Só transform/opacity. Movimento reduzido: bloco canônico (nada disso roda). */
+@keyframes sm-bs-shake-x {
+  0% { transform: translate(0, 0); } 9% { transform: translate(8px, -5px); } 18% { transform: translate(-5.5px, 4px); }
+  27% { transform: translate(3.8px, -3px); } 36% { transform: translate(-2.6px, 2px); } 46% { transform: translate(1.8px, -1.4px); }
+  58% { transform: translate(-1.2px, 1px); } 72% { transform: translate(.6px, -.5px); } 100% { transform: translate(0, 0); }
+}
+@keyframes sm-bs-shake-y {
+  0% { transform: translate(0, 0); } 9% { transform: translate(8px, -5px); } 18% { transform: translate(-5.5px, 4px); }
+  27% { transform: translate(3.8px, -3px); } 36% { transform: translate(-2.6px, 2px); } 46% { transform: translate(1.8px, -1.4px); }
+  58% { transform: translate(-1.2px, 1px); } 72% { transform: translate(.6px, -.5px); } 100% { transform: translate(0, 0); }
+}
+@keyframes sm-bs-shake-bg-x {
+  0% { transform: scale(1.04) translate(0, 0); } 9% { transform: scale(1.04) translate(8px, -5px); } 18% { transform: scale(1.04) translate(-5.5px, 4px); }
+  27% { transform: scale(1.04) translate(3.8px, -3px); } 36% { transform: scale(1.04) translate(-2.6px, 2px); } 58% { transform: scale(1.04) translate(-1.2px, 1px); }
+  100% { transform: scale(1.04) translate(0, 0); }
+}
+@keyframes sm-bs-shake-bg-y {
+  0% { transform: scale(1.04) translate(0, 0); } 9% { transform: scale(1.04) translate(8px, -5px); } 18% { transform: scale(1.04) translate(-5.5px, 4px); }
+  27% { transform: scale(1.04) translate(3.8px, -3px); } 36% { transform: scale(1.04) translate(-2.6px, 2px); } 58% { transform: scale(1.04) translate(-1.2px, 1px); }
+  100% { transform: scale(1.04) translate(0, 0); }
+}
+.sm-bs-shake-a { animation: sm-bs-shake-x 360ms linear 1 both; }
+.sm-bs-shake-b { animation: sm-bs-shake-y 360ms linear 1 both; }
+.sm-bs-shake-bg-a { animation: sm-bs-shake-bg-x 360ms linear 1 both; }
+.sm-bs-shake-bg-b { animation: sm-bs-shake-bg-y 360ms linear 1 both; }
+@keyframes sm-bs-impact-flash { 0% { opacity: 0; } 8% { opacity: .3; } 100% { opacity: 0; } }
+.sm-bs-impact-flash { animation: sm-bs-impact-flash 260ms ease-out 1 both; }
+
 /* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
-@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }
-.sm-bs-miss { animation: sm-bs-miss 280ms ease-out 1; }
+/* Elástico, uma vez: direita, esquerda, centro. */
+@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(28px); } 68% { transform: translateX(-22px); } }
+.sm-bs-miss { animation: sm-bs-miss var(--bs-miss-dur, 460ms) ease-in-out 1; }
 @keyframes sm-bs-miss-text {
   0% { opacity: 0; transform: translate(-50%, 6px); }
   45% { opacity: 1; transform: translate(-50%, -18px); }
@@ -6899,6 +6955,70 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 }
 .sm-bs-cutdim { animation: sm-bs-cutdim var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
 .sm-bs-cutname { animation: sm-bs-cutname var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
+
+/* FAIXA ÉPICA do nome do especial do jogador (dono, 21 e 22/12/2026): o nome em Kanit Black Italic sobre um rastro de motion
+   blur na cor do elemento (`--bs-glow`), escurecida para o branco ler em AA; sem placa sólida. Entra muito rápido pela esquerda,
+   freia forte perto do centro, desliza devagar e some rápido; o rastro estica na velocidade. Cada efeito roda UMA vez.
+   O borrão é desenhado com degradês (nada de `filter` em elemento que se move). Movimento reduzido (bloco canônico): parado
+   com fade; rastros, faíscas e clarão somem. */
+.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; --bs-glow2: var(--bs-glow); --bs-core: var(--bs-glow); --bs-core2: var(--bs-core); transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
+@keyframes sm-bs-slam {
+  0% { transform: translate3d(-108%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .2, 1); }
+  17% { transform: translate3d(-3.2%, -50%, 0); opacity: 1; animation-timing-function: linear; }
+  84% { transform: translate3d(3%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  100% { transform: translate3d(22%, -50%, 0); opacity: 0; }
+}
+.sm-bs-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 128px; padding: 0 16px; }
+.sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-core) 36%, #000); --bs-edge: color-mix(in srgb, var(--bs-glow) 50%, #000); --bs-edge2: color-mix(in srgb, var(--bs-glow2) 50%, #000); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-edge) 55%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-edge2) 55%, transparent) 84%, transparent); }
+/* a textura do arrasto: riscas horizontais irregulares da cor, só nas faixas de cima e de baixo (o miolo, atrás das letras, fica escuro) */
+.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow2) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
+@keyframes sm-bs-streak { 0% { transform: scaleX(2.2) scaleY(.7); animation-timing-function: cubic-bezier(.2, .5, .2, 1); } 22% { transform: scaleX(1) scaleY(1); animation-timing-function: linear; } 84% { transform: scaleX(1.06); animation-timing-function: ease-in; } 100% { transform: scaleX(1.8) scaleY(.55); } }
+/* os fios do borrão: traços longos de ponta difusa, na cor cheia do elemento, nas bordas (nunca atrás das letras) */
+.sm-bs-streak i { position: absolute; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--bs-line, var(--bs-glow)) 40%, var(--bs-line, var(--bs-glow)) 78%, #fff 93%, transparent); }
+.sm-bs-streak i:nth-child(even) { --bs-line: var(--bs-glow2); }
+.sm-bs-streak i:nth-child(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
+.sm-bs-streak i:nth-child(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
+.sm-bs-streak i:nth-child(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(4) { bottom: 22%; left: 40%; width: 48%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(5) { bottom: 13%; left: 12%; width: 66%; height: 6px; }
+.sm-bs-streak i:nth-child(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
+.sm-bs-streak i:nth-child(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
+.sm-bs-streak i:nth-child(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
+.sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #050505; paint-order: stroke fill; text-shadow: 3px 4px 0 #050505, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
+@keyframes sm-bs-slam-text { 0% { transform: translateX(-70px) skewX(-18deg) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) skewX(0deg) scale(1); } 100% { transform: translateX(8px) skewX(0deg) scale(1.05); } }
+.sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }
+.sm-bs-rays i:nth-child(1) { top: -34px; }
+.sm-bs-rays i:nth-child(2) { top: -16px; right: 30%; width: 45%; }
+.sm-bs-rays i:nth-child(3) { top: 50%; right: 88%; width: 90%; height: 10px; }
+.sm-bs-rays i:nth-child(4) { bottom: -18px; right: 44%; }
+.sm-bs-rays i:nth-child(5) { bottom: -38px; right: 70%; width: 50%; }
+@keyframes sm-bs-ray { 0% { opacity: 1; transform: scaleX(1.6); } 17% { opacity: .9; transform: scaleX(1); } 34%, 100% { opacity: 0; transform: translateX(45%) scaleX(.2); } }
+.sm-bs-burst { position: absolute; left: 6%; right: 6%; top: -34px; bottom: -34px; background: radial-gradient(ellipse 50% 50%, rgba(255, 255, 255, .7), color-mix(in srgb, var(--bs-glow) 55%, transparent) 45%, transparent 72%); animation: sm-bs-burst var(--bs-dur, 1500ms) ease-out 1 both; }
+@keyframes sm-bs-burst { 0%, 12% { opacity: 0; transform: scaleX(.4); } 18% { opacity: 1; transform: scaleX(1); } 40%, 100% { opacity: 0; transform: scaleX(1.25) scaleY(.5); } }
+.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, var(--bs-core) 55%, var(--bs-core2)); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
+@keyframes sm-bs-spark { 0%, 14% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 18% { opacity: 1; } 62% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } }
+/* GLITCH do neutro (dono, 22/12/2026): fatias em preto e branco que saltam na entrada e na freada (primeiros 30%), sobre
+   scanlines. Acende e apaga UMA vez (nada pisca); só transform/opacity. */
+.sm-bs-glitch { position: absolute; inset: 0 -8%; pointer-events: none; animation: sm-bs-glitch var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-glitch::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, .45) 3px 4px); }
+@keyframes sm-bs-glitch { 0%, 28% { opacity: 1; } 36%, 100% { opacity: 0; } }
+.sm-bs-glitch i { position: absolute; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 9px, #000 9px 13px, #bbb 13px 27px, transparent 27px 34px); animation: sm-bs-slice var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+.sm-bs-glitch i:nth-child(1) { top: 8%; left: 6%; width: 38%; }
+.sm-bs-glitch i:nth-child(2) { top: 24%; left: 58%; width: 30%; height: 11px; --g: -1; }
+.sm-bs-glitch i:nth-child(3) { top: 41%; left: 0; width: 18%; height: 3px; }
+.sm-bs-glitch i:nth-child(4) { top: 58%; left: 76%; width: 22%; height: 4px; --g: -1; }
+.sm-bs-glitch i:nth-child(5) { top: 74%; left: 18%; width: 46%; height: 9px; --g: -1; }
+.sm-bs-glitch i:nth-child(6) { top: 90%; left: 50%; width: 34%; height: 4px; }
+@keyframes sm-bs-slice {
+  0% { transform: translateX(calc(var(--g, 1) * -34px)); } 6% { transform: translateX(calc(var(--g, 1) * 22px)); } 12% { transform: translateX(calc(var(--g, 1) * -12px)); }
+  18% { transform: translateX(calc(var(--g, 1) * 28px)); } 24% { transform: translateX(calc(var(--g, 1) * -6px)); } 30%, 100% { transform: translateX(0); }
+}
+/* o nome salta junto: `translate` no miolo do texto (o transform da entrada é do pai) */
+.sm-bs-stage:has(.sm-bs-glitch) .sm-bs-slam-text > span { animation: sm-bs-slice-text var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+@keyframes sm-bs-slice-text { 0% { transform: translateX(-9px); } 6% { transform: translateX(7px); } 12% { transform: translateX(-4px); } 18% { transform: translateX(8px); } 24%, 100% { transform: translateX(0); } }
+/* FIM DA FAIXA ÉPICA */
 
 /* Botão Evoluir com a ARTE do dono (04/10/2026, `assets/icons/evoluir-btn.png`,
    633×146; placa dourada exclusiva da evolução, 29/11/2026): a moldura é a imagem — sai a placa, o contorno de
