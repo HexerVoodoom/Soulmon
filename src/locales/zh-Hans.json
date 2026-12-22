@@ -2475,5 +2475,13 @@
  "One widget, 3 lists": "一个小组件，3个清单",
  "Update Later": "稍后更新",
  "To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.": "待办、日程和清单就在主屏幕上，无需打开应用即可勾选。现在新增时钟和清单的编辑按钮。",
- "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "主屏幕上放有 Soulmon 小组件的手机：待办、日程和清单标签页，以及今天可勾选的任务"
+ "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "主屏幕上放有 Soulmon 小组件的手机：待办、日程和清单标签页，以及今天可勾选的任务",
+ "Soulmon of this element": "该元素的Soulmon",
+ "You haven't met any Soulmon of this element yet.": "你还没有遇到过该元素的Soulmon。",
+ "Try": "试战",
+ "Simulation": "模拟战",
+ "End simulation": "结束模拟",
+ "You won the simulation.": "你赢得了模拟战。",
+ "{name} won the simulation.": "{name}赢得了模拟战。",
+ "The simulation couldn't open.": "无法打开模拟战。"
 }
