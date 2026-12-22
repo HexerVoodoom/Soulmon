@@ -2474,5 +2474,12 @@
  "Something is shimmering in today’s dream. Want to step in and see?": "Algo brilla en el sueño de hoy. ¿Quieres entrar a verlo?",
  "It will wait for you.": "Te espera.",
  "Enter the dream": "Entrar al sueño",
- "New in your dream collection": "Nueva en tu colección de sueños"
+ "New in your dream collection": "Nueva en tu colección de sueños",
+ "One widget, 3 lists": "Un widget, 3 listas",
+ "Update Later": "Actualizar después",
+ "To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.": "Tareas, Agenda y Lista en tu pantalla de inicio: márcalas sin abrir la app. Ahora con reloj y un botón para editar la Lista.",
+ "Widget screens": "Pantallas del widget",
+ "Widget on the To Do tab: today's tasks and habits with checkboxes": "Widget en la pestaña Tareas: tareas y hábitos de hoy con casillas",
+ "Widget on the Agenda tab: today's appointments with times": "Widget en la pestaña Agenda: citas de hoy con su hora",
+ "Widget on the List tab: items to check off and an Edit button": "Widget en la pestaña Lista: elementos para marcar y botón de editar"
 }
