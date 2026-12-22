@@ -9,7 +9,7 @@ import { dungeonFight, dungeonFightSeed, type DungeonPlayerCfg } from '../../uti
 import { dungeonWaveOf } from '../../utils/dungeonAway';
 import { soulCombatant } from '../../utils/soulXP';
 
-const som = vi.hoisted(() => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
+const som = vi.hoisted(() => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
 vi.mock('../../utils/sounds', () => som);
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
 

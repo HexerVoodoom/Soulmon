@@ -288,6 +288,15 @@ export function totalMs(kind: StageActionKind, reduced: boolean): number {
   return (reduced ? STAGE_TIMING.reduced : STAGE_TIMING[kind]).total;
 }
 
+/**
+ * O ESPECIAL que ACERTA: tem alvo (não é só de benefício), não errou e não foi bloqueado. É o único golpe que ganha o
+ * impacto (tremor + clarão + baque) — o básico, o errado e o bloqueado (que tem o som de defesa) não. Ponto único para
+ * Arena, Masmorra, Fenda, Pesadelo e Duelo: todas desenham pela `BattleStage`.
+ */
+export function especialAcertou(a: { kind: StageActionKind; miss?: boolean; shield?: string | null; selfOnly?: boolean }): boolean {
+  return a.kind === 'special' && !a.miss && !a.shield && !a.selfOnly;
+}
+
 /** `prefers-reduced-motion` (lido uma vez por cena): sem investida nem projétil, só o flash. */
 export function prefersReducedMotion(): boolean {
   try {

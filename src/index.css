@@ -3778,6 +3778,9 @@ select:focus-visible {
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
   .sm-bs-miss { animation: none !important; }
   .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
+  /* Impacto do especial (21/12/2026): sem tremor e sem clarão — o som e o flash do alvo (`sm-bs-pop`) já dizem que acertou. */
+  .sm-bs-shake-a, .sm-bs-shake-b, .sm-bs-shake-bg-a, .sm-bs-shake-bg-b { animation: none !important; }
+  .sm-bs-impact-flash { display: none !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
@@ -6804,6 +6807,37 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   70% { transform: translateX(-2px); filter: none; }
 }
 .sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
+
+/* IMPACTO DO ESPECIAL (21/12/2026, pedido do dono; ref.: trailer, tremor 15 Hz com queda exp. de 90 ms, clarão de 0,3 e 90 ms):
+   quando o golpe especial ACERTA, o campo treme ~360 ms (pico 8 px, só translate; o cenário treme junto com scale 1,04 para não
+   mostrar borda) e um clarão único de ~260 ms cobre a cena. Duas cópias de cada keyframe (-a/-b) só para reiniciar a animação
+   num segundo especial seguido sem remontar o campo. Só transform/opacity. Movimento reduzido: bloco canônico (nada disso roda). */
+@keyframes sm-bs-shake-x {
+  0% { transform: translate(0, 0); } 9% { transform: translate(8px, -5px); } 18% { transform: translate(-5.5px, 4px); }
+  27% { transform: translate(3.8px, -3px); } 36% { transform: translate(-2.6px, 2px); } 46% { transform: translate(1.8px, -1.4px); }
+  58% { transform: translate(-1.2px, 1px); } 72% { transform: translate(.6px, -.5px); } 100% { transform: translate(0, 0); }
+}
+@keyframes sm-bs-shake-y {
+  0% { transform: translate(0, 0); } 9% { transform: translate(8px, -5px); } 18% { transform: translate(-5.5px, 4px); }
+  27% { transform: translate(3.8px, -3px); } 36% { transform: translate(-2.6px, 2px); } 46% { transform: translate(1.8px, -1.4px); }
+  58% { transform: translate(-1.2px, 1px); } 72% { transform: translate(.6px, -.5px); } 100% { transform: translate(0, 0); }
+}
+@keyframes sm-bs-shake-bg-x {
+  0% { transform: scale(1.04) translate(0, 0); } 9% { transform: scale(1.04) translate(8px, -5px); } 18% { transform: scale(1.04) translate(-5.5px, 4px); }
+  27% { transform: scale(1.04) translate(3.8px, -3px); } 36% { transform: scale(1.04) translate(-2.6px, 2px); } 58% { transform: scale(1.04) translate(-1.2px, 1px); }
+  100% { transform: scale(1.04) translate(0, 0); }
+}
+@keyframes sm-bs-shake-bg-y {
+  0% { transform: scale(1.04) translate(0, 0); } 9% { transform: scale(1.04) translate(8px, -5px); } 18% { transform: scale(1.04) translate(-5.5px, 4px); }
+  27% { transform: scale(1.04) translate(3.8px, -3px); } 36% { transform: scale(1.04) translate(-2.6px, 2px); } 58% { transform: scale(1.04) translate(-1.2px, 1px); }
+  100% { transform: scale(1.04) translate(0, 0); }
+}
+.sm-bs-shake-a { animation: sm-bs-shake-x 360ms linear 1 both; }
+.sm-bs-shake-b { animation: sm-bs-shake-y 360ms linear 1 both; }
+.sm-bs-shake-bg-a { animation: sm-bs-shake-bg-x 360ms linear 1 both; }
+.sm-bs-shake-bg-b { animation: sm-bs-shake-bg-y 360ms linear 1 both; }
+@keyframes sm-bs-impact-flash { 0% { opacity: 0; } 8% { opacity: .3; } 100% { opacity: 0; } }
+.sm-bs-impact-flash { animation: sm-bs-impact-flash 260ms ease-out 1 both; }
 
 /* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
 @keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }

@@ -157,6 +157,9 @@ export const CATEGORIA_DO_SOM: Record<string, CategoriaSom> = {
   playCoinLand: 'arcade',
   // 18/11/2026 (pedido do dono, sino de vento da decoração): ambiente discreto → `arcade`, o degrau de baixo.
   playWindChime: 'arcade',
+  // 21/12/2026 (pedido do dono, ouvidos no trailer): baque do especial que acerta e aviso do Pesadelo — EVENTOS de combate → `arcade` (R-CAT).
+  playImpactoEspecial: 'arcade',
+  playAvisoPesadelo: 'arcade',
 };
 
 /**
@@ -212,6 +215,8 @@ export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playCoinRoll: 10.91,
   playCoinLand: 6.49,
   playWindChime: 1.9,
+  playImpactoEspecial: 10.914,
+  playAvisoPesadelo: 9.206,
 };
 
 /** dB → linear. A conversão mora aqui porque o alvo mora aqui. */

@@ -47,14 +47,14 @@ import { PixelIcon } from '../ui/PixelIcon';
 import { PixelMeter } from '../pixel/PixelKit';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import {
-  fxFrame, impactMs, totalMs, introMs, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
+  especialAcertou, fxFrame, impactMs, totalMs, introMs, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
   type StageActionKind, type StageStatus, type StatusPolarity, type StrikeForm,
 } from '../../utils/combatFx';
 import { useCombatV3Art } from './useCombatV3Art';
 import { type RingGrade, type RingSpec } from '../../utils/energia';
 import { SpecialRing, DodgeButtons } from './PveMechanics';
 import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair } from '../../utils/combatArt';
-import { playAttack, playAttackRanged, playCharge, playDefend, playSpecial } from '../../utils/sounds';
+import { playAttack, playAttackRanged, playCharge, playDefend, playImpactoEspecial, playSpecial } from '../../utils/sounds';
 import { projectileScaleRange } from '../../utils/combate/projetilEscala';
 import { prepararSfxCombate } from '../../utils/sfxCombateCarga';
 import type { ImpactoMelee } from '../../utils/combate/golpeImpacto';
@@ -1045,6 +1045,11 @@ export function BattleStage({
   actionRef.current = action;
   const actionId = action?.id;
   const cargaJaTocouRef = useRef(false);
+  const mecanicaRef = useRef(false);
+  mecanicaRef.current = !!(ring || dodge);
+  /** Conta os impactos de especial já desenhados; a paridade alterna a classe para a animação recomeçar. */
+  const [impacto, setImpacto] = useState(0);
+  const tremor = impacto > 0 ? (impacto % 2 ? 'a' : 'b') : null;
   useEffect(() => {
     if (!charging) return;
     cargaJaTocouRef.current = true;
@@ -1064,6 +1069,12 @@ export function BattleStage({
       if (!jaCarregou) agendar(() => playCharge(), 0);
       agendar(() => playSpecial(), SPECIAL_INTRO_MS - 300);
       if (bloqueado) agendar(() => playDefend(), impacto);
+      // O IMPACTO (dono, 21/12/2026): baque + tremor curto + clarão único no instante em que o especial ACERTA. O tremor e o
+      // clarão só existem sem movimento reduzido e fora da mecânica de anel/esquiva (os botões dela não saem do lugar).
+      else if (especialAcertou(a)) agendar(() => {
+        playImpactoEspecial();
+        if (!reduced && !mecanicaRef.current) setImpacto(n => n + 1);
+      }, impacto);
     } else if (bloqueado) {
       agendar(() => playDefend(), impacto);
     } else if (!a.miss) {
@@ -1093,7 +1104,7 @@ export function BattleStage({
     >
       {/* O cenário do elemento: arte PINTADA 360×640, ampliada COM suavização (dono, 18/10/2026); só os sprites seguem pixelados. */}
       {elementScene && (
-        <div aria-hidden="true" data-stage-scene={domainScene ? `dominio:${sceneDomain}` : sceneElement ?? ''} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: elementScene, imageRendering: 'auto' }} />
+        <div aria-hidden="true" className={tremor ? `sm-bs-shake-bg-${tremor}` : undefined} data-stage-scene={domainScene ? `dominio:${sceneDomain}` : sceneElement ?? ''} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: elementScene, imageRendering: 'auto' }} />
       )}
       {/* O véu: escurece o topo e o pé para o HUD e as barras lerem sobre a arte. */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,0) 20%, rgba(0,0,0,0) 76%, rgba(0,0,0,.45))' }} />
@@ -1125,6 +1136,7 @@ export function BattleStage({
       <div
         ref={fieldRef}
         data-stage-field
+        className={tremor ? `sm-bs-shake-${tremor}` : undefined}
         style={{
           position: 'absolute', left: 0, right: 0,
           top: 'calc(env(safe-area-inset-top, 0px) + 48px)',
@@ -1246,6 +1258,8 @@ export function BattleStage({
         })}
       </div>
 
+      {/* O clarão do impacto: um só por especial (nunca mais de 1 a cada ~1,5 s), por cima da cena e sem pegar toque (pointer-events: none). */}
+      {impacto > 0 && <div key={impacto} aria-hidden="true" data-stage-impact-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgb(235,255,250)' }} />}
       {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
       <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel) : null} />
 
