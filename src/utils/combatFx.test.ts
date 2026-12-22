@@ -121,3 +121,16 @@ describe('escudo do bloqueio (13/11/2026): todo elemento resolve `defended` da f
     }
   });
 });
+
+describe('nome do especial do jogador (Hexsmith) no selo do combate', () => {
+  it('sem ficha de skills usa o nome definido; sem nome, o rótulo genérico; com ficha, o nome da skill', async () => {
+    const { specialLabel } = await import('./combatFx');
+    const { definirEspecialDoJogador } = await import('./especialDoJogador');
+    definirEspecialDoJogador('  Chama da Aurora ');
+    expect(specialLabel(true)).toBe('Chama da Aurora');
+    expect(specialLabel(false, { nome: { pt: 'Lâmina', en: 'Blade' } })).toBe('Blade');
+    definirEspecialDoJogador('');
+    expect(specialLabel(true)).toBe('ESPECIAL!');
+    expect(specialLabel(false)).toBe('SPECIAL!');
+  });
+});

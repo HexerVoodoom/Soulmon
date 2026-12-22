@@ -10,7 +10,7 @@ import { assetPronto, prepararAssets, prepararSfxLivres, sfxLivrePronto, tocarBu
 import { aoGestoSonoro } from './trilha';
 import type { NomeSfxCombate } from './sfxCombate';
 import { prepararSfxCombate, sfxCombatePronto } from './sfxCombateCarga';
-import { ATAQUE_S, PISO, duracaoDe, parciaisDing, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
+import { ATAQUE_S, PISO, duracaoDe, parciaisAvisoPesadelo, parciaisDing, parciaisImpactoEspecial, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
 
 const MUTED_KEY = STORAGE_KEYS.SOUND_MUTED;
 
@@ -384,7 +384,7 @@ export function playVisorTune(): void {
    **D11 mora no CHAMADOR** (`useRewardReveal`): aba visível + áudio já liberado por um gesto da sessão. Os parciais vêm de
    `sonsRecompensa.ts` — a mesma lista que o teste de loudness renderiza e mede. NÃO OUVIDOS (sem escuta humana ainda — S8). */
 function tocarParciais(
-  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime',
+  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime' | 'playImpactoEspecial' | 'playAvisoPesadelo',
   parciais: readonly Parcial[],
 ): void {
   play(nomeDoSom, (ctx, destino) => {
@@ -421,3 +421,8 @@ export function playCoinLand(): void { tocarParciais('playCoinLand', parciaisDin
 
 /** Sino de vento da decoração (`variacao` escolhe uma das badaladas). D11 mora no chamador (`useWindChime`). */
 export function playWindChime(variacao = 0): void { tocarParciais('playWindChime', parciaisSinoDeVento(variacao)); }
+
+/** Baque do golpe especial que ACERTA (junto do tremor e do clarão da cena de combate). D11 mora no chamador (`BattleStage`). */
+export function playImpactoEspecial(): void { tocarParciais('playImpactoEspecial', parciaisImpactoEspecial()); }
+/** Aviso do Pesadelo ao "Encarar" (tropeço digital). D11: sai de um toque do jogador (`NightmareBattle`). */
+export function playAvisoPesadelo(): void { tocarParciais('playAvisoPesadelo', parciaisAvisoPesadelo()); }

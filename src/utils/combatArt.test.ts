@@ -28,15 +28,15 @@ describe('combatArt — cenário, escudo e plataforma por elemento (rodada 2, 04
     expect(combatShield('nao-existe')).toBeUndefined();
     expect(combatSceneBg(null)).toBeUndefined();
   });
-  it('brilho do especial: cor do elemento (hex), misto sem assinatura usa o 1º componente, desconhecido = undefined', () => {
+  it('brilho do especial: cores do ícone do elemento (externa e interna), desconhecido = undefined', () => {
     const c = (id: string | null) => combatGlowColor(id);
     expect(c('fogo')).toMatch(/^#[0-9a-f]{6}$/);
     expect(c('fogo')).not.toBe(c('sombra'));
     expect(c('aco_voltaico')).toMatch(/^#[0-9a-f]{6}$/);
     expect(c('nao-existe')).toBeUndefined();
     expect(c(null)).toBeUndefined();
-    expect(combatGlowPair('fogo')).toEqual([c('fogo'), c('fogo')]);
-    expect(combatGlowPair('vapor')).toEqual([c('fogo'), c('agua')]);
+    expect(combatGlowPair('fogo')[0]).toBe(c('fogo'));
+    expect(c('vapor')).not.toBe(c('fogo'));
   });
   it('ícones de elemento: os 17 base passaram a existir (290 = 280 + 6 curados do lote 4 + 4 do lote 5)', () => {
     expect(elementIconIds().length).toBe(290);

@@ -10,7 +10,7 @@ import { NightmareBattleHost } from './NightmareBattleHost';
 import { createRestState, recordNight } from '../utils/restWindow';
 import { nightmaresFor, nightmareDayKey, nightmareNightSignature, hasPendingNightmare, createNightmareState } from '../utils/nightmares';
 
-vi.mock('../utils/sounds', () => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playFeed: vi.fn(), isMuted: () => true }));
+vi.mock('../utils/sounds', () => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playFeed: vi.fn(), isMuted: () => true }));
 
 const NOW = new Date('2026-11-01T10:00:00-03:00');
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW); });

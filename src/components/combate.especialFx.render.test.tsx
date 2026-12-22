@@ -9,13 +9,13 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, act } from '@testing-library/react';
 import { render } from '../test/renderTx';
 
-const som = vi.hoisted(() => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
+const som = vi.hoisted(() => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
 vi.mock('../utils/sounds', () => som);
 
 import { BattleStage, type StageAction, type StageFighter } from './games/BattleStage';
 import { TorcidaLayer } from './games/TorcidaKit';
 import { DuelScreen } from './DuelScreen';
-import { SPECIAL_INTRO_MS, introMs, impactMs } from '../utils/combatFx';
+import { SPECIAL_INTRO_MS, SPECIAL_BANNER_MS, introMs, impactMs } from '../utils/combatFx';
 import { simulatePvp, type DuelSide } from '../utils/combate/duel';
 import { duelSide } from '../../functions/api/_duel.js';
 
@@ -94,7 +94,7 @@ describe('(b) a cena do especial — nome → fundo some → golpe', () => {
   it('o nome e o véu duram SPECIAL_INTRO_MS e o golpe (projétil, investida, impacto, número) só começa depois', () => {
     const { container } = render(<BattleStage {...base} action={especial('me', 'ranged')} hit={{ id: 1, side: 'foe', foe: 0, value: 9, big: true }} />);
     expect(num(container.querySelector('[data-stage-cutscene]'), '--bs-dur')).toBe(SPECIAL_INTRO_MS);
-    expect(num(container.querySelector('[data-stage-special]'), '--bs-dur')).toBe(SPECIAL_INTRO_MS);
+    expect(num(container.querySelector('[data-stage-special]'), '--bs-dur')).toBe(SPECIAL_BANNER_MS); // a faixa do jogador invade o começo do golpe e sai antes do impacto
     const orb = [...container.querySelectorAll('[data-stage-fx="sm-bs-fly"]')];
     expect(orb.length).toBe(1);
     expect(num(orb[0], '--bs-delay')).toBeGreaterThanOrEqual(SPECIAL_INTRO_MS);

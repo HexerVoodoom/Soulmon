@@ -263,6 +263,9 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
       playCoinRoll: ['hooks/useRewardReveal.ts'],
       playCoinLand: ['hooks/useRewardReveal.ts'],
       playWindChime: ['hooks/useWindChime.ts'],
+      // 21/12/2026 (pedido do dono, sons e impacto vistos no trailer): o baque mora na CENA de combate; o aviso, no "Encarar" do Pesadelo.
+      playImpactoEspecial: ['components/games/BattleStage.tsx'],
+      playAvisoPesadelo: ['components/NightmareBattle.tsx'],
       playShower: ['components/CompanionHUD.tsx'],
       playSleep: ['App.tsx'],
       playEvolve: ['App.tsx'],
