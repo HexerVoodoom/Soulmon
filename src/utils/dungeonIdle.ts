@@ -151,16 +151,16 @@ export function comfortLayers(level: number): number {
 }
 
 /**
- * Do champion em diante, além da zona de conforto o inimigo ganha 1 andar de força a cada tantas CAMADAS (no rookie, a cada camada).
+ * Do champion em diante, além da zona de conforto cada CAMADA soma 1/25 de andar de força, em rampa contínua (no rookie, 1 andar inteiro).
  * Dono, 22/12/2026: champion perdia para rookie e travava em 0 camada por run; o alvo é ≥ 1 por run sem poção. Só recalibre medindo:
  * `riftBalanco.sim.test.ts`.
  */
 export const RIFT_LAYERS_PER_FLOOR = 25;
 
-/** O "andar" que o núcleo de combate enxerga (`dungeonFoe`/`buildDungeonWave`) para a camada `layer`. */
+/** O "andar" que o núcleo de combate enxerga (`dungeonFoe`/`buildDungeonWave`) para a camada `layer`. FRACIONÁRIO do champion em diante. */
 export function effectiveFloor(layer: number, level: number): number {
   const alem = Math.max(0, Math.max(1, int(layer, 1)) - 1 - comfortLayers(level));
-  return 1 + Math.floor(alem / (int(level, 1) > STAGE_LEVEL_CAPS[0] ? RIFT_LAYERS_PER_FLOOR : 1));
+  return 1 + alem / (int(level, 1) > STAGE_LEVEL_CAPS[0] ? RIFT_LAYERS_PER_FLOOR : 1);
 }
 
 /** Higieniza o recorde vindo do save/nuvem: inteiro em [0, 999]. */

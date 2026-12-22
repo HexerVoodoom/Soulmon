@@ -55,8 +55,16 @@ describe('zona de conforto, andar efetivo e teto', () => {
     expect(effectiveFloor(z, 13)).toBe(1);
     expect(effectiveFloor(z + 1, 13)).toBe(1);
     expect(effectiveFloor(z + 4, 1)).toBe(z + 4);
-    // champion em diante: 1 andar de força a cada RIFT_LAYERS_PER_FLOOR camadas (22/12/2026); rookie: a cada camada
-    expect(effectiveFloor(z + RIFT_LAYERS_PER_FLOOR, 13)).toBe(1);
+    // champion em diante: cada camada soma 1/RIFT_LAYERS_PER_FLOOR de andar, rampa contínua (dono, 22/12/2026); rookie: a cada camada
+    expect(effectiveFloor(z + 2, 13)).toBeCloseTo(1 + 1 / RIFT_LAYERS_PER_FLOOR, 9);
+    // a fração chega ao inimigo: HP e força sobem um pouco em TODA camada, sem degrau
+    for (let c = z + 1; c < z + 60; c++) {
+      const [a, b] = [c, c + 1].map(l => buildDungeonWave(effectiveFloor(l, 13), 'champion-power', undefined, 13)[0].foe.combatant);
+      expect(b.hp / a.hp).toBeGreaterThan(1);
+      expect(b.hp / a.hp).toBeLessThan(1.01);
+      expect((1 + b.bonus) / (1 + a.bonus)).toBeGreaterThan(1);
+      expect((1 + b.bonus) / (1 + a.bonus)).toBeLessThan(1.01);
+    }
     expect(effectiveFloor(z + 1 + RIFT_LAYERS_PER_FLOOR, 13)).toBe(2);
     expect(effectiveFloor(comfortLayers(6) + 4, 6)).toBe(4);
   });

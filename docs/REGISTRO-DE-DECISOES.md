@@ -7730,11 +7730,11 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 ## §RIFT-CHAMPION — Champion não perde para rookie no Rift e avança todo dia (22/12/2026, dono)
 - **Pedido:** "Mesmo no nível champion estou perdendo para rookies"; champion razoavelmente avançado, contra inimigos champion e sem poções, deve progredir pelo menos 1 nível de elemento por run.
 - **Causa:** o estágio mostrado do inimigo é só arte (vem do nº de elementos do conjunto, §445); a força é o espelho do Lv do JOGADOR × o andar efetivo, que subia +16% de força e +14% de HP por CAMADA além da zona de conforto. No Lv 7 a zona acaba no andar 24 e os rookies vão até o 40. Como o Lv 13 chega no 6º dia completo de champion e o estágio dura ~27, o jogador passava ~3 semanas parado perto do andar 103.
-- **Decisão:** do champion em diante, 1 andar de força a cada `RIFT_LAYERS_PER_FLOOR` = 25 camadas (era 1). Um parâmetro; rookie, zona de conforto, `dungeonFoe`, cura, mini-boss e prêmios intactos.
-- **Leitura adotada:** "nível de elemento" = um ANDAR do elemento ("Fogo 1" → "Fogo 2", §470), não o conjunto de 2.
-- **Medido (60 jogadores, 2 runs/dia, 5 de energia por run, sem bônus nem poção):** Lv 7 limpa andar rookie 41,9% → 100%; Lv 13 contra champion 0,93 → 3,40 andares/run; na última semana do estágio 0,01 → 1,38. Rookie idêntico.
+- **Decisão:** do champion em diante, cada camada além da zona soma 1/`RIFT_LAYERS_PER_FLOOR` = 1/25 de andar de força (era 1 inteiro), em rampa contínua: cerca de +0,6% por camada. `dungeonFoe` passa a aceitar andar fracionário; Bits, arte e sementes seguem o andar inteiro. Rookie, zona de conforto, cura, mini-boss e prêmios intactos.
+- **"Nível de elemento" (confirmado pelo dono):** um ANDAR do elemento ("Fogo 1" → "Fogo 2", §470), não o conjunto de 2.
+- **Medido (60 jogadores, 2 runs/dia, 5 de energia por run, sem bônus nem poção):** Lv 7 limpa andar rookie 41,9% → 100%; Lv 13 contra champion 0,93 → 3,13 andares/run; na última semana do estágio 0,01 → 1,33. Rookie idêntico.
 - **Emenda ao §445:** "ninguém a abranda para o jogador passar" deixa de valer do champion em diante; a parede continua, mais funda e gradual.
 - **Economia:** tetos diários (75 Bits de exploração, 2 corações) e marcos únicos iguais; o jogador que ficava parado passa a bater o teto de Bits da categoria. Andar 250 (ranking mensal) fica ao alcance do ultimate no começo do estágio.
-- **Alternativa que perdeu:** estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
+- **Alternativas que perderam:** (1) degrau de 1 andar inteiro a cada 25 camadas (dono: "dilua esse 1 em 25, para que ganhe muito pouco de força progressivamente"); (2) estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
 - **O que falsifica:** champion real com 0 andar em runs seguidas de HP cheio, ou champion chegando aos inimigos ultimate (andar 421).
 - **Régua:** `riftBalanco.sim.test.ts`. **Rollback:** reverter o PR; nada muda no save.
