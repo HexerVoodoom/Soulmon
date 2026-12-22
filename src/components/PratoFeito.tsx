@@ -11,6 +11,7 @@ import { dishKey } from '../utils/dishItems';
 import type { Language } from '../utils/i18n';
 import '../styles/lazy/PocaoCriada+PratoFeito.css';
 import { tx } from '../utils/i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /**
  * "Prato feito" (16/11/2026, pedido do dono): o MESMO molde visual de `PocaoCriada` (véu escuro, luz girando, ícone grande, texto e
@@ -22,6 +23,7 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
   const isPt = language === 'pt-BR';
   const ok = useRef<HTMLButtonElement>(null);
   useBackLayer(true, onClose);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   useEffect(() => { ok.current?.focus(); }, []);
   const d = dishById(dishId);
   if (!d) return null;
@@ -31,8 +33,7 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
   const texto = `${variant === 'bought' ? tx('Comprado!', 'Bought!') : tx('Feito!', 'Done!')} ${name}${times}`;
   const guardado = isPt ? `Guardado em Arquivos · você tem ${inFolder}` : `Saved in Files · you have ${inFolder}`;
   const node = (
-    <div role="dialog" aria-modal="true" aria-label={texto} data-prato-feito className="sm2-potion-made"
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+    <div role="dialog" aria-modal="true" aria-label={texto} data-prato-feito className="sm2-potion-made" ref={dialogRef}>
       <div className="sm2-potion-stage" aria-hidden="true">
         <div className="sm2-potion-rays" data-potion-rays />
         {art
