@@ -1877,7 +1877,7 @@ Cores literais fora de token: `#FBF1D2` (ranking), `#FFFFFF` (`--sm2-btn-arte-in
 | Home B | `sm3-blink`, `sm3-sobe`, `sm3-balao-in`, `sm3-tudo-in`, `sm3-tudo-out` |
 | Oráculo, Vitra, Redil, sonho | `sm2-ora-cocoon`, `sm2-ora-spin`, `sm2-vit-glow`, `redil-hop/-bounce/-caught/-pop-in`, `dream-flash`, `dream-fade-out`, `nm-glitch-shift`, `sm-m3-extra` |
 | Decoração | `sm-decor-luz-pulso`, `-brilho-pulso`, `-fogo-quadros`, `-brasa-pulso`, `-chama-quadros`, `-flutua`, `-areia-cai`, `-pisca-alterna` |
-| Combate | `sm-bs-lunge/-fly/-pop/-flash/-fly-big/-fly-persp/-pop-big/-cast/-hit/-miss/-miss-text/-miss-fade/-sheet/-circle/-bounce/-glow/-pulse/-nudge/-cutdim/-cutname`, `sm-cheer-jump`, `sm-cheer-bubble`, `sm-torcida-burst`, `sm2-celebrate-spark`, `sm-duel-dmg`, `sm-alvo-aliado-pulso`, `sm-summon-flash/-lunge/-recoil/-shot` |
+| Combate | `sm-bs-lunge/-fly/-pop/-flash/-fly-big/-fly-persp/-pop-big/-cast/-hit/-miss/-miss-text/-miss-fade/-sheet/-circle/-bounce/-glow/-pulse/-nudge/-cutdim/-slam/-slam-foe`, `sm-cheer-jump`, `sm-cheer-bubble`, `sm-torcida-burst`, `sm2-celebrate-spark`, `sm-duel-dmg`, `sm-alvo-aliado-pulso`, `sm-summon-flash/-lunge/-recoil/-shot` |
 | Forja, level up, resultado | `sm-forge-sweep/-spark/-pulse/-seal`, `sm-lvup-num/-banner/-pet/-burst/-hint/-glow`, `sm-result-banner/-hop/-spark/-fromchest` |
 | Guilda | `sm2-cristal-pulso`, `sm2-casa-glow`, `sm2-grove-bob/-walk/-flip/-pulse/-glow`, `sm2-fair-drift` |
 

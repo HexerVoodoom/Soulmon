@@ -525,7 +525,7 @@ const Z_CONFIRM = 12;
  * some), nunca a pausa. O véu não captura toque (`pointerEvents: none`): a torcida segue valendo por baixo.
  * A frase para o leitor de tela mora em `SpecialAnnounce` (região viva), não aqui (esta parte é `aria-hidden`).
  */
-function SpecialCutscene({ label, epic, element }: { label: string; epic: boolean; element: string }) {
+function SpecialCutscene({ label, foe, element }: { label: string; foe: boolean; element: string }) {
   // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
   const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
   const glitch = fxElementId(element) === 'neutro'; // o neutro é a exceção (dono, 22/12/2026): preto e branco com glitch
@@ -538,40 +538,24 @@ function SpecialCutscene({ label, epic, element }: { label: string; epic: boolea
         className="sm-bs-cutdim"
         style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgba(0,0,0,.72)', ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms` } as CSSProperties}
       />
-      {epic ? (
-        // A faixa (dono, 21 e 22/12/2026): só o especial do jogador. Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto.
-        <div
-          aria-hidden="true"
-          data-stage-special
-          className="sm-bs-slam"
-          style={{ position: 'absolute', left: 0, right: 0, top: '34%', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none', ['--bs-dur' as string]: `${SPECIAL_BANNER_MS}ms`, ...(cores ? { ['--bs-glow' as string]: cores.fora, ['--bs-glow2' as string]: cores.fora2, ['--bs-core' as string]: cores.dentro, ['--bs-core2' as string]: cores.dentro2 } : null) } as CSSProperties}
-        >
-          <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
-          <div className="sm-bs-stage">
-            <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} />)}</div>
-            <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
-            {glitch && <div className="sm-bs-slam-fx sm-bs-glitch" data-stage-glitch>{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>}
-          </div>
-          <div className="sm-bs-slam-fx sm-bs-burst" />
-          <div className="sm-bs-slam-fx sm-bs-sparks">
-            {[[-150, -62], [-92, -80], [-20, -70], [70, -86], [140, -58], [-130, 66], [-46, 84], [40, 72], [118, 80], [168, 30]].map(([x, y], i) => <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px` } as CSSProperties} />)}
-          </div>
-        </div>
-      ) : (
+      {/* A faixa (dono, 21 e 22/12/2026): o especial dos dois lados; o do inimigo entra pela direita com contorno vermelho (`sm-bs-slam-foe`). Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto. */}
       <div
         aria-hidden="true"
         data-stage-special
-        className="sm-bs-cutname"
-        style={{
-          position: 'absolute', left: '50%', top: '34%', width: 'min(92vw, 380px)', transform: 'translate(-50%, -50%)', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none',
-          fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: label.length > 14 ? 'clamp(24px, 8vw, 40px)' : 'clamp(30px, 11vw, 56px)', lineHeight: 1.1, letterSpacing: '.08em', textAlign: 'center',
-          color: 'var(--sm2-gold-ink)', textShadow: '0 3px 0 var(--sm2-bg), 0 0 18px var(--sm2-gold-fill)',
-          ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms`,
-        } as CSSProperties}
+        className={foe ? 'sm-bs-slam sm-bs-slam-foe' : 'sm-bs-slam'}
+        style={{ position: 'absolute', left: 0, right: 0, top: '34%', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none', ['--bs-dur' as string]: `${SPECIAL_BANNER_MS}ms`, ...(cores ? { ['--bs-glow' as string]: cores.fora, ['--bs-glow2' as string]: cores.fora2, ['--bs-core' as string]: cores.dentro, ['--bs-core2' as string]: cores.dentro2 } : null) } as CSSProperties}
       >
-        {nome}
+        <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
+        <div className="sm-bs-stage">
+          <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} />)}</div>
+          <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
+          {glitch && <div className="sm-bs-slam-fx sm-bs-glitch" data-stage-glitch>{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>}
+        </div>
+        <div className="sm-bs-slam-fx sm-bs-burst" />
+        <div className="sm-bs-slam-fx sm-bs-sparks">
+          {[[-150, -62], [-92, -80], [-20, -70], [70, -86], [140, -58], [-130, 66], [-46, 84], [40, 72], [118, 80], [168, 30]].map(([x, y], i) => <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px` } as CSSProperties} />)}
+        </div>
       </div>
-      )}
     </>
   );
 }
@@ -1036,7 +1020,8 @@ export function BattleStage({
   const reducedRef = useRef(prefersReducedMotion());
   /** Só a preferência do sistema: esquiva e efeitos de status continuam animando no avanço rápido. */
   const still = reducedRef.current;
-  const reduced = still || fast;
+  /** O ESPECIAL não acelera (dono, 22/12/2026): no avanço rápido ele mantém projétil, investida, tremor e clarão. */
+  const reduced = still || (fast && action?.kind !== 'special');
   const missMs = fast ? 300 : 460;
   const [miraFlash, flashMira] = useMiraFlash();
   const [confirmingRaw, setConfirming] = useState(false);
@@ -1086,7 +1071,7 @@ export function BattleStage({
   actionRef.current = action;
   const actionId = action?.id;
   const mecanicaRef = useRef(false);
-  mecanicaRef.current = !!(ring || dodge);
+  mecanicaRef.current = !!ring; // a esquiva acaba no instante do impacto: não segura o tremor do especial do inimigo
   /** Conta os impactos de especial já desenhados; a paridade alterna a classe para a animação recomeçar. */
   const [impacto, setImpacto] = useState(0);
   const tremor = impacto > 0 ? (impacto % 2 ? 'a' : 'b') : null;
@@ -1106,7 +1091,7 @@ export function BattleStage({
       agendar(() => playSpecial(), 0); // o ANÚNCIO, junto com a entrada da faixa (dono, 22/12/2026)
       if (bloqueado) agendar(() => playDefend(), impacto);
       // O IMPACTO (dono, 21/12/2026): baque + tremor curto + clarão único no instante em que o especial ACERTA. O tremor e o
-      // clarão só existem sem movimento reduzido e fora da mecânica de anel/esquiva (os botões dela não saem do lugar).
+      // clarão só existem sem movimento reduzido e fora da mecânica do anel (o alvo dela não sai do lugar).
       else if (especialAcertou(a)) agendar(() => {
         playImpactoEspecial();
         if (!reduced && !mecanicaRef.current) setImpacto(n => n + 1);
@@ -1298,7 +1283,7 @@ export function BattleStage({
 
       {/* O clarão do impacto: um só por especial (nunca mais de 1 a cada ~1,5 s), por cima da cena e sem pegar toque (pointer-events: none). */}
       {impacto > 0 && <div key={impacto} aria-hidden="true" data-stage-impact-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(action?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
-      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} epic={action.actor === 'me'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
+      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} foe={action.actor === 'foe'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
       <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel) : null} />
 
       {/* O HUD do pé da cena (já sem a barra de CHEER: o ícone da torcida mora no canto, na `TorcidaLayer`, e o que ele já encheu aparece na barra de ENERGIA). */}
