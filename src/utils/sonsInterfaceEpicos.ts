@@ -1,5 +1,5 @@
 /**
- * ESPECIAL ANUNCIADO e VITÓRIA (FM, unison, reverb próprio).
+ * COMPRA (moedas caindo), ESPECIAL ANUNCIADO (só a carga) e VITÓRIA (FM, unison, reverb próprio).
  * Portado sem redigitar da fonte das prévias que o dono aprovou (22/12/2026). Síntese do zero, melodias próprias:
  * nenhum áudio de referência é lido. Mudou uma constante aqui, mudou o som aprovado — remedir (`sonsInterface.loudness.test.ts`).
  */
@@ -23,9 +23,7 @@ function saws(d: number,f: number,{n=5,det=.009,f1=f,vib=0,vr=5.5,gl=1}={}){cons
  for(let i=0;i<x.length;i++){const t=i/SR,h=f*(f1/f)**Math.min(1,t/(d*gl))*k*(1+vib*Math.min(1,t/.25)*Math.sin(TAU*vr*t+v));const dp=h/SR;p=(p+dp)%1;x[i]+=(2*p-1-blep(p,dp))/n}}return x}
 function fm(d: number,f: number,{ratio=1.4,idx=3,idxDec=3,f1=f,vib=0,vr=6}={}){const x=buf(d);let p=0,m=0;for(let i=0;i<x.length;i++){const t=i/SR,h=f*(f1/f)**(t/d)*(1+vib*Math.sin(TAU*vr*t));p+=h/SR;m+=h*ratio/SR;x[i]=Math.sin(TAU*p+idx*Math.exp(-idxDec*t)*Math.sin(TAU*m))}return x}
 const noise=(d: number,type: Filtro,f: number,q=.707)=>{const x=buf(d);for(let i=0;i<x.length;i++)x[i]=rnd();return bq(x,type,f,q)};
-const brass=(d: number,f: number,o: { dec?: number; vib?: number; det?: number }={})=>env(sweepLp(saws(d,f,o),t=>500+3800*Math.min(1,t/.05)*Math.exp(-t*1.6)),.018,Math.min(.05,d/3),o.dec??3);
 const drum=(d=.3,f=120,f1=45)=>{const x=fm(d,f,{ratio:.5,idx:.6,f1});const n=noise(d,'lp',900);for(let i=0;i<x.length;i++)x[i]+=n[i]*.8*Math.exp(-i/SR*40);return env(x,.002,.05,30)};
-const crash=(d: number,f=5000)=>env(noise(d,'bp',f,.5),.004,.08,34);
 function reverb(o: Float64Array[],mixg: number,fb=.74,damp=3500){return o.map((x,c)=>{const wet=buf(x.length/SR);for(const d of [1557,1617,1491,1422,1277,1356]){const D=d+c*43,line=new Float64Array(D);let j=0,lp=0;const k=1-Math.exp(-TAU*damp/SR);
   for(let i=0;i<x.length;i++){const v=line[j];lp+=k*(v-lp);line[j]=x[i]+lp*fb;wet[i]+=v/6;j=(j+1)%D}}
  let y=wet;for(const D of [225+c*11,556+c*17]){const line=new Float64Array(D),z=new Float64Array(y.length);let j=0;for(let i=0;i<y.length;i++){const v=line[j];z[i]=v-.5*y[i];line[j]=y[i]+.5*v;j=(j+1)%D}y=z}
@@ -38,13 +36,20 @@ const hat=(d: number,rate: number,dec=30)=>{const x=buf(d);let v=1,c=0;for(let i
 const crush=(o: Float64Array[],rate: number,bits: number)=>o.map(x=>{const y=new Float64Array(x.length),pk=x.reduce((m,v)=>Math.max(m,Math.abs(v)),1e-9),q=2**(bits-1),hold=SR/rate;for(let i=0;i<x.length;i++)y[i]=Math.round(x[Math.floor(Math.floor(i/hold)*hold)]/pk*q)/q*pk;return bq(y,'lp',rate*.75)});
 
 
-export function especial(): Float64Array[] { seed=7;const o=st(1.58); // carga épica: metais subindo, tambores acelerando e o golpe metálico no fim
+// moeda: modos inarmônicos de disco (razões próprias) em pares que batem + estalinho de contato
+const coin=(d: number,f: number,dec: number,hi=1)=>{const x=buf(d);[[1,1],[1.006,.35],[1.59,.3*hi],[2.32,.22*hi],[2.97,.3*hi],[4.11,.16*hi],[5.43,.08*hi]].forEach(([r,g],k)=>{if(f*r>16000)return;for(let i=0;i<x.length;i++){const t=i/SR;x[i]+=g*Math.sin(TAU*f*r*t+k)*10**(-dec*(1+k*.25)*t/d/20)}});
+ const c=noise(.006,'hp',4000);for(let i=0;i<c.length;i++)x[i]+=c[i]*.9*(1-i/c.length);return env(x,.001,.012)};
+
+export function compra(): Float64Array[] { seed=7;const o=st(.6); // moedas caindo uma a uma, cada uma quica, a última fica tilintando
+  [[0,1760,.45,-.4],[.030,2489,.5,.4],[.052,1480,.45,-.2],[.078,2794,.4,.3],[.105,2217,.3,-.3]].forEach(([t,f,g,p])=>{put(o,coin(.08,f,28),g,t,p);put(o,coin(.03,f*1.02,30),g*.35,t+.013,p)});
+  put(o,coin(.19,2093,9),.9,.12);put(o,coin(.16,3322,16,.5),.2,.135,.3);put(o,coin(.09,622,30,.4),.3,.05);return o.map(c=>bq(c,'lp',9000))}
+
+export function especial(): Float64Array[] { seed=7;const o=st(1.18); // carga épica: metais subindo, tambores acelerando; só a carga, sem golpe nem acorde
   const r=sweepLp(saws(1.18,110,{n:7,det:.02,f1:440,vib:.008,vr:9}),t=>900+5000*(t/1.18)**2);put(o,env(r,.25,.02),.8,0,-.25);
   const r2=sweepLp(saws(1.18,165,{n:7,det:.02,f1:660}),t=>900+5500*(t/1.18)**2);put(o,env(r2,.4,.02),.6,0,.25);
   const w=sweepLp(noise(1.18,'hp',300),t=>200+5000*(t/1.18)**3);put(o,env(w,.9,.01),.8);
   [0,.3,.54,.73,.88,1,1.09].forEach((t,i)=>put(o,drum(.22,160+i*14,60),.4+i*.06,t,i%2?.3:-.3));
-  [[233,0],[349,-.4],[466,.4],[698,0]].forEach(([f,p])=>put(o,brass(.34,f,{dec:12}),.8,1.2,p));put(o,env(fm(.36,466,{ratio:1.414,idx:6,idxDec:6}),.002,.06,22),.6,1.2);put(o,drum(.36,160,36),.8,1.2);put(o,crash(.34),1.6,1.2);
-  return reverb(o,.24,.72)}
+  return reverb(o,.24,.72).map(c=>c.map((v,i)=>v*Math.min(1,(c.length-i)/(SR*.08))))}
 
 export function vitoria(): Float64Array[] { seed=7;const o=st(1.86); // digital "de criatura": piados com vibrato subindo e descendo e um final com power-up
   [[0,.12,76,-5],[.135,.12,71,4],[.27,.12,79,-5],[.405,.12,74,4],[.54,.12,83,-6],[.675,.12,78,5],[.81,.22,86,-8]].forEach(([t,d,n,sl],i)=>{

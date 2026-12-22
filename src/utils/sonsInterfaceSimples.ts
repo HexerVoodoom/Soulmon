@@ -1,5 +1,5 @@
 /**
- * COMPRA, ERRO, DERROTA e os dois botões (principal e cancelar). Mono.
+ * ERRO, DERROTA e os dois botões (principal e cancelar). Mono.
  * Portado sem redigitar da fonte das prévias que o dono aprovou (22/12/2026). Síntese do zero, melodias próprias:
  * nenhum áudio de referência é lido. Mudou uma constante aqui, mudou o som aprovado — remedir (`sonsInterface.loudness.test.ts`).
  */
@@ -24,11 +24,6 @@ function biquad(x: Float64Array,type: Filtro,f: number,q=.707){const w=2*Math.PI
 const mix=(o: Float64Array,x: Float64Array,g=1,t=0)=>{const s=Math.round(t*SR);for(let i=0;i<x.length&&s+i<o.length;i++)o[s+i]+=g*x[i];return o};
 function noise(d: number,type: Filtro,f: number,q: number,{a=.004,r=.02,dec=0}={}){const x=buf(d);for(let i=0;i<x.length;i++){const t=i/SR;x[i]=rnd()*Math.min(1,t/a,(d-t)/r)*Math.pow(10,-dec*t/d/20)}return biquad(x,type,f,q)}
 
-
-export function compra(): Float64Array[] { seed=7; const P=Object.assign({br:1,low:1,tail:1},{low:1.4});const o=buf(.60);
-  [[0,1400,.5],[.018,2600,.7],[.038,1900,.6],[.055,3300,.5],[.072,2200,.4]].forEach(([t,f,g])=>{mix(o,noise(.035,'bp',f,4,{a:.001,dec:18}),g*2.2,t);tone(o,{t,d:.03,f:f*1.31,g:g*.12,a:.001,dec:20})});
-  mix(o,noise(.11,'bp',600,1,{dec:14}),.9*P.low,.02);
-  tone(o,{t:.052,d:.262,f:2349,g:.55*P.br,a:.004,r:.006,dec:1});tone(o,{t:.052,d:.14,f:1175,g:.12,dec:20});return [o]}
 
 export function erro(): Float64Array[] { seed=7; const P=Object.assign({br:1,low:1,tail:1},{low:0.8,br:1.2});const o=buf(.25);for(const [t,d,f] of [[0,.118,138],[.158,.092,123]]){const x=buf(d);
    tone(x,{d,f,w:'saw',g:1,am:47,amd:.6,a:.005,r:.008});tone(x,{d,f:f*1.49,w:'sq',g:.35,am:61,a:.005,r:.008});mix(x,noise(d,'bp',900,.8,{r:.008}),.9);
