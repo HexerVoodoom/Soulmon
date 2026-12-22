@@ -119,7 +119,7 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   'bg-throne-room': {
     namePt: 'Sala do Trono',
     nameEn: 'Throne Room',
-    css: `url(${bgThroneRoomImg})`, baseColor: '#07393f',
+    css: `url(${bgThroneRoomImg})`, baseColor: '#75635a',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 74,
   },
   // Cenário comprado com Emblemas (aba Torneio da loja).
