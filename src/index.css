@@ -6970,22 +6970,19 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-glow) 30%, #021011); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
   -webkit-mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%);
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-ink) 45%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-ink) 45%, transparent) 84%, transparent); }
-/* fusão: a tinta é o degradê dos componentes (inline); o esfumado de cima e de baixo vem da máscara daqui (a das pontas, do pai) */
-.sm-bs-streak.sm-bs-fusao { background: none; }
-.sm-bs-ink { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, .5) 16%, #000 30%, #000 70%, rgba(0, 0, 0, .5) 84%, transparent); mask-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, .5) 16%, #000 30%, #000 70%, rgba(0, 0, 0, .5) 84%, transparent); }
 /* a textura do arrasto: riscas horizontais irregulares da cor, só nas faixas de cima e de baixo (o miolo, atrás das letras, fica escuro) */
-.sm-bs-streak:not(.sm-bs-fusao)::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
+.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
 @keyframes sm-bs-streak { 0% { transform: scaleX(2.2) scaleY(.7); animation-timing-function: cubic-bezier(.2, .5, .2, 1); } 22% { transform: scaleX(1) scaleY(1); animation-timing-function: linear; } 84% { transform: scaleX(1.06); animation-timing-function: ease-in; } 100% { transform: scaleX(1.8) scaleY(.55); } }
 /* os fios do borrão: traços longos de ponta difusa, na cor cheia do elemento, nas bordas (nunca atrás das letras) */
 .sm-bs-streak i { position: absolute; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--bs-line, var(--bs-glow)) 40%, var(--bs-line, var(--bs-glow)) 78%, #fff 93%, transparent); }
-.sm-bs-streak i:nth-of-type(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
-.sm-bs-streak i:nth-of-type(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
-.sm-bs-streak i:nth-of-type(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
-.sm-bs-streak i:nth-of-type(4) { bottom: 22%; left: 40%; width: 48%; height: 2px; opacity: .6; }
-.sm-bs-streak i:nth-of-type(5) { bottom: 13%; left: 12%; width: 66%; height: 6px; }
-.sm-bs-streak i:nth-of-type(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
-.sm-bs-streak i:nth-of-type(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
-.sm-bs-streak i:nth-of-type(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
+.sm-bs-streak i:nth-child(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
+.sm-bs-streak i:nth-child(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
+.sm-bs-streak i:nth-child(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(4) { bottom: 22%; left: 40%; width: 48%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(5) { bottom: 13%; left: 12%; width: 66%; height: 6px; }
+.sm-bs-streak i:nth-child(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
+.sm-bs-streak i:nth-child(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
+.sm-bs-streak i:nth-child(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
 .sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #02191a; paint-order: stroke fill; text-shadow: 3px 4px 0 #02191a, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
 @keyframes sm-bs-slam-text { 0% { transform: translateX(-70px) skewX(-18deg) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) skewX(0deg) scale(1); } 100% { transform: translateX(8px) skewX(0deg) scale(1.05); } }
 .sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }

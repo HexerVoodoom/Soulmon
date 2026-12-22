@@ -15,7 +15,7 @@ vi.mock('../../utils/sounds', () => som);
 
 import { BattleStage, type StageAction, type StageFighter } from './BattleStage';
 import { especialAcertou, introMs, impactMs, SPECIAL_BANNER_MS } from '../../utils/combatFx';
-import { combatGlowColor, combatGlowParts, COR_VIVA, BS_INK_MIX } from '../../utils/combatArt';
+import { combatGlowColor, combatGlowParts } from '../../utils/combatArt';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
@@ -140,25 +140,5 @@ describe('as cores do rastro (cor do próprio elemento; os fios mostram os compo
   });
   it('base tem 1 cor; dupla, tripla e quádrupla têm 2, 3 e 4 componentes', () => {
     expect(['fogo', 'plasma', 'supernova', 'genesis'].map(e => combatGlowParts(e).length)).toEqual([1, 2, 3, 4]);
-  });
-});
-
-describe('fusões: degradê vivo dos componentes, com contraste AA para o branco', () => {
-  it('base não ganha degradê; fusão ganha uma parada por componente', () => {
-    for (const [element, n] of [['fogo', 0], ['plasma', 2], ['supernova', 3], ['genesis', 4]] as const) {
-      const { container } = render(<BattleStage {...base} action={golpe({ element })} />);
-      const tinta = container.querySelector<HTMLElement>('.sm-bs-ink');
-      if (!n) expect(tinta).toBeNull();
-      else expect(tinta!.getAttribute('data-bs-cores')!.split(' ')).toHaveLength(n);
-      cleanup();
-    }
-  });
-  it('cada cor escurecida (BS_INK_MIX) dá 4,5:1 ou mais com o texto branco', () => {
-    const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-    const lum = (c: number[]) => c.map(v => v / 255).map(v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-    for (const cor of Object.values(COR_VIVA)) {
-      const c = rgb(cor).map((v, i) => v * BS_INK_MIX / 100 + rgb('#021011')[i] * (1 - BS_INK_MIX / 100));
-      expect(1.05 / (lum(c) + .05), cor).toBeGreaterThanOrEqual(4.5);
-    }
   });
 });
