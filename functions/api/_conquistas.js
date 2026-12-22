@@ -23,8 +23,10 @@ export const ACHIEVEMENT_POINTS = {
   'rift-depth': 30, 'rift-kills': 25, 'forms': 20, 'puzzles': 20, 'fair-regular': 15, 'clan-shop': 15, 'focus-prep': 15, 'rest-nights': 15,
   'wild-drive': 25, 'dreams': 20, 'rank-climb': 30, 'soul-barrage': 20, 'obstacle-run': 15, 'rps-wins': 15, 'dungeon-floors': 25, 'soulsmith': 25, 'bond-level': 25, 'boss-shards': 20, 'hex-collector': 15, 'decorator': 15, 'tournament-regular': 20,
 };
-/** 1 Frasco de Alma a cada tantos pontos (dono, 20/12/2026). */
-export const PONTOS_POR_FRASCO = 100;
+/** Marcos da conquista "Pontos de Conquista" (dono, 22/12/2026): 100, 300, 600, 1000, 1500... o intervalo cresce 100 a cada um. */
+export const marcoDePontos = (n) => 50 * n * (n + 1);
+/** Quantos marcos `pontos` ja alcancou: 1 Frasco de Alma por marco. @param {number} pontos */
+export const marcosAlcancados = (pontos) => { let n = 0; while (pontos >= marcoDePontos(n + 1)) n++; return n; };
 
 /** @param {unknown} raw */
 export function sanitizeConquistasPagas(raw) {

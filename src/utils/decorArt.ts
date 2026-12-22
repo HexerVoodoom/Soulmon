@@ -49,10 +49,12 @@ import conqPortal from '../assets/decor/conq-portal.png';
 import conqLampada from '../assets/decor/conq-lampada.png';
 import conqTapete from '../assets/decor/conq-tapete.png';
 import conqPedestal from '../assets/decor/conq-pedestal.png';
+// shortcut: arte provisoria do Trono da Gloria (pedestal) ate a peca propria.
+const conqTrono = conqPedestal;
 
 /** Chave = id do item em utils/shop.ts (kind: 'furniture'). */
 export const DECOR_ART: Record<string, string> = {
-  'conq-vitrine': conqVitrine, 'conq-portal': conqPortal, 'conq-lampada': conqLampada, 'conq-tapete': conqTapete, 'conq-pedestal': conqPedestal,
+  'conq-vitrine': conqVitrine, 'conq-portal': conqPortal, 'conq-lampada': conqLampada, 'conq-tapete': conqTapete, 'conq-pedestal': conqPedestal, 'conq-trono': conqTrono,
   'furn-sofa': furnSofa,
   'furn-chair': furnChair,
   'furn-books': furnBooks,

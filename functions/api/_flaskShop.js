@@ -4,7 +4,7 @@
  */
 import { kvOrThrow } from './_kv.js';
 import { readEntitlement, writeEntitlement, comTravaDoEnt, isMemberActive } from './_entitlements.js';
-import { PONTOS_POR_FRASCO, pontosPagos } from './_conquistas.js';
+import { marcosAlcancados, pontosPagos } from './_conquistas.js';
 
 export const FLASK_PRICE = 60;
 export const FLASK_GIFT = 3;
@@ -25,9 +25,9 @@ export async function claimFlaskGift(env, saveId, opId) {
 }
 
 /*
- * FRASCOS POR PONTOS E POR ASSINATURA (dono, 20/12/2026): 1 a cada 100 Pontos de Conquista (retroativo) e 1 por mes de assinatura ativa.
+ * FRASCOS POR PONTOS E POR ASSINATURA (dono, 20/12/2026): 1 por marco de Pontos de Conquista (`marcoDePontos`; retroativo) e 1 por mes de assinatura ativa.
  *
- * O que foi CONCEDIDO mora no `ent:` (`ent.frascos = { pts, meses }`): `pts` e o maior numero de centenas ja visto, `meses` os meses UTC em
+ * O que foi CONCEDIDO mora no `ent:` (`ent.frascos = { pts, meses }`): `pts` e o maior numero de marcos ja visto (antes de 22/12/2026: centenas; as marcas ja entregues contam, entao nada se repete), `meses` os meses UTC em
  * que a pessoa, assinante, pediu. O que foi ENTREGUE mora no save, uma marca por frasco em `grants` (`frasco_pts_7`, `frasco_mes_2026-12`),
  * gravada pelo app JUNTO com o frasco. Por isso nao ha `opId`: resposta perdida se repete e o save so aceita cada marca uma vez; dois
  * aparelhos se acertam no 409 do save. `save.js` nunca deixa uma marca gravada sumir, entao apagar ou reiniciar o save nao reabre nada.
@@ -51,7 +51,7 @@ export async function claimFrascos(env, saveId, agora = Date.now(), betaFull = f
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
     const antes = ent.frascos ?? {};
-    const pts = Math.max(Number(antes.pts) || 0, Math.floor(pontosPagos(save) / PONTOS_POR_FRASCO));
+    const pts = Math.max(Number(antes.pts) || 0, marcosAlcancados(pontosPagos(save)));
     const jaMeses = Array.isArray(antes.meses) ? antes.meses : [];
     const mes = mesUtc(agora);
     const ganhaMes = (betaFull || isMemberActive(ent, agora)) && !jaMeses.includes(mes);
@@ -72,7 +72,7 @@ export async function claimFrascos(env, saveId, agora = Date.now(), betaFull = f
 
 /** Marcas de frasco ja gravadas que o save novo esqueceu (conta reiniciada, copia antiga). @param {any} gravado @param {any} novo */
 export function manterMarcasDeFrasco(gravado, novo) {
-  const faltam = Object.keys(gravado?.grants ?? {}).filter((k) => k.startsWith(FRASCO_PREFIXO) && gravado.grants[k] === true && novo.grants?.[k] !== true);
+  const faltam = Object.keys(gravado?.grants ?? {}).filter((k) => (k.startsWith(FRASCO_PREFIXO) || k.startsWith('pontos_bits_')) && gravado.grants[k] === true && novo.grants?.[k] !== true);
   if (faltam.length) novo.grants = { ...(novo.grants ?? {}), ...Object.fromEntries(faltam.map((k) => [k, true])) };
 }
 

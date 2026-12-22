@@ -24,6 +24,8 @@ import bgSwampImg from '../assets/backgrounds/bg-swamp.png';
 // 15/09/2026 — os 19 cenários que eram gradiente CSS (ou 800² antigos) viraram arte pintada 1200×648 (leva cenarios-20260915).
 import bgRoomImg from '../assets/backgrounds/bg-room.png';
 import bgArenaChampionImg from '../assets/backgrounds/bg-arena-champion.png';
+// shortcut: arte provisoria (Arena dos Campeoes) ate a Sala do Trono ser gerada; trocar este import.
+const bgThroneRoomImg = bgArenaChampionImg;
 import bgArenaSpotlightImg from '../assets/backgrounds/bg-arena-spotlight.png';
 import bgNightImg from '../assets/backgrounds/bg-night.png';
 import bgDesertImg from '../assets/backgrounds/bg-desert.png';
@@ -114,6 +116,13 @@ export interface PetBackground {
 }
 
 export const PET_BACKGROUNDS: Record<string, PetBackground> = {
+  // Prêmio do nível máximo da conquista "Pontos de Conquista" (22/12/2026). Nunca vendido.
+  'bg-throne-room': {
+    namePt: 'Sala do Trono',
+    nameEn: 'Throne Room',
+    css: `url(${bgThroneRoomImg})`, baseColor: '#00100f',
+    setting: 'indoor', slots: FULL_SLOTS, horizonY: 74,
+  },
   // Cenário comprado com Emblemas (aba Torneio da loja).
   'bg-arena-champion': {
     namePt: 'Arena dos Campeões',
