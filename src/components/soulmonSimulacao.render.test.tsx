@@ -64,5 +64,5 @@ describe('Drive: Soulmon do elemento + Try', () => {
     act(() => { closeTopBackLayer(); });
     expect(q('[data-bestiary-detail]')).toBeNull();
     expect(q('[data-element-detail]')).not.toBeNull();
-  });
+  }, 90_000); // corre uma luta inteira no relógio falso: passa de 15 s em máquina carregada
 });
