@@ -73,7 +73,7 @@ import { spriteDoPerfilUrl } from '../utils/spriteDoPerfil';
 import { mergeCareCaps, type CareCaps } from '../utils/careCaps';
 import type { BondDailyLedger, BondDailyXP } from '../utils/bond';
 import { meetsPvpBond, bondLevelFor } from '../utils/bond';
-import { sanitizeCelebratedLevel } from '../utils/levelUp';
+import { sanitizeCelebratedLevel, curarCelebradoAposReset } from '../utils/levelUp';
 import { sanitizeTalentPicks } from '../utils/talents';
 import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
@@ -1426,7 +1426,7 @@ function hydrateSteps(v: unknown): StepsRecord | undefined {
 function carregarSave(rawState: Partial<GameState>): GameState {
   const s = hydrateSave(rawState);
   // Reset geral de 01/12/2026 (uma vez; mesma regra do servidor). Cobre quem não tem nuvem.
-  return forcarOriginal(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined));
+  return forcarOriginal(curarCelebradoAposReset(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined)));
 }
 
 export function hidratarNuvem(nuvem: Partial<GameState>, atual?: GameState): GameState {

@@ -7738,3 +7738,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Alternativas que perderam:** (1) degrau de 1 andar inteiro a cada 25 camadas (dono: "dilua esse 1 em 25, para que ganhe muito pouco de força progressivamente"); (2) estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
 - **O que falsifica:** champion real com 0 andar em runs seguidas de HP cheio, ou champion chegando aos inimigos ultimate (andar 421).
 - **Régua:** `riftBalanco.sim.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §BONDUP-RESET — O display de Vínculo volta a sair depois do reset geral (22/12/2026, bug do dono)
+- **Causa:** o reset geral (01/12) zerou `totalXP` e manteve `lastCelebratedLevel`; nenhum nível abaixo da marca antiga celebrava.
+- **Correção:** `curarCelebradoAposReset` (`utils/levelUp.ts`) na porta única do load, uma vez por save (`grants`): marca acima do nível de agora volta a 1, e sai um display "1 → agora" com uma restauração de energia e HP da masmorra.
+- **Rollback:** reverter o PR; o campo extra em `grants` é inerte.

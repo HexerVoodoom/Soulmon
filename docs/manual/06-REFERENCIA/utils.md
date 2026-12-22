@@ -5797,6 +5797,8 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Dono de:** a regra do display de LEVEL UP (11/10/2026), funções PURAS. O nível nunca vai ao save (`bondLevelFor(totalXP)`); o save guarda só `lastCelebratedLevel` (o último nível que a pessoa JÁ VIU). O evento é a diferença entre os dois — por isso sobrevive a fechar o app, e vários níveis de uma vez viram UM `{from,to}`. Save sem o campo recebe a linha de base (o nível de agora) em vez de celebrar o passado; demo não celebra.
 **Exports:** `levelUpPending`, `levelUpBaseline`, `sanitizeCelebratedLevel`, `levelUpGains` (ponto de talento via `talentPointsFor`, recompensas via `bondRewardFor`, portões via `gatesOpenedBetween` — nada calculado aqui), `MAX_REWARDS_SHOWN`, `LevelUpEvent`, `LevelUpGains`.
 **Chamado por:** `src/App.tsx` (fila de intersticiais), `src/contexts/GameStateContext.tsx` (higiene do campo), `src/components/LevelUpOverlay.tsx`.
+**Cura do reset:** `curarCelebradoAposReset` roda no load, uma vez por save (§BONDUP-RESET).
+
 **Régua:** `src/utils/levelUp.test.ts`.
 
 **Exports adicionais (cobertura 09/12/2026):**
