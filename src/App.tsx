@@ -5374,7 +5374,7 @@ export default function App() {
   useEffect(() => {
     if (!decorPendente) return;
     setGameState(prev => conceder(prev));
-    toast(language === 'pt-BR' ? 'Nova decoração de conquista! Veja em "da sua roda".' : 'New achievement decoration! See "yours".');
+    toast(tx('Nova recompensa de conquista!', 'New achievement reward!'));
   }, [decorPendente]); // eslint-disable-line react-hooks/exhaustive-deps
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
