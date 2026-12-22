@@ -397,10 +397,10 @@ function Platform({ spot, half }: { spot: Spot; half: number }) {
   );
 }
 
-function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey, charged }: {
+function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey, missMs, charged }: {
   f: StageFighter; spot: Spot; flip: boolean; role?: 'me' | 'foe'; zIndex: number;
   lunge: { key: number; dx: number; dy: number; dur: number; delay: number } | null;
-  hitKey: number; hitDelay: number; missKey: number; charged: boolean;
+  hitKey: number; hitDelay: number; missKey: number; missMs: number; charged: boolean;
 }) {
   // O palco fixa os lados (eu à esquerda olhando à direita; inimigo à direita olhando à esquerda). Arte de perfil ESQUERDO
   // (`spriteUrlFacesLeft`) inverte o espelho — senão o bicho luta de costas. Os efeitos (`--flip`, idle) seguem o mesmo valor.
@@ -422,7 +422,7 @@ function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey
         <div
           key={missKey ? `m${missKey}` : 'm-'}
           className={missKey ? 'sm-bs-miss' : undefined}
-          style={missKey ? ({ ['--bs-miss-dx' as string]: role === 'foe' ? '28px' : '-28px' } as CSSProperties) : undefined}
+          style={missKey ? ({ ['--bs-miss-dur' as string]: `${missMs}ms` } as CSSProperties) : undefined}
         >
           <div
             key={hitKey ? `h${hitKey}` : 'h-'}
@@ -937,7 +937,7 @@ export interface BattleStageProps {
   hit?: StageHit | StageHit[] | null;
   /** Um selo ao lado do título (ex.: a carga do especial) — sem texto na tela. */
   badge?: ReactNode;
-  /** AVANÇO RÁPIDO (Masmorra, REGISTRO §36): a cena entra no modo de movimento reduzido (flash no alvo, sem investida/projétil) para a arte acompanhar o relógio acelerado. */
+  /** AVANÇO RÁPIDO (Masmorra, REGISTRO §36): o golpe vira flash no alvo (sem investida/projétil) para a arte acompanhar o relógio acelerado; esquiva e status continuam animados. */
   fast?: boolean;
   /** Uma etiqueta de ESTADO (não explicativa) no pé da cena, ex.: "Conferindo…". */
   status?: string;
@@ -1019,7 +1019,10 @@ export function BattleStage({
   const { w, h } = useBox(fieldRef);
   const layout = stageLayout(w, h, foes.length, !!boss);
   const reducedRef = useRef(prefersReducedMotion());
-  const reduced = reducedRef.current || fast;
+  /** Só a preferência do sistema: esquiva e efeitos de status continuam animando no avanço rápido. */
+  const still = reducedRef.current;
+  const reduced = still || fast;
+  const missMs = fast ? 300 : 460;
   const [miraFlash, flashMira] = useMiraFlash();
   const [confirmingRaw, setConfirming] = useState(false);
   // Sem `exitConfirm` (a luta acabou com a confirmação aberta) o diálogo some: a pausa tem que sumir junto.
@@ -1037,7 +1040,7 @@ export function BattleStage({
 
   const actor = action?.actor;
   const foeSpotOf = (i: number) => layout.foes[Math.min(i, layout.foes.length - 1)] ?? layout.foes[0];
-  const meLunge = petDodge && !reduced
+  const meLunge = petDodge && !still
     ? { key: 100000 + petDodge.id, dx: petDodge.dir * Math.round(layout.me.size * 0.45), dy: 0, dur: 800, delay: 0 }
     : action && actor === 'me' && !action.selfOnly && strikeFormOf(action) === 'melee' && !reduced
       ? (() => {
@@ -1059,7 +1062,7 @@ export function BattleStage({
   };
 
   const hits = hit ? (Array.isArray(hit) ? hit : [hit]) : [];
-  const missOn = (side: 'me' | number) => (reduced ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
+  const missOn = (side: 'me' | number) => (still ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
   /** Os sons do combate (PR18; D-86..D-90, 19/10/2026). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à
       distância) — e, se foi BLOQUEADO, o que soa é a DEFESA. O especial CARREGA (energia subindo) e SOLTA (estouro) quando
       o golpe sai; se o golpe do especial é bloqueado, a defesa soa na batida. A carga já tocou quando o jogador mirou o
@@ -1179,10 +1182,10 @@ export function BattleStage({
           if (!s) return null;
           const ht = hitOn(i);
           return (
-            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} missKey={missOn(i)} charged={(f.energy ?? 0) >= 0.999} />
+            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} missKey={missOn(i)} missMs={missMs} charged={(f.energy ?? 0) >= 0.999} />
           );
         })}
-        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} missKey={missOn('me')} charged={charging || (me.energy ?? 0) >= 0.999} />
+        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} missKey={missOn('me')} missMs={missMs} charged={charging || (me.energy ?? 0) >= 0.999} />
 
         {!!summon?.length && <SummonLayer summons={summon} me={layout.me} foes={layout.foes} reduced={reduced} />}
 
@@ -1199,9 +1202,9 @@ export function BattleStage({
         {foes.map((f, i) => {
           const s = layout.foes[i];
           if (!s || f.down || !f.status?.length) return null;
-          return <StatusLayer key={`st${f.key}`} status={f.status} spot={s} side="foe" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={reduced} />;
+          return <StatusLayer key={`st${f.key}`} status={f.status} spot={s} side="foe" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={still} />;
         })}
-        {!me.down && !!me.status?.length && <StatusLayer key="st-me" status={me.status} spot={layout.me} side="me" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={reduced} />}
+        {!me.down && !!me.status?.length && <StatusLayer key="st-me" status={me.status} spot={layout.me} side="me" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={still} />}
 
         {/* ALVO POR TOQUE: o botão invisível sobre cada inimigo vivo + o marcador do escolhido (anel dourado). */}
         {onPickFoe && foes.length > 1 && !boss && foes.map((f, i) => {
@@ -1269,13 +1272,13 @@ export function BattleStage({
               className={ht.miss ? 'sm-bs-miss-text' : 'sm-duel-dmg'}
               data-stage-dmg
               style={{
-                position: 'absolute', left: c.x, top: c.y - spot.size * 0.5, transform: 'translateX(-50%)', zIndex: 5, pointerEvents: 'none',
+                position: 'absolute', left: c.x, top: c.y - spot.size * (ht.miss ? 0.2 : 0.5), transform: 'translateX(-50%)', zIndex: ht.miss ? 6 : 5, pointerEvents: 'none',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, whiteSpace: 'nowrap',
                 fontFamily: 'Silkscreen, monospace', color: 'var(--sm2-ink)',
                 textShadow: '0 1px 0 rgba(0,0,0,.7), 0 0 4px rgba(0,0,0,.6)',
               }}
             >
-              {ht.tag && <span data-stage-tag style={{ fontSize: 13, color: 'var(--sm2-gold-ink)' }}>{ht.tag}</span>}
+              {ht.tag && <span data-stage-tag style={{ fontSize: ht.miss ? 30 : 13, fontWeight: ht.miss ? 700 : undefined, textTransform: ht.miss ? 'uppercase' : undefined, color: ht.miss ? 'var(--sm2-viewport-ink)' : 'var(--sm2-gold-ink)', WebkitTextStroke: ht.miss ? '4px rgba(0,0,0,.85)' : undefined, paintOrder: 'stroke fill' }}>{ht.tag}</span>}
               {ht.value > 0 && <span style={{ fontSize: ht.big ? 26 : 20 }}>−{ht.value}</span>}
             </span>
           );
