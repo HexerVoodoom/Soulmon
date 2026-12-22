@@ -1,1 +1,0 @@
-import{gD as s}from"./index-CxrnBw8G.js";const o="/assets/pontos-conquista-DwRdZjzm.webp",t=Object.assign({"../assets/soulmon/icones-ui/pontos-conquista.png":o}),a=Object.values(t)[0]??s;export{a as A};

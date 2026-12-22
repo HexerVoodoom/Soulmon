@@ -1,1 +1,0 @@
-import{j as a}from"./dados-entrada-GKIEuCRQ.js";import{eR as o,eS as i,eT as n}from"./index-CxrnBw8G.js";function m({extraCap:t,children:e}){const s=o(),r=s&&t>0?{...s,bitsCap:n(t)}:s;return a.jsx(i.Provider,{value:r,children:e})}export{m as R};

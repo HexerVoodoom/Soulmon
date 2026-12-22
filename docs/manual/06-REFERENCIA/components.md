@@ -2876,6 +2876,12 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/games/ElementAdvantageBadge.tsx`
 **Dono de:** o selo "Super eficiente!/Pouco eficiente" (EN "Super effective!/Not very effective") a partir de `elementAdvantage` (+1/-1; neutro não renderiza). Vai no slot `badge` do `BattleStage` (Arena, Duelo) e sob o ícone do jogador no Combina 3; textos em `pveTags.ts` (`ELEMENT_ADVANTAGE_TAG`). **Chamado por:** `ArenaGame.tsx`, `DuelScreen.tsx`, `Match3Game.tsx`. **Régua:** `ElementAdvantageBadge.test.tsx`.
 
+### `src/components/SimulationFight.tsx`
+**Dono de:** a luta simulada do botão "Try" (22/12/2026): o Soulmon do jogador contra o do pop numa `BattleStage` (`hideClose`) em portal no `<body>` (z 130), com o fundo `bg/drive-simulacao.webp`. Só LÊ o save: sem prêmio, custo ou contador. Só sai por "End simulation" (Esc e voltar do sistema consumidos). **Exports:** `SimulationFight`. **Chamado por:** `SoulmonSheet` (lazy). **Régua:** `soulmonSimulacao.render.test.tsx`.
+
+### `src/components/SoulmonSheet.tsx`
+**Dono de:** o pop do Soulmon (sprite, elemento, setas e o botão "Try"), sempre `sobreTelas`; `WILD_ENTRIES` é a ordem/numeração da aba Selvagens. **Exports:** `SoulmonSheet`, `WILD_ENTRIES`. **Chamado por:** `BestiaryCollection` e a grade "Soulmon of this element" do `ElementModal` (só os já vistos). **Régua:** `soulmonSimulacao.render.test.tsx`.
+
 ### `src/components/ElementModal.tsx`
 **Dono de:** a ficha de um elemento destrancado (P5/24, 23/11/2026), extraída do `ElementDex`: ícone, texto (base), Composição, Forte/Fraco contra. Cada componente destrancado da Composição é botão (`[data-dex-ref-open]`) que abre a ficha dele numa pilha; "Voltar" (`[data-element-back]`, e o voltar do sistema via `useBackLayer`) volta um nível, o X fecha tudo; trancado segue "?". **Exports:** `ElementModal({ id, unlocked, isPt, onClose })`, `dexElementName`. **Chamado por:** `ElementDex.tsx`, `BestiaryCollection.tsx` (ícone do elemento da criatura, só se destrancado). **Régua:** `ElementDex.drive.render.test.tsx`.
 

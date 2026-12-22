@@ -1,1 +1,0 @@
-const P=()=>[3,3,3],o=(t,s)=>{const e=[t[0],t[1],t[2]];return e[s]=Math.max(0,e[s]-1),e},n=t=>[0,1,2].filter(s=>t[s]>0),E=t=>t[0]+t[1]+t[2];function r(t,s=Math.random){const e=n(t);return e.length?e[Math.min(e.length-1,Math.floor(s()*e.length))]:null}const a=(t,s)=>(t+2)%3===s;export{P as f,r as p,a as r,o as s,E as t};

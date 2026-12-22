@@ -2478,5 +2478,13 @@
  "One widget, 3 lists": "Один виджет, 3 списка",
  "Update Later": "Обновить позже",
  "To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.": "Дела, расписание и список на главном экране: отмечайте, не открывая приложение. Теперь с часами и кнопкой редактирования списка.",
- "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "Телефон с виджетом Soulmon на главном экране: вкладки дел, расписания и списка и задачи на сегодня"
+ "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "Телефон с виджетом Soulmon на главном экране: вкладки дел, расписания и списка и задачи на сегодня",
+ "Soulmon of this element": "Soulmon этой стихии",
+ "You haven't met any Soulmon of this element yet.": "Вы еще не встречали Soulmon этой стихии.",
+ "Try": "Испытать",
+ "Simulation": "Симуляция",
+ "End simulation": "Завершить симуляцию",
+ "You won the simulation.": "Вы победили в симуляции.",
+ "{name} won the simulation.": "{name} побеждает в симуляции.",
+ "The simulation couldn't open.": "Не удалось открыть симуляцию."
 }

@@ -2475,5 +2475,13 @@
  "One widget, 3 lists": "1つのウィジェットに3つのリスト",
  "Update Later": "あとで更新",
  "To Do, Agenda and List on your home screen, check things off without opening the app. Now with a clock and an Edit button on the List.": "ホーム画面にTo Do、予定、リスト。アプリを開かずにチェックできます。時計と、リストの編集ボタンが加わりました。",
- "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "ホーム画面にSoulmonウィジェットがあるスマートフォン：To Do、予定、リストのタブと今日のタスク"
+ "Phone with the Soulmon widget on its home screen: To Do, Agenda and List tabs and today's tasks to check off": "ホーム画面にSoulmonウィジェットがあるスマートフォン：To Do、予定、リストのタブと今日のタスク",
+ "Soulmon of this element": "この属性のSoulmon",
+ "You haven't met any Soulmon of this element yet.": "この属性のSoulmonにはまだ出会っていません。",
+ "Try": "試す",
+ "Simulation": "シミュレーション",
+ "End simulation": "シミュレーション終了",
+ "You won the simulation.": "シミュレーションに勝利しました。",
+ "{name} won the simulation.": "{name}がシミュレーションに勝利しました。",
+ "The simulation couldn't open.": "シミュレーションを開けませんでした。"
 }

@@ -1,0 +1,1 @@
+import{d0 as i,d1 as t}from"./index-CGu0_w-e.js";import"./dados-entrada-DuN8pXWU.js";import"./vendor-DDxydHEc.js";import"./vendor-sonner-BFkWhx6y.js";import"./vendor-capacitor-BLfbYhNv.js";function n(e,r){return!e.receipt||i(e.receipt)?!1:(r(e),t(e.receipt),!0)}export{n as creditFeiraOnce};

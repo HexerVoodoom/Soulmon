@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-CTodTyk3.js","assets/vendor-capacitor-C-mRHsbZ.js"])))=>i.map(i=>d[i]);
-import{_ as r}from"./index-CxrnBw8G.js";import{registerPlugin as o}from"./vendor-capacitor-C-mRHsbZ.js";import"./dados-entrada-GKIEuCRQ.js";import"./vendor-DDxydHEc.js";import"./vendor-sonner-BFkWhx6y.js";const _=o("CapacitorPedometer",{web:()=>r(()=>import("./web-CTodTyk3.js"),__vite__mapDeps([0,1])).then(e=>new e.CapacitorPedometerWeb)});export{_ as CapacitorPedometer};
