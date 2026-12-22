@@ -222,7 +222,7 @@ import type { Ice } from './utils/iceScore';
 import { contaCotaDeHabitos } from './utils/atividadesLista';
 import { applyShopBuy, shopBuyRefusal } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
-import { soulmonDisplayName, notificationPetName } from './utils/petName';
+import { soulmonDisplayName, notificationPetName, ravenName } from './utils/petName';
 import { CuidadoModal } from './components/CuidadoModal';
 import { concluirSpecial, criarSpecials, cuidadoNome, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, silenciarCuidado, type CuidadoKind } from './utils/cuidado';
 import { rolledRareCheer, setPetVoiceArchetype, dayVoice, type PetVoiceKind, type PetVoiceDayState } from './utils/petVoice';
@@ -3373,8 +3373,9 @@ export default function App() {
   // Nome de exibição de uma forma: procura na árvore ÚNICA do jogador
   // (gameState.soulmonStages, gerada pelo oráculo no onboarding). Sem árvore
   // ainda (save antigo/reset) cai pro nível capitalizado como fallback seguro.
+  const stagesNomeadas = (gameState.soulmonStages ?? []).map(s => ({ ...s, name: ravenName(s.name) }));
   const getStageNameById = (stageId: string): string => {
-    const match = gameState.soulmonStages?.find(s => creatureFormId(s) === stageId);
+    const match = stagesNomeadas.find(s => creatureFormId(s) === stageId);
     if (match) return match.name;
     return stageId.charAt(0).toUpperCase() + stageId.slice(1);
   };
@@ -8738,7 +8739,7 @@ export default function App() {
               goldenBuffAte={goldenBuffAtivo(gameState.goldenGlitchtamaUsadoEm, Date.now()) ? goldenExpiraEm(gameState.goldenGlitchtamaUsadoEm) : undefined}
               onDegenerate={handleDegenerate}
               onSwitchForm={handleSwitchForm}
-              stages={gameState.soulmonStages ?? []}
+              stages={stagesNomeadas}
               eggType={gameState.eggType}
               demoCharacterId={petLine}
               unlockedEvolutions={gameState.unlockedEvolutions}
@@ -8881,7 +8882,7 @@ export default function App() {
           {labTab === 'pet' && (
             <Suspense fallback={<ScreenSkeleton language={language} />}><PetPage
               headingLevel={2}
-              stages={gameState.soulmonStages ?? []}
+              stages={stagesNomeadas}
               dominantElement={petElementOf(gameState)}
               achievements={unlockedAchievements(gameState)}
               achievementLevels={achievementLevels(gameState)}
@@ -11205,7 +11206,7 @@ export default function App() {
                 const st = (gameState.soulmonStages ?? []).find(
                   x => (x.branch ? `${x.stage}-${x.branch}` : x.stage) === id,
                 );
-                return st?.name ?? id;
+                return st ? ravenName(st.name) : id;
               }),
               dreamCount: (gameState.rest?.dreams ?? []).length,
               soulGoal: gameState.soulGoal ?? null,

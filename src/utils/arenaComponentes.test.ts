@@ -145,7 +145,8 @@ describe('Rookie e Champion ficam como estavam', () => {
   // regravado por decisão do dono; a escada 0 (só Rookie) segue idêntica. Os hashes originais foram tirados de `origin/main` (antes desta mudança) e conferidos com o código novo: mesmo resultado. Se um dia o roster mudar
   // de forma legítima, regrave com o dono; o que não pode é este teste passar porque o sorteio de Rookie/Champion mudou sem querer.
   // 09/12/2026 (ordem do dono, nomes sem "bru"): Brumefar/Rubrume renomeados mudam o JSON; hashes regravados de '476ca1f5'/'121e780a'. Sorteio idêntico (com os nomes antigos os hashes antigos passam).
-  for (const [ladder, lv, hash] of [[0, 3, '5d2eed6d'], [10, 10, 'd99b7da']] as const) {
+  // 22/12/2026: o corvo ganhou nome EN ('Little Raven'); só o JSON muda (com nameEn 'Corvinho' os hashes '5d2eed6d'/'d99b7da' passam).
+  for (const [ladder, lv, hash] of [[0, 3, '8383a151'], [10, 10, 'dc234426']] as const) {
     it(`escada ${ladder}, nível ${lv}: inimigos não-Ultimate idênticos aos da main`, () => {
       const all = randomSeeds(600, 777).map(s => [1, 2, 3, 4, 5].map(ro => arenaFoesOfSeed(s, ro, ladder, lv).filter(f => f.tier !== 'ultimate')));
       expect(fnv(JSON.stringify(all))).toBe(hash);

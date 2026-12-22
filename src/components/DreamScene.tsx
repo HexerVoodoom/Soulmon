@@ -116,7 +116,7 @@ export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, see
         ...(art ? { background: `#0b1620 url(${art}) center / cover no-repeat` } : null),
       }}>
         <div style={{ position: 'absolute', left: `${petX}%`, top: 0, width: 0, height: 0, transition: reduced ? 'none' : `left ${tr}` }}>
-          <ScenePet src={petSprite} xPct={0} size={petSize} trackH={trackH} label={tx('Seu Soulmon', 'Your Soulmon')} data-scene-pet="player" />
+          <ScenePet facing="right" src={petSprite} xPct={0} size={petSize} trackH={trackH} label={tx('Seu Soulmon', 'Your Soulmon')} data-scene-pet="player" />
         </div>
         <div data-dream-item aria-label={label} style={{
           position: 'absolute', left: `${SCENE_FOUND_X}%`, top: groundPx - itemSize - Math.round(petSize * 0.03), width: itemSize, height: itemSize, transform: 'translateX(-50%)',

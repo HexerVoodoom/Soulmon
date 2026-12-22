@@ -28,6 +28,7 @@ import { escolherCelula } from './dificuldadeEstagio';
 import { FORMAS_PACOTE_A_DATA } from './formasPacoteA.data';
 import { LEGADO_DATA } from './enemyRosterLegado.data';
 import type { BranchType } from '../types/attributes';
+import { ravenName } from './petName';
 
 export type EnemyStage = 'rookie' | 'champion' | 'ultimate' | 'mega';
 export const ENEMY_STAGES: readonly EnemyStage[] = ['rookie', 'champion', 'ultimate', 'mega'];
@@ -134,7 +135,7 @@ function build(): RosterEntry[] {
 export const RAVEN_ID = 'corvo';
 export const RAVEN_ENTRY: RosterEntry = {
   key: chaveBestiario(RAVEN_ID, 'rookie'), id: RAVEN_ID, stage: 'rookie', kind: 'mascote', element: 'neutro', elements: ['neutro'],
-  name: 'Corvinho', basico: { pt: 'Bicada de Lanterna', en: 'Lantern Peck' }, especial: { pt: 'Fagulha Turquesa', en: 'Turquoise Ember' },
+  get name() { return ravenName('Corvinho'); }, basico: { pt: 'Bicada de Lanterna', en: 'Lantern Peck' }, especial: { pt: 'Fagulha Turquesa', en: 'Turquoise Ember' },
   artFile: 'corvo-neutro',
 };
 /** Chance por SORTEIO de inimigo de o corvo aparecer no lugar do sorteado: 1/1000 (dono). */

@@ -1,3 +1,21 @@
+import { tx } from './i18n';
+
+/** Os nomes do corvinho ficam gravados em PT no save (`corvoAdocao.ts`); a tela traduz na leitura. Outro nome passa direto. */
+const CORVO: Record<string, () => string> = {
+  'Corvinho': () => tx('Corvinho', 'Little Raven'),
+  'Corvo de Fresta': () => tx('Corvo de Fresta', 'Rift Raven'),
+  'Corvo de Musgo': () => tx('Corvo de Musgo', 'Moss Raven'),
+  'Corvo Cobalto': () => tx('Corvo Cobalto', 'Cobalt Raven'),
+  'Corvo Rompe-Véu': () => tx('Corvo Rompe-Véu', 'Veilbreaker Raven'),
+  'Corvo da Trama': () => tx('Corvo da Trama', 'Braid Raven'),
+  'Corvo Vigia': () => tx('Corvo Vigia', 'Warden Raven'),
+  'Grão-Corvo da Ruptura': () => tx('Grão-Corvo da Ruptura', 'High Raven of the Rupture'),
+  'Grão-Corvo da Trama': () => tx('Grão-Corvo da Trama', 'High Raven of the Braid'),
+  'Grão-Corvo da Guarda': () => tx('Grão-Corvo da Guarda', 'High Raven of the Ward'),
+  'Corvo Nanquim': () => tx('Corvo Nanquim', 'Inkwing Raven'),
+};
+export const ravenName = (name: string): string => CORVO[name]?.() ?? name;
+
 /**
  * O nome que o Soulmon MOSTRA.
  *
@@ -16,7 +34,7 @@ export function soulmonDisplayName(
 ): string {
   const batizado = meta?.petName?.trim();
   if (batizado) return batizado;
-  return meta?.baseName?.trim() || '';
+  return ravenName(meta?.baseName?.trim() || '');
 }
 
 /**
