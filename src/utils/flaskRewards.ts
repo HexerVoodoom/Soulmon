@@ -1,4 +1,4 @@
-import { PONTOS_POR_FRASCO } from './achievements';
+import { marcoDaFrasco, marcosAlcancados } from './achievements';
 import { FLASK_KEY } from './potionCosts';
 
 /**
@@ -11,7 +11,7 @@ export const chaveFrascoMes = (agora: number): string => `frasco_mes_${new Date(
 /** Quantos frascos a tela pode oferecer agora. É só a previsão: o servidor confirma. */
 export function frascosAReceber(pontos: number, assinante: boolean, grants: Record<string, true> | undefined, agora: number): number {
   let n = 0;
-  for (let i = 1; i <= Math.floor(pontos / PONTOS_POR_FRASCO); i++) if (!grants?.[chaveFrascoPontos(i)]) n++;
+  for (let i = 1; i <= marcosAlcancados(pontos); i++) if (marcoDaFrasco(i) && !grants?.[chaveFrascoPontos(i)]) n++;
   return n + (assinante && !grants?.[chaveFrascoMes(agora)] ? 1 : 0);
 }
 

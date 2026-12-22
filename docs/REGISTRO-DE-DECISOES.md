@@ -7743,3 +7743,7 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Causa:** o reset geral (01/12) zerou `totalXP` e manteve `lastCelebratedLevel`; nenhum nível abaixo da marca antiga celebrava.
 - **Correção:** `curarCelebradoAposReset` (`utils/levelUp.ts`) na porta única do load, uma vez por save (`grants`): marca acima do nível de agora volta a 1, e sai um display "1 → agora" com uma restauração de energia e HP da masmorra.
 - **Rollback:** reverter o PR; o campo extra em `grants` é inerte.
+
+## §WIDGET-39 — Versão recomendada sobe para 39: liga o pop-up do widget (22/12/2026, dono)
+
+Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).
