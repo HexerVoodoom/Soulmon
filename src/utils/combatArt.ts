@@ -38,7 +38,7 @@ const porId = (mods: Record<string, string>, prefixo: string): Record<string, st
 };
 const BG = porId(bgs, 'bg');
 
-// Cenário PRÓPRIO de cada elemento fundido: `combate/elemento/<id>.png` (360×640, instalado por `tools/instalar-cenarios-elemento.py`).
+// Cenário PRÓPRIO de cada elemento fundido: `combate/elemento/<id>.webp` (720×1280 desde 23/12/2026; antes .png 360×640, instalado por `tools/instalar-cenarios-elemento.py`).
 // Vem ANTES do cenário do elemento base; sem arquivo, cai no base (comportamento anterior).
 const elementoBgs = import.meta.glob('../assets/soulmon/combate/elemento/*.{png,webp}', { eager: true, import: 'default' }) as Record<string, string>;
 const ELEMENTO_BG: Record<string, string> = {};
