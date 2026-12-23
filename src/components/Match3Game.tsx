@@ -60,7 +60,8 @@ import { tx } from '../utils/i18n';
 import { SpecialAnnounce, SpecialCutscene } from './games/BattleStage';
 import { specialLabel } from '../utils/combatFx';
 import { combatGlowPair } from '../utils/combatArt';
-import { playImpactoEspecial, playSpecial } from '../utils/sounds';
+import { playImpactoEspecial, playM3Dica, playM3Embaralhar, playM3Selecionar, playM3Trocar, playM3TrocaInvalida, playSpecial, playTempoAcabando, prepararSonsDoJogo } from '../utils/sounds';
+import { somDoCair, somDoLimpar, tocarPasso, tocarTurnoExtra } from '../utils/match3Sons';
 import { prepararSfxCombate } from '../utils/sfxCombateCarga';
 import { prepararSonsInterface } from '../utils/sonsInterfaceCarga';
 import { finalBlow, M3_SPECIAL_BANNER_MS, M3_SPECIAL_PAUSE_MS } from '../utils/match3Special';
@@ -294,7 +295,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const streakRef = useRef(1);
 
   // o som e a fonte da faixa do especial já prontos no 1º golpe final (como no `BattleStage`)
-  useEffect(() => { void prepararSfxCombate(); void prepararSonsInterface(['playSpecial']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []);
+  useEffect(() => { prepararSonsDoJogo('match3'); void prepararSfxCombate(); void prepararSonsInterface(['playSpecial']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []);
 
   const alive = useRef(true);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -458,6 +459,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         await playSpecialScene(petElement || kill.element);
         if (!alive.current) return null;
       }
+      if (mine) tocarPasso(somDoLimpar(st)); // um som por passo, só nas jogadas do jogador (`match3Sons.ts`)
       launch(powerShots(st, next.log.slice(preview.log.length), st.chain === 1 ? closers : [], preview.elements));
       setClearing(new Set(st.cleared.map(key)));
       setChain(st.chain);
@@ -470,6 +472,8 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       setCombat(preview);
       if (kill) { playImpactoEspecial(); if (!reducedRef.current) setImpacto(n => n + 1); } // o baque no instante em que o inimigo cai
       setFresh(f => ({ id: f.id + 1, cells: dropCells(st) }));
+      const cai = mine ? somDoCair(st) : null;
+      if (cai) tocarPasso(cai);
       await wait(T_FALL);
     }
     return preview;
@@ -573,7 +577,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const play = useCallback(async (a: Pos, d: Pos) => {
     if (busyRef.current || overRef.current || bossIntroRef.current || combatRef.current.outcome !== 'playing') return;
     const res = trySwap(boardRef.current, a, d, rngRef.current, boardRulesRef.current);
-    if (!res.ok) { setSel(null); return; }
+    if (!res.ok) { playM3TrocaInvalida(); setSel(null); return; }
     onMoveRef.current?.({ scored: res.scored, score: res.score });
     busyRef.current = true;
     setBusy(true);
@@ -591,6 +595,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     // a jogada VÁLIDA inteira (dano do jogador, rodada extra OU a vez do inimigo) é a conta pura; a tela só a mostra por partes
     const ex = playTurn(base, res.steps, res.board, rngRef.current, streakRef.current, bs && bt ? bossTurnOpts(bs.rules, bt.mult) : {});
     setBoard(res.swapped);
+    if (res.steps.length === 0) playM3TrocaInvalida(); else playM3Trocar(); // a troca sem combinação fica no tabuleiro, mas é a "troca inválida" do jogador
     await wait(T_SWAP);
     const preview = await runSteps(res.steps, base, applyMine, [a, d], true);
     if (!preview || !alive.current) return;
@@ -598,6 +603,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     setBoard(res.board);
     setChain(0);
     if (res.reshuffled) {
+      playM3Embaralhar();
       setFresh(f => ({ id: f.id + 1, cells: new Set(Array.from({ length: M3_ROWS * M3_COLS }, (_, i) => i)) }));
       say('Sem jogadas: embaralhei as peças para você.', 'No moves left: I shuffled the tiles for you.');
     }
@@ -605,6 +611,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       // D-84: 4+ = rodada extra — o inimigo não joga e o turno não é contado
       streakRef.current += 1;
       flashExtra();
+      tocarTurnoExtra();
       setClock(BOSS_CLOCK_MS);
       combatRef.current = ex.state;
       setCombat(ex.state);
@@ -666,16 +673,20 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     return () => clearInterval(id);
   }, [clockOn]);
   useEffect(() => { if (clockOn && clock <= 0) void onClockOut(); }, [clockOn, clock, onClockOut]);
+  // os últimos 5 s do relógio do Boss (o mesmo limiar em que o número muda de tinta): um tique por segundo
+  const segundosDoRelogio = Math.ceil(clock / 1000);
+  useEffect(() => { if (clockOn && segundosDoRelogio >= 1 && segundosDoRelogio <= 5) playTempoAcabando(); }, [clockOn, segundosDoRelogio]);
 
 
   const pick = useCallback((p: Pos) => {
     if (busyRef.current || overRef.current) return;
     setCursor(p);
     const cur = selRef.current;
-    if (!cur) { setSel(p); return; }
+    if (!cur) { setSel(p); playM3Selecionar(); return; }
     if (same(cur, p)) { setSel(null); return; }
     if (adjacent(cur, p)) { setSel(null); void play(cur, p); return; }
     setSel(p);
+    playM3Selecionar();
   }, [play, setSel]);
 
   const onKey = (e: ReactKeyboardEvent) => {
@@ -727,6 +738,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     }
     setSel(null);
     setHint({ a: m.a, b: m.b });
+    playM3Dica();
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHint(null), HINT_MS);
   };

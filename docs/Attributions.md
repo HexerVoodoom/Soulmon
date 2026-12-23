@@ -457,3 +457,39 @@ Síntese do zero em Node (osciladores e ruído filtrado), sem amostra nem gerado
 - `public/sounds/feed.webm` (playFeed) sha256 `7f3ae1b4e91aeb3e9bdcebaf6aa74dce9cd5d227d497abd98d9a3b424a6ade07`
 - `public/sounds/shower.webm` (playShower) sha256 `0b2d7befae5d534efc75e362d427cf9b7c3a86c28fe47e4b6262bd5e5cdd95ee`
 - `public/sounds/purr.webm` (playCarinho) sha256 `b32057654b898ccd3a11d38f975eaf471d3ccbf442a0076451e2b1a0794b072f`
+
+## Sons dos minijogos sintetizados (23/12, "Tudo A", escolhidos pelo dono)
+
+Síntese do zero em Node (`gerar.mjs`: osciladores, ruído filtrado e Karplus-Strong; nenhum áudio lido), versão A de cada evento, mestrada em −25 LUFS-M e codificada em Opus 48 kbps mono (ffmpeg/libopus), sem amostra nem gerador de terceiros.
+
+- `public/sounds/m3-selecionar.webm` (playM3Selecionar) sha256 `176fb6abb144d5e0304e63d46a32dcfc3223a0b9beaaa8a4fa1002a7231ba481`
+- `public/sounds/m3-trocar.webm` (playM3Trocar) sha256 `fe2b6242bbed480eb0934f1b20b2e8f11fc574fae390d488355438713cee3b53`
+- `public/sounds/m3-troca-invalida.webm` (playM3TrocaInvalida) sha256 `39bff0eb812545f3bcba0a1a81d0b9aff5af6ba405b23e053c2f972ed9645d3b`
+- `public/sounds/m3-comb3.webm` (playM3Comb3) sha256 `47cb0d198bd7faff04fae687408b304bdc2a5512ece115f97d027772adc90317`
+- `public/sounds/m3-comb4.webm` (playM3Comb4) sha256 `b595b91ca9e85494541b52a0d4c55a9a47c4ab70c67de201e3008b85daf8ba2c`
+- `public/sounds/m3-comb5.webm` (playM3Comb5) sha256 `edc2471316c765cabedd1b9f9829a03a626413dde82dae39d2dbd947290a7afa`
+- `public/sounds/m3-cascata-x2.webm` (playM3CascataX2) sha256 `379ae11533d80b11eb69fd2a80be47104b882520c937810d99da425b4d26f9fd`
+- `public/sounds/m3-cascata-x3.webm` (playM3CascataX3) sha256 `c6fea6a82eacc40054f2025204392feb823be87de4b2989380e5011b4683acd9`
+- `public/sounds/m3-cascata-x4.webm` (playM3CascataX4) sha256 `0b116b41c070adf21c776fea3ff9720140adcc4d7306e004e7474877a87648a4`
+- `public/sounds/m3-cascata-x5.webm` (playM3CascataX5) sha256 `020646175e66b3746feaa2bf640b40071fa292c818d1d5b6408a796014f89d28`
+- `public/sounds/m3-gemas-caindo.webm` (playM3GemasCaindo) sha256 `547fc2aa00400163e38094aaf453e52d42dc886d098b711e6fe6dd258db10ad4`
+- `public/sounds/m3-especial-criada.webm` (playM3EspecialCriada) sha256 `756b365063175c631d509a5adbd8401501ce2fdf06094cbe20e78b8dea2b1fa8`
+- `public/sounds/m3-especial-explode.webm` (playM3EspecialExplode) sha256 `31917a050529d6b6ec0a813f62b623da1162077bcb0639219ebdd844f20f31b5`
+- `public/sounds/m3-embaralhar.webm` (playM3Embaralhar) sha256 `91156f9cf1b3723a6a2cc13d4b8a7147fa1cc91eb87315458bc4e8a755560cc3`
+- `public/sounds/m3-dica.webm` (playM3Dica) sha256 `7ffde4851ccc2a9b9d265a6d826b359215ab0df0eaba7d2d4c5bc8f7293017aa`
+- `public/sounds/m3-turno-extra.webm` (playM3TurnoExtra) sha256 `30ef08ae0d25bb3240d1d4d483974d3749c8139c40a521e1ff8b40d850298a38`
+- `public/sounds/mente-marcar.webm` (playMenteMarcar) sha256 `e4288267fd50e0ca2948bfed9c51772a02f8bc1df5329672e01667450509bb43`
+- `public/sounds/mente-desmarcar.webm` (playMenteDesmarcar) sha256 `b3f493927049a12ede65f5b00502aec733138e95a7a06a58a61899a874529895`
+- `public/sounds/mente-errada.webm` (playMenteErrada) sha256 `72cebee32b5c30586efcdd97516c0a93303b5267efee7cb7c375d0c31f83fb61`
+- `public/sounds/mente-resolvido.webm` (playMenteResolvido) sha256 `709758fc54a558254be707dda5252f9c3f1987afee3970802505ab4611153727`
+- `public/sounds/mente-eco-1.webm` (playMenteEco1) sha256 `b491822d51fcd880ca943d470f14aa3517d4946ca1d1868b3f2ae56b554a370b`
+- `public/sounds/mente-eco-2.webm` (playMenteEco2) sha256 `6e1c9e6b94c69b53e5901b70049c1306a3e0c175ec334b68dcf64436c79e192c`
+- `public/sounds/mente-eco-3.webm` (playMenteEco3) sha256 `f50a4b545a10a7d3a63449db7fc1656e0fb3b37c326615caff704ce18ec17d25`
+- `public/sounds/mente-eco-4.webm` (playMenteEco4) sha256 `402e3949f9303152033da75e2ca4913cb7bd70a50cc596cf0e98db327cde3381`
+- `public/sounds/mente-bolha.webm` (playMenteBolha) sha256 `ca8d419b5ae09e612bff4509a0b31c65d497c12885cc57be61b5cb77089399d3`
+- `public/sounds/dino-pulo.webm` (playDinoPulo) sha256 `a8ece294c5d1ca3424bc0b5f1e6bc75765744e4794c297b2c790ea61aee64af8`
+- `public/sounds/dino-batida.webm` (playDinoBatida) sha256 `6d4ac532b5083041c17f1e6ce1468b9bfccfe8fd32260a023c516d98d27090e4`
+- `public/sounds/ppt-escolha.webm` (playPptEscolha) sha256 `e6355dfacc82cfa72f595c4803e587ce8c66475c0507bb19c79e0bbde48fcba6`
+- `public/sounds/ppt-vitoria.webm` (playPptVitoria) sha256 `f69622f7ff0c0f76d53836c281465d15c64388c2097ca847570e7a707bdf7546`
+- `public/sounds/ppt-derrota.webm` (playPptDerrota) sha256 `9819dbf211515003aa4a1482052a8e1643928880b56c6c6a478b364a32a5c44c`
+- `public/sounds/tempo-acabando.webm` (playTempoAcabando) sha256 `91dfc247e6a9f00db74f10f22b922e3aa4657ea4111b9d7ebaf69386de6f6b09`

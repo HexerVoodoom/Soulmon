@@ -158,7 +158,8 @@ const CORTES: Corte[] = [
       { arquivo: 'components/refugio/RespiracaoGame.tsx' },
       { arquivo: 'components/refugio/RefugeInviteCard.tsx' },
       { arquivo: 'components/refugio/SupportNote.tsx' },
-      { arquivo: 'components/mente/BolhasGame.tsx' },
+      // `components/mente/BolhasGame.tsx` saiu daqui em 23/12/2026: o modo FOCO ganhou o som do estouro (dono, "Tudo A"); o modo CALMA
+      // (o Refúgio) segue mudo, e o teste `C-10 (Bolhas)` abaixo trava isso por escopo.
     ],
     proibidos: Object.keys(CATEGORIA_DO_SOM),
   },
@@ -203,6 +204,15 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
     });
   }
 
+  it('C-10 (Bolhas) — o modo calma (Refúgio) segue mudo: o estouro só soa no foco, e é o único som do arquivo', () => {
+    const codigo = ler('components/mente/BolhasGame.tsx');
+    expect(codigo.match(/\bplayMenteBolha\s*\(/g) ?? []).toHaveLength(1);
+    expect(codigo, 'C-10 REINTRODUZIDO: o estouro precisa estar atrás de `!calma`').toMatch(/if \(!calma\) playMenteBolha\(\)/);
+    for (const simbolo of Object.keys(CATEGORIA_DO_SOM).filter(s => s !== 'playMenteBolha')) {
+      expect(new RegExp(`\\b${simbolo}\\s*\\(`).test(codigo), simbolo).toBe(false);
+    }
+  });
+
   /**
    * C-6 e C-7 não cabem na tabela porque não são "o som sumiu daqui": são
    * "o som ficou, com contexto estreito". Travá-los pelo mesmo molde os
@@ -241,7 +251,7 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
   it('A-3 — nenhuma superfície toca `play*` sem estar declarada no inventário', () => {
     const DECLARADOS: Record<string, string[]> = {
       playCarinho: ['components/CompanionHUD.tsx'],
-  playPresence: ['components/CompanionHUD.tsx'],
+      playPresence: ['components/CompanionHUD.tsx'],
       // C-11 (30/09/2026): Dino e PPT saíram — vencer minijogo não é concluir tarefa.
       playTaskComplete: ['App.tsx'],
       playFeed: ['App.tsx'],
@@ -273,6 +283,38 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
       playBotaoPrincipal: ['components/ConfirmDialog.tsx', 'components/pixel/PixelKit.tsx'],
       playBotaoCancelar: ['components/ConfirmDialog.tsx'],
       playShower: ['components/CompanionHUD.tsx'],
+      // 23/12/2026 (dono: "Tudo A", sons dos minijogos): cada evento mora no jogo que o tem; os passos do Match 3 (limpar/cair/turno extra), num ponto só (`match3Sons.ts`).
+      playM3Selecionar: ['components/Match3Game.tsx'],
+      playM3Trocar: ['components/Match3Game.tsx'],
+      playM3TrocaInvalida: ['components/Match3Game.tsx'],
+      playM3Embaralhar: ['components/Match3Game.tsx'],
+      playM3Dica: ['components/Match3Game.tsx'],
+      playTempoAcabando: ['components/Match3Game.tsx'],
+      playM3Comb3: ['utils/match3Sons.ts'],
+      playM3Comb4: ['utils/match3Sons.ts'],
+      playM3Comb5: ['utils/match3Sons.ts'],
+      playM3CascataX2: ['utils/match3Sons.ts'],
+      playM3CascataX3: ['utils/match3Sons.ts'],
+      playM3CascataX4: ['utils/match3Sons.ts'],
+      playM3CascataX5: ['utils/match3Sons.ts'],
+      playM3GemasCaindo: ['utils/match3Sons.ts'],
+      playM3EspecialCriada: ['utils/match3Sons.ts'],
+      playM3EspecialExplode: ['utils/match3Sons.ts'],
+      playM3TurnoExtra: ['utils/match3Sons.ts'],
+      playMenteMarcar: ['components/mente/PicrossGame.tsx', 'components/mente/ZipGame.tsx', 'components/mente/PatchesGame.tsx'],
+      playMenteDesmarcar: ['components/mente/PicrossGame.tsx', 'components/mente/ZipGame.tsx', 'components/mente/PatchesGame.tsx'],
+      playMenteErrada: ['components/mente/ZipGame.tsx', 'components/mente/TrocaGame.tsx', 'components/mente/SeloGame.tsx'],
+      playMenteResolvido: ['components/mente/PicrossGame.tsx', 'components/mente/ZipGame.tsx', 'components/mente/PatchesGame.tsx', 'components/mente/SeloGame.tsx'],
+      playMenteEco1: ['components/mente/EcoGame.tsx'],
+      playMenteEco2: ['components/mente/EcoGame.tsx'],
+      playMenteEco3: ['components/mente/EcoGame.tsx'],
+      playMenteEco4: ['components/mente/EcoGame.tsx'],
+      playMenteBolha: ['components/mente/BolhasGame.tsx'],
+      playDinoPulo: ['components/DinoGame.tsx'],
+      playDinoBatida: ['components/DinoGame.tsx'],
+      playPptEscolha: ['components/RPSGame.tsx'],
+      playPptVitoria: ['components/RPSGame.tsx'],
+      playPptDerrota: ['components/RPSGame.tsx'],
       playSleep: ['App.tsx'],
       playEvolve: ['App.tsx'],
       playDegenerate: ['App.tsx'],

@@ -54,9 +54,9 @@ describe('SeloGame', () => {
 
 describe('contrato de superfície nova', () => {
   for (const f of ['SeloGame.tsx', 'SeloSeal.tsx']) {
-    it(`${f}: nasce mudo e sem promessa cognitiva`, () => {
+    it(`${f}: som só pela utils/sounds (liberado em 23/12/2026) e sem promessa cognitiva`, () => {
       const src = readFileSync(resolve(__dirname, f), 'utf8');
-      expect(src).not.toMatch(/utils\/sounds|audioBus|new Audio|AudioContext/);
+      expect(src).not.toMatch(/audioBus|new Audio|AudioContext/);
       expect(src).not.toMatch(/c[ée]rebro|brain|treina|improve|melhora/i);
     });
   }
