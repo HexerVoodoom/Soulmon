@@ -40,7 +40,10 @@ export const BOSS_RULES: readonly BossRuleInfo[] = [
 ];
 
 /** Pares que nunca saem juntos. */
-const EXCLUSIVE: ReadonlyArray<readonly [BossRuleId, BossRuleId]> = [['same-element', 'inverse'], ['cross', 'no-extra']];
+const EXCLUSIVE: ReadonlyArray<readonly [BossRuleId, BossRuleId]> = [['same-element', 'inverse']];
+
+/** Regras fora do sorteio (dono, 23/12/2026): 'cross' não muda mais nada desde 09/11 (a cruz vale em toda partida). O id e o texto ficam em `BOSS_RULES` para nada que o cite quebrar. */
+export const BOSS_RETIRED: readonly BossRuleId[] = ['cross'];
 
 const bossRng = (seed: number, salt: number): Rng => mulberry32(((seed | 0) ^ salt) | 0);
 
@@ -52,7 +55,7 @@ export function isBossMatch(seed: number): boolean {
 /** As 3 regras desta semente: embaralha o pool e pega na ordem, pulando quem conflita com uma já escolhida. */
 export function drawBossRules(seed: number, n = 3): BossRuleId[] {
   const rng = bossRng(seed, 0x2a1e5);
-  const pool = BOSS_RULES.map(r => r.id);
+  const pool = BOSS_RULES.map(r => r.id).filter(id => !BOSS_RETIRED.includes(id));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const out: BossRuleId[] = [];
   for (const id of pool) {
@@ -70,7 +73,7 @@ export const BOSS_WILD_CHANCE = 0.04;
 /** Regras de tabuleiro do conjunto sorteado. */
 export function bossBoardRules(rules: readonly BossRuleId[]): BoardRules {
   return {
-    ...(rules.includes('cross') ? { cross: true } : {}),
+    ...(rules.includes('no-extra') ? { noExtra: true } : {}),
     ...(rules.includes('neighbor-specials') ? { neighborSpecials: true } : {}),
     ...(rules.includes('soul-quartz') ? { wildChance: BOSS_WILD_CHANCE } : {}),
     ...(rules.includes('inverted-gravity') ? { invertGravity: true } : {}),
