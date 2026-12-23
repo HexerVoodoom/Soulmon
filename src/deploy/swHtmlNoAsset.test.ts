@@ -27,3 +27,24 @@ describe('sw: HTML no lugar de asset', () => {
     expect(semHtmlFalso('/index.html', h)).toBe(h);
   });
 });
+
+describe('sw: HTML guardado no cache HTTP não prende o asset', () => {
+  const js = () => new Response('x', { headers: { 'content-type': 'text/javascript' } });
+  const html = () => new Response('<html>', { headers: { 'content-type': 'text/html' } });
+  function comRede(...respostas: Response[]) {
+    const src = readFileSync('public/sw.js', 'utf8');
+    const pedidos: unknown[] = [];
+    const ctx: Record<string, unknown> = { Response, fetch: (_: unknown, o?: unknown) => { pedidos.push(o); return Promise.resolve(respostas.shift()); } };
+    vm.createContext(ctx);
+    vm.runInContext(src.slice(src.indexOf('function htmlNoLugarDeAsset'), src.indexOf("self.addEventListener('install'")), ctx);
+    return { buscar: ctx.buscarAsset as (r: string, p: string) => Promise<Response>, pedidos };
+  }
+  it('pergunta de novo ignorando o cache e entrega o JS', async () => {
+    const { buscar, pedidos } = comRede(html(), js());
+    expect((await buscar('r', '/assets/index-abc.js')).status).toBe(200);
+    expect(pedidos).toEqual([undefined, { cache: 'reload' }]);
+  });
+  it('se a rede também devolve HTML, é 404', async () => {
+    expect((await comRede(html(), html()).buscar('r', '/assets/index-abc.js')).status).toBe(404);
+  });
+});
