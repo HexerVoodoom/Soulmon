@@ -1932,6 +1932,10 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `interface M3OpponentLike` — tipo. O mínimo que a tela lê de um oponente da rota 'opponents'.
 
+### `src/utils/match3Special.ts`
+
+**Dono de:** o GOLPE FINAL do Elemental Fusion virar o especial do Soulmon (23/12/2026, pedido do dono): só apresentação, a conta não muda. **Exports:** `finalBlow(prev, next)` (o golpe do jogador que zera a vida de um inimigo entre dois estados do combate; `null` se ninguém caiu; um passo = uma cena), `M3_SPECIAL_PAUSE_MS` (= `SPECIAL_INTRO_MS`, a pausa antes do golpe e da queda) e `M3_SPECIAL_BANNER_MS` (= `SPECIAL_BANNER_MS`). **Chamado por:** `Match3Game` (que monta a `SpecialCutscene` do `BattleStage`, toca `playSpecial` na entrada e `playImpactoEspecial` na queda). **Régua:** `match3Special.test.ts` e `Match3Game.especial.render.test.tsx`.
+
 ### `src/utils/match3Powers.ts`
 
 **Dono de:** a conta PURA dos poderes por elemento do Elemental Fusion (D-100, REGISTRO §123): de onde sai o poder de um combo e qual dano mostrar. **Exports:** `comboOrigin(step, kind, closers)` (a célula da troca que entrou no combo; em cascata, a célula do meio das peças do tipo), `powerShots(step, events, closers)` (um `PowerShot` por evento de dano do passo: elemento, `dmg`, alvo, célula de origem). O dano NÃO é recalculado: vem dos eventos que `match3Combat` já gravou, então o número na tela é o aplicado. **D-102 (REGISTRO §131):** `PowerShot.big` (combo 4+), as constantes `FX_*` (aura 450 ms, viagem 950 ms, burst 420 ms, número 800 ms, poder 56/84 px, 2 pistas, teto 2500 ms) e `planFx(count, lanes, now, windowStart)` — o agendador puro (pistas livres, versão `quick` na cascata longa, nunca passa do teto). **Chamado por:** `Match3Game` (chunk lazy do jogo). **Régua:** `match3Powers.test.ts` e `Match3Game.render.test.tsx`.
