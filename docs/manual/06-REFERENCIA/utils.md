@@ -5804,6 +5804,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports adicionais (cobertura 09/12/2026):**
 - `applyLevelUpCelebrated` (function) — ao registrar o nível celebrado, enche a energia (até o máximo do estágio) e o HP da masmorra; corações não; idempotente (mesma referência); sem `lastCelebratedLevel` não restaura.
 
+### `src/utils/habitoNivelArte.ts`
+**Dono de:** a arte do nível de um hábito (`src/assets/soulmon/habito/habito-lv{1,2,3}.webp`, igual para todos os hábitos). **Exports:** `arteDoNivel(nivel)` — nível acima do último usa a arte mais alta. **Chamado por:** `CatalogLevelInviteModal`, `HabitLevelUpCelebration`.
+
 ### `src/utils/levelUpArt.ts`
 **Dono de:** a fronteira de troca da arte OPCIONAL do level up (`src/assets/soulmon/levelup/levelup-{banner,burst,frame}.png`, via `import.meta.glob` eager); sem o PNG devolve `undefined` e o overlay desenha tudo de forma procedural. Pacote de geração: `docs/ASSETS-A-GERAR.md` §16 e `src/assets/soulmon/levelup/INSTALAR.md`.
 **Sincronização 09/11/2026:** `bondUpArt(fase, isPt)` (`entrada`/`laco`/`fixo`), `BOND_UP_W` (342), `BOND_UP_H` (256), `BOND_UP_ENTRADA_MS` (1500: soma dos 15 quadros; depois entra o `laco`) — a animação de subida do Laço.
