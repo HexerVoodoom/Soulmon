@@ -53,12 +53,12 @@ export function useGroveEstado({ saveId, playerDayTz, enabled = true, reler }: {
       try {
         const { getPlantio } = await import('../utils/claApi');
         const v = await getPlantio(saveId, tz.current);
-        if (!vivo) return;
+        if (!vivo) { ultima.current = 0; return; } // consulta descartada (a Home trocou de view no meio): não conta como feita
         const atacado = bosqueSobAtaque(v);
         const cuidavel = bosqueCuidavel(v);
         const colhivel = bosqueColhivel(v);
         setEstado(prev => (prev.atacado === atacado && prev.cuidavel === cuidavel && prev.colhivel === colhivel ? prev : { atacado, cuidavel, colhivel }));
-      } catch { /* sem rede / sem login / sem roda: sem balão */ }
+      } catch { ultima.current = 0; /* sem rede / sem login / sem roda: sem balão; a próxima volta tenta de novo */ }
     };
     void olhar();
     document.addEventListener('visibilitychange', olhar);
