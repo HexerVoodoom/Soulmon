@@ -15,6 +15,7 @@ import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
 import { tx } from '../../utils/i18n';
+import { playMenteEco1, playMenteEco2, playMenteEco3, playMenteEco4, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   checkTap, ecoBits, growSequence, playbackIntervalMs, startSequence,
   ECO_MAX_BITS, ECO_START_LENGTH, type Stone,
@@ -26,7 +27,7 @@ const PET_SCALE_MINIGAME = 1;
  * ECO DO PET (`docs/BENCHMARK-MINIJOGOS.md` §6.2) — o pet acende as pedras
  * numa ordem e você repete. A regra é de `utils/mente/eco.ts`; aqui só tela.
  *
- * Regras de casa: nasce MUDO (R-NOVA — nenhum import de `utils/sounds`); o
+ * Regras de casa: som só dos eventos de `docs/SOM.md` §18 (23/12/2026; nenhum áudio direto); o
  * fim da rodada é o MAIOR ECO, nunca "game over"; nada de vermelho; cada pedra
  * tem FORMA e NOME, não só cor; alvo ≥ 44; ícone pelado (a forma não tem caixa).
  */
@@ -38,6 +39,14 @@ const STONES: ReadonlyArray<{ pt: string; en: string; color: string; visor: stri
   { pt: 'Quadrado', en: 'Square', color: 'var(--sm2-credit-ink)', visor: 'var(--sm2-credit-ink)', radius: '6px' },
   { pt: 'Losango', en: 'Diamond', color: 'var(--sm2-ink)', visor: 'var(--sm2-viewport-ink)', clip: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' },
 ];
+
+/** A nota de cada pedra (marimba: dó, mi, sol, dó agudo) — a mesma ao cantar a sequência e ao tocar. */
+function tocarNota(pedra: Stone): void {
+  if (pedra === 0) playMenteEco1();
+  else if (pedra === 1) playMenteEco2();
+  else if (pedra === 2) playMenteEco3();
+  else playMenteEco4();
+}
 
 type Phase = 'intro' | 'show' | 'input' | 'done';
 
@@ -83,6 +92,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
     timers.current = [];
   }, []);
   useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
 
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
 
@@ -95,7 +105,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
     const iv = playbackIntervalMs(s.length);
     const lead = 500;
     s.forEach((st, i) => {
-      timers.current.push(setTimeout(() => setLit(st), lead + i * iv));
+      timers.current.push(setTimeout(() => { setLit(st); tocarNota(st); }, lead + i * iv));
       timers.current.push(setTimeout(() => setLit(null), lead + i * iv + Math.round(iv * 0.6)));
     });
     timers.current.push(setTimeout(() => setPhase('input'), lead + s.length * iv));
@@ -129,6 +139,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
     if (!reduced) { try { navigator.vibrate?.(15); } catch { /* noop */ } }
     // Eco visual do toque (mesma tinta para certo e para fora da ordem).
     setLit(stone);
+    tocarNota(stone);
     later(() => setLit(null), 180);
     const r = checkTap(seq, input, stone, reverse);
     if (r === 'miss') { finish(longest); return; }

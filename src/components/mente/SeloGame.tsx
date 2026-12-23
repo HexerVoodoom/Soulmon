@@ -1,5 +1,5 @@
 import { CtaButton } from '../ui/CtaButton';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { MindTutorialScreen, MindTutorialLink, useMindTutorial } from './MindTutorial';
 import type { EarningGameProps } from './types';
@@ -15,13 +15,14 @@ import {
 } from '../../utils/mente/selo';
 import { SeloSeal, seloLabel } from './SeloSeal';
 import { tx } from '../../utils/i18n';
+import { playMenteErrada, playMenteResolvido, prepararSonsDoJogo } from '../../utils/sounds';
 
 /**
  * SELO FALTANTE (id `selo`) — matriz 3×3 de selos arcanos; falta o de baixo à direita; escolha entre 6.
  * A regra é de `utils/mente/selo.ts`; aqui só tela. Selos desenhados em SVG (forma, pontos, gema,
  * preenchimento, marcas do anel) na paleta do kit — natureza + magia, sem engrenagem.
  *
- * Regras de casa: nasce MUDO; errar não pinta nada de vermelho (só mostra qual era e segue);
+ * Regras de casa: som só dos eventos de `docs/SOM.md` §18 (23/12/2026); errar não pinta nada de vermelho (só mostra qual era e segue);
  * copy descreve o que o jogo pede, sem promessa de efeito. 8 matrizes por rodada.
  */
 
@@ -44,6 +45,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
   const [earned, setEarned] = useState(0);
   const paid = useRef(false);
 
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
   const title = tx('Selo Faltante', 'Missing Seal');
 
   const start = () => {
@@ -68,6 +70,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
   const pick = (i: number) => {
     if (phase !== 'play') return;
     const ok = i === puzzle.answer;
+    if (ok) playMenteResolvido(); else playMenteErrada(); // cada selo é um quebra-cabeça: acertar resolve, errar é a jogada errada
     if (!reduced) { try { navigator.vibrate?.(15); } catch { /* noop */ } }
     if (challenge) { challenge.onResult(ok); return; }
     const total = correct + (ok ? 1 : 0);

@@ -1,12 +1,12 @@
 import { readFlag, writeFlag } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
-import { tocarNa } from './audioBus';
+import { garantirBarramento, tocarNa } from './audioBus';
 import { CATEGORIA_DO_SOM, OFFSET_POR_SOM_DB, db2lin } from './loudness';
 
 /** Ganho-base do `beep` de 0,12 × a calibração medida do som (hoje só o level up; o combate é de `sfxCombate.ts`). */
 const GANHO_BASE_COMBATE = 0.12;
 const GANHO_LEVELUP = GANHO_BASE_COMBATE * db2lin(OFFSET_POR_SOM_DB.playLevelUp);
-import { assetPronto, prepararAssets, prepararSfxLivres, sfxLivrePronto, tocarBuffer, type NomeDeAsset } from './sonsAssets';
+import { ASSETS_DE_SOM, assetPronto, prepararAssets, prepararGrupo, prepararSfxLivres, sfxLivrePronto, tocarBuffer, type GrupoDeJogo, type NomeDeAsset } from './sonsAssets';
 import { aoGestoSonoro } from './trilha';
 import type { NomeSfxCombate } from './sfxCombate';
 import { prepararSfxCombate, sfxCombatePronto } from './sfxCombateCarga';
@@ -60,6 +60,8 @@ function playComAsset(
 ): void {
   play(nomeDoSom, (ctx, destino) => {
     prepararAssets(ctx);
+    const grupo = (ASSETS_DE_SOM[nomeDoSom] as { grupo?: GrupoDeJogo }).grupo;
+    if (grupo) prepararGrupo(ctx, grupo);
     const buf = assetPronto(nomeDoSom);
     return buf ? tocarBuffer(ctx, destino, buf) : procedural(ctx, destino);
   });
@@ -466,3 +468,60 @@ export function playWindChime(variacao = 0): void { tocarParciais('playWindChime
 export function playImpactoEspecial(): void { tocarParciais('playImpactoEspecial', parciaisImpactoEspecial()); }
 /** Aviso do Pesadelo ao "Encarar" (tropeço digital). D11: sai de um toque do jogador (`NightmareBattle`). */
 export function playAvisoPesadelo(): void { tocarParciais('playAvisoPesadelo', parciaisAvisoPesadelo()); }
+
+/* ── OS SONS DOS MINIJOGOS (dono, 23/12/2026: "Tudo A") ─────────────────────────────────────────────────────────────
+   Síntese própria (`docs/Attributions.md`), um WebM por evento em `public/sounds/`, categoria `arcade` (R-CAT: o evento é de
+   minijogo e repete), já no alvo: toca a ganho 1. **Carga por jogo**: a tela do jogo chama `prepararSonsDoJogo(grupo)` ao montar
+   (só com o áudio ligado); nada sai da rede na abertura do app. Se o arquivo ainda não chegou, toca um tique de 30 ms no lugar.
+   **A R-EX (120 ms, uma fonte por gesto) vale sem exceção**: quem chama é que não pode disparar mais de um som por passo. */
+export function prepararSonsDoJogo(grupo: GrupoDeJogo): void {
+  if (isMuted()) return;
+  const b = garantirBarramento();
+  if (b) prepararGrupo(b.ctx, grupo);
+}
+
+/** O reserva de enquanto o arquivo do jogo não chegou: um tique curto e baixo, só para a chamada nunca ficar sem resposta. */
+function tique(ctx: AudioContext, destino: AudioNode): number {
+  beep(ctx, destino, 660, 0, 0.03, 'sine', 0.05);
+  return 0.03;
+}
+function somDeJogo(nome: NomeDeAsset): void { playComAsset(nome, tique); }
+
+/** Match 3 — o tabuleiro. Quem escolhe QUAL toca é `Match3Game.tsx` (e `match3Sons.ts`, o ponto único dos passos). */
+export function playM3Selecionar(): void { somDeJogo('playM3Selecionar'); }
+export function playM3Trocar(): void { somDeJogo('playM3Trocar'); }
+export function playM3TrocaInvalida(): void { somDeJogo('playM3TrocaInvalida'); }
+export function playM3Comb3(): void { somDeJogo('playM3Comb3'); }
+export function playM3Comb4(): void { somDeJogo('playM3Comb4'); }
+export function playM3Comb5(): void { somDeJogo('playM3Comb5'); }
+export function playM3CascataX2(): void { somDeJogo('playM3CascataX2'); }
+export function playM3CascataX3(): void { somDeJogo('playM3CascataX3'); }
+export function playM3CascataX4(): void { somDeJogo('playM3CascataX4'); }
+export function playM3CascataX5(): void { somDeJogo('playM3CascataX5'); }
+export function playM3GemasCaindo(): void { somDeJogo('playM3GemasCaindo'); }
+export function playM3EspecialCriada(): void { somDeJogo('playM3EspecialCriada'); }
+export function playM3EspecialExplode(): void { somDeJogo('playM3EspecialExplode'); }
+export function playM3Embaralhar(): void { somDeJogo('playM3Embaralhar'); }
+export function playM3Dica(): void { somDeJogo('playM3Dica'); }
+export function playM3TurnoExtra(): void { somDeJogo('playM3TurnoExtra'); }
+/** Os dois tiques dos últimos segundos do relógio do Boss do Match 3 (único relógio do app com aviso de "acabando"). */
+export function playTempoAcabando(): void { somDeJogo('playTempoAcabando'); }
+
+/** Puzzles da Mente. */
+export function playMenteMarcar(): void { somDeJogo('playMenteMarcar'); }
+export function playMenteDesmarcar(): void { somDeJogo('playMenteDesmarcar'); }
+export function playMenteErrada(): void { somDeJogo('playMenteErrada'); }
+export function playMenteResolvido(): void { somDeJogo('playMenteResolvido'); }
+/** As quatro notas do Eco (marimba: dó, mi, sol, dó agudo). `pedra` 0..3 é o índice da pedra. */
+export function playMenteEco1(): void { somDeJogo('playMenteEco1'); }
+export function playMenteEco2(): void { somDeJogo('playMenteEco2'); }
+export function playMenteEco3(): void { somDeJogo('playMenteEco3'); }
+export function playMenteEco4(): void { somDeJogo('playMenteEco4'); }
+export function playMenteBolha(): void { somDeJogo('playMenteBolha'); }
+
+/** Dino e Pedra, papel, tesoura. */
+export function playDinoPulo(): void { somDeJogo('playDinoPulo'); }
+export function playDinoBatida(): void { somDeJogo('playDinoBatida'); }
+export function playPptEscolha(): void { somDeJogo('playPptEscolha'); }
+export function playPptVitoria(): void { somDeJogo('playPptVitoria'); }
+export function playPptDerrota(): void { somDeJogo('playPptDerrota'); }

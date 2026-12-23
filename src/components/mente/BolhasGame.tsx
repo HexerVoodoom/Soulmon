@@ -11,6 +11,7 @@ import { petScaleStyle } from '../../utils/spriteScale';
 import { entrarNaSuperficie } from '../../utils/musica';
 import { REFUGIO_BUBBLES_TO_COMPLETE } from '../../utils/refugio/energia';
 import { tx } from '../../utils/i18n';
+import { playMenteBolha, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   bolhasBits, bubbleProgress, hasEscaped, initialStaircase, recordOutcome, spawnBubble, timeLeftMs,
   BOLHAS_CALMA_INTERVAL_MS, BOLHAS_MAX_BITS, BOLHAS_POINTS_PER_BIT,
@@ -28,7 +29,7 @@ const PET_SCALE_MINIGAME = 1;
  *  · `calma`: sem tempo, sem placar, sem Bits, sem fiapo. `onEarnPoints` NUNCA
  *    é chamado aqui (há teste).
  *
- * Mudo (R-NOVA), sem vermelho, bolha de 48 px (alvo ≥ 44). As bolhas sobem por
+ * Som só dos eventos de `docs/SOM.md` §18 (o modo calma é mudo, C-10), sem vermelho, bolha de 48 px (alvo ≥ 44). As bolhas sobem por
  * JS e não por `animation` do CSS: a regra global de movimento reduzido zera a
  * duração de toda animação, e aqui o movimento É o jogo (WCAG 2.3.3). Com
  * movimento reduzido elas sobem mais devagar e sem balanço.
@@ -82,6 +83,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
   const blowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (blowTimer.current) clearTimeout(blowTimer.current); }, []);
 
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
   const slow = reduced ? REDUCED_SLOWDOWN : 1;
 
   const finish = useCallback(() => {
@@ -156,6 +158,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
     const pos = posOf(b, now);
     if (!reduced) { try { navigator.vibrate?.(15); } catch { /* noop */ } }
     if (b.kind === 'dream') {
+      if (!calma) playMenteBolha(); // o Refúgio (calma) é silêncio protegido (C-10)
       fx.current = [...fx.current, { id, x: pos.x, y: pos.y, kind: 'pop', until: now + POP_MS }];
       if (calma) {
         calmPops.current += 1;

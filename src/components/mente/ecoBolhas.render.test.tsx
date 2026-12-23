@@ -169,9 +169,10 @@ describe('BolhasGame', () => {
 describe('Regras de casa no fonte', () => {
   const fontes = ['EcoGame.tsx', 'BolhasGame.tsx'].map(f => readFileSync(resolve(__dirname, f), 'utf8'))
     .concat(['eco.ts', 'bolhas.ts'].map(f => readFileSync(resolve(__dirname, '../../utils/mente', f), 'utf8')));
-  it('mudos (R-NOVA), sem vermelho, sem promessa cognitiva', () => {
+  // 23/12/2026: o dono liberou o som destes jogos (docs/SOM.md §18) — só pela `utils/sounds`, nunca áudio direto.
+  it('sem áudio direto, sem vermelho, sem promessa cognitiva', () => {
     for (const src of fontes) {
-      expect(src).not.toMatch(/from ['"][^'"]*utils\/sounds/);
+      expect(src).not.toMatch(/audioBus|new Audio|AudioContext/);
       expect(src).not.toMatch(/danger/);
       expect(src).not.toMatch(/treina o c[ée]rebro|melhora a mem[óo]ria|\bbrain\b/i);
     }
