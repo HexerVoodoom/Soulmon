@@ -325,3 +325,108 @@ describe('D-135: ninguém planta sozinho e fica visível quem plantou', () => {
     expect(await vistaDoPlantio(e, g, B, fim)).toMatchObject({ plantedByMe: true });
   });
 });
+
+describe('dono 23/12/2026: 1 fruto de cada árvore, toda segunda, para sempre', () => {
+  const crescer = async (e, g, ini, esp) => {
+    await plantar(e, g, A, ini, esp);
+    for (let i = 0; i < PLANTIO_DIAS; i++) {
+      const d = dia(ini, i), protetor = protetorDe(g, d);
+      for (const m of g.members) if (m !== protetor) await regar(e, g, m, d);
+      await proteger(e, g, protetor, d);
+    }
+    return dia(ini, PLANTIO_DIAS - 1);
+  };
+  /** Outono completo (abóbora) + pinheiro do inverno plantado e ainda crescendo. */
+  const montar = async () => {
+    const e = env(); const g = grupo();
+    const fim = await crescer(e, g, '2026-04-01', 'abobora');
+    await vistaDoPlantio(e, g, A, fim);
+    await plantar(e, g, A, '2026-06-02', 'pinheiro');
+    return { e, g };
+  };
+
+  it('árvore de estação passada segue colhível com outra em crescimento; cada espécie 1x por semana, repetir devolve o mesmo', async () => {
+    const { e, g } = await montar();
+    const hoje = '2026-06-10';
+    expect((await vistaDoPlantio(e, g, A, hoje)).trees).toEqual([{ species: 'abobora', tier: 1, canHarvest: true }]);
+    const r = await colher(e, g, A, hoje, 'abobora');
+    expect(r).toMatchObject({ ok: true, fruit: { especie: 'abobora', tier: 1 }, receipt: 'g1|' + r.week + '|abobora' });
+    expect(await colher(e, g, A, hoje, 'abobora')).toMatchObject({ ok: true, repeat: true, receipt: r.receipt, fruit: r.fruit });
+    expect((await vistaDoPlantio(e, g, A, hoje)).mine.canHarvest).toBe(false);
+    expect((await vistaDoPlantio(e, g, B, hoje)).mine.canHarvest).toBe(true); // outra pessoa não é afetada
+    expect((await colher(e, g, A, '2026-06-17', 'abobora')).repeat).toBeUndefined(); // semana seguinte: fruto novo
+    expect((await colher(e, g, A, '2026-06-17', 'pinheiro')).reason).toBe('not-grown'); // pinheiro ainda não completou
+  });
+
+  it('plantar a seguinte e completá-la não perde fruto: 2 árvores, 2 frutos na semana; nível acompanha cada árvore', async () => {
+    const { e, g } = await montar();
+    for (let i = 0; i < PLANTIO_DIAS; i++) {
+      const d = dia('2026-06-02', i), p = protetorDe(g, d);
+      for (const m of g.members) if (m !== p) await regar(e, g, m, d);
+      await proteger(e, g, p, d);
+    }
+    const hoje = '2026-07-20';
+    const v = await vistaDoPlantio(e, g, A, hoje);
+    expect(v.trees.map(t => [t.species, t.canHarvest])).toEqual([['abobora', true], ['pinheiro', true]]);
+    const a = await colher(e, g, A, hoje, 'pinheiro');
+    const b = await colher(e, g, A, hoje, 'abobora');
+    expect([a.fruit.especie, b.fruit.especie]).toEqual(['pinheiro', 'abobora']);
+    expect(a.receipt).not.toBe(b.receipt);
+    expect((await vistaDoPlantio(e, g, A, hoje)).mine.canHarvest).toBe(false);
+    // abóbora completou em 2026 e de novo em 2027: o tier sobe só na árvore que subiu
+    await crescer(e, g, '2027-04-01', 'abobora');
+    const t = (await vistaDoPlantio(e, g, A, '2027-05-01')).trees;
+    expect(t.find(x => x.species === 'abobora').tier).toBe(2);
+    expect(t.find(x => x.species === 'pinheiro').tier).toBe(1);
+  });
+
+  it('colher não depende de a planta corrente estar madura nem de ela existir (planta madura de outra estação sai de cena)', async () => {
+    const e = env(); const g = grupo();
+    const fim = await crescer(e, g, '2026-04-01', 'abobora');
+    const longe = dia(fim, 90);
+    const v = await vistaDoPlantio(e, g, A, longe);
+    expect(v).toMatchObject({ planted: false, mine: { canHarvest: true } });
+    expect(v.trees).toHaveLength(1);
+    expect((await colher(e, g, A, longe, 'abobora')).ok).toBe(true);
+    expect((await colher(e, g, A, longe)).repeat).toBe(true);
+  });
+
+  it('sem nenhuma árvore completa: no-plant sem planta, not-grown com planta crescendo', async () => {
+    const e = env(); const g = grupo();
+    expect((await colher(e, g, A, '2026-04-02', 'abobora')).reason).toBe('no-plant');
+    await plantar(e, g, A, '2026-04-01');
+    expect((await colher(e, g, A, '2026-04-02', 'abobora')).reason).toBe('not-grown');
+  });
+
+  it('chamada antiga (sem species) colhe a primeira disponível, a da planta corrente primeiro; esgotadas, repete o último recibo', async () => {
+    const { e, g } = await montar();
+    for (let i = 0; i < PLANTIO_DIAS; i++) {
+      const d = dia('2026-06-02', i), p = protetorDe(g, d);
+      for (const m of g.members) if (m !== p) await regar(e, g, m, d);
+      await proteger(e, g, p, d);
+    }
+    const hoje = '2026-07-20';
+    expect((await colher(e, g, A, hoje)).fruit.especie).toBe('pinheiro');
+    expect((await colher(e, g, A, hoje)).fruit.especie).toBe('abobora');
+    expect(await colher(e, g, A, hoje)).toMatchObject({ ok: true, repeat: true, fruit: { especie: 'abobora' } });
+  });
+
+  it('migra na leitura: quem colheu a espécie nesta semana pela regra antiga não ganha de novo; as outras seguem livres', async () => {
+    const { e, g } = await montar();
+    const hoje = '2026-06-10';
+    const semana = (await colher(e, g, B, hoje, 'abobora')).week; // só para saber a semana ISO
+    await e.DIGIAPP_SAVES.put(`claPlantioM:g1:${A}`, JSON.stringify({ v: 1, water: [], prot: [], harvest: [semana], last: { week: semana, receipt: `g1|${semana}|2026-outono`, fruit: { id: 'fruto-abobora-t1', especie: 'abobora', tier: 1, bits: 0 } } }));
+    const r = await colher(e, g, A, hoje, 'abobora');
+    expect(r).toMatchObject({ ok: true, repeat: true, receipt: `g1|${semana}|2026-outono` }); // o recibo antigo, nunca um novo
+    expect((await vistaDoPlantio(e, g, A, hoje)).mine.canHarvest).toBe(false);
+    expect(normalizarMembro(normalizarMembro({ last: { week: semana, receipt: 'r', fruit: { id: 'fruto-melancia-t1', especie: 'melancia' } } }))).toEqual(normalizarMembro({ last: { week: semana, receipt: 'r', fruit: { id: 'fruto-melancia-t1', especie: 'melancia' } } }));
+  });
+
+  it('toque duplo e duas abas em paralelo: mesmo recibo por espécie, nunca crédito dobrado', async () => {
+    const { e, g } = await montar();
+    const hoje = '2026-06-10';
+    const rs = await Promise.all([colher(e, g, A, hoje, 'abobora'), colher(e, g, A, hoje, 'abobora'), colher(e, g, A, hoje, 'abobora')]);
+    expect(new Set(rs.map(r => r.receipt)).size).toBe(1);
+    expect(rs.every(r => r.ok)).toBe(true);
+  });
+});

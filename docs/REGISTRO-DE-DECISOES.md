@@ -7752,3 +7752,11 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 ## §WIDGET-39 — Versão recomendada sobe para 39: liga o pop-up do widget (22/12/2026, dono)
 
 Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).
+
+## §GROVE-FRUTO-POR-ARVORE — 1 fruto de cada árvore, toda segunda (23/12/2026, dono em modal)
+- **Causa:** o servidor só deixava colher a planta CORRENTE; a madura de outra estação saía de cena (`planta: null`), então o dono via árvore grande sem fruto e a Lilia não avisava.
+- **Decisão:** toda espécie que o clã já completou (`claArvores.completas`, sem TTL) dá 1 fruto por pessoa por semana ISO, para sempre; até 4 por semana. Tier = regra de nível da árvore (`arvoreDe` no último ano completado). Plantar a seguinte não tira nada.
+- **Como:** `colher(env, g, save, hoje, especie)`; `claColher` aceita `species` (a árvore tocada; ausente = a primeira disponível, a corrente primeiro). Registro da pessoa ganha `colheitas{espécie:[semanas]}` e `recibos{espécie}`; recibo `<gid>|<semana>|<espécie>` (determinístico, o app credita 1x por recibo). `last`/`harvest` seguem gravados (espelho). Quem colheu na semana pela regra antiga migra na leitura (`last` -> a espécie dele) e não ganha de novo a mesma. A vista ganha `trees: [{species, tier, canHarvest}]` (aditivo); `mine.canHarvest` = qualquer uma. Cliente: frutos em cada árvore (`GroveVisor.frutos[]`), toque colhe a dela, a Lilia (13d) avisa enquanto houver qualquer fruto por colher (1x/dia).
+- **Compat.:** app antigo contra servidor novo colhe a primeira disponível; app novo contra servidor antigo (sem `trees`) cai na planta corrente madura.
+- **Em aberto (relatado ao dono):** nada limita colher de novo ao trocar de clã na mesma semana (o registro é por clã); proposta: selo `claColheitaS:<save>:<semana>` entre clãs.
+- **Rollback:** reverter o PR; campos novos do registro ficam inertes.

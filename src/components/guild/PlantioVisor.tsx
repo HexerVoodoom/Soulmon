@@ -24,7 +24,7 @@ import type { FichaSkills } from '../../utils/soulProfile/ficha/stageSkillsFor';
 import { temaSpriteOf } from '../../utils/temaInimigosArt';
 /** §204: a luta do Bosque (BattleStage) só carrega quando o jogador entra nela. */
 const GroveRaidFight = lazy(() => import('./GroveRaidFight').then(m => ({ default: m.GroveRaidFight })));
-import { getPlantio, actPlantio, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
+import { getPlantio, actPlantio, arvoresColhiveis, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { fruitRewards } from '../../utils/claCredit';
 import portaIcone from '../../assets/soulmon/ui/icone-porta.webp';
 import stage0 from '../../assets/soulmon/plantio/plant-stage-0.png';
@@ -285,8 +285,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                   )}
                 </>
               )}
-              {v.mature && (v.canHarvest ? (
-                <button type="button" data-plantio-colher disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => void fazer('claColher')} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
+              {v.mature && (arvoresColhiveis(v).some(a => a.species === v.species) ? (
+                <button type="button" data-plantio-colher disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => void fazer('claColher', v.species)} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
                   <Icon name="task_alt" size={20} />{t('guild.plantio.colher')}
                 </button>
               ) : (

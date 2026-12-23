@@ -11,7 +11,7 @@ import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '../../utils/backStack';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { getPlantio, actPlantio, type PlantioView } from '../../utils/claApi';
+import { getPlantio, actPlantio, arvoresColhiveis, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { ESTACOES_BOSQUE, ESTACAO_DA_ESPECIE, nivelDaArvore, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { guildText } from '../../utils/guildCopy';
 import { playerDayIso, type PlayerDayAnchor } from '../../utils/playerDay';
@@ -53,10 +53,10 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
     return Object.fromEntries(ESTACOES_BOSQUE.map(e => [e, nivelDaArvore(efetivo, e)])) as Record<EstacaoBosque, number>;
   }, [arvores, view, tz]);
 
-  /** Frutos pendurados: 1 por membro da guilda (mín. 1); somem todos quando EU já colhi na semana (canHarvest=false), sem texto. */
-  const frutos = view && onReward && view.mature && view.canHarvest ? { estacao: ESTACAO_DA_ESPECIE[view.species], qtd: Math.max(1, guild.members.length || guild.size), especie: view.species } : undefined;
-  const colher = async () => {
-    const r = await agir(() => actPlantio('claColher', saveId, tz));
+  /** Frutos pendurados em CADA árvore colhível do clã (qualquer estação): 1 por membro da guilda (mín. 1); os de uma árvore somem quando EU já colhi dela na semana, sem texto. */
+  const frutos = view && onReward ? arvoresColhiveis(view).map(a => ({ estacao: ESTACAO_DA_ESPECIE[a.species], qtd: Math.max(1, guild.members.length || guild.size), especie: a.species })) : undefined;
+  const colher = async (especie: PlantSpecies) => {
+    const r = await agir(() => actPlantio('claColher', saveId, tz, especie));
     if (!r) return;
     if (r.plantio) setView(r.plantio);
     if (r.fruit) onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id));
@@ -70,7 +70,7 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
         <BackCircleButton overScene data-grove-fechar="" onClick={onClose} language={language === 'pt-BR' ? 'pt-BR' : 'en-US'} />
         <h2 className="sm2-grove-folha-titulo">{titulo}</h2>
       </div>
-      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} frutos={frutos} onColher={ocupado ? undefined : () => void colher()} rotuloColher={guildText(language, 'guild.plantio.colher')} />
+      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} frutos={frutos} onColher={ocupado ? undefined : e => void colher(e)} rotuloColher={guildText(language, 'guild.plantio.colher')} />
     </div>,
     document.body,
   );

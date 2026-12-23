@@ -96,6 +96,7 @@ export const claimPresente = (id: string, giftId: string, tz?: PlayerDayAnchor):
 
 // ── PLANTIO ──────────────────────────────────────────────────────────────────
 export { PLANT_SPECIES, ESPECIE_LEGADO, migrarEspecie, type PlantSpecies } from './plantSpecies';
+export { arvoresColhiveis } from './groveColhiveis';
 export const PLANT_SEASONS = ['primavera', 'verao', 'outono', 'inverno'] as const;
 export type PlantSeason = (typeof PLANT_SEASONS)[number];
 
@@ -139,7 +140,10 @@ export interface PlantioView {
   completed?: Partial<Record<PlantSpecies, number[]>>;
   /** D-53: por espécie, se plantá-la agora é "Melhorar" e o nível (o tier do fruto é o nível, até 3). Ausente em servidor antigo. */
   offer?: Partial<Record<PlantSpecies, { upgrade: boolean; level: number }>>;
+  /** 23/12/2026 (1 fruto de cada árvore): cada árvore já completada do clã (qualquer estação) e se EU ainda posso colher esta semana. Ausente em servidor antigo (use `arvoresColhiveis`). */
+  trees?: { species: PlantSpecies; tier: number; canHarvest: boolean }[];
 }
+
 
 const int = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : null);
 
@@ -175,6 +179,11 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     underAttack: r.underAttack === true,
     task: mine.task === 'water' || mine.task === 'protect' ? mine.task : null,
     canDraw: mine.canDraw === true,
+    ...(Array.isArray(r.trees) ? { trees: r.trees.flatMap((t): { species: PlantSpecies; tier: number; canHarvest: boolean }[] => {
+      const o = obj(t);
+      const sp = migrarEspecie(o.species);
+      return (PLANT_SPECIES as readonly unknown[]).includes(sp) ? [{ species: sp as PlantSpecies, tier: int(o.tier, 1, 9) ?? 1, canHarvest: o.canHarvest === true }] : [];
+    }).slice(0, PLANT_SPECIES.length) } : {}),
     completed: Object.fromEntries(PLANT_SPECIES.flatMap(s => {
       const l = obj(r.completed)[s];
       return Array.isArray(l) ? [[s, l.filter((a): a is number => Number.isInteger(a) && a >= 2000 && a <= 2200).sort((a, b) => a - b)]] : [];
