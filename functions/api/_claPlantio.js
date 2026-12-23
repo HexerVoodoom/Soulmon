@@ -372,7 +372,7 @@ export async function colher(env, g, save, hoje, escolha) {
   if (ESPECIES.includes(migrarEspecie(escolha)) && !arvores.some(a => a.especie === migrarEspecie(escolha))) return { ok: false, reason: 'not-grown' };
   const alvo = arvores.find(a => a.especie === migrarEspecie(escolha))
     ?? [...correntes, ...arvores].find(a => !fez(a.especie))
-    ?? (m.last && arvores.find(a => a.especie === migrarEspecie(m.last.fruit.especie))) ?? arvores[0];
+    ?? arvores.find(a => a.especie === migrarEspecie(m.last?.fruit.especie)) ?? arvores[0];
   const selo = selos[alvo.especie];
   const recibo = selo?.gid === g.id ? { week: semana, ...selo } : selo ? null : m.recibos[alvo.especie];
   // Reentregável: repetir na mesma semana devolve o MESMO fruto/recibo (o app credita 1x por recibo). Selo de OUTRO clã = já colhida.
