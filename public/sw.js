@@ -1,6 +1,6 @@
 // Soulmon Service Worker — cache-first for static assets
 
-const CACHE_VERSION = 'v268';
+const CACHE_VERSION = 'v269';
 const STATIC_CACHE = `soulmon-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `soulmon-runtime-${CACHE_VERSION}`;
 /**
@@ -151,6 +151,13 @@ function semHtmlFalso(pathname, res) {
   return htmlNoLugarDeAsset(pathname, res) ? new Response('', { status: 404, statusText: 'Asset ausente' }) : res;
 }
 
+/** HTML no lugar do asset pode ser cópia do cache HTTP (o servidor manda guardar 1 ano): pergunta de novo à rede antes do 404. */
+function buscarAsset(request, pathname) {
+  return fetch(request)
+    .then((r) => (htmlNoLugarDeAsset(pathname, r) ? fetch(request, { cache: 'reload' }) : r))
+    .then((r) => semHtmlFalso(pathname, r));
+}
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -249,7 +256,7 @@ self.addEventListener('fetch', (event) => {
               caches.match(request).then(
                 (c) =>
                   c ||
-                  fetch(request).then((r0) => semHtmlFalso(url.pathname, r0)).then((res) => {
+                  buscarAsset(request, url.pathname).then((res) => {
                     if (cacheavel(res)) {
                       const clone = res.clone();
                       caches.open(cacheDoAsset(url.pathname)).then((cache) => cache.put(request, clone));
@@ -267,7 +274,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then(
         (cached) =>
           cached ||
-          fetch(request).then((r0) => semHtmlFalso(url.pathname, r0)).then((res) => {
+          buscarAsset(request, url.pathname).then((res) => {
             if (cacheavel(res)) {
               const clone = res.clone();
               caches.open(cacheDoAsset(url.pathname)).then((c) => c.put(request, clone));

@@ -7760,3 +7760,7 @@ Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECO
 - **Compat.:** app antigo contra servidor novo colhe a primeira disponível; app novo contra servidor antigo (sem `trees`) cai na planta corrente madura.
 - **Em aberto (relatado ao dono):** nada limita colher de novo ao trocar de clã na mesma semana (o registro é por clã); proposta: selo `claColheitaS:<save>:<semana>` entre clãs.
 - **Rollback:** reverter o PR; campos novos do registro ficam inertes.
+
+## §RIFT-NITIDO — Cenários de combate dos 97 fundidos: originais nítidos, mesma arte (23/12/2026, dono)
+
+O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) viraram `.webp` 720×1280 q83. 93 vêm dos originais de alta (mesma cena: correlação ≥ 0,994 contra o PNG atual, nenhum caso em que outro id case melhor) e 4 (`fantasma`, `furia`, `morto_vivo`, `sangue`) são a versão refeita no ChatGPT que o dono aprovou ("Originais + os 4 novos"). A arte atual não tinha corte nem escurecimento em relação aos originais (brilho médio 1,03×); cor média (`combatArtElementoMedias*`) segue valendo. NÃO é a arte "darker dusk" do §319 (que descreve outra regeração, fora da main) nem `masmorra-cenarios-v2`. Fonte: `E:/Soulmon-assets/rift-cenarios-2026-12-23/`. **Rollback:** reverter o PR.
