@@ -250,7 +250,7 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
       playAttack: ['components/games/BattleStage.tsx'],
       // 11/10/2026 (pedido do dono): o golpe À DISTÂNCIA tem som próprio; a CENA escolhe pelo tipo do ataque.
       playAttackRanged: ['components/games/BattleStage.tsx'],
-      playSpecial: ['components/games/BattleStage.tsx'],
+      playSpecial: ['components/Match3Game.tsx', 'components/games/BattleStage.tsx'], // Match3Game: o golpe final solta o especial (23/12/2026)
       // 19/10/2026 (pedido do dono, D-87/D-89/D-92): defesa e carga moram na CENA; a derrota, nas quatro telas de luta (como a vitória).
       playDefend: ['components/games/BattleStage.tsx'],
       playCharge: ['components/games/BattleStage.tsx'],
@@ -265,7 +265,7 @@ describe('a régua dos cortes — nenhum `play*` cortado volta ao contexto corta
       playCoinLand: ['hooks/useRewardReveal.ts'],
       playWindChime: ['hooks/useWindChime.ts'],
       // 21/12/2026 (pedido do dono, sons e impacto vistos no trailer): o baque mora na CENA de combate; o aviso, no "Encarar" do Pesadelo.
-      playImpactoEspecial: ['components/games/BattleStage.tsx'],
+      playImpactoEspecial: ['components/Match3Game.tsx', 'components/games/BattleStage.tsx'],
       playAvisoPesadelo: ['components/NightmareBattle.tsx'],
       // 22/12/2026 (pedido do dono, sons de interface): compra nos handlers do App; botões nos componentes padrão.
       playCompra: ['App.tsx'],
