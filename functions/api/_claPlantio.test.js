@@ -430,3 +430,54 @@ describe('dono 23/12/2026: 1 fruto de cada árvore, toda segunda, para sempre', 
     expect(rs.every(r => r.ok)).toBe(true);
   });
 });
+
+describe('selo por pessoa: 1 fruto por espécie por semana ENTRE clãs', () => {
+  const g1 = { id: 'g1', members: [A, B], desde: {} }, g2 = { id: 'g2', members: [A, C], desde: {} };
+  const hoje = '2026-06-10';
+  const montar = async () => {
+    const e = env();
+    await e.DIGIAPP_SAVES.put(arvoresKey('g1'), JSON.stringify({ completas: { abobora: [2025] } }));
+    await e.DIGIAPP_SAVES.put(arvoresKey('g2'), JSON.stringify({ completas: { abobora: [2025], cacto: [2025] } }));
+    return e;
+  };
+  it('trocar de clã não rende outro da mesma espécie; a que não colheu segue colhível; vista respeita', async () => {
+    const e = await montar();
+    const r = await colher(e, g1, A, hoje, 'abobora');
+    expect(r.ok).toBe(true);
+    expect((await colher(e, g2, A, hoje, 'abobora')).reason).toBe('already-harvested');
+    const v = await vistaDoPlantio(e, g2, A, hoje);
+    expect(v.trees.map(t => [t.species, t.canHarvest])).toEqual([['cacto', true], ['abobora', false]]);
+    expect(v.mine.canHarvest).toBe(true);
+    expect((await colher(e, g2, A, hoje, 'cacto')).ok).toBe(true);
+    expect((await vistaDoPlantio(e, g2, A, hoje)).mine.canHarvest).toBe(false);
+    expect((await vistaDoPlantio(e, g2, C, hoje)).trees.every(t => t.canHarvest)).toBe(true); // outra pessoa não é afetada
+    expect((await colher(e, g2, A, hoje)).repeat).toBe(true); // sem espécie, tudo colhido: repete, nunca dá de novo
+  });
+  it('repetir no mesmo clã devolve o mesmo recibo; semana seguinte libera; TTL curto no selo', async () => {
+    const e = await montar();
+    const puts = [];
+    const kv = e.DIGIAPP_SAVES, put = kv.put;
+    kv.put = async (k, v, o) => { puts.push([k, o]); return put(k, v, o); };
+    const r = await colher(e, g1, A, hoje, 'abobora');
+    expect(await colher(e, g1, A, hoje, 'abobora')).toMatchObject({ repeat: true, receipt: r.receipt, fruit: r.fruit });
+    expect(puts.find(([k]) => k.startsWith('claColheitaS:'))[1].expirationTtl).toBeLessThanOrEqual(86400 * 35);
+    expect((await colher(e, g2, A, '2026-06-17', 'abobora')).ok).toBe(true);
+  });
+  it('se a escrita do registro do clã falha depois do selo, repetir devolve o MESMO recibo (nunca perde o fruto)', async () => {
+    const e = await montar();
+    const kv = e.DIGIAPP_SAVES, put = kv.put;
+    kv.put = async (k, v, o) => { if (k.startsWith('claPlantioM:')) throw new Error('kv fora'); return put(k, v, o); };
+    await expect(colher(e, g1, A, hoje, 'abobora')).rejects.toThrow('kv fora');
+    kv.put = put;
+    const r = await colher(e, g1, A, hoje, 'abobora');
+    expect(r).toMatchObject({ ok: true, repeat: true, receipt: expect.stringContaining('g1|') });
+    expect((await colher(e, g2, A, hoje, 'abobora')).reason).toBe('already-harvested');
+  });
+  it('colheu na semana antes do deploy (sem selo): no mesmo clã não ganha de novo e o recibo antigo volta', async () => {
+    const e = await montar();
+    const w = (await colher(e, g1, B, hoje, 'abobora')).week;
+    await e.DIGIAPP_SAVES.put(`claPlantioM:g1:${A}`, JSON.stringify({ v: 1, water: [], prot: [], harvest: [w], last: { week: w, receipt: `g1|${w}|2026-outono`, fruit: { id: 'fruto-abobora-t1', especie: 'abobora', tier: 1, bits: 0 } } }));
+    expect(await colher(e, g1, A, hoje, 'abobora')).toMatchObject({ repeat: true, receipt: `g1|${w}|2026-outono` });
+    expect((await vistaDoPlantio(e, g1, A, hoje)).mine.canHarvest).toBe(false);
+  });
+});

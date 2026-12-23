@@ -25,6 +25,8 @@
 // ficam no registro da pessoa; o recibo é `<gid>|<semana>|<especie>` (determinístico: repetir/duplo toque/2 abas nunca creditam 2×).
 // Compat.: `harvest`/`last` seguem gravados; quem colheu na semana pela regra antiga (`last`) migra NA LEITURA para a espécie dele;
 // a chamada antiga, sem `species`, colhe a primeira disponível (a da planta corrente primeiro).
+// SELO por pessoa (`claColheitaS:<save>:<semana>:<especie>`, TTL 28 dias): 1 fruto por pessoa por espécie por semana ENTRE clãs (trocar de clã não rende outro).
+// Escrito ANTES do registro do clã; repetir no mesmo clã devolve o recibo do selo.
 // D-17 (revisto 30/11/2026): a árvore persiste por espécie; o nível sobe 1
 // por estação dela COMPLETADA (planta madura) em ano anterior, e o tier do fruto
 // acompanha (teto `ARVORE_TIER_MAX`). Estação incompleta não sobe nada.
@@ -68,6 +70,9 @@ export const plantioKey = gid => `claPlantio:${gid}`;
 export const plantioMembroKey = (gid, save) => `claPlantioM:${gid}:${save}`;
 export const protKey = (gid, day) => `claProt:${gid}:${day}`;
 export const arvoresKey = gid => `claArvores:${gid}`;
+/** SELO DA COLHEITA (dono: "1 fruto por pessoa"): por pessoa, semana e espécie, valendo ENTRE clãs. Chave por espécie: duas colheitas em paralelo não se sobrescrevem. */
+export const seloKey = (save, semana, especie) => `claColheitaS:${save}:${semana}:${especie}`;
+export const SELO_TTL = 86400 * 28;
 /** D-52: o último estágio já avisado por carta (`<season>:<stage>`). Escritor único: `avisarCrescimento`. */
 export const avisoKey = gid => `claPlantioAviso:${gid}`;
 
@@ -336,6 +341,15 @@ export async function proteger(env, g, save, hoje, selo = Math.random().toString
   return { ok: true };
 }
 
+/** `{ especie: {gid, fruit, receipt}|null }`: o selo de cada espécie para esta pessoa nesta semana (dado não confiável). */
+async function lerSelos(env, save, semana, especies) {
+  const lidos = await Promise.all(especies.map(async e => {
+    const r = parse(await kvOrThrow(env).get(seloKey(save, semana, e)));
+    return [e, r && typeof r.gid === 'string' && typeof r.receipt === 'string' && r.fruit && typeof r.fruit === 'object' ? { gid: r.gid, fruit: migrarFruto(r.fruit), receipt: r.receipt } : null];
+  }));
+  return Object.fromEntries(lidos);
+}
+
 /** As árvores colhíveis do clã: toda espécie já completada, com o tier da última completada (a regra de nível de sempre). */
 export function arvoresColhiveis(completas) {
   return ESPECIES.filter(e => completas[e]?.length).map(e => ({ especie: e, tier: arvoreDe(completas[e], Math.max(...completas[e])).tier }));
@@ -351,20 +365,25 @@ export async function colher(env, g, save, hoje, escolha) {
   if (!arvores.length) return { ok: false, reason: (s.planta ?? await lerPlanta(env, g.id)) ? 'not-grown' : 'no-plant' };
   const semana = semanaDoDia(hoje);
   const m = await lerMembro(env, g.id, save);
-  const fez = e => m.colheitas[e]?.includes(semana);
+  const selos = await lerSelos(env, save, semana, arvores.map(a => a.especie));
+  // Colhida = selo (em QUALQUER clã) ou registro deste clã (regra antiga migrada).
+  const fez = e => !!selos[e] || m.colheitas[e]?.includes(semana);
   const correntes = arvores.filter(a => a.especie === s.planta?.species);
   if (ESPECIES.includes(migrarEspecie(escolha)) && !arvores.some(a => a.especie === migrarEspecie(escolha))) return { ok: false, reason: 'not-grown' };
   const alvo = arvores.find(a => a.especie === migrarEspecie(escolha))
     ?? [...correntes, ...arvores].find(a => !fez(a.especie))
     ?? (m.last && arvores.find(a => a.especie === migrarEspecie(m.last.fruit.especie))) ?? arvores[0];
-  const recibo = m.recibos[alvo.especie];
-  // Reentregável: repetir na mesma semana devolve o MESMO fruto/recibo (o app credita 1x por recibo).
+  const selo = selos[alvo.especie];
+  const recibo = selo?.gid === g.id ? { week: semana, ...selo } : selo ? null : m.recibos[alvo.especie];
+  // Reentregável: repetir na mesma semana devolve o MESMO fruto/recibo (o app credita 1x por recibo). Selo de OUTRO clã = já colhida.
   if (fez(alvo.especie)) {
     if (recibo?.week === semana) return { ok: true, repeat: true, fruit: recibo.fruit, week: semana, receipt: recibo.receipt };
     return { ok: false, reason: 'already-harvested' };
   }
   const fruit = frutoDe(alvo.especie, alvo.tier);
   const receipt = `${g.id}|${semana}|${alvo.especie}`;
+  // Ordem: o selo primeiro. Se a escrita seguinte falhar, repetir no mesmo clã devolve o mesmo recibo (nunca perde o fruto).
+  await kvOrThrow(env).put(seloKey(save, semana, alvo.especie), JSON.stringify({ gid: g.id, fruit, receipt }), { expirationTtl: SELO_TTL });
   m.colheitas[alvo.especie] = [...(m.colheitas[alvo.especie] ?? []), semana].slice(-12);
   m.recibos[alvo.especie] = { week: semana, fruit, receipt };
   m.harvest = [...new Set([...m.harvest, semana])].slice(-12); // espelho da regra antiga (servidor antigo lendo o registro)
@@ -396,7 +415,9 @@ export async function vistaDoPlantio(env, g, eu, hoje, nomeDe = async () => null
   const mine = s.membro?.[eu] ?? (await lerMembro(env, g.id, eu));
   // `trees`: cada árvore colhível do clã (espécie completada, qualquer estação) e se EU ainda posso colher esta semana.
   const semana = semanaDoDia(hoje);
-  base.trees = arvoresColhiveis(base.completed).map(a => ({ species: a.especie, tier: a.tier, canHarvest: !mine.colheitas[a.especie]?.includes(semana) }));
+  const arvs = arvoresColhiveis(base.completed);
+  const selos = await lerSelos(env, eu, semana, arvs.map(a => a.especie));
+  base.trees = arvs.map(a => ({ species: a.especie, tier: a.tier, canHarvest: !selos[a.especie] && !mine.colheitas[a.especie]?.includes(semana) }));
   const podeColher = base.trees.some(t => t.canHarvest);
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: podeColher } };
   const c = s.cresc;
