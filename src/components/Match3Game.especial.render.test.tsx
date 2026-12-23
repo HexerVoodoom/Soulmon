@@ -44,6 +44,8 @@ function previsao(n: number) {
 
 describe('Elemental Fusion: o golpe final solta o especial do Soulmon', () => {
   it('a cena vem antes do inimigo cair, trava o toque, dura a pausa e a conta fecha igual à pura', async () => {
+    // QA: o React avisa uma vez por processo, então o espião fica NESTE teste (o 1º do arquivo a fazer um golpe final)
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
     renderWithCss(<Match3Game language="en-US" evolutionStage="rookie" petElement="fogo" onEarnPoints={() => {}} onExit={() => {}} seed={SEED} />);
     const p = previsao(300);
     const k = p.combates.findIndex(c => c.defeated > 0); // o 1º golpe que derruba alguém
@@ -66,6 +68,7 @@ describe('Elemental Fusion: o golpe final solta o especial do Soulmon', () => {
     expect(document.querySelector('[data-m3-board]')!.getAttribute('aria-busy')).toBe('true'); // o tabuleiro está travado
     await avancar(M3_SPECIAL_PAUSE_MS - 100);
     expect(hpDe(1)).toBe(vida); // a pausa ainda não acabou
+    for (let i = 0; i < 40; i++) await avancar(50); // passos curtos: o React renderiza a cena E o clarão do impacto juntos (um salto só os juntaria num render)
     await avancar(8000 + 2 * TURN_BANNER_DELAY_MS);
     expect(hpDe(1)).toBe(0);
     expect(cena()).toBeNull();
@@ -75,5 +78,8 @@ describe('Elemental Fusion: o golpe final solta o especial do Soulmon', () => {
       await avancar(8000 + 2 * TURN_BANNER_DELAY_MS + 3 * M3_SPECIAL_PAUSE_MS);
     }
     expect(document.querySelector('[data-m3-end] [data-result-final]')!.textContent).toBe(String(p.total));
+    // a cena (chave = nº do golpe) e o clarão do impacto (chave = nº do impacto) coexistem: chaves iguais davam "two children with the same key"
+    expect(erro.mock.calls.filter(c => String(c[0]).includes('same key'))).toEqual([]);
+    erro.mockRestore();
   });
 });

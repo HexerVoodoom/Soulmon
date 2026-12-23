@@ -82,6 +82,8 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
 
   it('D-141: no PVP o elemento Luz aparece como Lightning (PT e EN), sem sobra de "Luz"/"Light" nas peças, legenda e inimigo', async () => {
     getOpponents.mockRejectedValue(new Error('offline'));
+    // O jogador simulado de reserva sai de `Math.random`: em ~2% dos sorteios o oponente tem elemento Luz e o rótulo DELE legitimamente diz "Luz"/"Light" (o D-141 troca só a PEÇA). Fixo o sorteio para o teste não oscilar.
+    const sorteio = vi.spyOn(Math, 'random').mockReturnValue(0.5);
     for (const language of ['en-US', 'pt-BR'] as const) {
       montar({ rankSaveId: 'abc', language });
       fireEvent.click(modo('pvp'));
@@ -93,6 +95,7 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
       expect(visivel).not.toMatch(/\bLight\b/);
       cleanup();
     }
+    sorteio.mockRestore();
   });
 
   it('PVP sem rede: cai no jogador simulado de reserva, sem travar', async () => {
