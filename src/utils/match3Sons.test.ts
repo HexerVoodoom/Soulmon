@@ -22,10 +22,10 @@ describe('match3Sons: um som por passo', () => {
     ]);
   });
 
-  it('especial que dispara vence; nasceu especial na cascata = criada', () => {
+  it('especial que dispara vence; nasceu especial na cascata = comb4 épico', () => {
     expect(somDoLimpar(passo(1, [], 1))).toBe('explode');
     expect(somDoLimpar(passo(3, [], 2))).toBe('explode');
-    expect(somDoLimpar(passo(3, [tile('row')]))).toBe('criada');
+    expect(somDoLimpar(passo(3, [tile('row')]))).toBe('comb4');
   });
 
   it('ao cair, só a jogada soa (criada ou gemas caindo); a cascata não repete', () => {

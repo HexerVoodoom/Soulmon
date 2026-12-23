@@ -61,6 +61,7 @@ import { SpecialAnnounce, SpecialCutscene } from './games/BattleStage';
 import { specialLabel } from '../utils/combatFx';
 import { combatGlowPair } from '../utils/combatArt';
 import { playImpactoEspecial, playM3Dica, playM3Embaralhar, playM3Selecionar, playM3Trocar, playM3TrocaInvalida, playSpecial, playTempoAcabando, prepararSonsDoJogo } from '../utils/sounds';
+import { Match3ExtraTurn } from './Match3ExtraTurn';
 import { somDoCair, somDoLimpar, tocarPasso, tocarTurnoExtra } from '../utils/match3Sons';
 import { prepararSfxCombate } from '../utils/sfxCombateCarga';
 import { prepararSonsInterface } from '../utils/sonsInterfaceCarga';
@@ -86,6 +87,8 @@ const PET_SCALE_MINIGAME = 1;
 
 const SWIPE_PX = 22;
 const T_SWAP = 170;
+/** Pausa entre o fim da cascata e o carimbo "Extra Turn" (aviso + som): deixa o som épico da combinação assentar. */
+const M3_EXTRA_DELAY_MS = 400;
 const T_ENEMY_SELECT = 320;
 const T_ENEMY_DELAY = 1000;
 const T_TURN_BANNER = 1500;
@@ -549,7 +552,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       boardRef.current = m.board;
       setBoard(m.board);
       setChain(0);
-      if (i < ex.enemyMoves.length - 1) { flashExtra(); await wait(T_SWAP); }
+      if (i < ex.enemyMoves.length - 1) await wait(T_SWAP); // a vez extra do INIMIGO não ganha o aviso (é do jogador)
     }
     if (!alive.current) return;
     let fim = ex.board;
@@ -570,7 +573,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     busyRef.current = false;
     setBusy(false);
     if (ex.state.outcome !== 'playing') finish();
-  }, [enemyNameAt, finish, flashExtra, playerLabel, runSteps, showTurnBannerLate, turnNote, wait]);
+  }, [enemyNameAt, finish, playerLabel, runSteps, showTurnBannerLate, turnNote, wait]);
 
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
@@ -610,6 +613,8 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     if (ex.extra) {
       // D-84: 4+ = rodada extra — o inimigo não joga e o turno não é contado
       streakRef.current += 1;
+      await wait(M3_EXTRA_DELAY_MS); // o som da combinação (épico, até 1,8 s) assenta antes do carimbo
+      if (!alive.current) return;
       flashExtra();
       tocarTurnoExtra();
       setClock(BOSS_CLOCK_MS);
@@ -997,11 +1002,6 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
           {hintNode}
           <StatTag label={tx('Turno', 'Turn')} value={<span data-m3-turn={combat.turns}>{combat.turns}</span>} />
-          {extraFlash > 0 && (
-            <span key={extraFlash} data-m3-extra={extraFlash} role="img" aria-label={tx('Rodada extra', 'Extra turn')} style={{ display: 'inline-flex', marginLeft: 8, animation: reduced ? undefined : 'sm-m3-extra 900ms ease-out both' }}>
-              <Icon name="replay" size={24} tone="gold" />
-            </span>
-          )}
         </div>
         {/* D-77: nada mais de texto na tela de jogo — placar e Bits só para leitor de tela (visualmente ocultos). */}
         <span className="sm2-sr-only" data-m3-sr>
@@ -1056,6 +1056,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
             {turnBanner.text}
           </div>
         )}
+        <Match3ExtraTurn n={extraFlash} isPt={isPt} reduced={reduced} />
         {fx.map(f => <PowerFx key={f.id} fx={f} reduced={reduced} />)}
         {impacto > 0 && <div key={impacto} aria-hidden="true" data-m3-special-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(petElement || scene?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
         {/* O ESPECIAL do golpe final (a mesma cena da Arena): sobre o campo e o tabuleiro; capta o toque (nada acontece enquanto ela roda). */}

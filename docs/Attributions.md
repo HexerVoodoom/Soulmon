@@ -466,8 +466,8 @@ Síntese do zero em Node (`gerar.mjs`: osciladores, ruído filtrado e Karplus-St
 - `public/sounds/m3-trocar.webm` (playM3Trocar) sha256 `fe2b6242bbed480eb0934f1b20b2e8f11fc574fae390d488355438713cee3b53`
 - `public/sounds/m3-troca-invalida.webm` (playM3TrocaInvalida) sha256 `39bff0eb812545f3bcba0a1a81d0b9aff5af6ba405b23e053c2f972ed9645d3b`
 - `public/sounds/m3-comb3.webm` (playM3Comb3) sha256 `47cb0d198bd7faff04fae687408b304bdc2a5512ece115f97d027772adc90317`
-- `public/sounds/m3-comb4.webm` (playM3Comb4) sha256 `b595b91ca9e85494541b52a0d4c55a9a47c4ab70c67de201e3008b85daf8ba2c`
-- `public/sounds/m3-comb5.webm` (playM3Comb5) sha256 `edc2471316c765cabedd1b9f9829a03a626413dde82dae39d2dbd947290a7afa`
+- `public/sounds/m3-comb4.webm` (playM3Comb4) sha256 `49c7d76020caae1ae30c76b9a8878ee05c7064f3b89c8d86aeef1b5ca838de5b`
+- `public/sounds/m3-comb5.webm` (playM3Comb5) sha256 `c31bc36e4cce71d2c5b70667c9445ca9c15e91b36c6a8a7f896edf1b0e554443`
 - `public/sounds/m3-cascata-x2.webm` (playM3CascataX2) sha256 `379ae11533d80b11eb69fd2a80be47104b882520c937810d99da425b4d26f9fd`
 - `public/sounds/m3-cascata-x3.webm` (playM3CascataX3) sha256 `c6fea6a82eacc40054f2025204392feb823be87de4b2989380e5011b4683acd9`
 - `public/sounds/m3-cascata-x4.webm` (playM3CascataX4) sha256 `0b116b41c070adf21c776fea3ff9720140adcc4d7306e004e7474877a87648a4`
@@ -477,7 +477,7 @@ Síntese do zero em Node (`gerar.mjs`: osciladores, ruído filtrado e Karplus-St
 - `public/sounds/m3-especial-explode.webm` (playM3EspecialExplode) sha256 `31917a050529d6b6ec0a813f62b623da1162077bcb0639219ebdd844f20f31b5`
 - `public/sounds/m3-embaralhar.webm` (playM3Embaralhar) sha256 `91156f9cf1b3723a6a2cc13d4b8a7147fa1cc91eb87315458bc4e8a755560cc3`
 - `public/sounds/m3-dica.webm` (playM3Dica) sha256 `7ffde4851ccc2a9b9d265a6d826b359215ab0df0eaba7d2d4c5bc8f7293017aa`
-- `public/sounds/m3-turno-extra.webm` (playM3TurnoExtra) sha256 `30ef08ae0d25bb3240d1d4d483974d3749c8139c40a521e1ff8b40d850298a38`
+- `public/sounds/m3-turno-extra.webm` (playM3TurnoExtra) sha256 `b7d54bec45e8ccf015cd66be077c38ae77ae1b13e4c2626592c42394f3f028cf`
 - `public/sounds/mente-marcar.webm` (playMenteMarcar) sha256 `e4288267fd50e0ca2948bfed9c51772a02f8bc1df5329672e01667450509bb43`
 - `public/sounds/mente-desmarcar.webm` (playMenteDesmarcar) sha256 `b3f493927049a12ede65f5b00502aec733138e95a7a06a58a61899a874529895`
 - `public/sounds/mente-errada.webm` (playMenteErrada) sha256 `72cebee32b5c30586efcdd97516c0a93303b5267efee7cb7c375d0c31f83fb61`
