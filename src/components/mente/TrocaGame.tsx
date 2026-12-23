@@ -8,6 +8,7 @@ import { Icon } from '../ui/Icon';
 import { usePrefersReducedMotion } from '../ui/Viewport';
 import { DUNGEON_LINE_SPRITES } from '../../utils/sprites';
 import { tx } from '../../utils/i18n';
+import { playMenteErrada, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   TROCA_DECK_SIZE, TROCA_SESSION_MS, applySort, buildDeck, initialTrocaState, trocaBits,
   type TrocaCard, type TrocaRule, type TrocaSide, type TrocaState,
@@ -17,7 +18,7 @@ import {
  * TROCA DE REGRA (benchmark §6.4) — separar cada criatura para a esquerda ou
  * para a direita pela regra que está na pista de cima (FORMA ou LUGAR).
  *
- * Nasce MUDO (R-NOVA). Errar não diz "errou": a carta só escorrega de volta e
+ * Som só do erro (`docs/SOM.md` §18, 23/12/2026). Errar não diz "errou": a carta só escorrega de volta e
  * a próxima vem. A troca de regra muda a pista e ela pulsa uma vez — sem
  * texto de cobrança. Sem vermelho; alvos ≥ 44; movimento reduzido tira o
  * deslize e o pulso, mas mantém a troca visível (a pista muda de texto).
@@ -84,6 +85,7 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
     return () => clearInterval(id);
   }, [over, finish]);
 
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
   useEffect(() => () => {
     if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
     if (pulseTimer.current) clearTimeout(pulseTimer.current);
@@ -108,6 +110,7 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
       pulseTimer.current = setTimeout(() => setPulse(false), PULSE_MS);
     }
     if (res.correct) { advance(); return; }
+    playMenteErrada();
     // Errou: a carta escorrega para o lado escolhido e volta; depois a próxima.
     setLocked(true);
     setNudge(reduced ? 0 : (side === 'left' ? -28 : 28));

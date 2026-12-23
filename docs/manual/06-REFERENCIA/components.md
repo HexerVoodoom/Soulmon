@@ -2653,6 +2653,9 @@ Envolve o `<App />` em `main.tsx`: com o veredito `beta-closed` (`utils/betaClos
 ### `src/components/BetaClosedScreen.tsx` (release/beta-1)
 A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy` em `BetaClosedGate`). Logo, mascote, o e-mail da sessão, "peça ao Mateus para incluir este e-mail" e **Trocar de conta** (`trocarContaBetaFechado`), PT/EN (`BETA_CLOSED_COPY`). **Régua:** `src/utils/betaClosed.render.test.tsx`.
 
+### `src/components/Match3ExtraTurn.tsx`
+**Dono de:** o aviso de RODADA EXTRA do Match 3 (23/12/2026): a arte "Extra Turn" (`assets/soulmon/match3/extra-turn.webp`, recorte com alfa) grande no centro, entra com baque em 200 ms (o impacto do som `m3-turno-extra`), brilha e sai em 1,1 s; português mostra "Turno extra" em texto (Kanit, dourado) no mesmo lugar e tempo. **Exports:** `Match3ExtraTurn({ n, isPt, reduced })`, `M3_EXTRA_TURN_MS`. `role="img"` com `aria-label`; não capta toque; movimento reduzido = só aparece e some. **Chamado por:** `Match3Game.tsx` (só na rodada extra do JOGADOR, depois de `M3_EXTRA_DELAY_MS`; nunca no golpe final nem no boss que proíbe). **Régua:** `Match3ExtraTurn.render.test.tsx`.
+
 ### `src/components/Match3Game.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** especial por combinação com 2 setas (`sp === "both"`: limpa linha e coluna); "jogar de novo" com a arte do prédio.
 

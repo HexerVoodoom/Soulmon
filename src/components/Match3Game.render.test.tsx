@@ -460,6 +460,17 @@ describe('D-83/D-84: o inimigo joga na tela; 4+ dá o aviso de rodada extra', ()
   });
 });
 
+describe('vez extra do INIMIGO (23/12/2026): só o ícone pequeno, nunca o letreiro grande', () => {
+  it('na jogada em que o inimigo joga 3 vezes aparece o ícone do inimigo e nenhum letreiro do jogador', async () => {
+    montar();
+    const p = previsao(6);
+    expect(p.combates.length).toBe(7);
+    for (let i = 0; i < 6; i++) await jogarEscolhido(p.moves[i]);
+    expect(document.querySelector('[data-m3-enemy-extra]')).not.toBeNull();
+    expect(document.querySelector('[data-m3-extra]')).toBeNull();
+  });
+});
+
 describe('D-99/D-100: posição dos Soulmon e o poder do combo', () => {
   const shots = () => [...document.querySelectorAll('[data-m3-dmg]')] as HTMLElement[];
 
