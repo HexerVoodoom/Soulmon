@@ -61,7 +61,7 @@ import { SpecialAnnounce, SpecialCutscene } from './games/BattleStage';
 import { specialLabel } from '../utils/combatFx';
 import { combatGlowPair } from '../utils/combatArt';
 import { playImpactoEspecial, playM3Dica, playM3Embaralhar, playM3Selecionar, playM3Trocar, playM3TrocaInvalida, playSpecial, playTempoAcabando, prepararSonsDoJogo } from '../utils/sounds';
-import { Match3ExtraTurn } from './Match3ExtraTurn';
+import { M3_EXTRA_TURN_MS, Match3ExtraTurn } from './Match3ExtraTurn';
 import { somDoCair, somDoLimpar, tocarPasso, tocarTurnoExtra } from '../utils/match3Sons';
 import { prepararSfxCombate } from '../utils/sfxCombateCarga';
 import { prepararSonsInterface } from '../utils/sonsInterfaceCarga';
@@ -285,7 +285,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const [confirmBuy, setConfirmBuy] = useState(false);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [extraFlash, setExtraFlash] = useState(0);
-  const [enemyExtra, setEnemyExtra] = useState(0); // a vez extra do INIMIGO: só o ícone pequeno (o letreiro grande é do jogador)
+  const [enemyExtra, setEnemyExtra] = useState(0); // a vez extra do INIMIGO: o mesmo letreiro, com contorno vermelho e "ENEMY"
   const [fx, setFx] = useState<Fx[]>([]);
   const fxId = useRef(0);
   /** O especial do Soulmon no golpe final (só apresentação): a cena montada e o contador do impacto (clarão + tremor). */
@@ -553,7 +553,15 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       boardRef.current = m.board;
       setBoard(m.board);
       setChain(0);
-      if (i < ex.enemyMoves.length - 1) { setEnemyExtra(n => n + 1); await wait(T_SWAP); }
+      if (i < ex.enemyMoves.length - 1) {
+        // mesma cadência do jogador; a próxima troca do inimigo espera o letreiro sair (nunca dois na tela)
+        await wait(M3_EXTRA_DELAY_MS);
+        if (!alive.current) return;
+        setTurnBanner(null);
+        setEnemyExtra(n => n + 1);
+        tocarTurnoExtra();
+        await hold(M3_EXTRA_TURN_MS); // `hold`: com movimento reduzido o letreiro também dura
+      }
     }
     if (!alive.current) return;
     let fim = ex.board;
@@ -574,7 +582,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     busyRef.current = false;
     setBusy(false);
     if (ex.state.outcome !== 'playing') finish();
-  }, [enemyNameAt, finish, playerLabel, runSteps, showTurnBannerLate, turnNote, wait]);
+  }, [enemyNameAt, finish, hold, playerLabel, runSteps, showTurnBannerLate, turnNote, wait]);
 
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
@@ -1003,11 +1011,6 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
           {hintNode}
           <StatTag label={tx('Turno', 'Turn')} value={<span data-m3-turn={combat.turns}>{combat.turns}</span>} />
-          {enemyExtra > 0 && (
-            <span key={enemyExtra} data-m3-enemy-extra={enemyExtra} role="img" aria-label={tx('Rodada extra do inimigo', 'Enemy extra turn')} style={{ display: 'inline-flex', marginLeft: 8, animation: reduced ? undefined : 'sm-m3-extra 900ms ease-out both' }}>
-              <Icon name="replay" size={24} tone="gold" />
-            </span>
-          )}
         </div>
         {/* D-77: nada mais de texto na tela de jogo — placar e Bits só para leitor de tela (visualmente ocultos). */}
         <span className="sm2-sr-only" data-m3-sr>
@@ -1063,6 +1066,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           </div>
         )}
         <Match3ExtraTurn n={extraFlash} isPt={isPt} reduced={reduced} />
+        <Match3ExtraTurn n={enemyExtra} isPt={isPt} reduced={reduced} enemy />
         {fx.map(f => <PowerFx key={f.id} fx={f} reduced={reduced} />)}
         {impacto > 0 && <div key={`impacto-${impacto}`} aria-hidden="true" data-m3-special-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(petElement || scene?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
         {/* O ESPECIAL do golpe final (a mesma cena da Arena): sobre o campo e o tabuleiro; capta o toque (nada acontece enquanto ela roda). */}

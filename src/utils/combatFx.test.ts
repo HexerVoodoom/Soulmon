@@ -132,5 +132,10 @@ describe('nome do especial do jogador (Hexsmith) no selo do combate', () => {
     definirEspecialDoJogador('');
     expect(specialLabel(true)).toBe('ESPECIAL!');
     expect(specialLabel(false)).toBe('SPECIAL!');
+    // sem nome do jogador, a tela que não recebe `skills` (Elemental Fusion) mostra o nome da SKILL, no idioma da UI
+    definirEspecialDoJogador('', { nome: { pt: 'Copa Viçosa', en: 'Lush Canopy' } });
+    expect(specialLabel(false)).toBe('Lush Canopy');
+    expect(specialLabel(true)).toBe('Copa Viçosa');
+    definirEspecialDoJogador('');
   });
 });

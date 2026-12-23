@@ -7155,12 +7155,13 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
   97%{transform:scaleX(-1) translateX(4px);clip-path:none}}
 
 /* Ícone pequeno da vez extra do inimigo. */
-@keyframes sm-m3-extra { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0.85; transform: scale(1); } }
 /* Combina 3: o aviso de rodada extra (23/12/2026): 1100 ms, o baque em 18% (= 200 ms, o impacto do som). Não capta toque. */
-.sm-m3-extra-turn { position: fixed; left: 50%; top: 54%; width: min(76vw, 300px); z-index: 32; pointer-events: none; display: flex; justify-content: center; transform: translate(-50%, -50%); }
+.sm-m3-extra-turn { position: fixed; left: 50%; top: 54%; width: min(76vw, 300px); z-index: 32; pointer-events: none; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); }
 .sm-m3-extra-turn > * { animation: sm-m3-extra-bang 1100ms ease-out both; filter: drop-shadow(0 0 14px rgba(90, 220, 255, .55)); }
 .sm-m3-extra-turn img { width: 100%; height: auto; display: block; }
 .sm-m3-extra-turn-texto { font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(34px, 11vw, 52px); line-height: 1; color: #f4c95d; -webkit-text-stroke: 5px #3a2410; paint-order: stroke fill; text-shadow: 0 3px 0 #3a2410, 0 0 18px rgba(90, 220, 255, .6); white-space: nowrap; }
+.sm-m3-extra-turn-inimigo { font-family: var(--sm2-font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: 20px; line-height: 1; color: #fff3d6; -webkit-text-stroke: 5px #c9141c; paint-order: stroke fill; }
+.sm-m3-extra-turn[data-m3-enemy-extra] .sm-m3-extra-turn-texto { -webkit-text-stroke-color: #c9141c; }
 .sm-m3-extra-turn--calmo > * { animation: sm-m3-extra-calmo 1100ms linear both; }
 @keyframes sm-m3-extra-bang { 0% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; transform: scale(1.12); } 30% { transform: scale(1); } 80% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.08); } }
 @keyframes sm-m3-extra-calmo { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
