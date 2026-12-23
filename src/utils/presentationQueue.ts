@@ -114,6 +114,9 @@ export type PresentationReady = Partial<Record<PresentationId, boolean>>;
 /** Itens que NÃO seguram a tela: o ocioso e o balão de desbloqueio (qualquer modal pronto os substitui). */
 const NON_STICKY: ReadonlySet<PresentationId> = new Set<PresentationId>([PRESENTATION_IDLE, 'unlockToast', 'noticeToast']);
 
+/** Nada bloqueante na tela: ocioso ou só um balãozinho. */
+export const telaLivre = (id: PresentationId): boolean => NON_STICKY.has(id);
+
 const NO_FAILED: ReadonlySet<PresentationId> = new Set();
 
 /** O TETO de modais do início de dia (R2, REGISTRO §111): início de dia + celebrações, contados por TELA. */

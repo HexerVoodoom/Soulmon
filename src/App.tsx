@@ -53,7 +53,7 @@ import { applyFocusLoot, rollFocusLoot, rollPlanLoot, type FocusLootRequest } fr
 import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
-import { readyFor, type PresentationId } from './utils/presentationQueue';
+import { readyFor, telaLivre, type PresentationId } from './utils/presentationQueue';
 import { markCoachSeen, marcarSeTutorial, marcarTutorialNestaAbertura } from './utils/coachSeen';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
@@ -769,7 +769,8 @@ export default function App() {
   // Vários elementos que atingiram o limiar de uma vez = UM pop-up em lista; o "já ofereci" de todos é gravado AO MOSTRAR (e de novo ao fechar, p/ quem entrou depois).
   const vescaQueueRef = useRef<string[]>([]);
   vescaQueueRef.current = vescaQueue;
-  const vescaAtual = useOfertaPendente(vescaQueue, jogadorOcioso, () => writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])));
+  // Com a Vesca na tela a fila de apresentação espera: um diálogo que monte depois dela a deixa `inert` (botões mortos).
+  const [vescaNaTela, setVescaNaTela] = useState(false);
   const pane = paneFor(currentView, labTab);
   /** A área do Mapa da view atual, ou `null` fora de uma área (minimal-ui F4). */
   const area = areaOf(currentView);
@@ -2824,7 +2825,7 @@ export default function App() {
     holdDayStart: dayWakePending,
     live: presentationLive,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
-    ready: readyFor(demo || !hasCompletedOnboarding, {
+    ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela, {
       welcomeTour: welcomeTourOpen,
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       skinCoach: skinCoachAberto || skinCoachElegivel,
@@ -2974,6 +2975,9 @@ export default function App() {
   });
   /** Quem está na tela agora (`'welcome'` = nenhum intersticial). */
   const interstitial = presentation.current;
+  // A oferta só ENTRA com o app montado (splash/termos não são modal, mas não são ócio) e sem item bloqueante na fila.
+  const appNaTela = !showIntro && hasCompletedOnboarding && hasCompletedTutorial && !exigeTermo(gameState.consent);
+  const vescaAtual = useOfertaPendente(vescaQueue, jogadorOcioso && appNaTela && telaLivre(interstitial), () => { setVescaNaTela(true); writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); });
   /* D-125: o display fechou com um level-up novo pendente (chegou com o anterior aberto): o item da fila não "entra" de novo, então encadeia aqui. */
   const levelUpEncadeado = levelUpToChain(levelUpShown, levelUpEvent, presentation.current === 'levelUp');
   useEffect(() => { if (levelUpEncadeado) mostrarLevelUp(levelUpEncadeado); }, [levelUpEncadeado]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -10606,7 +10610,7 @@ export default function App() {
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
             flasks={gameState.foodInventory[FLASK_KEY] ?? 0} onBuyFlask={handleBuyFlask}
             onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { return needsFlask(id) && !gameState.foodInventory[FLASK_KEY] ? tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).') : tx('Faltam essências ou ingredientes para esta poção.', 'Not enough essences or ingredients for this potion.'); } setGameState(prev => craftPotion(prev, id)); return true; }}
-            onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
+            onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); setVescaNaTela(false); }} />
         </Suspense>
       )}
       {/* P4 — a tela de antes/depois. Nunca monta sozinha: só por gesto no
