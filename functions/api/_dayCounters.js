@@ -181,8 +181,12 @@ export const riftLayersKey = (month, saveId) => `riftlayers:${periodoDoRift(mont
 const monthOf = (nowMs) => new Date(nowMs).toISOString().slice(0, 7);
 const prevMonthOf = (nowMs) => { const d = new Date(nowMs); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7); };
 
-/** Camadas COMEÇADAS por dia (do servidor) que o lastro aceita: energia é o limite real (1/camada, estágio máx. ~12/dia) — folga larga, mas finita. */
-export const RIFT_MAX_LAYERS_PER_DAY = 60;
+/**
+ * Camadas COMEÇADAS por dia (do servidor) que o lastro aceita. S-05 (dono): era 60 (chute); agora 50, do limite de ENERGIA (1/camada).
+ * Conta: regen 1 unidade/80 min = 0,75/h; 16 h acordado com prato (+40%) e clã (+10%) = 18; 8 h dormindo (×1,5 sobre isso) = 13,5;
+ * somando o tanque cheio do Ultra (12) = 43,5; +1 Spark (+5) = ~48,5 → 50. Sem Spark o regime contínuo é ~31/dia.
+ */
+export const RIFT_MAX_LAYERS_PER_DAY = 50;
 /** Onde a descida começa para um recorde: logo DEPOIS dele (espelho de `startLayerFor`, `src/utils/dungeonIdle.ts`, §477; paridade em `riftStart.parity.test.js`). */
 export const riftStartLayer = (record) => 1 + Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0)));
 

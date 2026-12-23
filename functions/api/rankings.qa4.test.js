@@ -25,11 +25,21 @@ describe('lastro do Endless Rift ancorado no ponto de retomada (R1 CRÍTICO / R2
   it('FORJAR dungeonDaily.layers=999 não vira lastro 999: a taxa por dia limita', async () => {
     const k = kvx();
     await bumpRiftLayers(k, ID, undefined, dd(0, 999), NOW);
-    expect(await readRiftLayers(k, ID, NOW)).toBe(RIFT_MAX_LAYERS_PER_DAY); // base 1 + 60 - 1
+    expect(await readRiftLayers(k, ID, NOW)).toBe(RIFT_MAX_LAYERS_PER_DAY); // base 1 + 50 - 1
     // mais saves no MESMO dia do servidor não passam do teto diário
     await bumpRiftLayers(k, ID, dd(0, 999), dd(0, 999), NOW);
     await bumpRiftLayers(k, ID, dd(0, 10), dd(0, 999), NOW);
     expect(await readRiftLayers(k, ID, NOW)).toBe(RIFT_MAX_LAYERS_PER_DAY);
+  });
+
+  it('S-05: teto de 50/dia; um dia honesto (45 camadas, tanque + prato + Spark) não é cortado', async () => {
+    expect(RIFT_MAX_LAYERS_PER_DAY).toBe(50);
+    const k = kvx();
+    await bumpRiftLayers(k, ID, undefined, dd(0, 45), NOW);
+    expect((await readRiftLastro(k, ID, NOW)).n).toBe(45);
+    const f = kvx();
+    await bumpRiftLayers(f, ID, undefined, dd(0, 60), NOW);
+    expect((await readRiftLastro(f, ID, NOW)).n).toBe(50);
   });
 
   it('o dia do SERVIDOR é quem conta: relógio do aparelho +1 dia não abre um segundo teto no mesmo dia real', async () => {
