@@ -7753,6 +7753,14 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 
 Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).
 
+## §GROVE-FRUTO-POR-ARVORE — 1 fruto de cada árvore, toda segunda (23/12/2026, dono em modal)
+- **Causa:** o servidor só deixava colher a planta CORRENTE; a madura de outra estação saía de cena (`planta: null`), então o dono via árvore grande sem fruto e a Lilia não avisava.
+- **Decisão:** toda espécie que o clã já completou (`claArvores.completas`, sem TTL) dá 1 fruto por pessoa por semana ISO, para sempre; até 4 por semana. Tier = regra de nível da árvore (`arvoreDe` no último ano completado). Plantar a seguinte não tira nada.
+- **Como:** `colher(env, g, save, hoje, especie)`; `claColher` aceita `species` (a árvore tocada; ausente = a primeira disponível, a corrente primeiro). Registro da pessoa ganha `colheitas{espécie:[semanas]}` e `recibos{espécie}`; recibo `<gid>|<semana>|<espécie>` (determinístico, o app credita 1x por recibo). `last`/`harvest` seguem gravados (espelho). Quem colheu na semana pela regra antiga migra na leitura (`last` -> a espécie dele) e não ganha de novo a mesma. A vista ganha `trees: [{species, tier, canHarvest}]` (aditivo); `mine.canHarvest` = qualquer uma. Cliente: frutos em cada árvore (`GroveVisor.frutos[]`), toque colhe a dela, a Lilia (13d) avisa enquanto houver qualquer fruto por colher (1x/dia).
+- **Compat.:** app antigo contra servidor novo colhe a primeira disponível; app novo contra servidor antigo (sem `trees`) cai na planta corrente madura.
+- **Entre clãs:** selo por pessoa `claColheitaS:<save>:<semana>:<espécie>` (TTL 28 dias), escrito ANTES do registro do clã (se a 2ª escrita falhar, repetir devolve o mesmo recibo). Trocar de clã não rende outro fruto da mesma espécie; as não colhidas seguem colhíveis. A vista (`trees`, `mine.canHarvest`) lê o selo. Quem colheu antes do deploy (sem selo) só fica travado no mesmo clã.
+- **Rollback:** reverter o PR; campos novos do registro ficam inertes.
+
 ## §RIFT-NITIDO — Cenários de combate dos 97 fundidos: originais nítidos, mesma arte (23/12/2026, dono)
 
 O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) viraram `.webp` 720×1280 q83. 93 vêm dos originais de alta (mesma cena: correlação ≥ 0,994 contra o PNG atual, nenhum caso em que outro id case melhor) e 4 (`fantasma`, `furia`, `morto_vivo`, `sangue`) são a versão refeita no ChatGPT que o dono aprovou ("Originais + os 4 novos"). A arte atual não tinha corte nem escurecimento em relação aos originais (brilho médio 1,03×); cor média (`combatArtElementoMedias*`) segue valendo. NÃO é a arte "darker dusk" do §319 (que descreve outra regeração, fora da main) nem `masmorra-cenarios-v2`. Fonte: `E:/Soulmon-assets/rift-cenarios-2026-12-23/`. **Rollback:** reverter o PR.

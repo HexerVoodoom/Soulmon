@@ -20,6 +20,46 @@ const guildN = (n: number) => ({ size: n, members: Array.from({ length: n }, (_,
 const montar = (onReward = vi.fn(), onAnnounce = vi.fn(), n = 3) => render(<GroveFolha saveId="save-12345678" language="pt-BR" guild={guildN(n)} mySprite="" reducedMotion arvores={{}} onReward={onReward} onAnnounce={onAnnounce} onClose={() => {}} />);
 const frutos = () => document.querySelectorAll('[data-grove-fruto]');
 
+describe('23/12/2026: 1 fruto de cada árvore (qualquer estação)', () => {
+  // abóbora (outono) completou em 2026 e o clã planta outra coisa agora: as duas têm fruto, tocar numa colhe a dela, a outra segue com fruto.
+  const dois = (abobora = true, pinheiro = true) => ({
+    ...view(1, true), species: 'pinheiro', mature: false, stage: 2, canHarvest: abobora || pinheiro, completed: { abobora: [2026], pinheiro: [2025] },
+    trees: [{ species: 'abobora', tier: 2, canHarvest: abobora }, { species: 'pinheiro', tier: 1, canHarvest: pinheiro }],
+  });
+  const por = (esp: string) => document.querySelectorAll(`[data-grove-fruto="${esp}"]`);
+  it('várias árvores com fruto, mesmo com a planta corrente ainda crescendo; cada uma na sua estação', async () => {
+    mocks.getPlantio.mockResolvedValue(dois());
+    montar(vi.fn(), vi.fn(), 2);
+    await waitFor(() => expect(frutos()).toHaveLength(4));
+    expect(document.querySelector('[data-grove-slot="outono"]')!.contains(por('abobora')[0])).toBe(true);
+    expect(document.querySelector('[data-grove-slot="inverno"]')!.contains(por('pinheiro')[0])).toBe(true);
+  });
+  it('tocar numa árvore colhe a espécie DELA (claColher com species) e só os frutos dela somem', async () => {
+    mocks.getPlantio.mockResolvedValue(dois());
+    mocks.actPlantio.mockResolvedValue({ plantio: dois(false, true), fruit: { id: 'fruto-abobora-t2', tier: 2, receipt: 'g|W|abobora' } });
+    const onReward = vi.fn();
+    montar(onReward, vi.fn(), 2);
+    await waitFor(() => expect(frutos()).toHaveLength(4));
+    fireEvent.click(por('abobora')[0]);
+    await waitFor(() => expect(onReward).toHaveBeenCalledTimes(1));
+    expect(mocks.actPlantio).toHaveBeenCalledWith('claColher', 'save-12345678', undefined, 'abobora');
+    await waitFor(() => expect(por('abobora')).toHaveLength(0));
+    expect(por('pinheiro')).toHaveLength(2);
+  });
+  it('mouse: apertar num fruto não inicia o arraste do panorama (a captura do ponteiro engolia o clique)', async () => {
+    mocks.getPlantio.mockResolvedValue(dois());
+    montar(vi.fn(), vi.fn(), 2);
+    await waitFor(() => expect(frutos()).toHaveLength(4));
+    fireEvent.pointerDown(frutos()[0], { pointerType: 'mouse', button: 0, pointerId: 1 });
+    expect(document.querySelector<HTMLElement>('.sm2-grove-pan')!.dataset.dragging).toBeUndefined();
+  });
+  it('servidor antigo (sem trees): só a planta corrente madura, como antes', async () => {
+    mocks.getPlantio.mockResolvedValue(view(1));
+    montar(vi.fn(), vi.fn(), 2);
+    await waitFor(() => expect(frutos()).toHaveLength(2));
+  });
+});
+
 describe('D-137: frutos na cena do Grove', () => {
   it.each([[1, 1], [3, 3], [7, 7], [20, 12]])('%i membro(s) -> %i fruto(s) pendurado(s) (1 por membro, teto 12), qualquer tier', async (n, qtd) => {
     mocks.getPlantio.mockResolvedValue(view(1));

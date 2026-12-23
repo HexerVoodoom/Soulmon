@@ -64,7 +64,7 @@ export const FAIXA_Y = 2.5;
 
 /** D-137: posições (em % da caixa da árvore) dos até 12 frutos pendurados (1 por membro; os 3 primeiros são os de sempre). */
 export const FRUTOS_POS = [{ x: 30, y: 38 }, { x: 68, y: 32 }, { x: 50, y: 58 }, { x: 18, y: 56 }, { x: 82, y: 54 }, { x: 50, y: 22 }, { x: 38, y: 72 }, { x: 64, y: 74 }, { x: 14, y: 30 }, { x: 86, y: 30 }, { x: 40, y: 48 }, { x: 60, y: 46 }] as const;
-/** Frutos a colher na árvore da `estacao`: 1 por membro da guilda (teto 12); cada toque colhe UM e todos somem só para quem colheu. */
+/** Frutos a colher na árvore da `estacao`: 1 por membro da guilda (teto 12); cada toque colhe UM (daquela árvore) e os frutos dela somem só para quem colheu; as outras árvores seguem com fruto. */
 export interface FrutosNaCena { estacao: EstacaoBosque; qtd: number; especie: PlantSpecies }
 
 export interface GroveVisorProps {
@@ -78,8 +78,10 @@ export interface GroveVisorProps {
   reducedMotion: boolean;
   /** Nome acessível da região rolável (`guild.bosque.panorama.aria`). */
   label: string;
-  frutos?: FrutosNaCena;
-  onColher?: () => void;
+  /** Uma entrada por árvore colhível (23/12/2026: 1 fruto de cada árvore). */
+  frutos?: FrutosNaCena[];
+  /** O toque na árvore da `especie` colhe a DELA. */
+  onColher?: (especie: PlantSpecies) => void;
   rotuloColher?: string;
 }
 
@@ -113,8 +115,8 @@ export function GroveVisor({ language, guild, mySprite, niveis, reducedMotion, l
   // Mouse: arrastar. Toque já rola sozinho (e o snap cuida do resto).
   const aoPressionar = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || !ref.current) return;
-    // Tocar numa criatura é o toque dela (D-53), não o início de um arraste.
-    if ((e.target as HTMLElement).closest('[data-grove-walker]')) return;
+    // Tocar numa criatura (D-53) ou num fruto é o toque DELE, não o início de um arraste (a captura do ponteiro tomava o clique do mouse).
+    if ((e.target as HTMLElement).closest('[data-grove-walker],[data-grove-fruto]')) return;
     arraste.current = { x: e.clientX, left: ref.current.scrollLeft };
     ref.current.setPointerCapture(e.pointerId);
     ref.current.dataset.dragging = 'true';
@@ -153,6 +155,7 @@ export function GroveVisor({ language, guild, mySprite, niveis, reducedMotion, l
             const estacao = t(`guild.plantio.estacao.${e}` as GuildKey);
             const nome = nv > 0 ? t(`guild.bosque.nivel.${nv}` as GuildKey) : t('guild.bosque.arvore.vazia');
             const rotulo = t(`guild.bosque.nivel.${nv}` as GuildKey);
+            const fr = frutos?.find(f => f.estacao === e);
             return (
               <figure
                 key={e}
@@ -174,9 +177,9 @@ export function GroveVisor({ language, guild, mySprite, niveis, reducedMotion, l
                 ) : (
                   <span className="sm2-grove-vazio" aria-hidden="true" />
                 )}
-                {nv > 0 && frutos?.estacao === e && onColher && FRUTOS_POS.slice(0, Math.min(FRUTOS_POS.length, frutos.qtd)).map((p, i) => (
-                  <button key={i} type="button" data-grove-fruto aria-label={rotuloColher} onClick={onColher} className="sm2-grove-fruto" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-                    <img src={FRUIT_ART[frutos.especie]} alt="" draggable={false} />
+                {nv > 0 && fr && onColher && FRUTOS_POS.slice(0, Math.min(FRUTOS_POS.length, fr.qtd)).map((p, i) => (
+                  <button key={i} type="button" data-grove-fruto={fr.especie} aria-label={rotuloColher} onClick={() => onColher(fr.especie)} className="sm2-grove-fruto" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                    <img src={FRUIT_ART[fr.especie]} alt="" draggable={false} />
                   </button>
                 ))}
                 <figcaption className="sm2-grove-slot-nome" aria-hidden="true">
