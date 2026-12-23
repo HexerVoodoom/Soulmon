@@ -1045,11 +1045,11 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           </div>
         )}
         {fx.map(f => <PowerFx key={f.id} fx={f} reduced={reduced} />)}
-        {impacto > 0 && <div key={impacto} aria-hidden="true" data-m3-special-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(petElement || scene?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
+        {impacto > 0 && <div key={`impacto-${impacto}`} aria-hidden="true" data-m3-special-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(petElement || scene?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
         {/* O ESPECIAL do golpe final (a mesma cena da Arena): sobre o campo e o tabuleiro; capta o toque (nada acontece enquanto ela roda). */}
         <SpecialAnnounce isPt={isPt} label={scene ? specialLabel(isPt) : null} />
         {scene && (
-          <div key={scene.id} data-m3-special-scene={scene.element} aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 40, pointerEvents: 'auto', overflow: 'hidden' }}>
+          <div key={`cena-${scene.id}`} data-m3-special-scene={scene.element} aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 40, pointerEvents: 'auto', overflow: 'hidden' }}>
             <SpecialCutscene label={specialLabel(isPt)} foe={false} element={scene.element} />
           </div>
         )}
