@@ -1,0 +1,31 @@
+/* Regras só de CatalogLevelInviteModal (ilustração "hoje → novo") e HabitLevelUpCelebration (tela cheia), 23/12/2026. */
+.sm2-hlu-evo { display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 10px 6px 8px; border-radius: 12px; background: radial-gradient(ellipse at 70% 60%, rgba(110, 255, 251, .22), transparent 65%), #04100f; }
+.sm2-hlu-card { flex: 1; text-align: center; font-size: 12.5px; line-height: 1.25; margin: 0; }
+.sm2-hlu-art { height: 128px; display: flex; align-items: flex-end; justify-content: center; }
+.sm2-hlu-art img { max-width: 100%; max-height: 100%; width: auto; height: auto; image-rendering: pixelated; }
+.sm2-hlu-card[data-hlu-hoje] .sm2-hlu-art img { max-height: 92px; opacity: .55; filter: saturate(.5) brightness(.8); }
+.sm2-hlu-card > span { display: block; margin-top: 4px; }
+.sm2-hlu-arrow { align-self: center; color: var(--sm2-gold-ink); font-size: 22px; font-weight: 700; padding-bottom: 30px; }
+
+.sm2-hlu { position: fixed; inset: 0; z-index: 300; box-sizing: border-box; overflow: hidden; background: rgba(4, 18, 20, .95); color: #E9F5F2; outline: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 22px calc(48px + env(safe-area-inset-bottom, 0px)); }
+.sm2-hlu-stage { position: relative; width: 300px; max-width: 100%; height: 270px; display: grid; place-items: center; flex: none; }
+.sm2-hlu-glow { position: absolute; inset: -20px; background: radial-gradient(circle, rgba(110, 255, 251, .35), transparent 62%); pointer-events: none; }
+.sm2-hlu-rays { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 170, .5) 0 9deg, rgba(255, 236, 170, 0) 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 70%); mask-image: radial-gradient(circle, #000 18%, transparent 70%);
+  animation: sm2-potion-spin 14s linear infinite; }
+.sm2-hlu-hero { position: relative; max-width: 250px; max-height: 250px; width: auto; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 16px rgba(110, 255, 251, .5)); }
+.sm2-hlu-pet { position: absolute; left: 6px; bottom: 110px; width: 88px; height: 88px; image-rendering: pixelated; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .5)); animation: sm2-hlu-hop .7s ease-in-out infinite; }
+@keyframes sm2-hlu-hop { 50% { transform: translateY(-14px); } }
+.sm2-hlu-spark { position: absolute; color: #FFE9A8; font-size: 18px; pointer-events: none; }
+.sm2-hlu-spark-sm { font-size: 13px; }
+.sm2-hlu-label { margin: 0; font: 700 12px/1 var(--sm2-font-body, inherit); letter-spacing: 4px; color: #6EFFFB; }
+.sm2-hlu-name { margin: 6px 0 2px; font: 700 22px/1.2 var(--sm2-font-display); color: #E2B964; overflow-wrap: anywhere; }
+.sm2-hlu-lv { margin: 2px 0 8px; font: 900 64px/1 var(--sm2-font-display); color: #FBF1D2; text-shadow: 0 0 18px rgba(255, 214, 120, .55), 0 3px 0 #6b4318; }
+.sm2-hlu-goal { display: inline-block; margin: 0; background: rgba(14, 58, 58, .85); border: 2px solid #C98B4B; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 700; color: #6EFFFB; }
+.sm2-hlu-goal small { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; color: #9DBCB4; }
+.sm2-hlu-cta { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; }
+@media (max-height: 640px) { .sm2-hlu-stage { height: 200px; } .sm2-hlu-hero { max-height: 190px; } .sm2-hlu-lv { font-size: 48px; } }
+@media (prefers-reduced-motion: reduce) { .sm2-hlu-rays, .sm2-hlu-pet { animation: none; } }

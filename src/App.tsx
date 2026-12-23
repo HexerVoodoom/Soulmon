@@ -660,6 +660,7 @@ const AgendaSheet = lazy(() => import('./components/AgendaSheet').then(m => ({ d
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
 const CatalogOnboardingFlow = lazy(() => import('./components/catalog/CatalogOnboardingFlow').then(m => ({ default: m.CatalogOnboardingFlow })));
 const CatalogBrowserModal = lazy(() => import('./components/catalog/CatalogBrowserModal').then(m => ({ default: m.CatalogBrowserModal })));
+const HabitLevelUpCelebration = lazy(() => import('./components/HabitLevelUpCelebration').then(m => ({ default: m.HabitLevelUpCelebration })));
 const CatalogLevelInviteModal = lazy(() => import('./components/catalog/CatalogLevelInviteModal').then(m => ({ default: m.CatalogLevelInviteModal })));
 const EvolutionPath = lazy(() => import('./components/EvolutionPath').then(m => ({ default: m.EvolutionPath })));
 const CreditsModal = lazy(() => import('./components/CreditsModal').then(m => ({ default: m.CreditsModal })));
@@ -889,6 +890,8 @@ export default function App() {
      (idempotente: mesmo valor se o updater rodar 2×) só quando a evolução de fato commita; o efeito logo abaixo do `evolveModalStage`
      o converte em `evoStatsShown` (a cerimônia já fechou ou fecha antes dele entrar na fila). Efêmero: não vai para o save. */
   const pendingEvoStatsRef = useRef<{ delta: EvoStatsDelta; stage: string } | null>(null);
+  /** Hábito que acabou de subir de nível (aceitou o convite): a tela cheia de celebração. Efêmero, não vai para o save. */
+  const [habitLvUp, setHabitLvUp] = useState<{ name: string; level: number; goal?: string } | null>(null);
   const [evoStatsShown, setEvoStatsShown] = useState<{ delta: EvoStatsDelta; stage: string } | null>(null);
   /* "Elemento novo" (15/11/2026, dono): QUALQUER via que cresça `defeatedElements` (evolução, Feira, luta). `elemVistosRef` = o que já está no dex ou já foi
      mostrado (a base é o dex da abertura, então ninguém vê modal do que já tinha); `elemPendentes` espera na fila; `elemMostrados` é o retrato do que está na tela
@@ -2850,6 +2853,7 @@ export default function App() {
       earlyAccess: eaPodeAbrir,
       evolveTask: evolveModalStage !== null && evolutionCeremony === null,
       evoStats: evoStatsShown !== null && evolutionCeremony === null,
+      habitLevelUp: habitLvUp !== null,
       elementoNovo: (elemMostrados !== null || elemPendentes.length > 0) && evolutionCeremony === null && evolveModalStage === null && evoStatsShown === null && evoRecap === null && elementoNovoPodeAbrir(elemEsperaSaida, currentView, areaAtividade),
       bbDemora: bbEspera.demorando && currentView === 'home' && evolutionCeremony === null, // nunca por cima de outra folha
       groveMilestone: Boolean(grovePendente),
@@ -2961,6 +2965,7 @@ export default function App() {
         case 'earlyAccess': if (eaPend[0]) fecharEaAviso(eaPend[0]); break;
         case 'evolveTask': setEvolveModalStage(null); break;
         case 'evoStats': setEvoStatsShown(null); break;
+        case 'habitLevelUp': setHabitLvUp(null); break;
         case 'elementoNovo': setElemMostrados(null); break;
         case 'groveMilestone': acknowledgeGroveMilestone(); break;
         case 'messenger': closeMessenger(); break;
@@ -11572,6 +11577,11 @@ export default function App() {
           />
         </PresentationSlot>
       )}
+      {interstitial === 'habitLevelUp' && habitLvUp && (
+        <PresentationSlot id="habitLevelUp" onFail={() => presentation.fail('habitLevelUp')} fallback={null}>
+          <HabitLevelUpCelebration language={language} habitName={habitLvUp.name} level={habitLvUp.level} goal={habitLvUp.goal} petUrl={minhaCriaturaUrl} onClose={() => setHabitLvUp(null)} />
+        </PresentationSlot>
+      )}
       {interstitial === 'catalogLevelInvite' && catalogLevelInviteCandidate && (
         <PresentationSlot id="catalogLevelInvite" onFail={() => presentation.fail('catalogLevelInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <CatalogLevelInviteModal
@@ -11587,6 +11597,18 @@ export default function App() {
             toast(catalogLevelInviteCandidate.suggestion === 'up'
               ? (language === 'pt-BR' ? `Agora você está no LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.` : `You are now on LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.`)
               : catalogLevelDownCopy(language).toast);
+            // A celebração só abre se o hábito segue na lista e o nível de fato sobe (no teto de LV3 nada muda: sem festa).
+            const alvoAtual = (gameState.activities ?? []).find((a: any) => a.id === catalogLevelInviteCandidate.activity.id);
+            if (catalogLevelInviteCandidate.suggestion === 'up' && alvoAtual && nivelDe(alvoAtual) < 3) {
+              const novoNivel = nivelDe(alvoAtual) + 1;
+              const itemC = catalogLevelInviteCandidate.item;
+              const metaNova = itemC?.levels[novoNivel - 1]?.target;
+              setHabitLvUp({
+                name: itemC ? (language === 'pt-BR' ? itemC.name.pt : itemC.name.en) : String((alvoAtual as any).name ?? ''),
+                level: novoNivel,
+                goal: metaNova ? (language === 'pt-BR' ? metaNova.pt : metaNova.en) : undefined,
+              });
+            }
             setGameState(prev => {
             const hoje = dayKeyOf(new Date());
             const agora = new Date();
