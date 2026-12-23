@@ -29,7 +29,7 @@ export function Match3ExtraTurn({ n, isPt, reduced }: { n: number; isPt: boolean
     >
       {isPt
         ? <span className="sm-m3-extra-turn-texto" aria-hidden="true">Turno extra</span>
-        : <img src={extraTurnArt} alt="" draggable={false} width={340} height={128} />}
+        : <img src={extraTurnArt} alt="" draggable={false} width={300} height={113} />}
     </div>
   );
 }

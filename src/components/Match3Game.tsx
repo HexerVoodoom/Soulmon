@@ -285,6 +285,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const [confirmBuy, setConfirmBuy] = useState(false);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [extraFlash, setExtraFlash] = useState(0);
+  const [enemyExtra, setEnemyExtra] = useState(0); // a vez extra do INIMIGO: só o ícone pequeno (o letreiro grande é do jogador)
   const [fx, setFx] = useState<Fx[]>([]);
   const fxId = useRef(0);
   /** O especial do Soulmon no golpe final (só apresentação): a cena montada e o contador do impacto (clarão + tremor). */
@@ -552,7 +553,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       boardRef.current = m.board;
       setBoard(m.board);
       setChain(0);
-      if (i < ex.enemyMoves.length - 1) await wait(T_SWAP); // a vez extra do INIMIGO não ganha o aviso (é do jogador)
+      if (i < ex.enemyMoves.length - 1) { setEnemyExtra(n => n + 1); await wait(T_SWAP); }
     }
     if (!alive.current) return;
     let fim = ex.board;
@@ -1002,6 +1003,11 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
           {hintNode}
           <StatTag label={tx('Turno', 'Turn')} value={<span data-m3-turn={combat.turns}>{combat.turns}</span>} />
+          {enemyExtra > 0 && (
+            <span key={enemyExtra} data-m3-enemy-extra={enemyExtra} role="img" aria-label={tx('Rodada extra do inimigo', 'Enemy extra turn')} style={{ display: 'inline-flex', marginLeft: 8, animation: reduced ? undefined : 'sm-m3-extra 900ms ease-out both' }}>
+              <Icon name="replay" size={24} tone="gold" />
+            </span>
+          )}
         </div>
         {/* D-77: nada mais de texto na tela de jogo — placar e Bits só para leitor de tela (visualmente ocultos). */}
         <span className="sm2-sr-only" data-m3-sr>
