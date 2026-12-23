@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { M3_EXTRA_TURN_MS, Match3ExtraTurn } from './Match3ExtraTurn';
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('Match3ExtraTurn', () => {
   it('não mostra nada antes da primeira rodada extra', () => {
@@ -29,5 +29,14 @@ describe('Match3ExtraTurn', () => {
     expect(el.textContent).toBe('Turno extra');
     expect(el.querySelector('img')).toBeNull();
     expect(el.className).toContain('calmo');
+  });
+
+  it('inimigo: a mesma faixa com a arte de contorno vermelho e "Enemy" em cima; sem o marcador do jogador', () => {
+    render(<Match3ExtraTurn n={1} isPt={false} reduced={false} enemy />);
+    const el = document.querySelector('[data-m3-enemy-extra]')!;
+    expect(el.getAttribute('aria-label')).toBe('Enemy extra turn');
+    expect(el.textContent).toBe('Enemy');
+    expect(el.querySelector('img')!.getAttribute('src')).toContain('extra-turn-enemy');
+    expect(document.querySelector('[data-m3-extra]')).toBeNull();
   });
 });

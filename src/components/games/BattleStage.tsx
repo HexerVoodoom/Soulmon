@@ -47,7 +47,7 @@ import { PixelIcon } from '../ui/PixelIcon';
 import { PixelMeter } from '../pixel/PixelKit';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import {
-  especialAcertou, fxElementId, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
+  especialAcertou, specialLabel as nomeDoMeuEspecial, fxElementId, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
   type StageActionKind, type StageStatus, type StatusPolarity, type StrikeForm,
 } from '../../utils/combatFx';
 import { useCombatV3Art } from './useCombatV3Art';
@@ -1000,13 +1000,14 @@ function BossPoolBar({ boss, layout }: { boss: NonNullable<BattleStageProps['bos
 /** O texto do selo: o nome do pet quando ele conjura; o do inimigo (por regra do elemento) quando é ele. */
 function bannerLabel(
   action: StageAction, foes: ReadonlyArray<{ name: string; element?: string }>,
-  specialLabel: string | undefined, foeLabel: BattleStageProps['foeSpecialLabel'],
+  specialLabel: string | undefined, foeLabel: BattleStageProps['foeSpecialLabel'], isPt: boolean,
 ): string {
   if (action.actor === 'foe' && foeLabel) {
     const f = foes[Math.min(action.foe, foes.length - 1)];
     if (f) return foeLabel(f, Math.max(0, Math.min(action.foe, foes.length - 1)));
   }
-  return specialLabel ?? SPECIAL_LABEL.en;
+  // sem rótulo da tela: o especial do JOGADOR leva o nome da skill dele; o de um inimigo, o selo genérico
+  return specialLabel ?? (action.actor === 'foe' ? SPECIAL_LABEL[isPt ? 'pt' : 'en'] : nomeDoMeuEspecial(isPt));
 }
 
 /** A cena inteira. Envolva-a numa `TorcidaLayer style={BATTLE_LAYER_STYLE} mascot`. */
@@ -1283,8 +1284,8 @@ export function BattleStage({
 
       {/* O clarão do impacto: um só por especial (nunca mais de 1 a cada ~1,5 s), por cima da cena e sem pegar toque (pointer-events: none). */}
       {impacto > 0 && <div key={impacto} aria-hidden="true" data-stage-impact-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(action?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
-      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} foe={action.actor === 'foe'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
-      <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel) : null} />
+      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} foe={action.actor === 'foe'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel, isPt)} />}
+      <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel, isPt) : null} />
 
       {/* O HUD do pé da cena (já sem a barra de CHEER: o ícone da torcida mora no canto, na `TorcidaLayer`, e o que ele já encheu aparece na barra de ENERGIA). */}
       {hud && (

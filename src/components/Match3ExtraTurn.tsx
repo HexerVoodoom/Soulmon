@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import extraTurnArt from '../assets/soulmon/match3/extra-turn.webp';
+import extraTurnArtInimigo from '../assets/soulmon/match3/extra-turn-enemy.webp';
 
 /** Quanto o aviso fica na tela. O baque da arte cai em 200 ms, o mesmo instante do impacto de `m3-turno-extra.webm`. */
 export const M3_EXTRA_TURN_MS = 1100;
@@ -7,9 +8,10 @@ export const M3_EXTRA_TURN_MS = 1100;
 /**
  * O aviso de RODADA EXTRA do Match 3 (dono, 23/12/2026): a arte "Extra Turn" grande no centro, entra com baque, brilha e sai.
  * Inglês = a arte aprovada; português = o mesmo título em texto (Kanit, dourado) no mesmo lugar e tempo. Não capta toque.
+ * `enemy` = a rodada extra do INIMIGO: a mesma faixa, letras com contorno vermelho e "ENEMY" pequeno em cima.
  * `n` muda a cada rodada extra (remonta e reinicia). Movimento reduzido: só aparece e some, sem baque.
  */
-export function Match3ExtraTurn({ n, isPt, reduced }: { n: number; isPt: boolean; reduced: boolean }) {
+export function Match3ExtraTurn({ n, isPt, reduced, enemy = false }: { n: number; isPt: boolean; reduced: boolean; enemy?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (n <= 0) return;
@@ -18,18 +20,19 @@ export function Match3ExtraTurn({ n, isPt, reduced }: { n: number; isPt: boolean
     return () => clearTimeout(t);
   }, [n]);
   if (!on) return null;
-  const label = isPt ? 'Rodada extra' : 'Extra turn';
+  const label = isPt ? (enemy ? 'Rodada extra do inimigo' : 'Rodada extra') : (enemy ? 'Enemy extra turn' : 'Extra turn');
   return (
     <div
       key={n}
-      data-m3-extra={n}
+      {...(enemy ? { 'data-m3-enemy-extra': n } : { 'data-m3-extra': n })}
       role="img"
       aria-label={label}
       className={`sm-m3-extra-turn${reduced ? ' sm-m3-extra-turn--calmo' : ''}`}
     >
+      {enemy && <span className="sm-m3-extra-turn-inimigo" aria-hidden="true">{isPt ? 'Inimigo' : 'Enemy'}</span>}
       {isPt
         ? <span className="sm-m3-extra-turn-texto" aria-hidden="true">Turno extra</span>
-        : <img src={extraTurnArt} alt="" draggable={false} width={300} height={113} />}
+        : <img src={enemy ? extraTurnArtInimigo : extraTurnArt} alt="" draggable={false} width={300} height={113} />}
     </div>
   );
 }

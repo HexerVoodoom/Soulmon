@@ -52,7 +52,7 @@ const avancar = async (ms: number) => { await act(async () => { await vi.advance
 const cell = (p: Pos) => document.querySelector(`[data-m3-cell="${p.r},${p.c}"]`) as HTMLButtonElement;
 const num = (attr: string) => Number(document.querySelector(`[${attr}]`)!.getAttribute(attr));
 /** Deixa a cascata inteira correr (cada passo ~0,5 s). */
-const assentar = async () => { await avancar(8000 + 2 * TURN_BANNER_DELAY_MS); };
+const assentar = async () => { await avancar(14000 + 2 * TURN_BANNER_DELAY_MS); }; // folga para os letreiros de rodada extra do inimigo
 
 function montar(over: { language?: 'pt-BR' | 'en-US'; onEarn?: (n: number) => void; onExit?: () => void; bits?: number; onSpendBits?: (n: number) => boolean; petName?: string; petElement?: string } = {}) {
   return renderWithCss(<Match3Game language={over.language ?? 'en-US'} evolutionStage="rookie" petName={over.petName} petElement={over.petElement} onEarnPoints={over.onEarn ?? (() => {})} onExit={over.onExit ?? (() => {})} seed={SEED} bits={over.bits} onSpendBits={over.onSpendBits} />);
@@ -460,13 +460,19 @@ describe('D-83/D-84: o inimigo joga na tela; 4+ dá o aviso de rodada extra', ()
   });
 });
 
-describe('vez extra do INIMIGO (23/12/2026): só o ícone pequeno, nunca o letreiro grande', () => {
-  it('na jogada em que o inimigo joga 3 vezes aparece o ícone do inimigo e nenhum letreiro do jogador', async () => {
+describe('vez extra do INIMIGO (23/12/2026): o letreiro com contorno vermelho, nunca o do jogador', () => {
+  it('na jogada em que o inimigo joga 3 vezes aparece o letreiro do inimigo (e some), nunca o do jogador', async () => {
     montar();
     const p = previsao(6);
     expect(p.combates.length).toBe(7);
+    let viu = false;
+    const olho = new MutationObserver(() => { viu ||= !!document.querySelector('[data-m3-enemy-extra]'); });
+    olho.observe(document.body, { childList: true, subtree: true });
     for (let i = 0; i < 6; i++) await jogarEscolhido(p.moves[i]);
-    expect(document.querySelector('[data-m3-enemy-extra]')).not.toBeNull();
+    olho.disconnect();
+    await avancar(2000);
+    expect(viu).toBe(true);
+    expect(document.querySelector('[data-m3-enemy-extra]')).toBeNull();
     expect(document.querySelector('[data-m3-extra]')).toBeNull();
   });
 });

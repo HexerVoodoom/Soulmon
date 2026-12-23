@@ -149,7 +149,8 @@ import { initialNotificationsEnabled, readSystemNotificationPermission } from '.
 import { hashString, creatureFormId, ELEMENT_INFO } from './utils/oracle/base';
 import type { OracleInput, OracleResult, ElementId } from './utils/oracle';
 import type { Manifestacao } from './utils/soulProfile/ficha/manifestacaoSave';
-import { skillsTemFamilia, fichaStageOf } from './utils/soulProfile/ficha/stageSkillsFor';
+import { skillsTemFamilia, fichaStageOf, stageSkillsFor } from './utils/soulProfile/ficha/stageSkillsFor';
+import { hexOverrides } from './utils/hexsmith';
 import type { FichaStage } from './utils/soulProfile/ficha/types';
 import { comNomeDoEspecial } from './utils/soulProfile/ficha/especialNome';
 import { definirEspecialDoJogador } from './utils/especialDoJogador';
@@ -6439,8 +6440,11 @@ export default function App() {
     return () => { vivo = false; };
   }, [starterDoSave, starterSkillsProntas, jornadaDasSkills, handleSkillsComputed]);
   // O nome do especial escolhido pelo jogador, por cima da ficha (só leitura: o cache do save não muda).
-  useEffect(() => { definirEspecialDoJogador(gameState.especialNome); }, [gameState.especialNome]);
-  const skillsDoJogador = useMemo(() => comNomeDoEspecial(gameState.soulmonSkills, gameState.especialNome), [gameState.soulmonSkills, gameState.especialNome]);
+    const skillsDoJogador = useMemo(() => comNomeDoEspecial(gameState.soulmonSkills, gameState.especialNome), [gameState.soulmonSkills, gameState.especialNome]);
+  // Para as lutas que não recebem `skills` (ver `utils/especialDoJogador.ts`): o mesmo par e a mesma Coroa da Arena.
+  const especialDaForma = stageSkillsFor(skillsDoJogador, gameState.evolutionStage)?.especial;
+  const familiaDaCoroa = hexOverrides(gameState.hexsmith).specialFamily;
+  useEffect(() => { definirEspecialDoJogador(gameState.especialNome, especialDaForma, familiaDaCoroa); }, [gameState.especialNome, especialDaForma, familiaDaCoroa]);
   const manifestacaoAtual = gameState.soulmonManifestacao?.[getStageLevel(gameState.evolutionStage) as keyof Manifestacao];
 
   /* PR15b: depois de uma evolução registrada, os caches da ficha (skills, classes, companheiro, manifestação) são
