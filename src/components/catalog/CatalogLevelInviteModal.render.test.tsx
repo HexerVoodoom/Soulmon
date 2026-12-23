@@ -123,3 +123,12 @@ describe('CatalogLevelInviteModal — direction=up (SPEC-v4 §3 B1/B2)', () => {
     expect(screen.getByRole('button', { name: 'Not now' })).toBeTruthy();
   });
 });
+
+describe('CatalogLevelInviteModal — ilustração hoje → novo (23/12/2026)', () => {
+  it('mostra a arte do nível de hoje e a do novo, sem tirar "Not now"', () => {
+    renderWithCss(<CatalogLevelInviteModal isOpen direction="up" itemName="Diário" nivelAtual={1} language="en-US" onAccept={vi.fn()} onDecline={vi.fn()} />);
+    expect(document.querySelectorAll('[data-nivel-arte] img')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /not now/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /move up to lv2/i })).toBeTruthy();
+  });
+});

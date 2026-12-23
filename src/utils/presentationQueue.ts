@@ -45,6 +45,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  2a. `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): também só por toque (o "Ajustar" do toast do check);
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
  *  2d. `evoStats` — o modalzinho "quanto subiu cada atributo" depois da cerimônia de evolução (05/11/2026): aviso de gesto, fora do teto, antes de `evolveTask`;
+ *  2e'. `habitLevelUp` — a tela cheia de um hábito que ACABOU de subir de nível (23/12/2026): nasce do gesto de aceitar `catalogLevelInvite` e só depois de o nível subir; aviso de gesto, fora do teto, entra no lugar do convite que acabou de fechar;
  *  2e. `elementoNovo` — o modalzinho transparente "Elemento novo" (15/11/2026, dono; sem brilho; vários liberados = UM modal em carrossel): aviso de gesto, fora do teto, logo depois de `evoStats`;
  *  2f. `bbDemora` — o aviso "está demorando" do bebê exclusivo (01/12/2026): só na Home, sem cerimônia; nunca por cima de outra folha;
  *  ── INÍCIO DE DIA (D-64, REGISTRO §111), depois de acordar o Soulmon ──
@@ -80,6 +81,7 @@ export const PRESENTATION_ORDER = [
   'feiraEvento',
   'evoStats',
   'elementoNovo',
+  'habitLevelUp',
   'bbDemora',
   'nightmare',
   'dailyReport',

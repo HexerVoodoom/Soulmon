@@ -83,6 +83,13 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Régua:** `src/components/XpGainDisplay.render.test.tsx`.
 **Avisos do arquivo:** fora das duas filas de avisos; sem som (R-NOVA); sem campo no save; não mostra hidratação, delta ≤ 0, salto > `XP_GAIN_DISPLAY_CAP` (adoção/migração) nem demo.
 
+### `src/components/HabitLevelUpCelebration.tsx`
+**Dono de:** a tela cheia de um HÁBITO que subiu de nível (23/12/2026, folha do dono): raios, arte do nível novo, nome, LV, meta nova (dado real; sem meta, sem a caixa), "Keep going" (`CtaButton`) e o Soulmon atual com um pulinho. CSS em `styles/lazy/HabitoLevelUp.css`.
+**Props principais:** `language`, `habitName`, `level`, `goal?`, `petUrl?`, `onClose`. **Exports:** `HabitLevelUpCelebration(props)`.
+**Estado/efeitos relevantes:** `useDialogA11y`; som `playLevelUp` com a mesma guarda do `LevelUpOverlay`; movimento reduzido para raios e pulo (CSS).
+**Chamado por:** `src/App.tsx` (`lazy`; item `'habitLevelUp'` da fila, aberto ao aceitar o `catalogLevelInvite`; ver `docs/FILA-DE-MODAIS.md`).
+**Régua:** `src/components/HabitLevelUpCelebration.render.test.tsx`.
+
 ### `src/components/LevelUpOverlay.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** layout em coluna de altura cheia (12/11/2026, `data-lvup-column`): o emblema BOND UP no topo, o pet na maior área no meio e o LV + "Tap to continue" na base (zona do polegar), com safe-area; só layout/estilo.
 **Dono de:** o display de LEVEL UP do Vínculo (pedido do dono, 11/10/2026): sobrepõe a tela, escurece o fundo (`rgba(2,10,12,.88)`) e SÓ SAI AO TOQUE — sem timer de saída. A palavra "LEVEL UP", o pet (128), o número grande (que "sobe" de `from` a `to`) e a luz moram dentro de um VIDRO do visor (regra-mãe: pixel só no visor); fora dele, "Lv A → Lv B" (quando sobem vários níveis), a lista do que veio (ponto de talento, recompensas do Vínculo, portões abertos) e "Tap to continue"/"Toque para continuar".

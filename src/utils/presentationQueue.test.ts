@@ -234,6 +234,16 @@ describe('feiraEvento (a volta da Missão encontra o Chefe/Desafio)', () => {
   });
 });
 
+describe('habitLevelUp (a celebração do hábito que subiu de nível)', () => {
+  it('é aviso de gesto: fora de início de dia, celebração e convite; vem antes do convite e do levelUp', () => {
+    expect(DAY_START_IDS).not.toContain('habitLevelUp');
+    expect(CELEBRATION_IDS).not.toContain('habitLevelUp');
+    expect(INVITE_IDS).not.toContain('habitLevelUp');
+    expect(presentationRank('habitLevelUp')).toBeLessThan(presentationRank('catalogLevelInvite'));
+    expect(presentationRank('habitLevelUp')).toBeLessThan(presentationRank('levelUp'));
+  });
+});
+
 describe('evoStats (o modalzinho de atributos depois da evolução)', () => {
   it('entra logo depois da feira e antes do início de dia; aviso de gesto, fora do teto, e vem ANTES do "crie atividades"', () => {
     expect(presentationRank('evoStats')).toBe(presentationRank('feiraEvento') + 1);
