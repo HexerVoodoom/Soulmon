@@ -35,6 +35,7 @@ import { ARVORE_SRC, PANORAMA_SRC } from '../../assets/bosque';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { NpcSpeech } from '../nav/NpcSpeech';
 import { EscolherArvoreModal } from './EscolherArvoreModal';
+import { FrutaModal, especieDoFruto } from './FrutaModal';
 import { tendGate, tendFalaLilia } from '../../utils/groveTend';
 import { ESTACAO_DA_ESPECIE, ESTACOES_BOSQUE, nivelDaArvore, nivelDoPlantio, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { SPRITES } from './GroveVisor';
@@ -163,12 +164,16 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
   const iniciarChuva = () => { setChuva(true); clearTimeout(timers.current.chuva); timers.current.chuva = setTimeout(() => setChuva(false), CHUVA_MS); };
 
   const [escolhendo, setEscolhendo] = useState(false);
+  const [ganho, setGanho] = useState<PlantSpecies | null>(null);
   const fazer = async (acao: PlantioAction, especie?: PlantSpecies) => {
     if (acao === 'claRegar') iniciarChuva();
     const r = await agir(() => actPlantio(acao, saveId, tz, especie));
     if (!r) return false;
     if (r.plantio) setView(r.plantio);
-    if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id));
+    if (r.fruit) {
+      onReward(r.fruit.receipt, fruitRewards(r.fruit.id));
+      setGanho(especieDoFruto(r.fruit.id));
+    }
     onAnnounce(t(ACOES_OK[acao]));
     return true;
   };
@@ -207,6 +212,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
           <button type="button" onClick={() => void recarregar(false)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%' }}><Icon name="refresh" size={20} />{t('guild.erro.tentar')}</button>
         </>
       )}
+      {ganho && <FrutaModal language={language} especie={ganho} onClose={() => setGanho(null)} />}
       {v && escolhendo && (
         <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} offer={v.offer} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
           onPlantar={sp => { void fazer('claPlantar', sp).then(ok => { if (ok) setEscolhendo(false); }); }} />

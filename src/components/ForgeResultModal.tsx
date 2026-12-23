@@ -21,11 +21,13 @@ export interface ForgeResultModalProps {
   /** Ação primária opcional ("Equipar agora"). */
   primary?: { label: string; onClick: () => void };
   closeLabel: string;
+  /** Camada (padrão 120); a folha do Bosque é tela cheia em z 250. */
+  zIndex?: number;
 }
 
-export function ForgeResultModal({ language, title, name, effect, art, onClose, primary, closeLabel }: ForgeResultModalProps) {
+export function ForgeResultModal({ language, title, name, effect, art, onClose, primary, closeLabel, zIndex }: ForgeResultModalProps) {
   return (
-    <ModalSheet open placement="center" titulo="inline" sobreTelas title={title} onClose={onClose} language={language} maxWidth={328}
+    <ModalSheet open placement="center" titulo="inline" sobreTelas zIndex={zIndex} title={title} onClose={onClose} language={language} maxWidth={328}
       footer={(
         // D-87: empilhados, CTA em cima; sem CTA, o fechar é o único botão (primário).
         <div className="sm2-acoes">

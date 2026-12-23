@@ -19,6 +19,9 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const guildN = (n: number) => ({ size: n, members: Array.from({ length: n }, (_, i) => ({ id: `m${i}`, name: `M${i}`, sprite: '' })), bosque: { stage: null, stageIndex: 0, perto: false, tide: { key: 'T1', size: null }, ornaments: [] } }) as never;
 const montar = (onReward = vi.fn(), onAnnounce = vi.fn(), n = 3) => render(<GroveFolha saveId="save-12345678" language="pt-BR" guild={guildN(n)} mySprite="" reducedMotion arvores={{}} onReward={onReward} onAnnounce={onAnnounce} onClose={() => {}} />);
 const frutos = () => document.querySelectorAll('[data-grove-fruto]');
+const botao = (sel: string) => document.querySelector<HTMLElement>(sel)!;
+/** Toca no fruto e confirma em "Colher". */
+const colherNo = (el: Element) => { fireEvent.click(el); fireEvent.click(botao('[data-forge-result-primary]')); };
 
 describe('23/12/2026: 1 fruto de cada árvore (qualquer estação)', () => {
   // abóbora (outono) completou em 2026 e o clã planta outra coisa agora: as duas têm fruto, tocar numa colhe a dela, a outra segue com fruto.
@@ -40,7 +43,7 @@ describe('23/12/2026: 1 fruto de cada árvore (qualquer estação)', () => {
     const onReward = vi.fn();
     montar(onReward, vi.fn(), 2);
     await waitFor(() => expect(frutos()).toHaveLength(4));
-    fireEvent.click(por('abobora')[0]);
+    colherNo(por('abobora')[0]);
     await waitFor(() => expect(onReward).toHaveBeenCalledTimes(1));
     expect(mocks.actPlantio).toHaveBeenCalledWith('claColher', 'save-12345678', undefined, 'abobora');
     await waitFor(() => expect(por('abobora')).toHaveLength(0));
@@ -76,17 +79,37 @@ describe('D-137: frutos na cena do Grove', () => {
   });
   it('tocar colhe UM (claColher 1x), entrega à mochila, avisa e TODOS os frutos somem (só para mim)', async () => {
     mocks.getPlantio.mockResolvedValue(view(3));
-    mocks.actPlantio.mockResolvedValue({ plantio: view(3, false), fruit: { id: ESPECIE_DA_ESTACAO[EST], tier: 3, bits: 10, receipt: 'r1' } });
+    mocks.actPlantio.mockResolvedValue({ plantio: view(3, false), fruit: { id: `fruto-${ESPECIE_DA_ESTACAO[EST]}-t3`, tier: 3, bits: 10, receipt: 'r1' } });
     const onReward = vi.fn(), onAnnounce = vi.fn();
     montar(onReward, onAnnounce);
     await waitFor(() => expect(frutos()).toHaveLength(3));
     fireEvent.click(frutos()[0]);
+    expect(mocks.actPlantio).not.toHaveBeenCalled();
+    fireEvent.click(botao('[data-forge-result-close]')); // Cancelar: nenhuma chamada
+    expect(botao('[data-forge-result]')).toBeNull();
+    expect(mocks.actPlantio).not.toHaveBeenCalled();
+    fireEvent.click(frutos()[0]);
+    const colher = botao('[data-forge-result-primary]');
+    fireEvent.click(colher);
+    fireEvent.click(colher); // toque duplo
     await waitFor(() => expect(onReward).toHaveBeenCalledTimes(1));
     expect(mocks.actPlantio).toHaveBeenCalledTimes(1);
     expect(mocks.actPlantio.mock.calls[0][0]).toBe('claColher');
     expect(onReward.mock.calls[0][0]).toBe('r1');
     expect(onAnnounce).toHaveBeenCalledWith('Fruto colhido.');
     await waitFor(() => expect(frutos()).toHaveLength(0));
+    expect(document.querySelectorAll('[data-forge-result]')).toHaveLength(1); // item ganho, uma vez
+    expect(botao('[data-forge-result-primary]')).toBeNull();
+  });
+  it('a colheita falha: nenhum pop-up de ganho', async () => {
+    mocks.getPlantio.mockResolvedValue(view(3));
+    mocks.actPlantio.mockRejectedValue(new Error('rede'));
+    montar();
+    await waitFor(() => expect(frutos()).toHaveLength(3));
+    colherNo(frutos()[0]);
+    await waitFor(() => expect(mocks.actPlantio).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(frutos()).toHaveLength(3));
+    expect(botao('[data-forge-result]')).toBeNull();
   });
   it('o modal (PlantioVisor) não tem mais frutos e a seta virou a porta PNG', () => {
     const src = readFileSync('src/components/guild/PlantioVisor.tsx', 'utf8');
