@@ -57,6 +57,13 @@ import { BOSS_SHARD_ART } from '../utils/itemArt';
 import { fusionBossMonster, bossBattleTitleArt, resultOpponentSrc } from '../utils/bossSplash';
 import { entrarNaSuperficie } from '../utils/musica';
 import { tx } from '../utils/i18n';
+import { SpecialAnnounce, SpecialCutscene } from './games/BattleStage';
+import { specialLabel } from '../utils/combatFx';
+import { combatGlowPair } from '../utils/combatArt';
+import { playImpactoEspecial, playSpecial } from '../utils/sounds';
+import { prepararSfxCombate } from '../utils/sfxCombateCarga';
+import { prepararSonsInterface } from '../utils/sonsInterfaceCarga';
+import { finalBlow, M3_SPECIAL_BANNER_MS, M3_SPECIAL_PAUSE_MS } from '../utils/match3Special';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -276,11 +283,18 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const [extraFlash, setExtraFlash] = useState(0);
   const [fx, setFx] = useState<Fx[]>([]);
   const fxId = useRef(0);
+  /** O especial do Soulmon no golpe final (só apresentação): a cena montada e o contador do impacto (clarão + tremor). */
+  const [scene, setScene] = useState<{ id: number; element: string } | null>(null);
+  const sceneId = useRef(0);
+  const [impacto, setImpacto] = useState(0);
   /** D-102: quando cada uma das 2 pistas de poder fica livre e onde começou a janela de 2,5 s do lado da jogada (ms de `Date.now()`). */
   const fxLanes = useRef<number[]>([0, 0]);
   const fxWindow = useRef(0);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const streakRef = useRef(1);
+
+  // o som e a fonte da faixa do especial já prontos no 1º golpe final (como no `BattleStage`)
+  useEffect(() => { void prepararSfxCombate(); void prepararSonsInterface(['playSpecial']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []);
 
   const alive = useRef(true);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -412,12 +426,38 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     timers.current.add(t);
   }, []);
 
+  /** Espera `ms` MESMO com movimento reduzido (ele tira o movimento da cena do especial, nunca a pausa); some se a tela saiu. */
+  const hold = useCallback((ms: number) => new Promise<void>(resolve => {
+    const id = setTimeout(() => { timers.current.delete(id); resolve(); }, ms);
+    timers.current.add(id);
+  }), []);
+
+  /**
+   * A cena do especial do Soulmon no golpe final: faixa com o nome, véu e som; a lógica espera `M3_SPECIAL_PAUSE_MS` (o tabuleiro já está
+   * travado por `busy`; o toque na cena não faz nada) e segue de onde parou. A faixa termina sozinha, junto com o golpe.
+   */
+  const playSpecialScene = useCallback(async (element: string) => {
+    const id = ++sceneId.current;
+    setScene({ id, element });
+    setTurnBanner(null);
+    playSpecial();
+    const end = setTimeout(() => { timers.current.delete(end); setScene(s => (s?.id === id ? null : s)); }, M3_SPECIAL_BANNER_MS);
+    timers.current.add(end);
+    await hold(M3_SPECIAL_PAUSE_MS);
+  }, [hold]);
+
   /** Anima os passos de uma cascata (do jogador ou do inimigo) e aplica o dano parcial pela função certa. `closers` = as duas casas da troca (onde o combo fechou). */
-  const runSteps = useCallback(async (steps: readonly Step[], from: M3Combat, apply: typeof applyPlayerSteps, closers: readonly Pos[]): Promise<M3Combat | null> => {
+  const runSteps = useCallback(async (steps: readonly Step[], from: M3Combat, apply: typeof applyPlayerSteps, closers: readonly Pos[], mine = false): Promise<M3Combat | null> => {
     let preview = from;
     for (const st of steps) {
       if (!alive.current) return null;
       const next = apply(preview, [st]);
+      // o golpe que derruba um inimigo do jogador vira o especial do Soulmon: a cena vem ANTES do golpe e do HP cair
+      const kill = mine ? finalBlow(preview, next) : null;
+      if (kill) {
+        await playSpecialScene(petElement || kill.element);
+        if (!alive.current) return null;
+      }
       launch(powerShots(st, next.log.slice(preview.log.length), st.chain === 1 ? closers : [], preview.elements));
       setClearing(new Set(st.cleared.map(key)));
       setChain(st.chain);
@@ -428,11 +468,12 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       setBoard(st.after);
       preview = next;
       setCombat(preview);
+      if (kill) { playImpactoEspecial(); if (!reducedRef.current) setImpacto(n => n + 1); } // o baque no instante em que o inimigo cai
       setFresh(f => ({ id: f.id + 1, cells: dropCells(st) }));
       await wait(T_FALL);
     }
     return preview;
-  }, [launch, wait]);
+  }, [launch, wait, playSpecialScene, petElement]);
 
   const flashExtra = useCallback(() => setExtraFlash(n => n + 1), []);
 
@@ -551,7 +592,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     const ex = playTurn(base, res.steps, res.board, rngRef.current, streakRef.current, bs && bt ? bossTurnOpts(bs.rules, bt.mult) : {});
     setBoard(res.swapped);
     await wait(T_SWAP);
-    const preview = await runSteps(res.steps, base, applyMine, [a, d]);
+    const preview = await runSteps(res.steps, base, applyMine, [a, d], true);
     if (!preview || !alive.current) return;
     boardRef.current = res.board;
     setBoard(res.board);
@@ -715,7 +756,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     overRef.current = false;
     busyRef.current = false;
     setBoard(r.board); setCombat(c.combat); setSel(null); setCursor({ r: 0, c: 0 });
-    setBusy(false); setFx([]); fxLanes.current = [0, 0]; setClearing(new Set()); setChain(0); setNote(''); setOver(false); setHint(null); setEnemyPick(null); setTurnBanner(null); setEnemyAura(null); setHintsLeft(M3_HINTS_PER_GAME); setConfirmBuy(false); streakRef.current = 1; setEarned(0); setHonorEarned(0); setNewBest(false); setHadBest(false);
+    setBusy(false); setScene(null); setFx([]); fxLanes.current = [0, 0]; setClearing(new Set()); setChain(0); setNote(''); setOver(false); setHint(null); setEnemyPick(null); setTurnBanner(null); setEnemyAura(null); setHintsLeft(M3_HINTS_PER_GAME); setConfirmBuy(false); streakRef.current = 1; setEarned(0); setHonorEarned(0); setNewBest(false); setHadBest(false);
   };
 
   const score = combatScore(combat);
@@ -822,7 +863,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
 
   // A arena (D-76, 19/10/2026): o SEU Soulmon em CIMA à esquerda; o time inimigo (1→3) EMBAIXO, em fila da DIREITA para a ESQUERDA (o 1º, ativo, na ponta direita). Ativo = borda + ▸ (a cor nunca é a única pista).
   const arena = (
-    <div data-m3-arena data-m3-compact={compact ? '' : undefined} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'stretch', gap: 8, flex: '1 0 auto', minHeight: 0 }}>
+    <div data-m3-arena data-m3-compact={compact ? '' : undefined} className={impacto > 0 ? `sm-bs-shake-${impacto % 2 ? 'a' : 'b'}` : undefined} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'stretch', gap: 8, flex: '1 0 auto', minHeight: 0 }}>
       <div data-m3-player data-m3-pos="top-left" data-m3-hp={combat.player.hp} style={{ width: playerPx + 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 'none', alignSelf: 'flex-start' }}>
         {playerElIcon && (
           <img src={playerElIcon} alt="" draggable={false} width={EL_ICON_PLAYER} height={EL_ICON_PLAYER} data-m3-player-element={petElement} style={{ imageRendering: 'pixelated' }} />
@@ -982,7 +1023,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         {arena}
         {/* A vez anunciada ao leitor de tela (QA R6): a região viva fica sempre montada; o banner visual segue aria-hidden. */}
         <span role="status" className="sm2-sr-only" data-m3-turn-sr>{turnBanner?.text ?? ''}</span>
-        {turnBanner && (
+        {turnBanner && !scene && (
           <div
             aria-hidden="true"
             data-m3-turn-banner={turnBanner.by}
@@ -1004,6 +1045,14 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           </div>
         )}
         {fx.map(f => <PowerFx key={f.id} fx={f} reduced={reduced} />)}
+        {impacto > 0 && <div key={impacto} aria-hidden="true" data-m3-special-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(petElement || scene?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
+        {/* O ESPECIAL do golpe final (a mesma cena da Arena): sobre o campo e o tabuleiro; capta o toque (nada acontece enquanto ela roda). */}
+        <SpecialAnnounce isPt={isPt} label={scene ? specialLabel(isPt) : null} />
+        {scene && (
+          <div key={scene.id} data-m3-special-scene={scene.element} aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 40, pointerEvents: 'auto', overflow: 'hidden' }}>
+            <SpecialCutscene label={specialLabel(isPt)} foe={false} element={scene.element} />
+          </div>
+        )}
         {/* o aviso vivo: golpes, resposta, dica, embaralhada. Sem vermelho; fica fora da área do tabuleiro. */}
         <p role="status" aria-live="polite" data-m3-note className="sm2-sr-only">
           {note || (chain > 1 ? (isPt ? `Cascata ×${chain}!` : `Cascade ×${chain}!`) : '')}

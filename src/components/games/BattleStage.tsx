@@ -525,7 +525,7 @@ const Z_CONFIRM = 12;
  * some), nunca a pausa. O véu não captura toque (`pointerEvents: none`): a torcida segue valendo por baixo.
  * A frase para o leitor de tela mora em `SpecialAnnounce` (região viva), não aqui (esta parte é `aria-hidden`).
  */
-function SpecialCutscene({ label, foe, element }: { label: string; foe: boolean; element: string }) {
+export function SpecialCutscene({ label, foe, element }: { label: string; foe: boolean; element: string }) {
   // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
   const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
   const glitch = fxElementId(element) === 'neutro'; // o neutro é a exceção (dono, 22/12/2026): preto e branco com glitch
@@ -561,7 +561,7 @@ function SpecialCutscene({ label, foe, element }: { label: string; foe: boolean;
 }
 
 /** A frase do especial para o leitor de tela: região viva, sempre montada (só o texto muda), EN primeiro e PT-BR. */
-function SpecialAnnounce({ label, isPt }: { label: string | null; isPt: boolean }) {
+export function SpecialAnnounce({ label, isPt }: { label: string | null; isPt: boolean }) {
   return (
     <p role="status" aria-live="polite" data-stage-announce className="sm2-sr-only" style={{ margin: 0 }}>
       {label ? (isPt ? `Especial: ${label}` : `Special attack: ${label}`) : ''}
