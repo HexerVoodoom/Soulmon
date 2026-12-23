@@ -462,6 +462,6 @@ describe('§81 — a fila de modais fica inerte durante o onboarding', () => {
   it('a fonte do App passa `!hasCompletedOnboarding` ao readyFor da fila de apresentação', async () => {
     const fs = await import(/* @vite-ignore */ 'node:fs');
     const src = fs.readFileSync(`${process.cwd()}/src/App.tsx`, 'utf8');
-    expect(src).toContain('ready: readyFor(demo || !hasCompletedOnboarding, {');
+    expect(src).toContain('ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela, {');
   });
 });
