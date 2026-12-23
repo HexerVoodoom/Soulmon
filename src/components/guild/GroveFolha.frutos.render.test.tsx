@@ -100,6 +100,7 @@ describe('D-137: frutos na cena do Grove', () => {
     await waitFor(() => expect(frutos()).toHaveLength(0));
     expect(document.querySelectorAll('[data-forge-result]')).toHaveLength(1); // item ganho, uma vez
     expect(botao('[data-forge-result-primary]')).toBeNull();
+    expect(botao('[data-popup-titulo] .sm2-sr-only')).toBeTruthy(); // sem título visível (dono)
   });
   it('a colheita falha: nenhum pop-up de ganho', async () => {
     mocks.getPlantio.mockResolvedValue(view(3));

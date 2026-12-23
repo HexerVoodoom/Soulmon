@@ -25,7 +25,7 @@ export function FrutaModal({ language, especie, onClose, onColher }: {
   const nome = FRUIT_FOOD[especie as FruitSpecies][language === 'pt-BR' ? 'pt' : 'en'];
   return (
     <ForgeResultModal language={language} zIndex={260} name={nome} onClose={onClose}
-      title={onColher ? tx('Fruto', 'Fruit') : tx('Fruto colhido', 'Fruit harvested')}
+      title={nome} tituloOculto
       art={<img src={FRUIT_ART[especie]} alt="" width={96} height={96} draggable={false} style={{ imageRendering: 'pixelated' }} />}
       primary={onColher ? { label: tx('Colher', 'Harvest'), onClick: onColher } : undefined}
       closeLabel={onColher ? tx('Cancelar', 'Cancel') : tx('Fechar', 'Close')} />

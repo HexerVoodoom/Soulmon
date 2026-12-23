@@ -23,11 +23,13 @@ export interface ForgeResultModalProps {
   closeLabel: string;
   /** Camada (padrão 120); a folha do Bosque é tela cheia em z 250. */
   zIndex?: number;
+  /** O `title` vale só como nome acessível, sem texto na tela (pop-up da fruta). */
+  tituloOculto?: boolean;
 }
 
-export function ForgeResultModal({ language, title, name, effect, art, onClose, primary, closeLabel, zIndex }: ForgeResultModalProps) {
+export function ForgeResultModal({ language, title, name, effect, art, onClose, primary, closeLabel, zIndex, tituloOculto }: ForgeResultModalProps) {
   return (
-    <ModalSheet open placement="center" titulo="inline" sobreTelas zIndex={zIndex} title={title} onClose={onClose} language={language} maxWidth={328}
+    <ModalSheet open placement="center" titulo="inline" sobreTelas zIndex={zIndex} title={title} titleNode={tituloOculto ? <span className="sm2-sr-only">{title}</span> : undefined} onClose={onClose} language={language} maxWidth={328}
       footer={(
         // D-87: empilhados, CTA em cima; sem CTA, o fechar é o único botão (primário).
         <div className="sm2-acoes">
