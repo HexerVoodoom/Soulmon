@@ -2769,6 +2769,10 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Chamado por:** `guild/PlantioVisor.tsx`.
 **Régua:** `guild/EscolherArvoreModal.render.test.tsx`.
 
+### `src/components/guild/FrutaModal.tsx` (23/12/2026, o pop-up da fruta)
+**Exports:** `FrutaModal`, `especieDoFruto`. É o `ForgeResultModal` (o mesmo da poção elemental) com a arte e o nome da fruta: com `onColher` é a confirmação ("Colher"/"Cancelar", o toque no fruto do `GroveFolha`); sem ele é o "item ganho", aberto pelo `GroveFolha` e pelo `PlantioVisor` só com o `fruit` que o servidor devolveu. Gesto do jogador: fora da fila de avisos automáticos.
+**Chamado por:** `guild/GroveFolha.tsx`, `guild/PlantioVisor.tsx`. **Régua:** `guild/GroveFolha.frutos.render.test.tsx`.
+
 ### `src/components/guild/GroveFolha.tsx` e `src/components/guild/GroveVisor.tsx` (18/10/2026, o panorama do Bosque)
 **Exports:** `GroveFolha` (default e nomeado), `OnPlantio`; `GroveVisor`, `SLOTS_X`. A folha é o diálogo de tela cheia (`createPortal`, `useDialogA11y`, `useBackLayer`) que o botão "Entrar no bosque" do Salão da Guilda abre, sob demanda (`lazy` no `GuildSheet`): lê o plantio do clã (`getPlantio`) e junta ao pico guardado no save. O `GroveVisor` é a pintura de ~3 telas de largura com rolagem horizontal (deslize, arrastar com mouse, setas do teclado movem UMA tela, `prefers-reduced-motion` salta sem animar) e 4 lugares, um por estação, cada um com a árvore no nível atual ou o lugar vazio. Sem `image-rendering: pixelated`. O Bosque só se alcança pelo Hall (teste de fonte em `GroveVisor.render.test.tsx`).
 **Chamado por:** `src/components/guild/GuildSheet.tsx` (sala `bosque`). **Régua:** `src/components/guild/GroveVisor.render.test.tsx`, `GuildSheet.render.test.tsx`.

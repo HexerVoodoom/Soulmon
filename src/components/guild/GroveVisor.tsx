@@ -63,7 +63,7 @@ export const SPRITE_PANORAMA = { own: 96, other: 64 } as const;
 export const FAIXA_Y = 2.5;
 
 /** D-137: posições (em % da caixa da árvore) dos até 12 frutos pendurados (1 por membro; os 3 primeiros são os de sempre). */
-export const FRUTOS_POS = [{ x: 30, y: 38 }, { x: 68, y: 32 }, { x: 50, y: 58 }, { x: 18, y: 56 }, { x: 82, y: 54 }, { x: 50, y: 22 }, { x: 38, y: 72 }, { x: 64, y: 74 }, { x: 14, y: 30 }, { x: 86, y: 30 }, { x: 40, y: 48 }, { x: 60, y: 46 }] as const;
+export const FRUTOS_POS = [{ x: 22, y: 38 }, { x: 76, y: 30 }, { x: 52, y: 58 }, { x: 14, y: 64 }, { x: 88, y: 56 }, { x: 46, y: 18 }, { x: 34, y: 80 }, { x: 72, y: 78 }, { x: 10, y: 14 }, { x: 90, y: 8 }, { x: 50, y: 38 }, { x: 62, y: -2 }] as const;
 /** Frutos a colher na árvore da `estacao`: 1 por membro da guilda (teto 12); cada toque colhe UM (daquela árvore) e os frutos dela somem só para quem colheu; as outras árvores seguem com fruto. */
 export interface FrutosNaCena { estacao: EstacaoBosque; qtd: number; especie: PlantSpecies }
 
