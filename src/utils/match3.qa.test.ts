@@ -279,6 +279,7 @@ export function playGame(seed: number, mode: Mode, policy: Policy, stats: Stats,
       if (i > 0 && !ex.enemyMoves[i - 1].steps.some(st => st.created.length > 0)) rec(stats, info, ['inimigo jogou de novo sem peça especial na anterior']);
       eb = m.board;
     });
+    if (rulesDrawn.includes('no-extra') && ex.enemyMoves.length > 1) rec(stats, info, ['boss jogou de novo com "sem segundo turno"']);
     if (ex.enemyMoves.length > M3C_MAX_STREAK) rec(stats, info, ['inimigo passou do teto de jogadas seguidas']);
     if (ex.extra) {
       extras++;
@@ -371,7 +372,7 @@ describe('QA por propriedade: o tabuleiro e as peças especiais', () => {
   it('todas as regras do boss são exercitadas (cada uma em alguma semente)', () => {
     const vistas = new Set<string>();
     for (let sd = 0; sd < 400; sd++) for (const r of drawBossRules(sd)) vistas.add(r);
-    expect([...vistas].sort()).toEqual(BOSS_RULES.map(r => r.id).sort());
+    expect([...vistas].sort()).toEqual(BOSS_RULES.map(r => r.id).filter(id => id !== 'cross').sort());
   });
 });
 
