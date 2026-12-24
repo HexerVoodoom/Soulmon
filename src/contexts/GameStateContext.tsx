@@ -2289,6 +2289,21 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
    * É o que impede a inanição do debounce (ver a constante abaixo).
    */
   const rajadaComecouEm = useRef<number | null>(null);
+  /** Q-03 — envia JÁ o POST que ainda espera o debounce. `null` = nada pendente. */
+  const enviarPendente = useRef<(() => void) | null>(null);
+  // Q-03: ir para segundo plano pode matar o processo antes dos 3 s. `pause` é o do Capacitor (evento do documento).
+  useEffect(() => {
+    const enviar = () => enviarPendente.current?.();
+    const aoMudar = () => { if (document.visibilityState === 'hidden') enviar(); };
+    document.addEventListener('visibilitychange', aoMudar);
+    document.addEventListener('pause', enviar);
+    window.addEventListener('pagehide', enviar);
+    return () => {
+      document.removeEventListener('visibilitychange', aoMudar);
+      document.removeEventListener('pause', enviar);
+      window.removeEventListener('pagehide', enviar);
+    };
+  }, []);
   /**
    * R-3 — a última classe de falha já avisada ao jogador. Um 403 permanente
    * dispara a cada gesto; avisar a cada gesto vira ruído que ensina a ignorar
@@ -2512,6 +2527,7 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
         return;
       }
       rajadaComecouEm.current = null;
+      enviarPendente.current = null;
       if (sessaoEncerrando()) return;
       if (cargaDegradada.current) return;
       // R-3 — o retorno é LIDO. Antes este `false` era jogado fora: o servidor
@@ -2638,7 +2654,8 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
       }
     };
     timer = setTimeout(disparar, espera);
-    return () => clearTimeout(timer);
+    enviarPendente.current = () => { clearTimeout(timer); disparar(); };
+    return () => { clearTimeout(timer); enviarPendente.current = null; };
   }, [gameState]);
 
   // `applySpritePose` (utils/spritePose.ts, único dono de escrita) escreve por aqui.

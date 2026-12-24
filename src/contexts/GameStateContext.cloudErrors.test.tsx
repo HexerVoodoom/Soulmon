@@ -262,3 +262,30 @@ describe('R-4 — invariante: o debounce não pode ser adiado para sempre', () =
     expect(chamadas).toHaveLength(1);
   });
 });
+
+describe('Q-03 — ir para segundo plano envia o save pendente sem esperar o debounce', () => {
+  const eventos: Array<[string, () => void]> = [
+    ['visibilitychange hidden', () => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }],
+    ['pagehide', () => { window.dispatchEvent(new Event('pagehide')); }],
+    ['pause (Capacitor)', () => { document.dispatchEvent(new Event('pause')); }],
+  ];
+  it.each(eventos)('%s: um POST na hora, e nenhum repetido depois', async (_nome, sair) => {
+    vi.useFakeTimers();
+    try {
+      abrir();
+      gesto();
+      const antes = chamadas.length;
+      await act(async () => { sair(); });
+      expect(chamadas.length).toBe(antes + 1);
+      await act(async () => { sair(); await vi.advanceTimersByTimeAsync(CLOUD_SAVE_MAX_WAIT_MS); });
+      expect(chamadas.length).toBe(antes + 1);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).visibilityState;
+      vi.useRealTimers();
+      cleanup();
+    }
+  });
+});
