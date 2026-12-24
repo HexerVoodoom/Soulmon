@@ -31,7 +31,7 @@ describe('Drive: Soulmon do elemento + Try', () => {
     expect(typeof ElementDex).toBe('function');
   });
 
-  it('pop por cima; voltar fecha um nível; a simulação não escreve nada e só sai por End simulation', async () => {
+  it('pop por cima; testar fecha o pop; a simulação não escreve nada e só sai por End simulation', async () => {
     const gameState = { evolutionStage: 'champion', bestiary: [visto.key], foodInventory: {} };
     const antes = JSON.stringify(gameState);
     const setGameState = vi.fn();
@@ -44,6 +44,7 @@ describe('Drive: Soulmon do elemento + Try', () => {
     await act(async () => { fireEvent.click(q('[data-soulmon-try]')!); await import('./SimulationFight'); });
     await vi.waitFor(() => expect(q('[data-simulation]')).not.toBeNull());
     expect(q('[data-stage-close]')).toBeNull();
+    expect(q('[data-bestiary-detail]')).toBeNull(); // o pop do Soulmon fecha ao testar
 
     vi.useFakeTimers();
     act(() => { fireEvent.keyDown(document, { key: 'Escape' }); closeTopBackLayer(); });
@@ -54,13 +55,11 @@ describe('Drive: Soulmon do elemento + Try', () => {
 
     fireEvent.click(q('[data-simulation-exit]')!);
     expect(q('[data-simulation]')).toBeNull();
-    expect(q('[data-bestiary-detail]')).not.toBeNull();
+    expect(q('[data-bestiary-detail]')).toBeNull(); // encerrar não reabre o pop
     expect(setGameState).not.toHaveBeenCalled();
     expect(JSON.stringify(gameState)).toBe(antes);
     expect(JSON.stringify(localStorage)).toBe(guardado);
 
-    act(() => { closeTopBackLayer(); });
-    expect(q('[data-bestiary-detail]')).toBeNull();
     expect(q('[data-element-detail]')).not.toBeNull();
   }, 90_000); // corre uma luta inteira no relógio falso: passa de 15 s em máquina carregada
 });
