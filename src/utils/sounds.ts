@@ -114,7 +114,7 @@ export function playPresence(): void {
 /** Ronrom do carinho (decisão do dono em 22/12, revê a S11). Uma vez por gesto, quem guarda é o `CompanionHUD`. */
 export function playCarinho(): void {
   playComAsset('playCarinho', (ctx, destino) => {
-    for (let i = 0; i < 18; i++) beep(ctx, destino, 70, i * 0.048, 0.035, 'sawtooth', 0.2);
+    for (let i = 0; i < 18; i++) beep(ctx, destino, 70, i * 0.048, 0.035, 'sawtooth', 0.35);
     return 0.86;
   });
 }
