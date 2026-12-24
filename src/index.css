@@ -5484,7 +5484,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-lib-nm .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sm2-text-sm); font-weight: 500; line-height: var(--sm2-leading-body); }
 .sm2-lib-nm .s, .sm2-lib-s { font-size: var(--sm2-text-xs); font-weight: 400; line-height: var(--sm2-leading-body); color: var(--sm2-muted); }
 /* Drive em accordion (18/11/2026): cabeçalho de nível/Boss com setinha. Sem transição: a rotação é instantânea, então não há movimento a reduzir. */
-.sm2-dex-cap { font-size: 10px; text-align: center; }
+.sm2-dex-cap { font-size: var(--sm2-text-xs); text-align: center; }
 .sm2-lib-act {
   width: 44px; height: 44px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
