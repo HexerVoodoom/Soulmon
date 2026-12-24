@@ -24,7 +24,7 @@ import { periodoDoRift } from './_resetGeral.js';
 import { grantRankPrize } from './_entitlements.js';
 import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { payablePlacements, monthKey } from './_rankings.js';
-import { readRiftLastro } from './_dayCounters.js';
+import { readRiftLastro, riftSuspeito } from './_dayCounters.js';
 
 export const RIFT_GAME = 'endless-rift';
 /** Créditos por colocação paga (1º, 2º, 3º). */
@@ -185,6 +185,7 @@ export async function listRiftPrizes(env) {
       month, saveId, name: typeof nome === 'string' ? nome.slice(0, 80) : null, place: p.place, credits: p.credits, score: p.score,
       status: p.status, refused: p.refused ?? null,
       progresso: lastro ? { base: lastro.base, camadasComecadas: lastro.n, recordeDoServidor: lastro.rec } : null,
+      camadasPorDia: lastro ? lastro.days : {}, suspeito: lastro ? riftSuspeito(lastro.days) : false,
       historico,
     });
   }
