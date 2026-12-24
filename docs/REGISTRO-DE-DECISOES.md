@@ -7773,3 +7773,10 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **D-140 (12/12/2026), registrado aqui por ter ficado só no manual:** rodada extra do jogador sem teto; o inimigo joga no máximo `M3C_MAX_STREAK` (3) seguidas.
 - **Regras do Boss (12, 3 sorteadas por semente; 3% das partidas; vence = 1 Fragmento; sem ranking/Bits):** 1 mesmo elemento em sequência (+25%/repetição, até +100%); 2 inverso (repetir = x0,5); 3 sequência de diferentes (+20% por elemento novo); 4 cruz (APOSENTADA, fora do sorteio); 5 sem segundo turno (ninguém ganha jogada extra); 6 especiais vizinhos (explodem juntos, linha+coluna+3x3); 7 quartzo da alma (4% de coringa 3x3); 8 cascata crescente (+25% por passo); 9 maré elemental (x2 num elemento, muda a cada 3 turnos); 10 pedras corrompidas (3/turno); 11 relógio curto (15 s; estourou = perde a vez); 12 gravidade invertida. Exclusivo: 1 x 2.
 - **Rollback:** reverter o PR.
+
+## §FRUTO-FORTE — Fruto do Grove enche comida e energia (24/12/2026, dono)
+- **Decisão:** todo fruto enche a fome (3/3) e a energia (100%), em qualquer nível da árvore. Emenda o §FRUTO-ALIMENTO (que dava meia fome e +1/2/3 de energia).
+- **Por quê:** "as frutas estão dando muito pouco benefícios".
+- **Mantido:** atributos, teto de comidas por hora, 1 fruto por espécie por semana.
+- **Consequência:** o nível da árvore deixa de mudar o que o fruto dá.
+- **Rollback:** reverter o PR (não toca no save).

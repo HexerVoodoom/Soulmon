@@ -79,7 +79,7 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, offer, ocupa
                 </span>
                 <span style={{ ...sm2Hint, margin: 0 }} data-escolher-arvore-efeito>
                   {offer?.[sp]
-                    ? `${offer[sp]!.upgrade ? `${tx('Nível', 'Level')} ${offer[sp]!.level} · ` : ''}${tx('1 fruto/semana: {f} (+{e} energia); decoração na 1ª: {d}', '1 fruit/week: {f} (+{e} energy); first-time decor: {d}').replace('{f}', (isPt ? FRUIT_FOOD[sp].pt : FRUIT_FOOD[sp].en)).replace('{e}', String(Math.min(3, offer[sp]!.level))).replace('{d}', decorNome(sp, isPt))}`
+                    ? `${offer[sp]!.upgrade ? `${tx('Nível', 'Level')} ${offer[sp]!.level} · ` : ''}${tx('1 fruto/semana: {f} (comida e energia 100%); decoração na 1ª: {d}', '1 fruit/week: {f} (food and energy 100%); first-time decor: {d}').replace('{f}', (isPt ? FRUIT_FOOD[sp].pt : FRUIT_FOOD[sp].en)).replace('{d}', decorNome(sp, isPt))}`
                     : tx('Madura, dá 1 fruto por semana: {f}, comida da Mochila, e {d} na 1ª', 'Once grown, 1 fruit a week: {f}, food for your bag, plus {d} the first time').replace('{f}', (isPt ? FRUIT_FOOD[sp].pt : FRUIT_FOOD[sp].en)).replace('{d}', decorNome(sp, isPt))}
                 </span>
               </span>

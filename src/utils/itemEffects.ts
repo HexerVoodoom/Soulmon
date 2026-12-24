@@ -91,11 +91,12 @@ export function effectLines(key: string, nominal: ItemEffect, isPt: boolean, app
     if (!nom) return;
     if (!applied) out.push(text(nom));
     else if (got <= 0) out.push(full);
-    else out.push(text(got) + (got < nom ? (isPt ? ' (encheu)' : ' (now full)') : ''));
+    else out.push(text(got) + (got < nom && !(fruitOfKey(key) && text(got).endsWith('100%')) ? (isPt ? ' (encheu)' : ' (now full)') : ''));
   };
   line(nominal.hunger, applied?.hunger ?? 0, v => hungerUnits(v, isPt),
     isPt ? 'Fome já estava cheia' : 'Hunger was already full');
-  line(nominal.energy, applied?.energy ?? 0, v => (isPt ? `Energia ${signed(v)}` : `Energy ${signed(v)}`),
+  // o fruto enche a barra inteira: o texto é "100%", não as unidades do estágio em que o efeito foi medido
+  line(nominal.energy, applied?.energy ?? 0, v => (fruitOfKey(key) ? (isPt ? 'Energia 100%' : 'Energy 100%') : isPt ? `Energia ${signed(v)}` : `Energy ${signed(v)}`),
     isPt ? 'Energia já estava cheia' : 'Energy was already full');
   line(nominal.heal, applied?.heal ?? 0, v => (isPt ? `Vida ${signed(v)}` : `Health ${signed(v)}`),
     isPt ? 'Vida já estava cheia' : 'Health was already full');

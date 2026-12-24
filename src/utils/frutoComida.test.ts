@@ -5,7 +5,7 @@ import { ITEM_ART } from './itemArt';
 // @ts-ignore — JS do servidor, sem tipos
 import { ESPECIES, frutoDe } from '../../functions/api/_claPlantio.js';
 import { fruitRewards } from './claCredit';
-import { maxEnergyOf } from './hunger';
+import { HUNGER_MAX, maxEnergyOf } from './hunger';
 
 const NOW = 1_800_000_000_000;
 const st = (key: string, energyPoints = 0) => ({
@@ -25,11 +25,11 @@ describe('fruto do Grove como comida (14/12/2026)', () => {
     }
     expect(fruitOfKey('fruit:banana:t1')).toBeUndefined();
   });
-  it('comer dá o atributo, enche a fome, devolve a energia do tier até o teto e respeita o limite por hora', () => {
+  it('comer dá o atributo, enche a fome, enche a energia (24/12/2026) e respeita o limite por hora', () => {
     const key = fruitKey('cacto', 2);
     const r = feedFood(st(key), key, [], NOW);
-    expect(r.state).toMatchObject({ energyPoints: 2, powerPoints: 3, harmonyPoints: 0, foodInventory: {} });
-    expect(r.state.hunger!.v).toBeGreaterThan(0);
+    expect(r.state).toMatchObject({ energyPoints: maxEnergyOf({ evolutionStage: 'rookie' }), powerPoints: 3, harmonyPoints: 0, foodInventory: {} });
+    expect(r.state.hunger!.v).toBe(HUNGER_MAX);
     expect(r.feedTimes).toEqual([NOW]);
     const max = maxEnergyOf({ evolutionStage: 'rookie' });
     expect(feedFood(st(key, max), key, [], NOW).state.energyPoints).toBe(max);
