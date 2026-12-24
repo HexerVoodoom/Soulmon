@@ -13,7 +13,7 @@ import { ResultScreen } from '../games/ResultScreen';
 import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
-import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
+import { MINI_FX } from '../../utils/visorScenes';
 import { tx } from '../../utils/i18n';
 import { playMenteEco1, playMenteEco2, playMenteEco3, playMenteEco4, prepararSonsDoJogo } from '../../utils/sounds';
 import {
@@ -206,8 +206,8 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       />
       <GameStory id="eco" language={language} />
 
-      {/* O VISOR: o pet no meio e a pedra que ele está cantando ao lado. */}
-      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={tx('O pet canta as pedras', 'Your pet sings the stones')}>
+      {/* O pet direto no cenário (sem caixa, 24/12/2026) e a pedra que ele está cantando ao lado. */}
+      <GameVisor height={80} bare label={tx('O pet canta as pedras', 'Your pet sings the stones')}>
         <VisorSprite
           src={pet}
           data-visor-pet

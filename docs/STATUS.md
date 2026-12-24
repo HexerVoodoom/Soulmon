@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 24/12/2026 — Eco do Pet sem a caixa do pet
+> - **Feito:** o bicho do Eco do Pet fica direto no cenário, na mesma posição (`GameVisor bare`). Na celebração de hábito subindo de nível, o bicho passou para a frente do cristal.
+> - **Não verificado:** visual em navegador ou aparelho.
+
 > ## 24/12/2026 — sonho mais lento e com a música de dormir
 > - **Feito:** caminhada da `DreamScene` de 2,6 s para 6 s; a cena passa a consentir a música (o toque em "Entrar no sonho" é o gesto). Com a Música desligada nas Configurações continua muda.
 > - **Não verificado:** visual e escuta em aparelho.
