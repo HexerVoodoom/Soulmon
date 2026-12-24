@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 24/12/2026 — pet maior na celebração de nível do hábito
+> - **Feito:** o bicho na frente do cristal passou de 88 para 128 px.
+> - **Não verificado:** no app ou aparelho.
+
 > ## 24/12/2026 — Eco do Pet sem a caixa do pet
 > - **Feito:** o bicho do Eco do Pet fica direto no cenário, na mesma posição (`GameVisor bare`). Na celebração de hábito subindo de nível, o bicho passou para a frente do cristal.
 > - **Não verificado:** visual em navegador ou aparelho.
