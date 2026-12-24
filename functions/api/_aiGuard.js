@@ -654,10 +654,10 @@ export async function fecharBB(env, saveId, entregue, gerada = false, /** @type 
 }
 
 /**
- * Rajada por conta (`perMinute`, memória do isolate — amortecedor, o diário é o
+ * Rajada por conta (`perMinute`, isolate + binding nativo — amortecedor, o diário é o
  * teto). Chamado pela ROTA antes de `guardAiRequest` (chat, transcrição), para o
  * portão continuar testável em laço sem relógio.
- * @returns {null | { ok: false, status: number, reason: string, message?: object }}
+ * @returns {Promise<null | { ok: false, status: number, reason: string, message?: object }>}
  */
 export async function perMinuteGate(bucket, saveId, env) {
   const lim = AI_LIMITS[bucket]?.perMinute;
