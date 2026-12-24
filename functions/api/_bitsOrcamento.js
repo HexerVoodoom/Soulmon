@@ -148,24 +148,28 @@ export async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agor
   const antes = saldoGravado(prev);
   const depois = finito(gamePoints) ? /** @type {number} */ (gamePoints) : null;
   const orcamento = lerOrcamento(prev?.metadata);
-  let r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora });
+  // R2-01: sem saldo anterior (conta nova), o primeiro valor cresce a partir de 0, ou seja, para no teto.
+  const base = antes ?? 0;
+  let r = avaliarOrcamentoDeBits({ antes: base, depois, orcamento, agora });
   let creditos = 0;
   if (r.excedente > 0) {
     const desde = (orcamento ? orcamento.t : agora - DAY_MS) - CREDITO_FOLGA_MS;
     creditos = await creditosDoServidorDesde(env, saveId, desde);
-    r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora, creditos });
+    r = avaliarOrcamentoDeBits({ antes: base, depois, orcamento, agora, creditos });
   }
   if (r.excedente > 0 && await ehAdmin()) {
     r = { dentro: true, excedente: 0, orcamentoNovo: { b: BITS_ORCAMENTO_TETO, t: agora } };
   }
   // 'cortar': o que passou da folga não entra. `corte` >= `antes` (excedente <= crescimento), então gasto nunca é mexido.
-  const corte = BITS_ORCAMENTO_MODO === 'cortar' && r.excedente > 0 ? /** @type {number} */ (depois) - r.excedente : null;
+  let corte = BITS_ORCAMENTO_MODO === 'cortar' && r.excedente > 0 ? /** @type {number} */ (depois) - r.excedente : null;
+  // R2-01: saldo ausente/não numérico não apaga o gravado (sem gravado, lixo vira 0 e ausência segue ausência).
+  if (depois === null) corte = antes ?? (gamePoints === undefined ? null : 0);
   const meta = { ...metaDoSaldo(corte ?? depois), ob: r.orcamentoNovo.b, ot: r.orcamentoNovo.t };
   const observacao = r.excedente > 0
     ? {
       dia: playerDayOf(agora, /** @type {any} */ (playerDayTz)),
       excedente: r.excedente,
-      saldo_antes: /** @type {number} */ (antes),
+      saldo_antes: base,
       saldo_depois: /** @type {number} */ (depois),
       creditos,
       criado_em: agora,
@@ -176,7 +180,7 @@ export async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agor
 
 /**
  * O saldo (`gamePoints`) que o SERVIDOR tem gravado para a conta, para as ações que cobram em Bits mas só recebem o pedido
- * (`guildDonate`, `sparBuyTicket`). `null` = sem save legível: quem chama NÃO bloqueia (conta sem estado não é forja).
+ * (`guildDonate`, `sparBuyTicket`). `null` = sem saldo legível: quem chama RECUSA (R2-01).
  * @param {Parameters<typeof kv>[0]} env @param {string} saveId @returns {Promise<number | null>}
  */
 export async function saldoGravadoDe(env, saveId) {

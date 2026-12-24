@@ -30,7 +30,7 @@ function fakeKV(seed = {}) {
   };
 }
 const perfil = (id, pid, over = {}) => JSON.stringify({ id, name: id.slice(0, 3), petName: 'Bicho', stage: 'rookie', pvpEnabled: true, pid, lifetimePoints: 77, ...over });
-const save = (bond, over = {}) => JSON.stringify({ evolutionStage: 'rookie', perfectDays: 3, totalXP: xpForLevel(bond), ...over });
+const save = (bond, over = {}) => JSON.stringify({ gamePoints: 10_000, evolutionStage: 'rookie', perfectDays: 3, totalXP: xpForLevel(bond), ...over });
 
 /** `bonds`: o Vínculo de cada oponente (índice = n). Eu tenho `meBond`. */
 function mkEnv({ meBond = 10, bonds = [], meOver = {}, oppProfile = {}, oppSave = {} } = {}) {
@@ -233,5 +233,13 @@ describe('ticket extra em DUAS FASES (reserva + confirmação)', () => {
     kv.store.set(sparTicketKey(ME, hoje()), JSON.stringify({ played: 0, extra: 3 }));
     const r = await call(env, 'sparBuyTicket', { zone: 'UTC', phase: 'reserve' });
     expect(r.status).toBe(409);
+  });
+});
+
+describe('R2-01: saldo gravado ilegível recusa', () => {
+  it('sparBuyTicket com save sem gamePoints = 409', async () => {
+    const { env, kv } = mkEnv();
+    kv.store.set(ME, JSON.stringify({ totalXP: xpForLevel(10) }));
+    expect((await call(env, 'sparBuyTicket', { zone: 'UTC' })).status).toBe(409);
   });
 });

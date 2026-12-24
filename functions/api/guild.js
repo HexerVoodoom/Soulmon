@@ -702,9 +702,9 @@ export async function handleGuild({ request, env }) {
     // devolve `accepted`: o cliente só desconta isso. Escreve SÓ a chave pessoal.
     const g = await grupoDe(env, id, semana);
     if (!g) return erro('no {g}', 404);
-    // S-01: o saldo é do cliente; o servidor só aceita doar o que o save gravado cobre (sem save legível = não bloqueia).
+    // S-01: o saldo é do cliente; o servidor só aceita doar o que o save gravado cobre (sem saldo legível = recusa).
     const saldo = typeof body.bits === 'number' ? await saldoGravadoDe(env, id) : null;
-    if (saldo !== null && saldo < body.bits) return erro('not enough bits', 409);
+    if (typeof body.bits === 'number' && (saldo === null || saldo < body.bits)) return erro('not enough bits', 409);
     const r = await doarBits(env, g.id, id, hoje, body.bits, ritmoDaSeiva(g));
     if (r.invalid) return erro('invalid bits', 400);
     if (r.accepted === 0) return erro('daily limit', 429);
