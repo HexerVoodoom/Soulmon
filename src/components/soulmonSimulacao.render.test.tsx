@@ -48,11 +48,9 @@ describe('Drive: Soulmon do elemento + Try', () => {
     vi.useFakeTimers();
     act(() => { fireEvent.keyDown(document, { key: 'Escape' }); closeTopBackLayer(); });
     expect(q('[data-simulation]')).not.toBeNull();
-    // corre a luta até o fim (anel/esquiva se resolvem pelo relógio)
-    for (let i = 0; i < 3000 && !q('[data-simulation-end]'); i++) await act(async () => { await vi.advanceTimersByTimeAsync(500); });
-    expect(q('[data-simulation-end]')).not.toBeNull();
-    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
-    expect(q('[data-simulation-exit]')).not.toBeNull(); // o fim não sai sozinho
+    // 2 min de luta (anel/esquiva se resolvem pelo relógio): ninguém perde HP, então ela não termina sozinha
+    for (let i = 0; i < 240; i++) await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(q('[data-simulation-exit]')).not.toBeNull();
 
     fireEvent.click(q('[data-simulation-exit]')!);
     expect(q('[data-simulation]')).toBeNull();

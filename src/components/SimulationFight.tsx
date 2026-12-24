@@ -1,6 +1,7 @@
 /**
  * LUTA SIMULADA ("Try" no pop do Soulmon): o Soulmon do jogador contra o do pop, sem prêmio e sem custo.
- * LÊ o estado do jogo e não escreve NADA (nem save, nem contadores, nem telemetria). O HP vive só aqui.
+ * LÊ o estado do jogo e não escreve NADA (nem save, nem contadores, nem telemetria).
+ * DEMONSTRAÇÃO: ninguém sofre dano, a energia enche 3x mais rápido e a luta não termina sozinha.
  * A única saída é "End simulation": Esc e voltar do sistema são consumidos sem efeito.
  */
 import { useCallback, useState } from 'react';
@@ -30,7 +31,6 @@ import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto'
 import { fxElementId, dungeonFoeSpecialLabel, prefersReducedMotion, foeStrikeForm, specialLabel } from '../utils/combatFx';
 import { ENERGY_TRIGGER } from '../utils/combate/specials';
 import { hpPoints } from '../utils/combate/fight';
-import type { GroupResult } from '../utils/combate/group';
 import { stageSkillsFor } from '../utils/soulProfile/ficha/stageSkillsFor';
 import { comNomeDoEspecial } from '../utils/soulProfile/ficha/especialNome';
 import { petElementOf } from '../utils/starterElements';
@@ -43,6 +43,8 @@ import FUNDO from '../assets/soulmon/bg/drive-simulacao.webp';
 // Câmara holográfica do Drive (torre + Glifa). Se a arte falhar, vale a cor do shorthand.
 const SCENE = `url(${FUNDO}) center/cover #1d3f45`;
 const noop = () => {};
+/** A barra de energia enche 3x mais rápido na simulação, para os especiais aparecerem logo. */
+export const SIMULACAO_ENERGIA_X = 3;
 
 export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEntry; seed: number; isPt: boolean; onEnd: () => void }) {
   const lang = isPt ? 'pt' : 'en';
@@ -69,7 +71,6 @@ export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEnt
   const hpMax = hpPoints(dungeonPlayerSide({ combatant, family }).combatant.hp);
   const foeMax = hpPoints(enemy.combatant.hp);
   const nome = wildFoeLabel(entry.stage, isPt);
-  const [end, setEnd] = useState<GroupResult | null>(null);
   const [reduced] = useState(prefersReducedMotion);
 
   const round = useCallback((): GroupRound => {
@@ -77,6 +78,7 @@ export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEnt
     return {
       player: f.player, foes: f.foes, seed: f.seed, startHp: 1, startEnergy: 0, hitScale: f.hitScale,
       castScale: ({ who, ring, dodge }) => f.castScale({ who, ring, dodge }),
+      options: { semDano: true, energiaX: SIMULACAO_ENERGIA_X },
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -95,16 +97,15 @@ export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEnt
     playerSpecialElemento: ident.especial.elemento,
   }), [isPt]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const battle = useGroupBattle({ running: !end, paused: false, reduced, runKey: 1, seed, round, scene, onEnd: setEnd, torcida: true, speed: 1 });
+  const battle = useGroupBattle({ running: true, paused: false, reduced, runKey: 1, seed, round, scene, onEnd: noop, torcida: true, speed: 1 });
 
   const pronto = battle.stateKey === 1;
-  const won = end?.winner === 'player';
   const foeHp = pronto ? (battle.foesHp[0] ?? 1) : 1;
   const meHp = pronto ? battle.hp : 1;
 
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={tx('Simulação', 'Simulation')} data-simulation style={{ ...BATTLE_LAYER_STYLE, zIndex: 130 }}>
-      <TorcidaLayer onTap={battle.cheer} active={!end && battle.phase === 'idle'} isPt={isPt} style={{ position: 'absolute', inset: 0 }} mascot swipeActive={battle.phase === 'dodge'} onSwipe={battle.swipe}>
+      <TorcidaLayer onTap={battle.cheer} active={battle.phase === 'idle'} isPt={isPt} style={{ position: 'absolute', inset: 0 }} mascot swipeActive={battle.phase === 'dodge'} onSwipe={battle.swipe}>
         <BattleStage
           hideClose closeLabel="" onClose={noop}
           title={tx('Simulação', 'Simulation')}
@@ -133,12 +134,6 @@ export function SimulationFight({ entry, seed, isPt, onEnd }: { entry: RosterEnt
           petDodge={pronto ? battle.petDodge : null}
           mechLabels={{ strike: tx('Golpear', 'Strike'), dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'), dodgeRight: tx('Esquivar para a direita', 'Dodge right') }}
         >
-          {end && (
-            <p role="status" data-simulation-end={won ? 'won' : 'lost'}
-              style={{ position: 'absolute', left: 16, right: 16, top: 'calc(env(safe-area-inset-top, 0px) + 52px)', zIndex: 20, margin: 0, padding: 12, borderRadius: 'var(--sm2-radius-md, 8px)', background: 'var(--sm2-viewport-bg)', border: '1px solid var(--sm2-viewport-ring)', color: 'var(--sm2-viewport-ink)', fontWeight: 700, textAlign: 'center' }}>
-              {won ? tx('Você venceu a simulação.', 'You won the simulation.') : tx('{name} venceu a simulação.', '{name} won the simulation.').replace('{name}', nome)}
-            </p>
-          )}
           <button type="button" data-simulation-exit onClick={onEnd}
             style={{ ...sm2Button('primary', false, 'md'), position: 'absolute', left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', height: 48, zIndex: 20 }}>
             {tx('Encerrar simulação', 'End simulation')}

@@ -1409,6 +1409,8 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `foeSeed(seed, i)`, `groupFightSteps(player, foes, opts)` (gerador; o `cast` pausa), `groupFight(player, foes, opts, castMult?)`.
 **Chamado por:** `combate/ruler.ts` (`areaDelta`).
 **Régua:** `src/utils/combate/group.test.ts` (N=1 ≡ 1v1 em 300/300, área no 1v1, repasse do DoT, régua pareada).
+**Demonstração (24/12/2026):** `GroupOptions.semDano` (ninguém perde HP e não há fim; o evento leva `potencial`, a fração que teria saído) e `GroupOptions.energiaX` (fator sobre todo ganho de energia). Opt-in, só a simulação do Drive liga (`SimulationFight`).
+
 **HP inteiro e largada justa (30/10/2026):** a luta usa os mesmos pontos inteiros de `fight.ts` (`hpPoints`/`damagePoints`/`startPoints`; `pts` no estado de cada lutador). `GroupOptions.startFoesHp` (fração inicial de cada inimigo; a continuação após o Coraçãozinho segue de onde parou) e `GroupOptions.fairStart` (REGISTRO §195, opt-in — a Arena liga): nenhum inimigo abre ANTES do jogador; quem sorteou antes entra escalonado em `fase0 + FAIR_START_GAP·(1 + fase)`. `FAIR_START_GAP` (0,1 do intervalo). §196: o escudo de todos é capturado NO CAST (o tick repassado ao próximo respeita o escudo que ele tinha no cast) e os golpes de cada cast saem antes do próximo cast do mesmo instante (só a ORDEM dos eventos muda).
 
 ### `src/utils/combate/level.ts`

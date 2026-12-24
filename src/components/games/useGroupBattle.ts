@@ -344,6 +344,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
         publish();
       };
 
+      const energiaX = round.options?.energiaX ?? 1;
       const g = groupFightSteps(player, foes, {
         ...round.options,
         seed: round.seed, startHp: round.startHp, startEnergy: round.startEnergy,
@@ -373,7 +374,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
         const out: StageHit[] = [];
         const dt = Math.max(0, last.t - tEn);
         tEn = last.t;
-        fEn = fEn.map((e, i) => (hasSp[i] ? Math.min(ENERGY_TRIGGER, e + ENERGY.perSecond * dt) : 0));
+        fEn = fEn.map((e, i) => (hasSp[i] ? Math.min(ENERGY_TRIGGER, e + ENERGY.perSecond * energiaX * dt) : 0));
         // o que o pet deu: diferença de HP de cada inimigo
         const dealt = foesNow.map((h, i) => Math.max(0, h - (last.foesHp[i] ?? h)));
         dealt.forEach((d, i) => {
@@ -381,18 +382,26 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
           out.push({ id: ++seq.current, side: 'foe', foe: i, value: Math.max(1, Math.round(d * (scene.foeMaxHp[i] ?? 1))), big: special, tag: scene.advantageTag?.(i, special) ?? (i === dealt.findIndex(x => x > EPS) ? (special ? scene.labels.ring[ringTagRef.current] : undefined) : undefined) });
           if (hasSp[i]) fEn[i] = Math.min(ENERGY_TRIGGER, fEn[i] + ENERGY.perReceived * d);
         });
+        // sem dano (simulação): o HP não mexe, mas o golpe do pet ainda enche a barra de quem levou
+        for (const e of batch) {
+          if (e.who !== 0 || !e.potencial) continue;
+          const i = alivePos(foesNow);
+          if (hasSp[i]) fEn[i] = Math.min(ENERGY_TRIGGER, fEn[i] + ENERGY.perReceived * energiaX * e.potencial);
+        }
         // o que o pet levou: cada golpe de inimigo do grupo
         for (const e of batch) {
           if (e.who === 0 || (e.kind !== 'attack' && e.kind !== 'tick')) continue;
           const f = e.who - 1;
-          if (e.frac <= EPS) {
+          if (e.frac <= EPS && e.potencial) {
+            // sem dano: o golpe bate (não é erro), sem número
+          } else if (e.frac <= EPS) {
             // BLOCO é só do escudo (especial de defesa); sem ele, dano zero é erro
             out.push({ id: ++seq.current, side: 'me', foe: f, value: 0, ...(e.absorbed ? { tag: scene.labels.blocked } : { tag: 'Miss', miss: true }) });
           } else {
             const tag = special ? scene.labels.dodge[dodgeG ?? 'nada'] : undefined;
             out.push({ id: ++seq.current, side: 'me', foe: f, value: Math.max(1, Math.round(e.frac * scene.playerMaxHp)), big: special, tag });
           }
-          if (hasSp[f]) fEn[f] = Math.min(ENERGY_TRIGGER, fEn[f] + ENERGY.perDealt * e.frac);
+          if (hasSp[f]) fEn[f] = Math.min(ENERGY_TRIGGER, fEn[f] + ENERGY.perDealt * energiaX * (e.potencial ?? e.frac));
         }
         hpNow = last.hp; foesNow = last.foesHp.slice();
         setHp(Math.max(0, hpNow)); setFoesHp(foesNow); setPetEnergy(last.energy); setFoeEnergy(fEn.slice());
@@ -503,7 +512,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
           if (nx) queue.unshift(nx);
           if (batch.length) apply(batch, true, dodgeG);
           const golpes = batch.filter((e) => e.kind === 'attack');
-          if (golpes.length && golpes.every((e) => e.frac <= EPS && !e.absorbed)) setAction((a) => a && { ...a, miss: true });
+          if (golpes.length && golpes.every((e) => e.frac <= EPS && !e.absorbed && !e.potencial)) setAction((a) => a && { ...a, miss: true });
           startStatus(ev.who, [0], (batch.length ? batch[batch.length - 1] : ev).fx); // o inimigo mira o pet; cura/escudo/buff ficam nele mesmo
           if (!(await sceneWait(specialTailMs(optsRef.current.reduced)))) return; // UM especial de cada vez (ver o do pet, acima)
           ev = pull();
@@ -541,7 +550,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             impacto: first.who === 0 ? scene.playerImpact?.(false) : scene.foeImpact?.(foeIdx, false),
             element: first.who === 0 ? scene.playerElement(false) : scene.foeElement(foeIdx),
             shield: blocked ? scene.playerElement(false) : null,
-            miss: first.who !== 0 && first.frac <= EPS && !blocked,
+            miss: first.who !== 0 && first.frac <= EPS && !blocked && !first.potencial,
           });
           if (!(await waitTo(land))) return;
         } else if (!(await waitTo(first.t))) return;
