@@ -270,10 +270,13 @@ async function enviarSerializado(saveId: string, state: unknown, opts: CloudSave
 async function postar(saveId: string, state: unknown, base: number | null, opts: CloudSaveOpts = {}): Promise<CloudSaveOutcome> {
   try {
     const intencao = opts.allowRegression ? `&allowRegression=${opts.allowRegression}` : '';
+    const corpoDoPost = JSON.stringify(base === null ? { state } : { state, baseRevision: base });
     const res = await fetch(`/api/save?id=${saveId}${intencao}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-      body: JSON.stringify(base === null ? { state } : { state, baseRevision: base }),
+      body: corpoDoPost,
+      // Q-03: escondido, o envio sobrevive ao fechamento. shortcut: keepalive só até 64 KB (20 mil chars no pior UTF-8); save maior vai sem ele.
+      ...(typeof document !== 'undefined' && document.visibilityState === 'hidden' && corpoDoPost.length < 20_000 ? { keepalive: true } : {}),
     });
     enviosEmDuvida.delete(saveId); // o servidor respondeu: não há mais dúvida
     if (!res.ok) {
