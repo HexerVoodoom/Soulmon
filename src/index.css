@@ -3722,6 +3722,7 @@ select:focus-visible {
 }
 .sm2-vit-costs { display: flex; flex-wrap: wrap; gap: var(--sm2-space-2); }
 .sm2-vit-costs > span, .sm2-vit-cost { display: inline-flex; align-items: center; gap: 3px; }
+.sm2-vit-cost { position: relative; &::after { content: ''; position: absolute; inset: -7px 0; } } /* toque >= 44px sem mudar o desenho */
 .sm2-vit-where { color: var(--sm2-ink-2, inherit); }
 .sm2-vit-cost { min-height: 32px; padding: 0 var(--sm2-space-2); border: 1px dashed var(--sm2-line); border-radius: 16px; background: transparent; color: inherit; font: inherit; cursor: pointer; &[aria-expanded="true"] { border-style: solid; border-color: var(--sm2-primary-ink); } &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; } }
 /* Faixa de evolucoes (04/11/2026): a frase cruza a tira uma vez e a fila passa para a proxima. Movimento reduzido: o componente troca por texto parado. */
@@ -5484,7 +5485,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-lib-nm .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sm2-text-sm); font-weight: 500; line-height: var(--sm2-leading-body); }
 .sm2-lib-nm .s, .sm2-lib-s { font-size: var(--sm2-text-xs); font-weight: 400; line-height: var(--sm2-leading-body); color: var(--sm2-muted); }
 /* Drive em accordion (18/11/2026): cabeçalho de nível/Boss com setinha. Sem transição: a rotação é instantânea, então não há movimento a reduzir. */
-.sm2-dex-cap { font-size: 10px; text-align: center; }
+.sm2-dex-cap { font-size: var(--sm2-text-xs); text-align: center; }
 .sm2-lib-act {
   width: 44px; height: 44px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;

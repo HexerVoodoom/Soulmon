@@ -30,11 +30,11 @@ export function ConsentGate({ language, onAccept }: { language: Language; onAcce
     <div
       role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate ref={dialogRef}
       style={{
-        position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 16, backgroundColor: 'var(--sm2-bg)', overflowY: 'auto',
+        position: 'fixed', inset: 0, zIndex: 1000, display: 'flex',
+        padding: 'calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px))', backgroundColor: 'var(--sm2-bg)', overflowY: 'auto',
       }}
     >
-      <div className="sm2-notice" style={{ maxWidth: 420, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="sm2-notice" style={{ maxWidth: 420, width: '100%', margin: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <p className="sm2-notice-title" id={titleId}>
           {tx('Os Termos e a Política de Privacidade foram atualizados', 'The Terms and the Privacy Policy were updated')}
         </p>

@@ -71,10 +71,10 @@ export function ElementDex({ defeated, language = 'en-US', isNew, vistos }: { vi
               return (
                 <li key={id} style={{ display: 'flex' }}>
                   <button type="button" data-element-cell={id} aria-label={nome} data-last={ultimo === id ? '1' : undefined} onClick={() => { setOpenId(id); setUltimo(id); }}
-                    style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: 4, background: 'none', border: 0, cursor: 'pointer' }}>
+                    style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '4px 0', background: 'none', border: 0, cursor: 'pointer' }}>
                     {isNew?.has(id) && <NewBadge overlay />}
                     {icon && <img src={icon} alt="" aria-hidden="true" width={32} height={32} draggable={false} style={{ width: 32, height: 32, imageRendering: 'pixelated' }} />}
-                    <span className="sm2-lib-s" style={{ fontSize: 10, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--sm2-ink)' }}>{nome}</span>
+                    <span className="sm2-lib-s" style={{ fontSize: 11, lineHeight: 1.2, maxWidth: '100%', overflowWrap: 'anywhere', hyphens: 'auto', textAlign: 'center', color: 'var(--sm2-ink)' }}>{nome}</span>
                   </button>
                 </li>
               );
