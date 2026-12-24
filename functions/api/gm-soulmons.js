@@ -13,7 +13,7 @@
 
 import { kv, kvOrThrow } from './_kv.js';
 import { verifiedAdmin } from './_admin.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 const PAGE = 24;
 const CURSOR_OK = /^[A-Za-z0-9_=-]{1,2048}$/;
@@ -22,7 +22,7 @@ const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const forbidden = () => Response.json({ error: 'forbidden' }, { status: 403, headers });
 
 export async function onRequestGet({ request, env }) {
-  const gate = takeToken('gm-soulmons', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'gm-soulmons', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return forbidden();
   if (!kv(env)) return Response.json({ error: 'Unavailable' }, { status: 503, headers });

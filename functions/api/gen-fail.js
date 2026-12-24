@@ -10,7 +10,7 @@ import { verifiedAdmin } from './_admin.js';
 import { alertAdmin } from './_adminAlert.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { VALID_ID } from './_entitlements.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import {
   ALERT_ACCOUNTS, GENFAIL_PREFIX, GENFAIL_TTL, GENFAIL_WRITE_GAP_S, MAX_BODY, deveAlertarConta, genFailKey, genFailView, mergeGenFail, sanitizeGenFail,
 } from './_genFail.js';
@@ -36,7 +36,7 @@ async function provedorFora(env, tipo, now) {
 }
 
 async function onGet({ request, env }) {
-  const gate = takeToken('gen-fail-get', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'gen-fail-get', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return json({ error: 'forbidden' }, 403);
   const store = kv(env);
@@ -53,7 +53,7 @@ async function onGet({ request, env }) {
 }
 
 async function onPost({ request, env }) {
-  const gate = takeToken('gen-fail', clientKey(request), { limit: 20, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'gen-fail', clientKey(request), { limit: 20, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   const raw = await request.text().catch(() => '');
   if (raw.length > MAX_BODY) return json({ error: 'too-large' }, 413);

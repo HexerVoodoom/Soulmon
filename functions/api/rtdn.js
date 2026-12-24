@@ -31,7 +31,7 @@ import {
 } from './_entitlements.js';
 import { readTombstone } from './_accountTombstone.js';
 import { kv } from './_kv.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { isBillingDisabled } from './_killSwitch.js';
 
 const json = (obj, status = 200) => Response.json(obj, { status });
@@ -115,7 +115,7 @@ async function reconcileToken(env, purchaseToken, kind, voided = kind === 'voide
 }
 
 export async function onRequestPost({ request, env }) {
-  const taken = takeToken('rtdn', clientKey(request), RTDN_RATE);
+  const taken = await takeTokenShared(env, 'rtdn', clientKey(request), RTDN_RATE);
   if (!taken.ok) return tooManyRequests(taken.retryAfter);
 
   // Sem configuração o endpoint não aceita nada (nem 401 informativo).

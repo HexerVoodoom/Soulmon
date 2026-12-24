@@ -71,7 +71,7 @@ import { kv, kvOrThrow } from './_kv.js';
 import { verifiedAdmin, ADMIN_AI_CAP_MULTIPLIER, ADMIN_SPRITE_MONTHLY_CAP } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
 import { betaGate } from './_betaAccess.js';
-import { takeToken } from './_rateLimit.js';
+import { takeTokenShared } from './_rateLimit.js';
 import { alertAdmin, cruzouLimiar } from './_adminAlert.js';
 
 /**
@@ -659,9 +659,9 @@ export async function fecharBB(env, saveId, entregue, gerada = false, /** @type 
  * portão continuar testável em laço sem relógio.
  * @returns {null | { ok: false, status: number, reason: string, message?: object }}
  */
-export function perMinuteGate(bucket, saveId) {
+export async function perMinuteGate(bucket, saveId, env) {
   const lim = AI_LIMITS[bucket]?.perMinute;
   if (!lim || !saveId) return null;
-  const t = takeToken(`ai-min-${bucket}`, saveId, { limit: lim, windowMs: 60_000 });
+  const t = await takeTokenShared(env, `ai-min-${bucket}`, saveId, { limit: lim, windowMs: 60_000 });
   return t.ok ? null : refuse(429, 'ai-rate-limit');
 }

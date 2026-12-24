@@ -52,7 +52,7 @@ import { adminSaveIds } from './_rankAdmin.js';
 import { rankVale, carimbarRank, rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
 import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { bondLevelOf } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
@@ -391,8 +391,8 @@ export async function onRequest(context) {
   // QUALQUER tipo no minuto": abrir a aba Amigos (estado social, perfil e formas de cada amigo) já passava de 20 chamadas leves,
   // e a busca por apelido do "Convidar" respondia 429 — a tela mostrava "Não deu para adicionar agora" quase sempre.
   const pesada = !hit && HEAVY_ACTIONS.has(action);
-  let gate = takeToken('community', ip, LIGHT_LIMIT);
-  if (gate.ok && pesada) gate = takeToken('community-heavy', ip, HEAVY_LIMIT);
+  let gate = await takeTokenShared(env, 'community', ip, LIGHT_LIMIT);
+  if (gate.ok && pesada) gate = await takeTokenShared(env, 'community-heavy', ip, HEAVY_LIMIT);
   if (!gate.ok) {
     console.warn('[community] rate limited', { action, cached: !!hit, retryAfter: gate.retryAfter });
     return tooManyRequests(gate.retryAfter, CORS);
@@ -834,7 +834,7 @@ async function handleCommunity(context) {
     if (denied) return denied;
     const termo = Array.from(foldNome(String(url.searchParams.get('q') || '').slice(0, 80))).slice(0, PLAYER_SEARCH_Q_MAX).join('');
     if (Array.from(termo).length < PLAYER_SEARCH_MIN) return json({ error: 'query too short', min: PLAYER_SEARCH_MIN }, 400);
-    const gate = takeToken('player-search', id, PLAYER_SEARCH_LIMIT);
+    const gate = await takeTokenShared(env, 'player-search', id, PLAYER_SEARCH_LIMIT);
     if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
     const prefixo = nickFoldPrefix(termo);
     if (!prefixo) return json({ error: 'query too short', min: PLAYER_SEARCH_MIN }, 400);

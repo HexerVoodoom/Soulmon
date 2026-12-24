@@ -66,7 +66,7 @@ import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
 import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { deltaCredito, aplicarTeto } from './_deltaCredito.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -250,7 +250,7 @@ async function onRequestBruto({ request, env }) {
   // dele (ver abaixo).
   let body = null;
   if (request.method === 'POST') {
-    const ipGate = takeToken('save-write-ip', clientKey(request), SAVE_WRITE_RATE_IP);
+    const ipGate = await takeTokenShared(env, 'save-write-ip', clientKey(request), SAVE_WRITE_RATE_IP);
     if (!ipGate.ok) return tooManyRequests(ipGate.retryAfter, CORS);
     const declared = Number(request.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
@@ -386,7 +386,7 @@ async function onRequestBruto({ request, env }) {
   // debita e entrega o HEX na MESMA escrita (revisão +1; ADR-004: mesmo intervalo residual get->put do POST normal). Item já possuído
   // = 200 `already`, sem cobrar nem gravar. Devolve os campos que mudaram para o cliente aplicar.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexForge') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     const prev = await kvOrThrow(env).getWithMetadata(saveId);
     if (typeof prev?.value !== 'string') return Response.json({ error: 'no-save' }, { status: 404, headers: CORS });
@@ -434,7 +434,7 @@ async function onRequestBruto({ request, env }) {
   // RENOMEAR NA HEXSMITH (11/11/2026, `_hexRename.js`): `POST ?id=&action=hexRename { kind: 'pet'|'especial', nome, baseRevision? }`.
   // Valida o nome (mesma régua do apelido), debita HEX_RENAME_COST Bits GANHOS e grava o nome na MESMA escrita (revisão +1). Mesmo nome = 200 `already`.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexRename') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     const prev = await kvOrThrow(env).getWithMetadata(saveId);
     if (typeof prev?.value !== 'string') return Response.json({ error: 'no-save' }, { status: 404, headers: CORS });
@@ -470,7 +470,7 @@ async function onRequestBruto({ request, env }) {
   // A posse de HEX é do servidor (§216), então a compra do item com desconto também é: confere que o item está na OFERTA de hoje (sorteada
   // e gravada pelo servidor), que não foi comprado, e debita SÓ o preço da oferta em Bits ganhos (sem ingredientes). Mesma escrita da forja.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexFair') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     if (!feiraLigada(env)) return Response.json({ error: 'not available' }, { status: 404, headers: CORS });
     if (!diaDoJogadorValido(body?.dayKey)) return Response.json({ error: 'invalid' }, { status: 400, headers: CORS });
@@ -500,7 +500,7 @@ async function onRequestBruto({ request, env }) {
   }
 
   if (request.method === 'POST') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     // `!body?.state` só barrava falsy. `state: 1` passava e `{ ...1 }` é `{}`:
     // o save inteiro do jogador (dias perfeitos, árvore, inventário) virava um

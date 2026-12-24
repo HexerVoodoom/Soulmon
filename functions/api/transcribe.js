@@ -30,7 +30,7 @@ import { cleanKey } from './_llm.js';
  * — o que faz o botão de microfone NÃO aparecer no app. Botão que existe e
  * falha é pior que botão que não existe.
  */
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { bearerToken, verifyIdToken, emailToSaveId } from './_auth.js';
 import { guardAiRequest, perMinuteGate } from './_aiGuard.js';
 
@@ -82,7 +82,7 @@ export async function onRequestOptions() {
 }
 
 export async function onRequestPost({ request, env }) {
-  const gate = takeToken('transcribe', clientKey(request), LIMITE);
+  const gate = await takeTokenShared(env, 'transcribe', clientKey(request), LIMITE);
   if (!gate.ok) {
     console.warn('[transcribe] rate limited', { retryAfter: gate.retryAfter });
     return tooManyRequests(gate.retryAfter, CORS);
@@ -141,7 +141,7 @@ export async function onRequestPost({ request, env }) {
   // 100/dia no total, e a allowlist do beta. Conferido DEPOIS de validar o
   // áudio (corpo ruim não gasta cota) e ANTES do provedor.
   const saveId = await emailToSaveId(claims.email);
-  const rajada = perMinuteGate('transcribe', saveId);
+  const rajada = await perMinuteGate('transcribe', saveId, env);
   if (rajada) return json({ error: rajada.reason, message: rajada.message }, 429);
   const cota = await guardAiRequest(request, env, 'transcribe', saveId, 1, null, { ok: true, email: claims.email });
   if (!cota.ok) return json({ error: cota.reason, ...(cota.message ? { message: cota.message } : {}) }, cota.status);

@@ -5,7 +5,7 @@ import { isBetaClosed } from './_betaAccess.js';
 import { isAllowedPushEndpoint } from './_pushTargets.js';
 import { VALID_ID } from './_entitlements.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import {
   nomeDePet, idiomaDePush, dataDeNascimento, refeicoesDeInscricao, lembreteDeInscricao, suprimidosDeInscricao, agendaCocoDeInscricao, gravarSeMudou, LIMITE_INSCRICAO,
   desindexarInscricao,
@@ -18,8 +18,8 @@ import {
 // irmã de FCM. Ver o cabeçalho de lá.
 const SUB_LIMIT = LIMITE_INSCRICAO;
 
-function costGate(request) {
-  const gate = takeToken('subscribe', clientKey(request), SUB_LIMIT);
+async function costGate(request, env) {
+  const gate = await takeTokenShared(env, 'subscribe', clientKey(request), SUB_LIMIT);
   if (gate.ok) return null;
   console.warn('[subscribe] rate limited', { retryAfter: gate.retryAfter });
   return tooManyRequests(gate.retryAfter, CORS);
@@ -38,7 +38,7 @@ export async function onRequestOptions() {
 }
 
 export async function onRequestPost({ request, env }) {
-  const limited = costGate(request);
+  const limited = await costGate(request, env);
   if (limited) return limited;
 
   let body;
@@ -159,7 +159,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  const limited = costGate(request);
+  const limited = await costGate(request, env);
   if (limited) return limited;
 
   let body;

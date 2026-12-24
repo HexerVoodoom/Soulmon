@@ -75,7 +75,7 @@
 
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { GUILD_INVITE_HOURLY, contarConviteDoDia, parBloqueado, segundosAteAmanhaUtc } from './_conviteLimite.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { saldoGravadoDe } from './_bitsOrcamento.js';
 import { loadDuelSideWithSprite } from './_duelLoad.js';
@@ -199,7 +199,7 @@ export async function onRequestOptions() {
 }
 
 export async function onRequest(context) {
-  const gate = takeToken('guild', clientKey(context.request), limiteDaGuilda());
+  const gate = await takeTokenShared(context.env, 'guild', clientKey(context.request), limiteDaGuilda());
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
   return handleGuild(context);
 }
