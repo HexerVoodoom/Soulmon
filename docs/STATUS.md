@@ -3,6 +3,7 @@
 > ## 24/12/2026 — simulação do Drive vira demonstração (`claude/peaceful-wozniak-0fiqm2`)
 > - **Feito:** no "Try" do Drive ninguém sofre dano e a energia enche 3x mais rápido (`semDano`/`energiaX` em `combate/group.ts`, só a simulação liga). Sem dano a luta não termina: saiu o aviso de vitória/derrota e fecha só por "End simulation".
 > - **Não verificado:** visual em navegador ou aparelho (só testes em jsdom).
+> - **Depois:** tocar em "Testar" agora fecha o pop do Soulmon; ao encerrar, volta à tela de trás.
 
 > ## 14/12/2026 — fruto do Grove vira alimento (`feat/frutos-grove-alimento`)
 > - **Feito:** ver `§FRUTO-ALIMENTO` (Mochila, atributo, energia por tier, colheita sem Bits).

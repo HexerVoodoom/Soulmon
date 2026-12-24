@@ -47,11 +47,12 @@ export function SoulmonSheet({ entryKey, navKeys, onNavigate, onClose, isPt, ele
   );
   return (
     <>
-      <ModalSheet open sobreTelas placement="center" title={entry.name} onClose={onClose} language={isPt ? 'pt-BR' : 'en-US'} maxWidth={320}
+      {/* Testar fecha o pop: ele some enquanto a luta roda e, ao encerrar, não volta. Se a luta não carregar, reabre com o erro. */}
+      <ModalSheet open={sim === null} sobreTelas placement="center" title={entry.name} onClose={onClose} language={isPt ? 'pt-BR' : 'en-US'} maxWidth={320}
         footer={temJogo ? (
           <>
             {falhou && <p role="alert" className="sm2-lib-s" style={{ margin: '0 0 8px', textAlign: 'center' }}>{tx('Não deu para abrir a simulação.', "The simulation couldn't open.")}</p>}
-            <button type="button" data-soulmon-try aria-disabled={sim !== null || undefined} onClick={() => { if (sim === null) { setFalhou(false); setSim(Math.floor(Math.random() * 0x7fffffff)); } }}
+            <button type="button" data-soulmon-try onClick={() => { setFalhou(false); setSim(Math.floor(Math.random() * 0x7fffffff)); }}
               style={{ ...sm2Button('primary', false, 'md'), width: '100%', minHeight: 48 }}>
               {tx('Testar', 'Try')}
             </button>
@@ -76,7 +77,7 @@ export function SoulmonSheet({ entryKey, navKeys, onNavigate, onClose, isPt, ele
       {sim !== null && (
         <SimulationBoundary onError={() => { setSim(null); setFalhou(true); }}>
           <Suspense fallback={null}>
-            <SimulationFight entry={entry} seed={sim} isPt={isPt} onEnd={() => setSim(null)} />
+            <SimulationFight entry={entry} seed={sim} isPt={isPt} onEnd={onClose} />
           </Suspense>
         </SimulationBoundary>
       )}
