@@ -131,6 +131,7 @@ import { stageLevelIndex as playReviewLevelIndex } from './utils/evolutionForeca
 import { SoulmonReview } from './plugins/SoulmonReviewPlugin';
 const PlayReviewModal = lazy(() => import('./components/PlayReviewModal').then(m => ({ default: m.PlayReviewModal })));
 import { AppUpdateGate } from './components/AppUpdateGate';
+import { CloudRegressionPrompt } from './components/CloudRegressionPrompt';
 import { buildEvoRecap, parseEvoRecapSnapshot, serializeEvoRecapSnapshot, type EvoRecap } from './utils/evoRecap';
 import { parseRitualOpen, serializeRitualOpen } from './utils/atividadesLista';
 import { isDemoMode, demoRefusalText, isDemoBlockedView, setDemoNetworkOff } from './utils/demoMode';
@@ -11040,6 +11041,7 @@ export default function App() {
       )}
 
       <AppUpdateGate language={language} />
+      <CloudRegressionPrompt language={language} />
 
       {playReviewOpen && <Suspense fallback={null}><PlayReviewModal language={language} onAccept={playReviewAccept} onLater={playReviewLater} /></Suspense>}
 
