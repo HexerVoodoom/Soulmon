@@ -20,7 +20,7 @@ const req = (action, { method = 'POST', body, params = {} } = {}) =>
 const call = (e, a, o) => onRequest({ request: req(a, o), env: e });
 
 async function setup() {
-  const e = { DIGIAPP_SAVES: fakeKV({ [`profile:${A}`]: perfil(A, 'Ana'), [`profile:${B}`]: perfil(B, 'Beto') }) };
+  const e = { DIGIAPP_SAVES: fakeKV({ [`profile:${A}`]: perfil(A, 'Ana'), [`profile:${B}`]: perfil(B, 'Beto'), [A]: JSON.stringify({ gamePoints: 10_000 }), [B]: JSON.stringify({ gamePoints: 10_000 }) }) };
   const c = await (await call(e, 'guildCreate', { body: { id: A, name: 'Casa' } })).json();
   await call(e, 'guildJoin', { body: { id: B, code: c.guild.code } });
   return { e, code: c.guild.code, gid: c.guild.id };
@@ -156,5 +156,13 @@ describe('a missão rega a casa', () => {
     expect(r.status).toBe(200);
     expect((await vista(e, A)).casa.nivel).toBe('haste');
     expect((await call(e, 'guildRaidHit', { body: { id: A } })).status).toBe(429);
+  });
+});
+
+describe('R2-01: saldo gravado ilegível recusa', () => {
+  it('guildDonate com save sem gamePoints = 409', async () => {
+    const { e } = await setup();
+    e.DIGIAPP_SAVES.store.set(A, '{}');
+    expect((await call(e, 'guildDonate', { body: { id: A, bits: 50 } })).status).toBe(409);
   });
 });

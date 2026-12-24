@@ -1453,7 +1453,7 @@ async function handleCommunity(context) {
     // S-01: o app cobra os Bits ANTES do `confirm`, então o saldo gravado só vale conferir ao reservar (ou na compra direta).
     if (phase !== 'confirm') {
       const saldo = await saldoGravadoDe(env, id);
-      if (saldo !== null && saldo < TREINO_EXTRA_TICKET_BITS) return json({ error: 'not enough bits' }, 409);
+      if (saldo === null || saldo < TREINO_EXTRA_TICKET_BITS) return json({ error: 'not enough bits' }, 409);
     }
     const r = await buySparTicket(env, id, diaDe(await fixarTzTreino(env, id, tzDe(body.zone, body.off))), phase);
     if (!r.ok) return json({ error: r.reason === 'no-reserve' ? 'no reserve' : 'extra limit', tickets: r.status }, 409);

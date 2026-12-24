@@ -126,6 +126,27 @@ describe('POST /api/save — orçamento de Bits em modo cortar', () => {
     expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(100 + BITS_ORCAMENTO_TETO);
   });
 
+  it.each([['ausente', {}], ['string', { gamePoints: '9999999' }], ['null', { gamePoints: null }]])(
+    'R2-01: gamePoints %s preserva o saldo gravado e o POST seguinte continua cortado', async (_n, state) => {
+      const kv = fakeKV();
+      const env = { SOULMON_SAVES: kv };
+      await post(env, { gamePoints: 100 });
+      expect((await post(env, state)).status).toBe(200);
+      expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(100);
+      expect(kv.meta.get(ID).g).toBe(100);
+      await post(env, { gamePoints: 5_000_000 });
+      expect(JSON.parse(kv.store.get(ID)).gamePoints).toBeLessThanOrEqual(100 + BITS_ORCAMENTO_TETO);
+    });
+
+  it('R2-01: 1º POST de conta nova grava no máximo o teto; string sem saldo anterior vira 0', async () => {
+    const kv = fakeKV();
+    await post({ SOULMON_SAVES: kv }, { gamePoints: 5_000_000 });
+    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(BITS_ORCAMENTO_TETO);
+    const kv2 = fakeKV();
+    await post({ SOULMON_SAVES: kv2 }, { gamePoints: '9999999' });
+    expect(JSON.parse(kv2.store.get(ID)).gamePoints).toBe(0);
+  });
+
   it('admin é isento', async () => {
     adminState.admin = true;
     const kv = fakeKV({ [ID]: JSON.stringify({ gamePoints: 0 }) });

@@ -23,7 +23,10 @@ const sid = r => r.padEnd(32, '0');
 const gente = Array.from({ length: 12 }, (_, i) => sid(`p${i}x`));
 const novoEnv = () => {
   const e = { DIGIAPP_SAVES: fakeKV() };
-  gente.forEach((m, i) => e.DIGIAPP_SAVES.store.set(`profile:${m}`, JSON.stringify({ name: `P${i}`, pid: `P${String(i).padStart(3, '0')}${'q'.repeat(20)}`, stage: 'rookie' })));
+  gente.forEach((m, i) => {
+    e.DIGIAPP_SAVES.store.set(`profile:${m}`, JSON.stringify({ name: `P${i}`, pid: `P${String(i).padStart(3, '0')}${'q'.repeat(20)}`, stage: 'rookie' }));
+    e.DIGIAPP_SAVES.store.set(m, JSON.stringify({ gamePoints: 10_000 })); // R2-01: doar exige saldo gravado
+  });
   return e;
 };
 const chamar = async (e, action, body) => {

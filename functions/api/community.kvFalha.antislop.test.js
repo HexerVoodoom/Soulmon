@@ -43,7 +43,7 @@ function fakeKV(seed = {}) {
   return kv;
 }
 const perfil = (id, pid) => JSON.stringify({ id, name: id.slice(0, 3), petName: 'Bicho', stage: 'rookie', pvpEnabled: true, pid, lifetimePoints: 77 });
-const save = (bond, over = {}) => JSON.stringify({ evolutionStage: 'rookie', perfectDays: 3, totalXP: xpForLevel(bond), ...over });
+const save = (bond, over = {}) => JSON.stringify({ gamePoints: 10_000, evolutionStage: 'rookie', perfectDays: 3, totalXP: xpForLevel(bond), ...over });
 function mkEnv() {
   const f = AGORA - 90 * DUEL_DAY_MS;
   const kv = fakeKV({
