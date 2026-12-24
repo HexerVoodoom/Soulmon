@@ -119,6 +119,7 @@ const COPY = {
   'loja.bought': ['Yours', 'Seu'],
   'loja.off': ['{pct}% off', '{pct}% a menos'],
   'loja.ok': ['{name} bought.', '{name} comprado.'],
+  'loja.auth': ['Sign in again with your email to continue. Nothing was spent.', 'Entre de novo com seu e-mail para continuar. Nada foi gasto.'],
   'loja.noFunds': ['Not enough Bits for this one. Nothing was spent.', 'Bits insuficientes para este. Nada foi gasto.'],
   'loja.offline': ['No connection right now. Nothing was spent, try again in a moment.', 'Sem conexão agora. Nada foi gasto, tente de novo daqui a pouco.'],
   'loja.gone': ['The stalls have packed up. Nothing was spent.', 'As barracas já se recolheram. Nada foi gasto.'],

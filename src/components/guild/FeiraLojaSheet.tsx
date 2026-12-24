@@ -146,7 +146,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
     const r = await api.hexFair(saveId, getState(), offer.id, dia(tz));
     setBusyHex(false);
     if (!r.ok) {
-      say(offer.id, false, t(r.kind === 'offline' ? 'loja.offline' : r.kind === 'saldo' ? 'loja.noFunds' : r.kind === 'gone' ? 'loja.gone' : r.kind === 'conflict' ? 'loja.taken' : 'loja.error'));
+      say(offer.id, false, t(r.kind === 'offline' ? 'loja.offline' : r.kind === 'saldo' ? 'loja.noFunds' : r.kind === 'gone' ? 'loja.gone' : r.kind === 'conflict' ? 'loja.taken' : r.kind === 'auth' ? 'loja.auth' : 'loja.error'));
       return;
     }
     onHexBought(offer.id, r.price || offer.price, !r.already);
