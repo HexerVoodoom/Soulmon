@@ -1001,8 +1001,7 @@ async function onRequestBruto({ request, env }) {
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
     }
     const f = firstSeenMeta(prev?.metadata).f ?? Date.now();
-    // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO OBSERVAÇÃO: só mede e registra; `state`/`serialized` não são
-    // tocados aqui. Engolir a falha é o correto: é instrumentação, e um erro dela (KV, `ent:` ilegível) não pode custar o save do
+    // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO 'cortar' (S-01): mede, registra e o POST grava o saldo cortado (`corte`). Engolir a falha é o correto: é instrumentação, e um erro dela (KV, `ent:` ilegível) não pode custar o save do
     // jogador. Sem medida, o metadata sai sem `g`/`ob`/`ot` e a conta recomeça cheia na próxima gravação.
     let orcamento = null;
     try {
@@ -1012,6 +1011,11 @@ async function onRequestBruto({ request, env }) {
       });
     } catch (err) {
       console.warn('save: orçamento de Bits não medido, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+    }
+    if (orcamento?.corte != null) {
+      // S-01 (modo 'cortar'): o saldo que passou da folga do orçamento não é gravado. Depois de `h` (o hash é o do pedido).
+      state.gamePoints = orcamento.corte;
+      serialized = JSON.stringify(state);
     }
     await kvOrThrow(env).put(saveId, serialized, {
       expirationTtl: SAVE_TTL_SECONDS,
@@ -1028,7 +1032,7 @@ async function onRequestBruto({ request, env }) {
       }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
     }
     if (orcamento?.observacao) {
-      console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
+      console.warn('save: crescimento de Bits acima do orçamento (cortado)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
       // Mesmo motivo do `try` acima: o save já está gravado, e o registro é só para a decisão de 28/11/2026.
       await registrarObservacao(env, saveId, orcamento.observacao).catch((err) => {
         console.warn('save: registro do orçamento de Bits falhou, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });

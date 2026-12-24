@@ -49,9 +49,9 @@ const obsKeys = (kv) => [...kv.store.keys()].filter(k => k.startsWith('bitsobs:'
 beforeEach(() => { adminState.admin = false; vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'info').mockImplementation(() => {}); });
 afterEach(() => vi.restoreAllMocks());
 
-describe('POST /api/save — orçamento de Bits em modo observação', () => {
-  it('o interruptor está em observar', () => {
-    expect(BITS_ORCAMENTO_MODO).toBe('observar');
+describe('POST /api/save — orçamento de Bits em modo cortar', () => {
+  it('o interruptor está em cortar', () => {
+    expect(BITS_ORCAMENTO_MODO).toBe('cortar');
   });
 
   it('jogador honesto (ganho de um dia cheio) não gera registro; o metadata guarda g/ob/ot', async () => {
@@ -73,12 +73,13 @@ describe('POST /api/save — orçamento de Bits em modo observação', () => {
     expect(obsKeys(kv)).toEqual([]);
   });
 
-  it('+50.000 gera 1 registro e o save é gravado IDÊNTICO ao enviado', async () => {
+  it('+50.000 gera 1 registro e o save é gravado com o saldo CORTADO na folga (gravado + teto)', async () => {
     const kv = fakeKV({ [ID]: JSON.stringify({ gamePoints: 1000 }) });
     const state = { gamePoints: 51_000, perfectDays: 3, playerDayTz: { offsetMs: 0 } };
     const res = await post({ SOULMON_SAVES: kv }, state);
     expect(res.status).toBe(200);
-    expect(JSON.parse(kv.store.get(ID))).toEqual(state);
+    expect(JSON.parse(kv.store.get(ID))).toEqual({ ...state, gamePoints: 1000 + BITS_ORCAMENTO_TETO });
+    expect(kv.meta.get(ID).g).toBe(1000 + BITS_ORCAMENTO_TETO);
     const chaves = obsKeys(kv);
     expect(chaves).toHaveLength(1);
     expect(chaves[0]).toMatch(new RegExp(`^bitsobs:\\d{4}-\\d{2}-\\d{2}:${PREFIXO}$`));
@@ -90,15 +91,15 @@ describe('POST /api/save — orçamento de Bits em modo observação', () => {
     expect(put.opts.expirationTtl).toBe(45 * 86400);
   });
 
-  it('segundo save no mesmo dia não duplica a chave; fica o MAIOR excedente', async () => {
+  it('segundo save no mesmo dia não duplica a chave; fica o MAIOR excedente (medido contra o saldo já cortado)', async () => {
     const kv = fakeKV({ [ID]: JSON.stringify({ gamePoints: 0 }) });
     const env = { SOULMON_SAVES: kv };
-    await post(env, { gamePoints: 60_000 });
+    await post(env, { gamePoints: 60_000 }); // corta em 22.500
     await post(env, { gamePoints: 61_000 });
     await post(env, { gamePoints: 200_000 });
     const chaves = obsKeys(kv);
     expect(chaves).toHaveLength(1);
-    expect(JSON.parse(kv.store.get(chaves[0])).excedente).toBe(139_000);
+    expect(JSON.parse(kv.store.get(chaves[0])).excedente).toBe(200_000 - BITS_ORCAMENTO_TETO);
   });
 
   it('gasto nunca gera registro', async () => {
@@ -119,6 +120,12 @@ describe('POST /api/save — orçamento de Bits em modo observação', () => {
     expect(obsKeys(kv)).toEqual([]);
   });
 
+  it('S-01: saldo forjado de 5.000.000 grava no máximo 22.600 (100 + folga cheia de 22.500)', async () => {
+    const kv = fakeKV({ [ID]: JSON.stringify({ gamePoints: 100 }) });
+    expect((await post({ SOULMON_SAVES: kv }, { gamePoints: 5_000_000 })).status).toBe(200);
+    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(100 + BITS_ORCAMENTO_TETO);
+  });
+
   it('admin é isento', async () => {
     adminState.admin = true;
     const kv = fakeKV({ [ID]: JSON.stringify({ gamePoints: 0 }) });
@@ -132,7 +139,7 @@ describe('POST /api/save — orçamento de Bits em modo observação', () => {
     kv.falharEm = /^bitsobs:/;
     const res = await post({ SOULMON_SAVES: kv }, { gamePoints: 80_000 });
     expect(res.status).toBe(200);
-    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(80_000);
+    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(BITS_ORCAMENTO_TETO); // o corte vale mesmo sem o registro
   });
 
   it('falha ao medir (leitura de créditos fora) não derruba o save', async () => {
@@ -150,6 +157,6 @@ describe('POST /api/save — orçamento de Bits em modo observação', () => {
     const DB = { prepare() { throw new Error('d1 fora'); } };
     const res = await post({ SOULMON_SAVES: kv, DB }, { gamePoints: 80_000 });
     expect(res.status).toBe(200);
-    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(80_000);
+    expect(JSON.parse(kv.store.get(ID)).gamePoints).toBe(BITS_ORCAMENTO_TETO);
   });
 });
