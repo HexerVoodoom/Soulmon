@@ -33,7 +33,7 @@ export function HabitLevelUpCelebration({ language, habitName, level, goal, petU
         <div className="sm2-hlu-glow" />
         <div className="sm2-hlu-rays" data-hlu-rays />
         <img src={arteDoNivel(level)} alt="" draggable={false} data-hlu-art className="sm2-hlu-hero" />
-        {petUrl && <img src={petUrl} alt="" width={88} height={88} draggable={false} data-hlu-pet className="sm2-hlu-pet" />}
+        {petUrl && <img src={petUrl} alt="" width={128} height={128} draggable={false} data-hlu-pet className="sm2-hlu-pet" />}
         <span className="sm2-hlu-spark" style={{ left: 8, top: 36 }}>✦</span>
         <span className="sm2-hlu-spark" style={{ right: 4, top: 8 }}>✦</span>
         <span className="sm2-hlu-spark sm2-hlu-spark-sm" style={{ right: 10, bottom: 20 }}>✦</span>
