@@ -77,6 +77,7 @@ import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { GUILD_INVITE_HOURLY, contarConviteDoDia, parBloqueado, segundosAteAmanhaUtc } from './_conviteLimite.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
+import { saldoGravadoDe } from './_bitsOrcamento.js';
 import { loadDuelSideWithSprite } from './_duelLoad.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
 import { getProfile, newPid, stagePower, saveIdForPublicId } from './_profile.js';
@@ -701,6 +702,9 @@ export async function handleGuild({ request, env }) {
     // devolve `accepted`: o cliente só desconta isso. Escreve SÓ a chave pessoal.
     const g = await grupoDe(env, id, semana);
     if (!g) return erro('no {g}', 404);
+    // S-01: o saldo é do cliente; o servidor só aceita doar o que o save gravado cobre (sem save legível = não bloqueia).
+    const saldo = typeof body.bits === 'number' ? await saldoGravadoDe(env, id) : null;
+    if (saldo !== null && saldo < body.bits) return erro('not enough bits', 409);
     const r = await doarBits(env, g.id, id, hoje, body.bits, ritmoDaSeiva(g));
     if (r.invalid) return erro('invalid bits', 400);
     if (r.accepted === 0) return erro('daily limit', 429);

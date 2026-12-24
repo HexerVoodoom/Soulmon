@@ -42,11 +42,12 @@ import { kv } from './_kv.js';
 import { playerDayOf } from './_strays.js';
 
 /**
- * Interruptor. `'observar'`: mede e registra, o save sai intacto. `'cortar'`: previsto para a decisão de 28/11/2026; não há
- * código de corte, e `_bitsOrcamento.test.js` trava o valor em `'observar'`.
+ * Interruptor. `'observar'`: mede e registra, o save sai intacto. `'cortar'` (LIGADO por decisão do dono, 22/12/2026, S-01): além
+ * de registrar, `medirOrcamentoDeBits` devolve `corte` = o `gamePoints` que cabe (gravado + folga) e o POST /api/save grava ESSE
+ * saldo, não o do cliente. Admin segue isento.
  * @type {'observar' | 'cortar'}
  */
-export const BITS_ORCAMENTO_MODO = 'observar';
+export const BITS_ORCAMENTO_MODO = 'cortar';
 
 export const BITS_ORCAMENTO_POR_DIA = 1500;
 export const BITS_ORCAMENTO_DIAS = 15;
@@ -157,7 +158,9 @@ export async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agor
   if (r.excedente > 0 && await ehAdmin()) {
     r = { dentro: true, excedente: 0, orcamentoNovo: { b: BITS_ORCAMENTO_TETO, t: agora } };
   }
-  const meta = { ...metaDoSaldo(depois), ob: r.orcamentoNovo.b, ot: r.orcamentoNovo.t };
+  // 'cortar': o que passou da folga não entra. `corte` >= `antes` (excedente <= crescimento), então gasto nunca é mexido.
+  const corte = BITS_ORCAMENTO_MODO === 'cortar' && r.excedente > 0 ? /** @type {number} */ (depois) - r.excedente : null;
+  const meta = { ...metaDoSaldo(corte ?? depois), ob: r.orcamentoNovo.b, ot: r.orcamentoNovo.t };
   const observacao = r.excedente > 0
     ? {
       dia: playerDayOf(agora, /** @type {any} */ (playerDayTz)),
@@ -168,7 +171,18 @@ export async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agor
       criado_em: agora,
     }
     : null;
-  return { meta, observacao };
+  return { meta, observacao, corte };
+}
+
+/**
+ * O saldo (`gamePoints`) que o SERVIDOR tem gravado para a conta, para as ações que cobram em Bits mas só recebem o pedido
+ * (`guildDonate`, `sparBuyTicket`). `null` = sem save legível: quem chama NÃO bloqueia (conta sem estado não é forja).
+ * @param {Parameters<typeof kv>[0]} env @param {string} saveId @returns {Promise<number | null>}
+ */
+export async function saldoGravadoDe(env, saveId) {
+  const store = kv(env);
+  if (!store) return null;
+  return saldoGravado({ value: await store.get(saveId) });
 }
 
 /**

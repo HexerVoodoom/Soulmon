@@ -167,6 +167,17 @@ describe('ticket extra: 30 Bits (app), +20 partidas SEM Honra, máx. 3/dia', () 
     expect(Number(kv.store.get(`sparHonor:${ME}:${hoje()}`) ?? 0)).toBe(0);
   });
 
+  it('S-01: saldo gravado abaixo do preço recusa a reserva (409 not enough bits); saldo que cobre passa; confirm não rechecka', async () => {
+    const { env, kv } = mkEnv({ bonds: [10], meOver: { gamePoints: TREINO_EXTRA_TICKET_BITS - 1 } });
+    const r = await call(env, 'sparBuyTicket', { zone: 'UTC', phase: 'reserve' });
+    expect(r.status).toBe(409);
+    expect(r.json.error).toBe('not enough bits');
+    kv.store.set(ME, save(10, { gamePoints: TREINO_EXTRA_TICKET_BITS }));
+    expect((await call(env, 'sparBuyTicket', { zone: 'UTC', phase: 'reserve' })).status).toBe(200);
+    kv.store.set(ME, save(10, { gamePoints: 0 })); // o app já cobrou: no confirm o saldo gravado pode estar abaixo
+    expect((await call(env, 'sparBuyTicket', { zone: 'UTC', phase: 'confirm' })).status).toBe(200);
+  });
+
   it('teto de 3 extras por dia: a 4ª compra é recusada (409) e nada muda', async () => {
     const { env, kv } = mkEnv({ bonds: [10] });
     for (let i = 1; i <= 3; i++) expect((await call(env, 'sparBuyTicket', { zone: 'UTC' })).json.tickets.extra).toBe(i);
