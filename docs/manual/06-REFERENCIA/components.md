@@ -3221,6 +3221,10 @@ Modal de atualizacao do app NATIVO (11/11/2026; so web, sem APK novo). Le `App.g
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `UpdateBlockScreen({ onUpdate })`: tela cheia (`role="alertdialog"`, `z-index` 10000, fundo `splashHexsmith`) "Uma nova versão está disponível" com um único botão "Atualizar" (`data-app-update-ok`); sem fechar nem voltar, o único caminho é a loja (atualização obrigatória).
 
+### `src/components/CloudRegressionPrompt.tsx`
+
+Modal "Your cloud save has more progress. Restore it?" (Q-01). Abre pelo evento `CLOUD_REGRESSION_EVENT` (`soulmon:cloud-regression`), que o `GameStateContext` dispara 1x por sessao quando o servidor recusa o save com 409 `regression`. "Restore" = `lerNuvem` + `restaurarCopia` (guarda o local no anel, troca, recarrega); "Not now" dispensa. Montado em `App.tsx` ao lado do `AppUpdateGate`.
+
 ### `src/components/PlayReviewModal.tsx`
 
 Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
