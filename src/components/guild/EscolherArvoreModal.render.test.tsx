@@ -25,10 +25,10 @@ describe('D-53: modal da Lilia para escolher a árvore', () => {
     const offer = { abobora: { upgrade: true, level: 2 }, pinheiro: { upgrade: false, level: 1 } };
     const { container } = render(<EscolherArvoreModal open language="pt-BR" t={T} daEstacao="pinheiro" offer={offer} ocupado={false} onClose={() => {}} onPlantar={() => {}} />);
     const d = container.ownerDocument;
-    expect(d.querySelector('[data-escolher-arvore="pinheiro"] [data-escolher-arvore-efeito]')!.textContent).toContain('Pinhão (+1 energia)');
+    expect(d.querySelector('[data-escolher-arvore="pinheiro"] [data-escolher-arvore-efeito]')!.textContent).toContain('Pinhão (comida e energia 100%)');
     expect(d.querySelector('[data-escolher-arvore-plantar]')!.textContent).toMatch(/^Plantar/);
     fireEvent.click(d.querySelector('[data-escolher-arvore="abobora"]')!);
-    expect(d.querySelector('[data-escolher-arvore="abobora"] [data-escolher-arvore-efeito]')!.textContent).toContain('Nível 2 · 1 fruto/semana: Abóbora (+2 energia)');
+    expect(d.querySelector('[data-escolher-arvore="abobora"] [data-escolher-arvore-efeito]')!.textContent).toContain('Nível 2 · 1 fruto/semana: Abóbora (comida e energia 100%)');
     expect(d.querySelector('[data-escolher-arvore-plantar]')!.textContent).toMatch(/^Melhorar/);
   });
 });

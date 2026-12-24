@@ -27,7 +27,7 @@ export const NEUTRAL_FOOD_EMOJI = '🥖';
 
 /**
  * Os FRUTOS das árvores do Grove (dono, 14/12/2026): comida da Mochila, fora de `FOOD_BY_CATEGORY` (não vêm de tarefa nem da Feira).
- * Comer é uma refeição (mesma fome e mesmo teto por hora) e ainda devolve `tier` de energia. Chave: `fruit:<especie>:t<1..3>`.
+ * Comer conta no teto por hora, enche a fome (3/3) e a energia (100%), em qualquer `tier` (dono, 24/12/2026). Chave: `fruit:<especie>:t<1..3>`.
  */
 export const FRUIT_FOOD = {
   cerejeira: { pt: 'Cereja', en: 'Cherry', attrs: { power: 0, harmony: 3, benevolence: 0 } },
@@ -41,7 +41,7 @@ export function fruitOfKey(key: string) {
   const m = /^fruit:(cerejeira|cacto|abobora|pinheiro):t([123])$/.exec(key);
   if (!m) return undefined;
   const especie = m[1] as FruitSpecies;
-  return { especie, energy: Number(m[2]), ...FRUIT_FOOD[especie] };
+  return { especie, ...FRUIT_FOOD[especie] };
 }
 
 /** As 10 comidas distintas, uma por categoria (D-119). A Jornada de foco (`JOURNEY_FOODS`) segue sorteando só as 8 antigas. */

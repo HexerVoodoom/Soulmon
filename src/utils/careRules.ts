@@ -4,7 +4,7 @@ import { isDemoMode } from './demoMode';
 import { CATEGORY_ATTRIBUTES } from '../types/attributes';
 import { FOOD_BY_CATEGORY, fruitOfKey } from '../constants/labels';
 import { MAX_STAGE_REQUIREMENT } from '../types/progression';
-import { eat, setEnergy, HUNGER_PER_FOOD, type HungerRecord, type EnergyClock } from './hunger';
+import { eat, setEnergy, HUNGER_MAX, HUNGER_PER_FOOD, type HungerRecord, type EnergyClock } from './hunger';
 import { GULOSO_BONUS_ATTR, hasPassive, rubDailyCap } from './passives';
 import { isHaunted as isHauntedTask, effortOf, nextOccurrence } from './taskTriage';
 import { premiumDropFor, withPremiumDrop, type PremiumRecord } from './premiumFood';
@@ -125,13 +125,13 @@ export function feedFood<T extends CareState>(
   }
 
   // COMER SOBE A FOME, NÃO A ENERGIA (beta-2 3.5, REGISTRO §40): `eat` acerta antes a regeneração com a fome de ANTES e só então
-  // sobe a fome. Exceção do fruto do Grove (dono, 14/12/2026): devolve `tier` de energia, limitada ao teto do estágio.
-  const fed = eat(state, now, HUNGER_PER_FOOD);
+  // sobe a fome. Exceção do fruto do Grove (dono, 24/12/2026): enche a fome (3/3) E a energia (100%), em qualquer nível da árvore.
+  const fed = eat(state, now, fruit ? HUNGER_MAX : HUNGER_PER_FOOD);
 
   return {
     feedTimes: [...recent, now],
     state: {
-      ...(fruit ? setEnergy(fed, now, cur => cur + fruit.energy) : fed),
+      ...(fruit ? setEnergy(fed, now, (_, max) => max) : fed),
       foodInventory,
       powerPoints: state.powerPoints + attrs.power,
       harmonyPoints: state.harmonyPoints + attrs.harmony,

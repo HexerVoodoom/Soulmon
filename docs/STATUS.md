@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 24/12/2026 — frutos do Grove mais fortes
+> - **Feito (pedido do dono):** todo fruto enche a comida (3/3) e a energia (100%); antes eram 1,5/3 e +1 a +3 conforme o nível da árvore. Atributos, teto por hora e 1 fruto/espécie/semana não mudaram.
+> - **Efeito colateral:** o nível da árvore não muda mais o que o fruto dá.
+> - **Não verificado:** no app ou aparelho.
+
 > ## 24/12/2026 — pet maior na celebração de nível do hábito
 > - **Feito:** o bicho na frente do cristal passou de 88 para 128 px.
 > - **Não verificado:** no app ou aparelho.

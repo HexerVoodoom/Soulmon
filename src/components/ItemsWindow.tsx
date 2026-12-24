@@ -85,6 +85,6 @@ export function getFoodDesc(emoji: string, lang: Language): string {
   const special = SPECIAL_ITEMS[emoji];
   if (special) return lang === 'pt-BR' ? special.descPt : special.descEn;
   const fruit = fruitOfKey(emoji);
-  if (fruit) return lang === 'pt-BR' ? `Fruto do Grove: conta como refeição e devolve ${fruit.energy} de energia` : `Grove fruit: counts as a meal and gives back ${fruit.energy} energy`;
+  if (fruit) return lang === 'pt-BR' ? 'Fruto do Grove: enche a comida e a energia' : 'Grove fruit: fills up food and energy';
   return FOOD_NAMES[emoji] ? (lang === 'pt-BR' ? FOOD_NAMES[emoji].descPt : FOOD_NAMES[emoji].descEn) : '';
 }
