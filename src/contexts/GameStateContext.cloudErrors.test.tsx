@@ -148,6 +148,24 @@ describe('R-3 — a falha do cloud save deixa de ser silenciosa', () => {
   });
 });
 
+describe('Q-01 — 409 regression oferece restaurar a nuvem', () => {
+  it('dispara o evento do aviso UMA vez por sessão, sem toast, mesmo com várias recusas', async () => {
+    const disparos: Event[] = [];
+    const ouvir = (e: Event) => { disparos.push(e); };
+    window.addEventListener('soulmon:cloud-regression', ouvir);
+    abrir();
+    resultado.atual = { ok: false, kind: 'regression', status: 409, retentavel: false, avisaJogador: false };
+    for (let i = 0; i < 3; i += 1) {
+      gesto();
+      await act(async () => { await vi.advanceTimersByTimeAsync(CLOUD_SAVE_DEBOUNCE_MS + 10); });
+    }
+    window.removeEventListener('soulmon:cloud-regression', ouvir);
+    expect(chamadas.length).toBeGreaterThan(1);
+    expect(disparos).toHaveLength(1);
+    expect(avisos).toHaveLength(0);
+  });
+});
+
 // ─────────────────────────────────────────── R-1: sem auto-alimentação
 
 describe('R-1 — o caminho de erro não pode passar por setGameState', () => {

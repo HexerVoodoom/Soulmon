@@ -2543,6 +2543,14 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
           }
           return;
         }
+        // Q-01: regressão recusada pelo servidor → oferece restaurar a nuvem (modal em App). 1x por sessão; evento, não estado (R-1).
+        if (resultado.kind === 'regression') {
+          if (!isDemoMode(gameState) && falhaJaAvisada.current !== 'regression') {
+            falhaJaAvisada.current = 'regression';
+            window.dispatchEvent(new Event('soulmon:cloud-regression'));
+          }
+          return;
+        }
         if (!resultado.avisaJogador || isDemoMode(gameState)) return;
         if (falhaJaAvisada.current === resultado.kind) return;
         falhaJaAvisada.current = resultado.kind;
