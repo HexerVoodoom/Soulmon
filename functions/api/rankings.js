@@ -11,7 +11,7 @@
 
 import { kv } from './_kv.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import {
   DEFAULT_PERIOD, cleanScore, isPeriod, isRankedGame, readBoard, scoreIsPlausible, submitScore, TOP_DEFAULT, TOP_MAX,
 } from './_rankings.js';
@@ -43,7 +43,7 @@ export async function onRequest(context) {
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   if (!kv(env)) return json({ error: 'storage-not-bound' }, 503);
 
-  const gate = takeToken('rankings', clientKey(request), LIMIT_IP);
+  const gate = await takeTokenShared(env, 'rankings', clientKey(request), LIMIT_IP);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   const url = new URL(request.url);
@@ -82,7 +82,7 @@ export async function onRequest(context) {
       const lastro = await readRiftLayers(kv(env), id);
       if (score > lastro) return json({ error: 'score-exceeds-recorded-layers', recorded: lastro }, 409);
     }
-    const g2 = takeToken('rankings-submit', id, LIMIT_SUBMIT);
+    const g2 = await takeTokenShared(env, 'rankings-submit', id, LIMIT_SUBMIT);
     if (!g2.ok) return tooManyRequests(g2.retryAfter, CORS);
     const r = await submitScore(env, { game, period, saveId: id, score });
     const board = await readBoard(env, { game, period, saveId: id, top: TOP_MAX });

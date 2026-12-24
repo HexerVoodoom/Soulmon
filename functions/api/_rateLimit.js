@@ -18,8 +18,8 @@
 //     distribuído.
 //   - Portanto isto é um AMORTECEDOR DE CUSTO, não um controle de segurança.
 //     Não conte com ele para nada que dependa de exatidão. O controle exato
-//     precisa de Durable Object ou do binding de Rate Limiting, nenhum dos dois
-//     provisionado neste projeto hoje (ver o relatório da rodada).
+//     precisa de Durable Object. O binding nativo de Rate Limiting (`takeTokenShared`)
+//     soma um teto por colo, também aproximado.
 //
 // O IP vem de `CF-Connecting-IP`, que a Cloudflare **reescreve** na borda: não
 // é um header que o cliente consiga forjar por trás do proxy. Sem ele
@@ -68,6 +68,20 @@ export function takeToken(bucket, key, { limit, windowMs }, now = Date.now()) {
   }
   hits.push(now);
   return { ok: true, remaining: limit - hits.length, retryAfter: 0 };
+}
+
+/**
+ * `takeToken` + o binding nativo (padrão do `FEEDBACK_RL`): `RL_<limit>` em wrangler.jsonc, um por teto, chave
+ * `bucket:chave`; vale entre isolates (por colo). O nativo só aceita janela de 60 s aqui; sem binding ou com falha, vale só o isolate.
+ */
+export async function takeTokenShared(env, bucket, key, rate) {
+  const gate = takeToken(bucket, key, rate);
+  const rl = rate.windowMs === 60_000 ? env?.[`RL_${rate.limit}`] : null;
+  if (!gate.ok || !key || typeof rl?.limit !== 'function') return gate;
+  try {
+    const { success } = await rl.limit({ key: `${bucket}:${key}` });
+    return success === false ? { ok: false, remaining: 0, retryAfter: 60 } : gate;
+  } catch { return gate; }
 }
 
 /** Descarta baldes cujas marcas já saíram da janela. */

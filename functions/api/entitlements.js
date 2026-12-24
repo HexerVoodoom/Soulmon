@@ -69,7 +69,7 @@ import { claimConquistaCreditos } from './_conquistaCreditos.js';
 import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
 import { FLASK_PRICE, claimFlaskGift, claimFrascos } from './_flaskShop.js';
 import { claimMemberPack } from './_memberPack.js';
@@ -115,10 +115,10 @@ function log(event, saveId, extra = {}) {
  * chave → corpo. O saveId só é lido DEPOIS da chave, para que uma chamada sem
  * chave não descubra nem se o id é válido.
  */
-function ownerKeyRefusal(request, env) {
+async function ownerKeyRefusal(request, env) {
   if (!env?.ENTITLEMENTS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
 
-  const gate = takeToken('entitlements-grant', clientKey(request), GRANT_RATE);
+  const gate = await takeTokenShared(env, 'entitlements-grant', clientKey(request), GRANT_RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   const header = request.headers.get('Authorization') ?? '';
@@ -130,7 +130,7 @@ function ownerKeyRefusal(request, env) {
 }
 
 async function handleGrant(request, env) {
-  const refusal = ownerKeyRefusal(request, env);
+  const refusal = await ownerKeyRefusal(request, env);
   if (refusal) return refusal;
   const body = await request.json().catch(() => null);
   const saveId = body?.saveId;
@@ -170,7 +170,7 @@ async function onRequestGetBruto({ request, env }) {
     return json({ betaFull: (await verifiedBetaFull(env, request)).betaFull }, 200);
   }
   if (url.searchParams.get('action') === 'survey-export') {
-    return ownerKeyRefusal(request, env) ?? json(await exportSurveys(env, url.searchParams.get('cursor')));
+    return await ownerKeyRefusal(request, env) ?? json(await exportSurveys(env, url.searchParams.get('cursor')));
   }
   const saveId = url.searchParams.get('id');
   if (!saveId || !VALID_ID.test(saveId)) return json({ error: 'Invalid save ID' }, 400);

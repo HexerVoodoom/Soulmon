@@ -10,7 +10,7 @@ import { authorizeSaveAccess } from './_auth.js';
 import { kv } from './_kv.js';
 import { VALID_ID } from './_entitlements.js';
 import { recordMissionEvent } from './_missionEvents.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import {
   JOURNEY_KEYS, JOURNEY_MAX_PAUSES, JOURNEY_MODES, capLoot, chestLoot, completionLoot, emptyLedger, floorLoot, journeyChests, journeyProgress,
 } from './_focusJourney.js';
@@ -76,7 +76,7 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const id = url.searchParams.get('id') || '';
   if (!VALID_ID.test(id)) return json({ error: 'invalid id' }, 400);
-  const g = takeToken('focus-journey', clientKey(request), { limit: 60, windowMs: 60_000 });
+  const g = await takeTokenShared(env, 'focus-journey', clientKey(request), { limit: 60, windowMs: 60_000 });
   if (!g.ok) return tooManyRequests(g.retryAfter);
   const auth = await authorizeSaveAccess(request, env, id);
   if (!auth.ok) return json({ error: auth.reason || 'forbidden' }, auth.status || 403);

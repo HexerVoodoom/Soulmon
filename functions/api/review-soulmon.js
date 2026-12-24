@@ -13,7 +13,7 @@
 import { kv } from './_kv.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { VALID_ID } from './_entitlements.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { flagOn } from './_killSwitch.js';
 import {
   sanitizeReportBody, createReport, notificarEquipe, takeDaily, evaluateReport, regenerateReport, advanceReport, ackReport, listByAccount, readReport, userView,
@@ -34,7 +34,7 @@ export async function onRequestOptions() { return new Response(null, { status: 2
 
 export async function onRequestGet({ request, env }) {
   if (flagOn(env?.REVIEW_DISABLED)) return json({ error: 'review-disabled' }, 503);
-  const gate = takeToken('review-get', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'review-get', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
   const id = new URL(request.url).searchParams.get('id') || '';
   if (!VALID_ID.test(id)) return json({ error: 'invalid-save-id' }, 400);

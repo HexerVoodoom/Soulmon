@@ -72,7 +72,7 @@
 // cópias (footgun 9: regra copiada é regra que diverge em silêncio).
 // ---------------------------------------------------------------------------
 
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { TIME_KINDS, TIME_REGISTRY, TIME_BAND_MID } from './_usageRegistry.js';
 
@@ -728,7 +728,7 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ error: 'Not found' }, { status: 404, headers: CORS });
   }
 
-  const gate = takeToken('metrics-read', clientKey(request), RATE);
+  const gate = await takeTokenShared(env, 'metrics-read', clientKey(request), RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   const given = request.headers.get(METRICS_KEY_HEADER);
@@ -796,7 +796,7 @@ export async function onRequest({ request, env }) {
     return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });
   }
 
-  const gate = takeToken('metrics', clientKey(request), RATE);
+  const gate = await takeTokenShared(env, 'metrics', clientKey(request), RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   // Lemos como TEXTO para poder aplicar o teto ANTES de parsear — `json()` num

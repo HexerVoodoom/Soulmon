@@ -44,7 +44,7 @@ import {
   verifyPlaySubscription, acknowledgePlaySubscription, PRODUCTS, maskToken, sha256Hex,
 } from './_billing.js';
 import { kv } from './_kv.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 export { PRODUCTS } from './_billing.js';
 
@@ -101,7 +101,7 @@ async function entView(env, request, saveId, ent) {
 }
 
 async function onRequestPostBruto({ request, env }) {
-  const taken = takeToken('billing', clientKey(request), BILLING_RATE);
+  const taken = await takeTokenShared(env, 'billing', clientKey(request), BILLING_RATE);
   if (!taken.ok) return tooManyRequests(taken.retryAfter, CORS);
 
   const url = new URL(request.url);

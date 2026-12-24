@@ -56,6 +56,7 @@ O runbook de operação é [`BETA-CONTINGENCIA.md`](../BETA-CONTINGENCIA.md) §0
 | `SIMULADOS_ON` | Liga os usuários simulados (no `vars` do `wrangler.jsonc`, valor `"1"`). | `_simulados.js` |
 | `RESEND_API_KEY` (secret) · `FEEDBACK_FROM` · `FEEDBACK_TO` · `FEEDBACK_DISABLED` | O e-mail do modal de feedback da Home (04/11/2026): sem a chave, ou se o envio falhar, a mensagem JÁ está guardada na KV e a resposta continua `ok` (`delivered: 'stored'`); `FEEDBACK_FROM` precisa ser remetente de domínio verificado no Resend; `FEEDBACK_TO` troca a caixa de revisão (padrão `soulmon.revisor@gmail.com`); `FEEDBACK_DISABLED` é o kill-switch. | `feedback.js` |
 | `FEEDBACK_RL` (BINDING, não variável) | Workers Rate Limiting nativo, declarado em `ratelimits` no `wrangler.jsonc` (`namespace_id` `1001`, 5 por 60 s; `period` só aceita 10 ou 60): limite por hash de IP que vale ENTRE isolates — a regra WAF do painel não vale em `workers.dev`. Sem o binding (dev/teste) só valem os amortecedores do isolate (`_rateLimit.js`). | `feedback.js` |
+| `RL_4`, `RL_6`, `RL_10`, `RL_20`, `RL_30`, `RL_60`, `RL_120`, `RL_600` (BINDINGS) | O mesmo binding nativo, um por teto em 60 s (`namespace_id` `1002`–`1009`), somado ao teto por isolate por `takeTokenShared`. Janelas maiores que 60 s (convites, pedidos de clã, `review-post`, `feedback`) seguem como antes. | `_rateLimit.js` |
 
 ---
 

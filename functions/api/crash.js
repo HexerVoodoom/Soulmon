@@ -35,7 +35,7 @@
 // (`docs/PLAY-DATA-SAFETY.md`).
 // ---------------------------------------------------------------------------
 
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { METRICS_KEY_HEADER, secretEquals, dayRange, serverDay } from './metrics.js';
 import { flagOn } from './_killSwitch.js';
@@ -167,7 +167,7 @@ const hourNow = () => new Date().toISOString().slice(0, 13);
 async function receive({ request, env }) {
   // Kill-switch: aceita e descarta, sem tocar a KV (o app não deve tentar de novo).
   if (flagOn(env?.CRASH_DISABLED)) return json({ ok: true, disabled: true }, 202);
-  const gate = takeToken('crash', clientKey(request), RATE);
+  const gate = await takeTokenShared(env, 'crash', clientKey(request), RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
 
   const raw = await request.text().catch(() => null);
@@ -223,7 +223,7 @@ async function receive({ request, env }) {
 
 export async function onRequestGet({ request, env }) {
   if (!env?.METRICS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
-  const gate = takeToken('crash-read', clientKey(request), READ_RATE);
+  const gate = await takeTokenShared(env, 'crash-read', clientKey(request), READ_RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   const given = request.headers.get(METRICS_KEY_HEADER);
   if (!secretEquals(given ?? '', env.METRICS_ADMIN_KEY)) return json({ error: 'Unauthorized' }, 401);
