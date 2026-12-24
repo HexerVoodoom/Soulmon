@@ -232,7 +232,7 @@ function ExitConfirm({ title, stay, leave, onStay, onLeave }: { title: string; s
  * uma pilha de gradientes, `utils/dungeonScenes.ts`), nunca só cor: por isso
  * vai em `background` e não em `backgroundColor`.
  */
-export function GameVisor({ width = GAME_VISOR_W, height, scene, children, label, style }: {
+export function GameVisor({ width = GAME_VISOR_W, height, scene, children, label, style, bare }: {
   width?: number;
   /** Altura LÓGICA (×2 na tela): 88 → 176 (masmorra), 96 → 192 (Dino), 72 → 144 (PPT), 80 → 160. */
   height: number;
@@ -240,20 +240,23 @@ export function GameVisor({ width = GAME_VISOR_W, height, scene, children, label
   children?: ReactNode;
   label?: string;
   style?: CSSProperties;
+  /** Sem anel, vidro nem cena: o bicho direto no cenário da página, na MESMA posição (a margem repõe os 4px do anel). */
+  bare?: boolean;
 }) {
   return (
     <Viewport
+      bare={bare}
       width={width}
       height={height}
       scale={2}
       breathing={false}
       label={label}
-      style={{ display: 'block', flex: 'none', alignSelf: 'center', ...style }}
+      style={{ display: 'block', flex: 'none', alignSelf: 'center', ...(bare ? { margin: 4 } : null), ...style }}
       screenStyle={{
         // Só o shorthand: `scene` já traz `center/cover` quando é imagem, e
         // misturar `background` com `backgroundSize` num re-render é o aviso
         // do React sobre shorthand + longhand no mesmo nó.
-        background: scene ?? 'var(--sm2-viewport-bg)',
+        background: bare ? 'none' : scene ?? 'var(--sm2-viewport-bg)',
         imageRendering: 'auto',
       }}
     >
