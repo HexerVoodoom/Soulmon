@@ -37,6 +37,7 @@ import { BackCircleButton } from '../ui/BackCircleButton';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useMiraFlash } from './useMiraFlash';
+import { useBackLayer } from '../../utils/backStack';
 import { SummonLayer, type StageSummon } from './SummonLayer';
 import { Icon } from '../ui/Icon';
 import { spriteUrlFacesLeft } from '../../utils/sprites';
@@ -928,6 +929,8 @@ export interface BattleStageProps {
   hideClose?: boolean;
   /** Sair perde progresso? Então o X pede confirmação antes. */
   exitConfirm?: { title: string; stay: string; leave: string; /** Uma terceira saída (Masmorra: "Retirar da masmorra"), em largura cheia abaixo das duas. */ alt?: { label: string; onClick: () => void } };
+  /** O voltar do sistema fica na luta: abre/fecha a confirmação de saída (sem `exitConfirm`, é engolido). */
+  holdSystemBack?: boolean;
   /** A cena pausa a luta enquanto a confirmação está aberta. */
   onPauseChange?: (paused: boolean) => void;
   /** A barra de CHEER (no pé da cena, ao lado do mascote). */
@@ -1012,7 +1015,7 @@ function bannerLabel(
 
 /** A cena inteira. Envolva-a numa `TorcidaLayer style={BATTLE_LAYER_STYLE} mascot`. */
 export function BattleStage({
-  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, hideClose = false, closeIcon = 'close', onClose, exitConfirm, onPauseChange, hud, status,
+  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, hideClose = false, closeIcon = 'close', onClose, exitConfirm, holdSystemBack = false, onPauseChange, hud, status,
   charging = false, fast = false, ring, onRingGrade, dodge, onDodge, petDodge, mechLabels, specialLabel, foeSpecialLabel, isPt = false, boss, summon, children,
 }: BattleStageProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -1033,6 +1036,7 @@ export function BattleStage({
   useEffect(() => { void prepararSfxCombate(); void prepararSonsInterface(['playSpecial', 'playVictory', 'playDefeat']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []); // a fonte da faixa já pronta no 1º especial
   useEffect(() => { if (!exitConfirm) setConfirming(false); }, [exitConfirm]);
   useEffect(() => { onPauseChange?.(confirming); }, [confirming, onPauseChange]);
+  useBackLayer(holdSystemBack, () => { if (exitConfirm) setConfirming(c => !c); });
 
   const tryClose = () => {
     if (exitConfirm) setConfirming(true);

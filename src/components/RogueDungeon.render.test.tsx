@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeAll } from 'vitest';
-import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { afterEach } from 'vitest';
 import { RogueDungeon } from './RogueDungeon';
+import { closeTopBackLayer } from '../utils/backStack';
 import { loadDinoGame, loadEcoGame, loadMatch3Game, loadPatchesGame, loadRPSGame } from './nav/playPrefetch';
 import { combatantAt, REFERENCE_BUILDS } from '../utils/combate/level';
 import { challengeFor, emptyRun, pathsFor, rogueBits, type RogueRun } from '../utils/rogueDungeon';
@@ -90,6 +91,18 @@ describe('RogueDungeon', () => {
     await waitFor(() => expect(container.querySelector('[data-rogue-fight]')).not.toBeNull(), { timeout: 40000 });
     expect(onChange).not.toHaveBeenCalled();
     expect(container.querySelector('[data-rogue-sheet]')).toBeNull();
+  }, 60000);
+  it('R2-02: voltar do sistema no meio da luta abre a confirmação de saída, sem escapar da derrota', async () => {
+    const onChange = vi.fn();
+    const saved: RogueRun = { ...emptyRun(D), step: 4 };
+    const { container } = render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={onChange} combatant={combatant} onClose={() => {}} />);
+    fireEvent.click(container.querySelector('[data-rogue-path="combat"]') as HTMLElement);
+    await waitFor(() => expect(container.querySelector('[data-rogue-fight]')).not.toBeNull(), { timeout: 40000 });
+    act(() => { expect(closeTopBackLayer()).toBe(true); });
+    expect(container.querySelector('[data-stage-confirm]')).not.toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('[data-stage-confirm-leave]') as HTMLElement);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ won: 0, step: expect.any(Number) }));
   }, 60000);
   it('bônus pendente mostra 3 escolhas; outro dia ignora a incursão antiga', () => {
     const saved: RogueRun = { ...emptyRun(D), step: 1, won: 1, bonusPending: true };

@@ -187,6 +187,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
           stay: tx('Continuar lutando', 'Keep fighting'),
           leave: tx('Sair', 'Leave'),
         }}
+        holdSystemBack
         onPauseChange={setPaused}
       >
         {oferta && (
