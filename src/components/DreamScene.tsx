@@ -6,6 +6,7 @@ import { RewardPreview } from './ui/RewardPreview';
 import { ScenePet } from './StrollScene';
 import { prefersReducedMotion } from '../utils/combatFx';
 import { entrarNaSuperficie } from '../utils/musica';
+import { consentirNestaSessao } from '../utils/trilha';
 import { DREAM_ITEM_ART } from '../utils/dreamItemArt';
 import { dreamItemName } from '../utils/dreamItems';
 import { SCENE_FOUND_X, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_RATIO, panOffsetPx, dreamSceneArt } from '../utils/dreamScene';
@@ -36,7 +37,7 @@ export interface DreamSceneProps {
 }
 
 type Phase = 'walk' | 'found' | 'reward' | 'exit';
-const WALK_MS = 2600;
+const WALK_MS = 6000; // passo de sonho: era 2600, rápido demais (dono, 24/12/2026)
 const noop = () => {}; // Escape/× da cena já colhem (efeito abaixo); o diálogo não fecha por conta própria
 const FLASH_MS = 500;
 const FADE_MS = 900;
@@ -75,7 +76,8 @@ export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, see
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  useEffect(() => entrarNaSuperficie('dormir'), []);
+  // A cena só abre pelo toque em "Entrar no sonho": é gesto (D11), então a música de dormir já pode soar (respeita o interruptor).
+  useEffect(() => { consentirNestaSessao(); return entrarNaSuperficie('dormir'); }, []);
   useEffect(() => { if (!reduced) { const t = setTimeout(() => setMoved(true), 60); return () => clearTimeout(t); } return undefined; }, [reduced]);
   useEffect(() => {
     if (phase === 'found' || phase === 'reward') return undefined;

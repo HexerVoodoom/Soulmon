@@ -1,5 +1,13 @@
 # Status do Soulmon — registro vivo
 
+> ## 24/12/2026 — sonho mais lento e com a música de dormir
+> - **Feito:** caminhada da `DreamScene` de 2,6 s para 6 s; a cena passa a consentir a música (o toque em "Entrar no sonho" é o gesto). Com a Música desligada nas Configurações continua muda.
+> - **Não verificado:** visual e escuta em aparelho.
+
+> ## 24/12/2026 — ronrom do carinho mais alto (`claude/peaceful-wozniak-0fiqm2`)
+> - **Feito:** `purr.webm` +4,8 dB (LUFS-M −16,5 → −11,7; pico −1,3 dBTP) e o reserva sintetizado junto. Fica acima do alvo `presenca` a pedido do dono.
+> - **Não verificado:** escuta em aparelho. O ronrom é grave; alto-falante de celular pode continuar reproduzindo pouco.
+
 > ## 24/12/2026 — simulação do Drive vira demonstração (`claude/peaceful-wozniak-0fiqm2`)
 > - **Feito:** no "Try" do Drive ninguém sofre dano e a energia enche 3x mais rápido (`semDano`/`energiaX` em `combate/group.ts`, só a simulação liga). Sem dano a luta não termina: saiu o aviso de vitória/derrota e fecha só por "End simulation".
 > - **Não verificado:** visual em navegador ou aparelho (só testes em jsdom).

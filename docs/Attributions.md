@@ -456,7 +456,7 @@ Síntese do zero em Node (osciladores e ruído filtrado), sem amostra nem gerado
 
 - `public/sounds/feed.webm` (playFeed) sha256 `7f3ae1b4e91aeb3e9bdcebaf6aa74dce9cd5d227d497abd98d9a3b424a6ade07`
 - `public/sounds/shower.webm` (playShower) sha256 `0b2d7befae5d534efc75e362d427cf9b7c3a86c28fe47e4b6262bd5e5cdd95ee`
-- `public/sounds/purr.webm` (playCarinho) sha256 `b32057654b898ccd3a11d38f975eaf471d3ccbf442a0076451e2b1a0794b072f`
+- `public/sounds/purr.webm` (playCarinho) sha256 `72aec352e51b26d9a5b6d38e049d38834a717101b98f45e8006de01cc0b62657` (24/12: +4,8 dB a pedido do dono; LUFS-M máx. −11,7, pico −1,3 dBTP, acima do alvo `presenca` de propósito)
 
 ## Sons dos minijogos sintetizados (23/12, "Tudo A", escolhidos pelo dono)
 

@@ -101,8 +101,8 @@ export const ASSETS_DE_SOM = {
   },
   playCarinho: {
     url: '/sounds/purr.webm',
-    sha256: 'b32057654b898ccd3a11d38f975eaf471d3ccbf442a0076451e2b1a0794b072f',
-    bytes: 12662,
+    sha256: '72aec352e51b26d9a5b6d38e049d38834a717101b98f45e8006de01cc0b62657',
+    bytes: 20135,
     categoria: 'presenca',
     duracaoS: 1.23,
     origem: 'sintese/propria',

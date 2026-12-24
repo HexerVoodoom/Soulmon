@@ -22,7 +22,7 @@ describe('DreamScene', () => {
   it('o cartão do achado fica em linha com o Pegar: dock baixo, o item no chão (80%) não é coberto', () => {
     vi.useFakeTimers();
     montar('en-US');
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     const dock = document.querySelector('[data-scene-dock]') as HTMLElement;
     expect(dock.style.flexDirection).toBe('row');
     expect(dock.querySelector('[data-scene-card="found"]')).not.toBeNull();
@@ -32,7 +32,7 @@ describe('DreamScene', () => {
     vi.useFakeTimers();
     const onClaim = montar('pt-BR');
     expect(document.querySelector('[data-scene-title]')?.textContent).toBe('Um bom sonho');
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dreamItemName(dream, true));
     expect(document.querySelector('[data-dream-honor]')?.textContent).toBe('+3 de Honra');
     expect(document.querySelector('[data-dream-flash]')).toBeNull();
@@ -54,7 +54,7 @@ describe('DreamScene', () => {
   it('× durante a saída não paga duas vezes', () => {
     vi.useFakeTimers();
     const onClaim = montar('en-US');
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
@@ -77,7 +77,7 @@ describe('DreamScene', () => {
   it('EN: nada de português', () => {
     vi.useFakeTimers();
     montar('en-US');
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dreamItemName(dream, false));
     expect(document.body.textContent).toMatch(/A good dream/);
     expect(document.body.textContent).not.toMatch(/Honra|Um bom sonho/);
@@ -85,14 +85,14 @@ describe('DreamScene', () => {
   it('sem sonho coletado ainda: brilho genérico, sem quebrar', () => {
     vi.useFakeTimers();
     render(<DreamScene dream={null} honor={3} seed={2} language="en-US" onClaim={() => {}} />);
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe('Something shiny');
   });
   it('sem sonho coletado, PT: "Algo brilhante" (não repete o título)', () => {
     vi.useFakeTimers();
     setTxLanguage('pt-BR');
     render(<DreamScene dream={null} honor={3} seed={2} language="pt-BR" onClaim={() => {}} />);
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe('Algo brilhante');
   });
 });
@@ -148,7 +148,7 @@ describe('DreamScene — o item vem da cena', () => {
     const onEquip = vi.fn();
     const onClaim = vi.fn();
     render(<DreamScene dream={dream} honor={0} isNew decor={{ namePt: 'Sofá', nameEn: 'Sofa' }} onEquip={onEquip} seed={1} language="en-US" onClaim={onClaim} />);
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(document.querySelector('[data-dream-honor]')).toBeNull();
     expect(document.body.textContent).toContain('New in your dream collection');
     fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
@@ -181,7 +181,7 @@ describe('DreamScene — recompensa', () => {
   it('Escape na tela de recompensa colhe uma vez', () => {
     vi.useFakeTimers();
     const onClaim = montar('en-US');
-    act(() => { vi.advanceTimersByTime(2700); });
+    act(() => { vi.advanceTimersByTime(6100); });
     fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClaim).toHaveBeenCalledTimes(1);
