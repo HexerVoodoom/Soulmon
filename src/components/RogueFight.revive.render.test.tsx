@@ -57,6 +57,15 @@ describe('Calabouço — Coraçãozinho na queda', () => {
     await ate();
     expect(oferta()).toBeTruthy();
     expect(document.querySelector('[data-revive-count]')!.textContent).toMatch(/2/);
+    const usar = document.querySelector('[data-revive-confirm]');
+    const recusar = document.querySelector('[data-revive-decline]');
+    expect(document.activeElement).toBe(usar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true }); // do 1º volta ao último
+    expect(document.activeElement).toBe(recusar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
+    expect(document.activeElement).toBe(usar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(oferta()).toBeTruthy();
     const b = oferta()!.querySelectorAll('button');
     expect(b[0].hasAttribute('data-revive-confirm')).toBe(true);
     expect(b[1].hasAttribute('data-revive-decline')).toBe(true);

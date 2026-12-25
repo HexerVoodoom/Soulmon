@@ -12,6 +12,7 @@ import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useHexOverrides } from '../hooks/useHexOverrides';
 import { hexFamily, hexIdentity } from '../utils/hexsmith';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { BattleStage, BATTLE_LAYER_STYLE } from './games/BattleStage';
 import { TorcidaLayer } from './games/TorcidaKit';
 import { useBattleSpeed, BattleSpeedButton } from './games/BattleSpeed';
@@ -140,6 +141,8 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
   const won = end?.winner === 'player';
   const pronto = battle.stateKey === fightKey;
   const oferta = !!end && !won && !declined && !!ctx && canOfferRevive(inv);
+  // Foco no "Usar", Tab preso nos 2 botões; Esc não decide.
+  const reviveDialogRef = useDialogA11y<HTMLDivElement>(oferta, () => {}, { closeOnEscape: false });
   const aceitar = () => {
     if (!oferta || !ctx) return;
     ctx.setGameState(prev => ({ ...prev, foodInventory: consumeOne(prev.foodInventory, HEART_ITEM_EMOJI) }));
@@ -191,7 +194,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
         onPauseChange={setPaused}
       >
         {oferta && (
-          <div role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
+          <div ref={reviveDialogRef} role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
             <div style={{ background: 'var(--sm2-surface, #14221f)', color: 'var(--sm2-ink, #fff)', borderRadius: 12, padding: 16, maxWidth: 320, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
               <p style={{ margin: 0 }}>{tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}</p>
