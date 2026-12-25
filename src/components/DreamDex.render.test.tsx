@@ -13,9 +13,10 @@
  *  4. **"???" + `aria-label`** no não obtido; contagem de coleção sem "%".
  */
 import { describe, it, expect } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, act } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DreamDex } from './DreamDex';
+import { closeTopBackLayer } from '../utils/backStack';
 import { createRestState, DREAM_CATALOG, DREAMS_BY_RARITY } from '../utils/restWindow';
 
 const C0 = DREAM_CATALOG[0];               // #01, common
@@ -107,5 +108,17 @@ describe('D-123: tocar num sonho salvo reabre a cena (só a cena)', () => {
     expect(document.querySelector('[data-dream-viewer]')).toBeNull();
     fireEvent.click(document.querySelector(`[data-dream="${R0.id}"]`) as HTMLElement);
     expect(document.querySelector('[data-dream-viewer]')).toBeNull();
+  });
+
+  it('R2-05: foco inicial no X; o voltar do sistema fecha só a cena e devolve o foco ao card', () => {
+    renderWithCss(<DreamDex rest={{ ...createRestState(), dreams: [C0.id] }} language="en-US" />);
+    const cell = document.querySelector<HTMLElement>(`[data-dream="${C0.id}"]`)!;
+    const alvo = cell.querySelector<HTMLElement>('button') ?? cell;
+    alvo.focus();
+    fireEvent.click(alvo);
+    expect(document.activeElement).toBe(document.querySelector('[data-dream-viewer-close]'));
+    act(() => { expect(closeTopBackLayer()).toBe(true); });
+    expect(document.querySelector('[data-dream-viewer]')).toBeNull();
+    expect(document.activeElement).toBe(alvo);
   });
 });
