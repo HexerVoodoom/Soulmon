@@ -8,7 +8,7 @@ agua|gota azul com núcleo claro e respingos
 agua_viva|água-viva azul com tentáculos e raios amarelos
 alento|broto verde envolto por fitas de vento brancas
 alma|cristal azul em chama violeta escura
-alto_forno|cadinho de cobre derramando metal laranja
+alto_forno|cadinho de ferro derramando metal laranja
 ancora_vital|cristal verde-água preso em ramos com folhas
 ar|redemoinho de vento cinza-esverdeado claro
 arauto|trombeta dourada dupla com flâmula laranja
@@ -30,7 +30,7 @@ avatar_de_guerra|escudo com cruz dourada, lanças e estandartes vermelhos
 avatar_elemental|cristal central cercado por fogo, água, terra e vento
 bambu|dois bambus cruzados com folhas
 banshee|espectro lilás de boca aberta com cabelos ondulados
-bencao_feerica|asa rosa de fada com coração e lamparina
+bencao_feerica|asa rosa de fada com coração e faíscas douradas
 bencao_marcial|espada e escudo dourados com brilho em cruz
 big_bang|explosão estelar dourada com anéis violeta
 biomecanica|coração vermelho mecânico com chamas ciano
@@ -58,7 +58,7 @@ ciclo|yin-yang de folha verde e caveira
 circulo_feerico|cogumelos lilás em anel
 clareira|broto com raízes sob facho de luz dourada
 colapso|rocha com musgo implodindo com anel e fragmentos
-colosso_blindado|peitoral de aço e cobre com raio e adaga
+colosso_blindado|peitoral de aço com raio e adaga
 cometa|cometa azul com cauda de água
 constelacao|estrelas douradas ligadas num losango azul-noite
 continuum|ampulheta azul com anel ciano
@@ -67,11 +67,11 @@ coracao|coração rosa-vermelho com asinhas
 coral_celeste|três sinos claros com auréola dourada
 coro_dos_afogados|sino verde-água rachado com caveira e bolhas
 correnteza|redemoinho de água azul-petróleo
-corte_feerica|coroa dourada com notas rosa e cinto de couro
+corte_feerica|coroa dourada com notas rosa
 crepusculo|lua crescente roxa e dourada com estrela
 cristal|grupo de cristais lilás e azul sobre rocha
 cronomancia|cristal violeta com anel orbital
-cyber|olho em losango com circuitos verdes e dourados
+cyber|olho em losango com circuitos ciano e dourados
 delirio|duas espirais douradas em halo verde
 deserto|ampulheta na areia sob sol rachado
 devorador|boca de vórtice magenta e azul-escuro
@@ -115,7 +115,7 @@ fervor|chama vermelho-laranja entre rochas
 fio_funebre|espada de osso com fios verde-escuros
 flora|cristal verde com cipós e florzinhas
 florescer|flor clara sobre ampulheta com folhas
-floresta_ancestral|árvore antiga com ampulheta e raízes
+floresta_ancestral|árvore antiga com runa âmbar e raízes
 fluxo|cristal violeta com anéis azuis elétricos
 fogo|chama vermelha, laranja e amarela
 fogo_fatuo|chama rosa-pêssego com bolinhas luminosas
@@ -211,7 +211,7 @@ parasita|cristal verde agarrado por raízes roxas
 permafrost|bloco de gelo com folha fóssil
 peso_descomunal|rocha azul-escura com anel dourado
 peste_negra|crânio de ave verde-oliva gotejando
-pestilencia|planta doente oliva com frasco
+pestilencia|planta doente oliva com esporos
 pira_eterna|ampulheta em chamas
 planta|muda verde com raízes
 plasma|chama laranja atravessada por raios violeta

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recolore a arte do golpe (assets/soulmon/fx-ataque) pela paleta do ÍCONE do elemento (dono, 22/12/2026).
 Só troca matiz/croma em Lab: forma, luminosidade e alfa ficam. A lista é curadoria a olho (orbe e aura ao lado do ícone).
+corte_feerica saiu da lista: a arte de 25/12/2026 (A-01) já nasceu dourada.
   python scripts/fx-recolor.py
 Fonte = o arquivo canônico. O manifesto guarda (blob original, sha da saída): rodar de novo não muda nada; se a paleta ou
 o algoritmo mudarem, refaz a partir do blob original no git; se alguém trocar a arte, a arte nova vira o original."""
@@ -12,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 FX = os.path.join(ROOT, 'src/assets/soulmon/fx-ataque')
 MAN = os.path.join(ROOT, 'scripts/fx-recolor.manifest.json')
 VERSAO = 1
-ALVOS = """aceleracao ariete arsenal artificio assassinio asteroide brado cadencia carnificina ceifa correnteza corte_feerica
+ALVOS = """aceleracao ariete arsenal artificio assassinio asteroide brado cadencia carnificina ceifa correnteza
 cronomancia devorador dissonancia duelista_temporal entropia espectro fogo_feiticeiro fogo_infernal fogo_negro frenesi fungo
 genesis gigante_estelar heresia impeto jugo julgamento lamina_oculta leveza magnetar ocaso ossuario pacto praga pulsar
 reflexo requiem ruina serrilha solo_profano sussurro terror tormento trovao_negro vitalidade""".split()
