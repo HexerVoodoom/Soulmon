@@ -149,20 +149,20 @@ describe('Calabouço: o desafio em curso consome o passo ao sair', () => {
     expect(volta.bonusPending).toBe(false);
     expect(consumePending(volta)).toBe(volta);
   });
-  it('terminar o desafio limpa o pending; combate nunca grava pending; falha de carga não gasta', () => {
+  it('terminar o desafio limpa o pending; combate também grava pending; falha de carga não gasta', () => {
     const em = startChallenge(emptyRun(D), 'minigame');
     const ganho = resolveStep(em, 'minigame', true);
     expect(ganho.pending).toBeUndefined();
     expect(ganho.won).toBe(1);
-    expect(startChallenge(emptyRun(D), 'combat').pending).toBeUndefined();
+    expect(startChallenge(emptyRun(D), 'combat').pending).toBe('combat');
     const c = cancelChallenge(em);
     expect(c.pending).toBeUndefined();
     expect(c.step).toBe(0);
   });
-  it('save: pending sobrevive à higienização; lixo e "combat" somem; save antigo não tem', () => {
+  it('save: pending sobrevive à higienização; "combat" (luta em andamento) fica, lixo some; save antigo não tem', () => {
     const em = startChallenge(emptyRun(D), 'explore');
     expect(sanitizeRogueRun(JSON.parse(JSON.stringify(em)))?.pending).toBe('explore');
-    expect(sanitizeRogueRun({ ...em, pending: 'combat' })?.pending).toBeUndefined();
+    expect(sanitizeRogueRun({ ...em, pending: 'combat' })?.pending).toBe('combat');
     expect(sanitizeRogueRun({ ...em, pending: 5 })?.pending).toBeUndefined();
     expect(sanitizeRogueRun(emptyRun(D))).not.toHaveProperty('pending');
   });
