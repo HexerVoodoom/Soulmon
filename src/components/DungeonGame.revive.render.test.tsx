@@ -25,7 +25,8 @@ vi.mock('../utils/combate/group', async importOriginal => {
   };
 });
 vi.mock('../utils/sounds', () => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playFeed: vi.fn(), playTaskComplete: vi.fn() }));
-beforeEach(() => { vi.spyOn(Math, 'random').mockReturnValue(0.99); localStorage.clear(); });
+beforeEach(() => { vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList); // jsdom não tem layout
+  vi.spyOn(Math, 'random').mockReturnValue(0.99); localStorage.clear(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
 
 const avancar = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
@@ -61,6 +62,15 @@ describe('Masmorra — Coraçãozinho na queda', () => {
     await ateOferta();
     expect(oferta()).toBeTruthy();
     expect(document.querySelector('[data-revive-count]')!.textContent).toMatch(/2/);
+    const usar = document.querySelector('[data-revive-confirm]');
+    const recusar = document.querySelector('[data-revive-decline]');
+    expect(document.activeElement).toBe(usar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true }); // do 1º volta ao último
+    expect(document.activeElement).toBe(recusar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
+    expect(document.activeElement).toBe(usar);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(oferta()).toBeTruthy();
     const botoes = oferta()!.querySelectorAll('button');
     expect(botoes[0].hasAttribute('data-revive-confirm')).toBe(true); // D-87: em cima = confirmar
     expect(botoes[1].hasAttribute('data-revive-decline')).toBe(true); // embaixo = recusar
