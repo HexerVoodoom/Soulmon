@@ -1,5 +1,6 @@
 import { sanitizeGlitchtamaBuy } from '../utils/glitchtamaTeste';
 import { sanitizeBonusTask, type BonusTaskState } from '../utils/bonusTask';
+import { avisarRegressao } from '../utils/cloudRegression';
 import { sanitizeCuidado, type CuidadoState } from '../utils/cuidado';
 import { sanitizeWeeklyBonus, sanitizeStageByWeek, type WeeklyBonusState, type StageWeekEntry } from '../utils/weeklyRetro';
 import { sanitizeGlitchtamaUsadoEm, sanitizeGlitchtamaCarry } from '../utils/glitchtamaBuff';
@@ -2559,11 +2560,11 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
           }
           return;
         }
-        // Q-01: regressão recusada pelo servidor → oferece restaurar a nuvem (modal em App). 1x por sessão; evento, não estado (R-1).
+        // Q-01: regressão recusada pelo servidor → oferece restaurar a nuvem (modal em App). 1x por sessão; pendência em módulo, não estado (R-1).
         if (resultado.kind === 'regression') {
           if (!isDemoMode(gameState) && falhaJaAvisada.current !== 'regression') {
             falhaJaAvisada.current = 'regression';
-            window.dispatchEvent(new Event('soulmon:cloud-regression'));
+            avisarRegressao();
           }
           return;
         }

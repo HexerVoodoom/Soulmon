@@ -7,12 +7,12 @@ import { STORAGE_KEYS } from '../utils/storageKeys';
 import { lerNuvem } from '../utils/cloudSave';
 import { restaurarCopia } from '../utils/backupRestore';
 
-/** Disparado pelo GameStateContext (no máx. 1x por sessão) quando o servidor recusa o save com 409 `regression`. */
-export const CLOUD_REGRESSION_EVENT = 'soulmon:cloud-regression';
+import { CLOUD_REGRESSION_EVENT, regressaoPendente, dispensarRegressao } from '../utils/cloudRegression';
 
 /** Avisa que a nuvem tem mais progresso e oferece restaurá-la (mesmo fluxo do "Restaurar backup": guarda o local no anel, troca e recarrega). */
 export function CloudRegressionPrompt({ language, reload }: { language: Language; reload?: () => void }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(regressaoPendente);
+  const fechar = () => { dispensarRegressao(); setOpen(false); };
   const [working, setWorking] = useState(false);
   const [erro, setErro] = useState(false);
 
@@ -31,7 +31,7 @@ export function CloudRegressionPrompt({ language, reload }: { language: Language
   };
 
   return (
-    <ModalSheet open={open} title={tx('Restaurar progresso?', 'Restore your progress?')} onClose={() => { if (!working) setOpen(false); }} language={language}>
+    <ModalSheet open={open} title={tx('Restaurar progresso?', 'Restore your progress?')} onClose={() => { if (!working) fechar(); }} language={language}>
       <p style={sm2Text}>{tx(
         'Seu save na nuvem tem mais progresso que este aparelho. Restaurar o save da nuvem?',
         'Your cloud save has more progress. Restore it?',
@@ -40,7 +40,7 @@ export function CloudRegressionPrompt({ language, reload }: { language: Language
       <button type="button" disabled={working} onClick={() => { void restaurar(); }} style={{ ...sm2Button('primary', working), width: '100%' }}>
         {working ? tx('Restaurando…', 'Restoring…') : tx('Restaurar', 'Restore')}
       </button>
-      <button type="button" disabled={working} onClick={() => setOpen(false)} style={{ ...sm2Button('quiet'), width: '100%' }}>{tx('Agora não', 'Not now')}</button>
+      <button type="button" disabled={working} onClick={fechar} style={{ ...sm2Button('quiet'), width: '100%' }}>{tx('Agora não', 'Not now')}</button>
     </ModalSheet>
   );
 }
