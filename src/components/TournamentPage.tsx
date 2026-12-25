@@ -90,6 +90,7 @@ import { familyOfSkill } from '../utils/arena';
 import { usePvpTalents } from '../contexts/useTalentBonus';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { cloudSave } from '../utils/cloudSave';
+import { isDemoMode } from '../utils/demoMode';
 import { stageSkillsFor } from '../utils/soulProfile/ficha/stageSkillsFor';
 import { FX_FALLBACK_ELEMENT, opponentElementFor } from '../utils/combatFx';
 import { DESAFIANTE_ELEMENT } from '../utils/spriteElement';
@@ -623,7 +624,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       // Duas fases: o servidor RESERVA (sem conceder), o app debita e só então CONFIRMA; recusa local = nada concedido, nada cobrado.
       if (spendableBitsProp < TREINO_EXTRA_TICKET_BITS) { setSparError(tx('Bits insuficientes para o ticket.', 'Not enough Bits for the ticket.')); return; }
       // O servidor confere o saldo GRAVADO: sobe o save pendente antes (falhou = o catch avisa, nada cobrado).
-      if (gs && !(await cloudSave(saveId, gs)).ok) throw new Error('sync');
+      if (gs && !isDemoMode(gs) && !(await cloudSave(saveId, gs)).ok) throw new Error('sync');
       await buySparTicket(saveId, playerDayTz, 'reserve');
       if (!onChargeTreinoTicket()) { setSparError(tx('Bits insuficientes para o ticket.', 'Not enough Bits for the ticket.')); return; }
       try {
