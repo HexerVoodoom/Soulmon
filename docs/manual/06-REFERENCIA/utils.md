@@ -505,6 +505,16 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function idiomaSeguranca(language: string): ChatSafetyLanguage` — função. Idioma de seguranca: o idioma extra ativo (es-419, ja-JP, zh-Hans, zh-Hant, ru) se for um destes (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre.
 
+### `src/utils/cloudRegression.ts`
+
+**Dono de:** a pendência do aviso de save recusado (409 `regression`, Q-01), guardada em módulo para não se perder quando o `CloudRegressionPrompt` não está montado (termos, onboarding).
+
+**Exports:** `CLOUD_REGRESSION_EVENT`, `avisarRegressao()`, `regressaoPendente()`, `dispensarRegressao()`.
+
+**Chamado por:** `src/contexts/GameStateContext.tsx`, `src/components/CloudRegressionPrompt.tsx`.
+
+**Régua:** `CloudRegressionPrompt.render.test.tsx`.
+
 ### `src/utils/cloudSave.ts`
 **Dono de:** Cliente do save na nuvem: envio, leitura, retentativa com orçamento e reconciliação de `saveId`.
 **Exports:**
