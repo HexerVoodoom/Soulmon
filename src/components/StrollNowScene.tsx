@@ -1,3 +1,4 @@
+import { useBackLayer } from '../utils/backStack';
 import { StrollScene } from './StrollScene';
 import { rosterSpriteOf } from '../utils/novosSoulmon';
 import type { StrollNowScene as Scene } from '../utils/strollNow';
@@ -10,6 +11,7 @@ import { tx } from '../utils/i18n';
  * e o "Pular" não gravam nada. Fechar leva à Home. Peça à parte para o `App` carregá-la sob demanda (orçamento de bytes).
  */
 export function StrollNowScene({ scene, playerSprite, language, onClose }: { scene: Scene; playerSprite?: string | null; language: Language; onClose: () => void }) {
+  useBackLayer(true, () => {}); // o voltar do Android é consumido sem fechar nada
   const e = scene.discovery;
   return (
     <StrollScene

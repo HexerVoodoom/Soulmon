@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { StrollFind } from './play/StrollFind';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { useGroundDrop } from '../hooks/usePetScale';
@@ -78,6 +79,8 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
   const reduced = prefersReducedMotion();
   const [phase, setPhase] = useState<Phase>('intro');
   const [vp, setVp] = useState({ w: 390, h: 844 });
+  // Foco preso e fundo inerte; Esc não fecha (a cena não tem "Pular").
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, () => {}, { closeOnEscape: false });
   const discovered = useRef(false);
   useLayoutEffect(() => {
     const measure = () => setVp({ w: window.innerWidth || 390, h: window.innerHeight || 844 });
@@ -116,7 +119,7 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
   const title = tx('Passeio', 'Stroll');
 
   return (
-    <div data-stroll-scene data-phase={phase} data-region={regionId} data-scene-art={art ? 'painted' : 'fallback'}
+    <div ref={dialogRef} data-stroll-scene data-phase={phase} data-region={regionId} data-scene-art={art ? 'painted' : 'fallback'}
       role="dialog" aria-modal="true" aria-label={title}
       style={{ position: 'fixed', inset: 0, zIndex: 200, overflow: 'hidden', backgroundColor: '#071413' }}>
       <div data-scene-track style={trackStyle}>
