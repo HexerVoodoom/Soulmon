@@ -25,7 +25,8 @@ vi.mock('../utils/combate/group', async importOriginal => {
     },
   };
 });
-beforeEach(() => { localStorage.clear(); });
+beforeEach(() => { vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList); // jsdom não tem layout
+  localStorage.clear(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
 
 const avancar = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
