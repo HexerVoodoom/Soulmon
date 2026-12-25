@@ -52,6 +52,8 @@ export interface RogueFightProps {
   floor: number;
   /** Chamado UMA vez, depois de "Continuar" (ou de sair da luta = derrota). */
   onResult: (won: boolean, foeName: string, hpLeft: number) => void;
+  /** A luta foi vencida, antes do "Continuar": fechar o app daqui em diante não é derrota. */
+  onWon?: () => void;
   /** Bestiário (31/10/2026): a chave do inimigo desta luta. */
   onEnemySeen?: (enemyKey: string) => void;
 }
@@ -61,7 +63,7 @@ import { HEART_ITEM_EMOJI } from '../utils/shop';
 import { canOfferRevive, consumeOne, heartsOwned, reviveSeed, reviveStart } from '../utils/dungeonRevive';
 import { tx } from '../utils/i18n';
 
-export function RogueFight({ language, run, step, combatant, skills, petElement, evolutionStage = 'rookie', demoCharacterId, floor, onResult, onEnemySeen }: RogueFightProps) {
+export function RogueFight({ language, run, step, combatant, skills, petElement, evolutionStage = 'rookie', demoCharacterId, floor, onResult, onWon, onEnemySeen }: RogueFightProps) {
   const isPt = language === 'pt-BR';
   const lang = isPt ? 'pt' : 'en';
   const setup = useMemo(() => rogueFightSetup(run, step, combatant), [run, step, combatant]);
@@ -138,6 +140,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
   });
 
   const won = end?.winner === 'player';
+  useEffect(() => { if (won) onWon?.(); }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
   const pronto = battle.stateKey === fightKey;
   const oferta = !!end && !won && !declined && !!ctx && canOfferRevive(inv);
   const aceitar = () => {

@@ -98,8 +98,8 @@ export function resolveStep(r0: RogueRun, kind: PathKind, victory: boolean, hpLe
   return { ...base, step, won: r.won + 1, bonusPending: step < ROGUE_MAX_STEPS };
 }
 
-/** Entrar num desafio que não é combate: grava o `pending` (o passo já está em jogo). Combate resolve na hora, sem pending. */
-export const startChallenge = (r: RogueRun, kind: PathKind): RogueRun => (isFinished(r) || r.bonusPending || kind === 'combat' ? r : { ...r, pending: kind });
+/** Entrar num desafio ou numa luta: grava o `pending` (o passo já está em jogo). */
+export const startChallenge = (r: RogueRun, kind: PathKind): RogueRun => (isFinished(r) || r.bonusPending ? r : { ...r, pending: kind });
 
 /** Voltou a uma incursão com desafio em curso (saiu/fechou sem terminar): o passo é CONSUMIDO como derrota do desafio. Sem pending → a mesma referência. */
 export function consumePending(r: RogueRun): RogueRun {
