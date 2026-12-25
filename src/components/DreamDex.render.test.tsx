@@ -12,7 +12,7 @@
  *     `opacity()`/`grayscale` em `filter`.
  *  4. **"???" + `aria-label`** no não obtido; contagem de coleção sem "%".
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, act } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DreamDex } from './DreamDex';
@@ -111,6 +111,8 @@ describe('D-123: tocar num sonho salvo reabre a cena (só a cena)', () => {
   });
 
   it('R2-05: foco inicial no X; o voltar do sistema fecha só a cena e devolve o foco ao card', () => {
+    // jsdom não faz layout: sem isto o hook não enxerga nenhum focável (mesmo recurso de ConsentGate.render.test).
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     renderWithCss(<DreamDex rest={{ ...createRestState(), dreams: [C0.id] }} language="en-US" />);
     const cell = document.querySelector<HTMLElement>(`[data-dream="${C0.id}"]`)!;
     const alvo = cell.querySelector<HTMLElement>('button') ?? cell;
@@ -120,5 +122,6 @@ describe('D-123: tocar num sonho salvo reabre a cena (só a cena)', () => {
     act(() => { expect(closeTopBackLayer()).toBe(true); });
     expect(document.querySelector('[data-dream-viewer]')).toBeNull();
     expect(document.activeElement).toBe(alvo);
+    vi.restoreAllMocks();
   });
 });
