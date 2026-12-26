@@ -9,6 +9,8 @@ import { newCombat } from './match3Combat';
 import { mulberry32 } from './combate/rng';
 import { mixedElementsForSeed } from './match3Pvp';
 import { rosterEntryOfKey } from './enemyRoster';
+import { isEssenceElement } from './elementDex';
+import { essenceDropsOfFoe, essenceOnePerDefeated } from './essences';
 
 const art = () => ({ sprite: 's.png' });
 const opp = (id: string, level = 10) => ({ id, petName: `P${id}`, stage: 'rookie', duel: { level } });
@@ -38,6 +40,20 @@ describe('match3Escolha — Aventura', () => {
         expect(mk().enemies.map(e => e.roster)).toEqual(comb.enemies.map(e => e.roster));
       }
     }
+  });
+
+  // Fora daqui: os 16 fundidos antigos sem essência no catálogo (eclipse, nulo...), que seguem pagando a do par.
+  it('a essência ganha é a do elemento desafiado, em todo estágio (os curados de 3+ componentes pagavam a do par)', () => {
+    const errados = new Set<string>();
+    for (const element of adventureElementPool().filter(isEssenceElement)) {
+      for (const level of [1, 7, 14, 30]) {
+        const caidos = newCombat(mulberry32(7), [], undefined, level, undefined, { elements: mixedElementsForSeed(7), element }).enemies.map(e => ({ ...e, hp: 0 }));
+        const drops = essenceOnePerDefeated(caidos, e => { const r = rosterEntryOfKey(e.roster); return essenceDropsOfFoe(r, r?.stage); });
+        expect(drops).toHaveLength(4);
+        for (const d of drops) if (d.id !== element) errados.add(`${element} -> ${d.id}`);
+      }
+    }
+    expect([...errados]).toEqual([]);
   });
 });
 
