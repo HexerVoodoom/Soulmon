@@ -1101,7 +1101,7 @@ nunca inimigo).
 | **Fenômeno da Feira** | 12 sprites 384² alfa (`arena/fair-fenomeno-<tipo>-<estado>.png`, tipo `nevoa`/`mare`/`estatica`/`enxame` × `aberto`/`ferido`/`dissipado`) e 4 FX (`fx/fx-fair-*.png`), em motivo 0,5× nos cantos; o SVG de lajes de `FeiraVisor` segue como fallback | `FAIR_ART` e `fairFenomenoId` (`utils/fairArt.ts`) |
 | **NPC e lote da Feira** | `npc-arena-feira` (Fanfare, criatura-sanfona) e `lote-arena-feira` (tenda-cúpula, 300²) reais | `LOT_NPC_ART['arena:feira']` (`npcs/index.ts`) e `ARENA_LOT_ART.feira` (`areas/index.ts`) |
 | **Concha da Maré** | `assets/decor/trophy-concha-mare.png` (92×100); ⚰️ o SVG placeholder saiu | `DECOR_ART['trophy-concha-mare']`, espaço `trophy` |
-| **Criaturas do Bosque** | nossas linhas (`DUNGEON_LINE_SPRITES`, por hash do id opaco), 128 px a sua e 64 px as dos outros (`OWN_RENDER`/`OTHER_RENDER`) | — (não há arte nova a gerar) |
+| **Criaturas do Bosque** | o sprite público do membro ou um inicial (`STARTER_SPRITES`, por hash do id opaco; nunca arte de boss), 128 px a sua e 64 px as dos outros (`OWN_RENDER`/`OTHER_RENDER`) | — (não há arte nova a gerar) |
 
 **CSS**: classes `sm2-guild*`, `sm2-grove*` e `sm2-fair*` no fim do `src/index.css`
 (única folha empacotada, footgun 1). Dois keyframes novos — `sm2-grove-bob` (a

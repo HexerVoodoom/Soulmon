@@ -4,7 +4,7 @@
  * Nada aqui toca nas tarefas do jogo — escolher/ordenar é local; concluir é a folha da Oficina.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CheckRow, Field, Segment, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { CheckRow, Field, Segment, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { ModalInfo, InfoTipSection } from '../ui/InfoTip';
 import { Icon } from '../ui/Icon';
 import { CtaButton, CtaTextButton } from '../ui/CtaButton';
@@ -145,7 +145,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
     <section ref={rootRef} data-oficina-plano style={{ ...sheetCard, alignItems: 'stretch', gap: 12 }}>
       {!only && <><header style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <p style={{ ...sectionHead, flex: 1 }}>{tx('Planejar sessão', 'Plan session')}</p>
-        <button type="button" data-oficina-cancel-session onClick={() => { clearDraft(); onCancel(); }} style={softLink}>{tx('Cancelar', 'Cancel')}</button>
+        <button type="button" data-oficina-cancel-session onClick={() => { clearDraft(); onCancel(); }} style={sm2Cancelar(false, 'sm')}>{tx('Cancelar', 'Cancel')}</button>
       </header>
       <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('Nome da sessão', 'Session name')}
         <Field value={draft.name} onChange={e => set('name', e.target.value)} placeholder={tx('Ex.: fechar apresentação', 'e.g. finish presentation')} maxLength={60} />
@@ -228,7 +228,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
       {only ? <footer style={stackFooter}>
         <CtaButton data-oficina-take-key onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: false, dumpDone, classified }))}>{tx('Pegar a chave', 'Take the key')}</CtaButton>
         {(step === 'eisenhower' ? prioPool.length === 0 : pool.length === 0 && ['dois-minutos', 'sapo'].includes(step)) && <CtaTextButton data-oficina-no-tasks onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: true, dumpDone, classified }))}>{tx('Não tenho tarefas agora', 'No tasks right now')}</CtaTextButton>}
-        <CtaTextButton data-oficina-cancel-key onClick={onCancel}>{tx('Cancelar', 'Cancel')}</CtaTextButton>
+        <button type="button" data-oficina-cancel-key onClick={onCancel} style={sm2Cancelar()}>{tx('Cancelar', 'Cancel')}</button>
       </footer> : <footer style={stackFooter}>
         {step !== 'revisar' && <>
           <button type="button" data-oficina-next onClick={() => setStep(nextStep(step))} style={sm2Button('primary')}>{tx('Próxima etapa', 'Next step')}</button>

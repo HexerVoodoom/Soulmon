@@ -51,8 +51,8 @@ export function widgetPetName(meta?: { baseName?: string; petName?: string } | n
  * `pet_line` do widget: `'corvo'`, o id de um dos 5 INICIAIS (`STARTER_IDS`) ou vazio.
  * 20/10/2026 (§138): a árvore genérica do gato-coruja saiu do Android como já saíra do app web
  * (D-104); o widget mostra o sprite do PRÓPRIO jogador pela mesma regra de `getSpriteForStage`
- * (`resolveArtLineId`: linha aposentada vira o inicial de reserva). Vazio = sem linha de arte
- * que o widget conheça (linhas legadas, save sem `demoCharacterId`): o plugin REMOVE a chave e o
+ * (`resolveArtLineId`: linha aposentada ou de boss vira o inicial de reserva). Vazio = sem linha de arte
+ * que o widget conheça (save sem `demoCharacterId`): o plugin REMOVE a chave e o
  * Kotlin cai num inicial por hash do estágio (`fallbackStarterFor`). Widget antigo (APK velho)
  * só aceita `'corvo'` e ignora o resto: compatível. Dono da linha: `spriteLineOf` (corvoPet).
  */

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { groveCreatures, spriteForMember, spreadX, OWN_RENDER, OTHER_RENDER } from './groveStage';
-import { DUNGEON_LINE_SPRITES } from './sprites';
+import { STARTER_SPRITES } from './sprites';
 import { GUILD_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX } from './guildRules';
 
 /** O id OPACO por guilda que o servidor manda (16 hex): é ele a chave da lista e a semente do sprite. */
@@ -61,7 +61,7 @@ describe('palco do Bosque — quem aparece', () => {
   });
 
   it('a criatura de outro membro é uma das NOSSAS linhas, determinística por id — nunca estágio, nunca URL alheia', () => {
-    const nossas = new Set(Object.values(DUNGEON_LINE_SPRITES).map(l => l.rookie));
+    const nossas = new Set(Object.values(STARTER_SPRITES));
     for (const id of [mid(1), mid(2), 'zzz', '']) {
       expect(nossas.has(spriteForMember(id))).toBe(true);
       expect(spriteForMember(id)).toBe(spriteForMember(id));

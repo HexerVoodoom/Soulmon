@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { EarningGameProps } from './types';
-import { sm2Button, sm2Hint, sm2Label, sm2Text, SM2_SHADOW_CARD } from '../form/FormKit';
+import { sm2Cancelar, sm2Button, sm2Hint, sm2Label, sm2Text, SM2_SHADOW_CARD } from '../form/FormKit';
 import { GameRoot, GameHeader, GameStory, GameVisor, VisorSprite, phaseTitle, phaseLine } from '../games/GameKit';
 import { BitsReveal } from '../ui/BitsReveal';
 import { ATELIE_SCENE_SUAVE } from '../../utils/visorScenes';
@@ -203,7 +203,7 @@ export function RevisaoGame({
                     >
                       {tx('Apagar', 'Delete')}
                     </button>
-                    <button type="button" onClick={() => setConfirmDelete(null)} style={sm2Button('quiet', false, 'md', { wide: true })}>
+                    <button type="button" onClick={() => setConfirmDelete(null)} style={sm2Cancelar()}>
                       {tx('Cancelar', 'Cancel')}
                     </button>
                   </div>
@@ -253,7 +253,7 @@ export function RevisaoGame({
             <button type="submit" data-revisao-save disabled={!ok} style={sm2Button('primary', !ok)}>
               {tx('Salvar', 'Save')}
             </button>
-            <button type="button" onClick={() => setScreen('list')} style={sm2Button('outline')}>
+            <button type="button" onClick={() => setScreen('list')} style={sm2Cancelar()}>
               {tx('Cancelar', 'Cancel')}
             </button>
           </div>
