@@ -9,7 +9,7 @@
 // (`STARTER_SPRITES`), escolhido por hash estável da identidade — o mesmo oponente é sempre o mesmo
 // bicho, e oponentes diferentes se distinguem. É um stand-in declarado, não a criatura real dele.
 import { CORVO_LINE } from './corvoPet';
-import { DUNGEON_LINE_SPRITES, STARTER_IDS, getLineSpriteForStage, isStarterId, isRetiredLineId } from './sprites';
+import { DUNGEON_LINE_SPRITES, STARTER_IDS, getLineSpriteForStage, isStarterId, isRetiredLineId, resolveArtLineId } from './sprites';
 import { lineIcon } from './lineIcons';
 import { isSafeSpriteSrc } from './spriteLibrary';
 
@@ -43,9 +43,9 @@ const hash = (s: string): number => {
 export const isKnownArtLine = (v: unknown): v is string =>
   typeof v === 'string' && (v === CORVO_LINE || isStarterId(v) || isRetiredLineId(v) || !!DUNGEON_LINE_SPRITES[v]);
 
-/** A linha de arte a desenhar: a do oponente, ou (perfil antigo) um inicial atual por hash. */
+/** A linha de arte a desenhar: a do oponente (linha de boss vira inicial), ou (perfil antigo) um inicial atual por hash. */
 export const resolveOpponentLine = (o: OpponentArtSource): string =>
-  isKnownArtLine(o.artLine) ? o.artLine : STARTER_IDS[hash(o.id ?? o.stage) % STARTER_IDS.length];
+  (isKnownArtLine(o.artLine) ? resolveArtLineId(o.artLine) : undefined) ?? STARTER_IDS[hash(o.id ?? o.stage) % STARTER_IDS.length];
 
 /** Sprite do oponente — primeiro o sprite próprio gerado (`spriteUrl`, se seguro), senão a linha dele (NUNCA `ownSprites` do usuário logado). */
 export const opponentSprite = (o: OpponentArtSource, size?: 256): string => {

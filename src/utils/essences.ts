@@ -57,12 +57,13 @@ export function essenceDropsOfFoe(foe: { elements?: readonly (string | undefined
 
 /**
  * D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
- * `dropsOf` = os drops normais do inimigo; vale só o primeiro elemento, com qty 1.
+ * `dropsOf` = os drops normais do inimigo; vale só UM, com qty 1: o do elemento que a tela mostra (`e.element`; no curado, o 1º drop é o do par), senão o primeiro.
  */
-export function essenceOnePerDefeated<T extends { hp: number }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): EssenceDrop[] {
+export function essenceOnePerDefeated<T extends { hp: number; element?: string }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): EssenceDrop[] {
   return enemies.flatMap(e => {
-    const first = e.hp <= 0 ? dropsOf(e)[0] : undefined;
-    return first ? [{ id: first.id, qty: 1 }] : [];
+    const drops = e.hp <= 0 ? dropsOf(e) : [];
+    const drop = drops.find(d => d.id === e.element) ?? drops[0];
+    return drop ? [{ id: drop.id, qty: 1 }] : [];
   });
 }
 

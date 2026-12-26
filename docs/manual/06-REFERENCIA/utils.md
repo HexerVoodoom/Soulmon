@@ -6580,7 +6580,7 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Sincronização 09/11/2026:** `essenceDropsOfFoe(foe, stage)` — os drops de um inimigo (08/11/2026): a essência do elemento dele E, se o elemento do SPRITE for um curado, a do curado também (mesmo critério de `dexIdsOfFoe`).
 **Gasto de essências (30/10/2026, Poção de Elemento):** `ESSENCE_SPENT_MAX_PER_ELEMENT` (1 bilhão) · `sanitizeEssenceSpent(raw)` (`GameState.essenceSpent`: acumulado GASTO por elemento, só cresce; mesma forma de `essences`, teto próprio; espelho em `_essences.js`) · `spendEssences(prev, cost)` (tudo-ou-nada: `null` se qualquer custo passa do saldo; desconta do saldo e soma a `essenceSpent` — o servidor só deixa o saldo baixar pelo aumento de `essenceSpent`).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
-- `function essenceOnePerDefeated<T extends { hp: number }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): Essen…` — função. D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
+- `function essenceOnePerDefeated<T extends { hp: number; element?: string }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): Essen…` — função. D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
 - `const ESSENCE_MAX_KEYS = 290;` — constante. Sanidade: cabe o catálogo inteiro (210 + curados) + 'pesadelo' + 'neutro', com folga (régua em 'focusEssencia.test.ts').
 
 **Exports adicionais (cobertura 09/12/2026):**
@@ -7452,6 +7452,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 - `const MEET_TASK_NAME = { en: 'Get to know your Soulmon', pt: 'Conheça seu Soulmon' } as const;` — constante; nome da tarefa de boas-vindas: "Get to know your Soulmon" (EN) / "Conheça seu Soulmon" (PT).
 - `const isMeetTask = (t: { id: string; name: string }): boolean => t.id.startsWith('meet-') || MEET_NAMES.includes(t.name);` — função; `true` se o id começa com `meet-` ou o nome é um dos nomes da tarefa de boas-vindas (inclui "Conhecer o seu Soulmon").
 - `function meetTask(isPt: boolean, now: Date = new Date()): Task` — função; cria a tarefa de boas-vindas (`id` `meet-<ms>`, categoria `mente`, emoji 💫, aberta) no idioma pedido.
+
+### `src/utils/vescaCoach.ts` (26/12/2026)
+
+**Dono de:** quem recebe os tutoriais da Vesca (tela: `components/coach/VescaCoach`). `FORMA_COACH_KEY` (`'forma:vesca'`, em `coachSeen`), `formaParaEnsinar` (o nó da árvore a apontar, `FormaParaEnsinar`, ou `null`): só outra forma do nível ATUAL, fora do cristal, uma vez na vida e um tutorial por abertura. `POCAO_COACH_KEY` (`'pocao:vesca'`) e `pocaoParaEnsinar` (a chave da poção que criaria uma forma nova agora, ou `null`). **Régua:** `src/utils/vescaCoach.test.ts`.
 
 ### `src/utils/claDoacao.ts` (29/11/2026, REGISTRO §550)
 **Dono de:** `applyGuildDonation` — o crédito no save da doação ao clã ACEITA pelo servidor: desconta a carteira, conta a diária `cla` (Missão do Clã) e a conquista do doador (`clanShopBuys`).

@@ -14,7 +14,7 @@ import { BackArrow } from '../ui/BackArrow';
 import { MiniGlass } from '../ui/MiniGlass';
 import { BitsAmount } from '../ui/BitsAmount';
 import { DecorFitTag, ShopItemSheet } from './ShopItemSheet';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import type { ShopItem } from '../../utils/shop';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { DECOR_ART } from '../../utils/decorArt';
@@ -529,7 +529,7 @@ export function PurchaseConfirmSheet({ open, language, question, balance, cost, 
           <button type="button" data-purchase-ok onClick={onConfirm} style={{ ...sm2Button('primary') }}>
             {tx('Confirmar', 'Confirm')}
           </button>
-          <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>
+          <button type="button" data-purchase-cancel onClick={onCancel} style={sm2Cancelar()}>
             {tx('Cancelar', 'Cancel')}
           </button>
         </div>

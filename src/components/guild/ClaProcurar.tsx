@@ -19,7 +19,7 @@ import { GUILD_ERROR_KEY, type GuildKey } from '../../utils/guildCopy';
 import type { PlayerDayAnchor } from '../../utils/playerDay';
 import { Icon } from '../ui/Icon';
 
-import { sm2Button } from '../form/FormKit';
+import { sm2Cancelar, sm2Button } from '../form/FormKit';
 type T = (k: GuildKey, vars?: Record<string, string | number>) => string;
 const lista = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2)' } as const;
 const kindDe = (e: unknown) => (e instanceof GuildError ? e.kind : 'server' as const);
@@ -88,8 +88,7 @@ export function ProcurarCla({ saveId, t, tz, onJoined }: {
             type="button"
             disabled={ocupado}
             data-guild-cancelar-pedido
-            onClick={() => void agir(() => cancelGuildRequest(saveId, tzRef.current))} style={sm2Button('outline', ocupado, 'sm')}>
-            <Icon name="close" size={20} />
+            onClick={() => void agir(() => cancelGuildRequest(saveId, tzRef.current))} style={sm2Cancelar(ocupado, 'sm')}>
             {t('guild.procurar.cancelar')}
           </button>
         </div>

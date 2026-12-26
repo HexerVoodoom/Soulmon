@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCaixaAberta } from './caixaAberta';
-import { Field, sm2Button, sm2Hint, sm2Label, sm2Text } from './form/FormKit';
+import { Field, sm2Cancelar, sm2Button, sm2Hint, sm2Label, sm2Text } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { ItensDoNivel, ListaDeItens } from './NivelItens';
 import { OBS_MAX, atributosDoPasso, contagemAtributos, editarPassoAtual, limiteDeItens, nivelDe, passoAtual, textoDoNivel, textoMetaNivel, type AtributoNivel, type ComNivel, type PassoNivel } from '../utils/habitoNivel';
@@ -38,7 +38,7 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
         <Field id="sm-nivel-edit-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)} />
         <div className="sm2-acoes">
           <button type="button" data-nivel-salvar onClick={salvar} style={sm2Button('primary')}>{tx('Salvar passo', 'Save step')}</button>
-          <button type="button" onClick={() => setEditando(false)} style={sm2Button('outline')}>{tx('Cancelar', 'Cancel')}</button>
+          <button type="button" onClick={() => setEditando(false)} style={sm2Cancelar()}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </section>
     );

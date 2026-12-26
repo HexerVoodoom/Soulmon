@@ -598,7 +598,7 @@ O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 ```ts
 PRESENTATION_ORDER = ['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats',
   'elementoNovo', 'bbDemora', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding',
-  'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'vescaSurvey',
+  'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'pocaoCoach', 'vescaSurvey',
   'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
 

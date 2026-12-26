@@ -33,11 +33,11 @@ import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { EvolutionRing } from './EvolutionRing';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { EvolveButton, rotuloEvoluir } from './pixel/EvolveButton';
-import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
+import { Fragment, useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
 import { SoulNode, type SoulNodeVisual } from './evolution/SoulNode';
-import { NODE_SIZE } from './evolution/nodeArt';
+import { NODE_SIZE, slotDaForma } from './evolution/nodeArt';
 import { useMolduraAtiva } from '../contexts/UiSkinContext';
-import { FormasAlternativasSheet } from './evolution/FormasAlternativasSheet';
+import { FormasAlternativasSheet, nomeDaVariante } from './evolution/FormasAlternativasSheet';
 import { altSpriteKey, type FormaAltEquipada, type FormasAlt } from '../utils/formasAlternativas';
 import { getSpriteForStage, type StarterId } from '../utils/sprites';
 import { inicialNaoEvolui } from '../utils/inicioBB';
@@ -78,6 +78,9 @@ import { InfoTip, ModalInfo } from './ui/InfoTip';
 import { playVisorTune } from '../utils/sounds';
 import { sm2Button, sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
 import { tx } from '../utils/i18n';
+
+/** Dono (26/12/2026): "Cancelar" é sempre só texto sublinhado, sem arte nem caixa. */
+const cancelarTexto: CSSProperties = { ...sm2Button('quiet'), textDecoration: 'underline', textUnderlineOffset: 3 };
 
 type Attr = 'power' | 'harmony' | 'benevolence';
 // ALIGN_TO_ATTR mudou para types/attributes.ts quando o EvoTrail da Home
@@ -306,7 +309,7 @@ export function EvolutionPath({
     && [powerPoints, harmonyPoints, benevolencePoints].filter(v => v === topAttr).length > 1;
   const L = (t: LText) => (isPt ? t.pt : t.en);
   const unlockedSet = useMemo(() => new Set(unlockedEvolutions), [unlockedEvolutions]);
-  const [confirmDegenerate, setConfirmDegenerate] = useState<{ id: string; name: string; isSecondConfirm: boolean; lateral?: boolean; elemento?: string } | null>(null);
+  const [confirmDegenerate, setConfirmDegenerate] = useState<{ id: string; name: string; isSecondConfirm: boolean; elemento?: string; lateral?: { evolution: CreatureStage; sprite?: string } } | null>(null);
   // Locked evolutions are hidden behind a "?" (spoiler guard). The user can
   // reveal one (shown darkened) after confirming; this local set resets when
   // they leave the screen (the component unmounts on navigation).
@@ -505,9 +508,17 @@ export function EvolutionPath({
     setConfirmDegenerate({ id: creatureFormId(evolution), name: evolution.name, isSecondConfirm: false, elemento });
   };
 
-  const handleSwitchClick = (evolution: CreatureStage, elemento?: string) => {
-    setConfirmDegenerate({ id: creatureFormId(evolution), name: evolution.name, isSecondConfirm: false, lateral: true, elemento });
+  const handleSwitchClick = (evolution: CreatureStage, elemento: string, sprite?: string) => {
+    setConfirmDegenerate({ id: creatureFormId(evolution), name: nomeDaVariante(evolution.name, elemento, isPt), isSecondConfirm: false, lateral: { evolution, sprite }, elemento });
   };
+  /** Cancelar, X e Esc na troca voltam à lista de formas, não à árvore. */
+  const voltarALista = () => {
+    if (confirmDegenerate?.lateral) setOpcoes({ evolution: confirmDegenerate.lateral.evolution, modo: 'equipar' });
+    setConfirmDegenerate(null);
+  };
+  const nomeFormaAtual = nomeDaVariante(
+    stages.find(s => creatureFormId(s) === currentStageId)?.name ?? '',
+    (formasAlt?.[currentStageId]?.length ? formaAltEquipada?.[currentStageId] ?? formasAlt[currentStageId][0] : undefined) ?? '__atual', isPt);
 
   /* O elemento escolhido no modal vale DEPOIS da troca: a forma de destino já é a atual, e equipar a forma atual aplica elemento,
      ataque e especial (#651, `trocarFormaCompleta`). Os dois `setState` do App enfileiram em ordem. */
@@ -955,7 +966,7 @@ export function EvolutionPath({
               setOpcoes(null);
               if (opcoes.modo === 'degenerar') handleDegenerateClick(evo, el);
               else if (noAtual) { if (el !== '__atual') onEquipFormaAlt?.(fid, el); }
-              else handleSwitchClick(evo, el);
+              else handleSwitchClick(evo, el, itens.find(i => i.elemento === el)?.sprite);
             }}
             onClose={() => setOpcoes(null)}
           />
@@ -964,25 +975,37 @@ export function EvolutionPath({
 
       {/* Degeneração — dupla confirmação preservada, com foco preso e Escape
           (`RitualDialog`, o `.dlg` SIS-06 centrado do canvas `EvoEstados`).
-          SEM primário e SEM vermelho (X8, D-E8): Cancel e Confirm `outline` —
+          SEM primário (X8, D-E8), Cancel só texto sublinhado —
           a ação é do jogador, pedida duas vezes; o app nunca cobra. */}
       {confirmDegenerate?.lateral && (
         <RitualDialog
           label={tx('Trocar forma', 'Switch form')}
-          onClose={() => setConfirmDegenerate(null)}
+          cristal={{ title: tx('Trocar forma', 'Switch form') }}
+          closeLabel={tx('Fechar', 'Close')}
+          onClose={voltarALista}
           zIndex={120}
         >
-          <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{tx('Trocar forma', 'Switch form')}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', alignItems: 'start', gap: 'var(--sm2-space-2)' }}>
+            {([['atual', currentStageId, nomeFormaAtual, spriteAtual], ['nova', confirmDegenerate.id, confirmDegenerate.name, confirmDegenerate.lateral.sprite]] as const).map(([qual, id, nome, sprite], i) => (
+              <Fragment key={qual}>
+                {i === 1 && <span style={{ height: NODE_SIZE, display: 'flex', alignItems: 'center' }}><Icon name="arrow_forward" size={24} tone="primary" /></span>}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sm2-space-2)', minWidth: 0 }}>
+                  <span aria-hidden="true"><SoulNode slot={slotDaForma(id)} visual={qual === 'atual' ? 'current' : 'reached'} sprite={sprite} label={nome} /></span>
+                  <p data-testid={`sm-troca-${qual}`} style={{ ...sm2Text, fontWeight: 700, margin: 0, textAlign: 'center', maxWidth: '100%', overflowWrap: 'break-word' }}>{nome}</p>
+                </div>
+              </Fragment>
+            ))}
+          </div>
           <p style={{ ...sm2Text, margin: 0 }}>
             {isPt
               ? `Trocar para ${confirmDegenerate.name}? Sem custo: você pode voltar quando quiser.`
               : `Switch to ${confirmDegenerate.name}? No cost: you can switch back any time.`}
           </p>
           <div className="sm2-acoes">
-            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
+            <button type="button" data-forma-trocar-confirmar onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
               {tx('Trocar', 'Switch')}
             </button>
-            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline') }}>
+            <button type="button" onClick={voltarALista} style={cancelarTexto}>
               {tx('Cancelar', 'Cancel')}
             </button>
           </div>
@@ -1016,7 +1039,7 @@ export function EvolutionPath({
                 ? tx('Sim, degenerar', 'Yes, degenerate')
                 : tx('Confirmar', 'Confirm')}
             </button>
-            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline') }}>
+            <button type="button" onClick={() => setConfirmDegenerate(null)} style={cancelarTexto}>
               {tx('Cancelar', 'Cancel')}
             </button>
           </div>
@@ -1039,7 +1062,7 @@ export function EvolutionPath({
             <button type="button" onClick={handleRevealConfirm} style={{ ...sm2Button('primary') }}>
               {tx('Sim, revelar', 'Yes, reveal')}
             </button>
-            <button type="button" onClick={() => setConfirmReveal(null)} style={{ ...sm2Button('outline') }}>
+            <button type="button" onClick={() => setConfirmReveal(null)} style={cancelarTexto}>
               {tx('Cancelar', 'Cancel')}
             </button>
           </div>
