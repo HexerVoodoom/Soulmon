@@ -7786,6 +7786,8 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Evidência:** 8 respostas do dono em modal de 26/12/2026. Verme, minhoca, abelha, libélula e louva-a-deus ficam fora da regra; centopeia entra ("visualmente parece muito").
 - **Alcance:** só criatura NOVA do jogador. O save guarda os prompts prontos, então quem já existe não muda. Inimigos, NPCs, bots e Zefi intactos.
 - **Texto livre:** pedir borboleta/besouro/mariposa (Renascimento, criatura favorita, descrição) faz nascer a lagarta; o Perfeito é da linha pedida.
+- **Só o bicho principal conta:** num híbrido, o segundo bicho larval (lobo-centopeia) não dispara a regra; no texto do jogador vale o primeiro bicho citado. Pedir casulo ou adulto vale em qualquer posição.
+- **Frase de tela do casulo:** "Quieto por fora, mudando por dentro. A mesma alma, guardada na casca." no lugar de "Maior e mais selvagem…".
 - **Onde:** `utils/oracle/metamorfose.ts` (termos, corpos, chance; RNG próprio), `motor.ts`, `soulProfile/pipeline.ts`. As famílias `beetle` e `butterfly` saíram de `familias.ts` e viraram `caterpillar`. Inspiração do bestiário de fase diferente da forma sai do prompt.
 - **Alternativas que perderam:** um sorteio só para a criatura inteira; besouro/borboleta nascendo no Rookie quando o jogador pede direto; converter quem já existe.
 - **O que falsifica:** sprites reais de champion-pupa saindo como lagarta (a arte anterior vai de referência) ou lagarta dominando os nascimentos.

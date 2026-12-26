@@ -42,6 +42,19 @@ export function faseDoTexto(texto: string): Fase | null {
   return FASES.find(f => re(`${TERMOS[f].en}|${TERMOS[f].pt}`).test(t)) ?? null;
 }
 
+const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Só o bicho PRINCIPAL conta (dono): a larva precisa ser o 1º bicho citado.
+ *  Casulo ou adulto pedidos valem em qualquer posição, porque só nascem de larva. */
+export function ehLarval(texto: string, outrosBichos: string[]): boolean {
+  const fase = faseDoTexto(texto);
+  if (fase !== 'larva') return fase !== null;
+  const t = semAcento(texto);
+  const larva = t.search(re(`${TERMOS.larva.en}|${TERMOS.larva.pt}`));
+  const antes = t.slice(0, larva);
+  return !outrosBichos.some(n => re(`(?<!\\p{L})${semAcento(n)}(?:s|es)?(?!\\p{L})`).test(antes));
+}
+
 export type LinhaImago = 'beetle' | 'butterfly' | 'moth';
 const NOME_IMAGO: Record<LinhaImago, LText> = {
   beetle: { pt: 'besouro', en: 'beetle' },

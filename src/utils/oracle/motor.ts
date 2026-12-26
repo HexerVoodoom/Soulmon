@@ -16,7 +16,7 @@ import { bbNoNascimento } from '../bbStage';
 import { umMotivoDeTempo, motivoTempoPorSemente, motivosNoTexto, MOTIVO_TEMPO_EN, type MotivoTempo } from '../motivoTempo';
 import { FAMILY_KIN, CHAMPION_MORPHS_EXTRA, PERFECT_MORPHS_EXTRA, MEGA_MORPHS_EXTRA, ELEMENT_MOTIFS, THEME_MOTIFS, type EvoShape, type KinGroup } from './formas';
 import { REALM_MOTIFS, ROLE_METAMORPHS_EXTRA } from './formasReino';
-import { CHANCE_METAMORFOSE, IMAGO_SHAPES, PUPA_SHAPES, faseDoTexto, linhaImago, textoNaFase, type Fase, type LinhaImago } from './metamorfose';
+import { CHANCE_METAMORFOSE, IMAGO_SHAPES, PUPA_SHAPES, ehLarval, faseDoTexto, linhaImago, textoNaFase, type Fase, type LinhaImago } from './metamorfose';
 import type { OracleInputSync, OracleInputWithClass, FamiliasOraculo, ElementId, RoleId, AlignmentId, RealmId, LText, OracleInput, OracleOverrides, ScoreEntry, ArchetypeResult, CreatureStage, OracleResult, FamilySlot, FamilyResult, QuestionEffects, CaminhoRitual } from '../oracle';
 import {
   hashString,
@@ -2566,7 +2566,10 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   // das fases; pedir "borboleta" direto faz nascer a lagarta dela (a regra vence).
   const criaturaRenascida = input.rebirth?.criatura ?? '';
   const textosJogador = [criaturaRenascida, petConceptRaw ?? '', favoriteCreature ?? ''];
-  const larval = [petConceptRaw ?? identity.en, ...textosJogador].some(t => faseDoTexto(t) !== null);
+  const outrosBichos = CREATURE_FAMILIES.flatMap(f => [f.name, ...f.subs.map(s => s.noun)].flatMap(n => [n.pt, n.en]))
+    .filter(n => !faseDoTexto(n));
+  // Sem texto do pet, o bicho principal é o 1º slot; o 2º (lobo-centopeia) não conta (dono).
+  const larval = [petConceptRaw ?? fusionA.en, ...textosJogador].some(t => ehLarval(t, outrosBichos));
   const linhaPedida = textosJogador.map(linhaImago).find(Boolean);
   const metaRng = mulberry32((hashString(`${inputKey}|metamorfose`) ^ salt) >>> 0);
   const conceitoNa = (estagio: CreatureStage['stage'], fase: Fase | null, linha?: LinhaImago) => {
@@ -2670,8 +2673,8 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       stageName: STAGE_NAMES.champion,
       name: champName,
       description: {
-        pt: `${champName} — Champion da ${linePt}: ${rookieName} evolui para ${champShape.pt}, ${bTrait.pt}. Maior e mais selvagem, mas com o mesmo rosto e a mesma crista. ${behaviorSentence.pt}`,
-        en: `${champName} — Champion of the ${lineEn}: ${rookieName} evolves into ${champShape.en}, ${bTrait.en}. Bigger and wilder, yet with the same face and crest. ${behaviorSentence.en}`,
+        pt: `${champName} — Champion da ${linePt}: ${rookieName} evolui para ${champShape.pt}, ${bTrait.pt}. ${virouPupa ? 'Quieto por fora, mudando por dentro. A mesma alma, guardada na casca.' : 'Maior e mais selvagem, mas com o mesmo rosto e a mesma crista.'} ${behaviorSentence.pt}`,
+        en: `${champName} — Champion of the ${lineEn}: ${rookieName} evolves into ${champShape.en}, ${bTrait.en}. ${virouPupa ? 'Still on the outside, changing within. The same soul, held in its shell.' : 'Bigger and wilder, yet with the same face and crest.'} ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
         ...conceitoNa('champion', virouPupa ? 'pupa' : faseSemPupa), colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),

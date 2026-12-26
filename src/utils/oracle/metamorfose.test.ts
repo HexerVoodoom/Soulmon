@@ -4,7 +4,7 @@ import { generateOracle } from '../../test/oracleSync';
 import { ALIGNMENT_ORDER, mulberry32, ORACLE_QUESTIONS, type AlignmentId, type CreatureStage, type OracleInput, type OracleResult } from '../oracle';
 import { CREATURE_FAMILIES } from './familias';
 import { CHAMPION_SHAPES, MEGA_SHAPES, PERFECT_SHAPES } from './motor';
-import { CHANCE_METAMORFOSE, faseDoTexto, IMAGO_SHAPES, linhaImago, PUPA_SHAPES, textoNaFase, type Fase } from './metamorfose';
+import { CHANCE_METAMORFOSE, ehLarval, faseDoTexto, IMAGO_SHAPES, linhaImago, PUPA_SHAPES, textoNaFase, type Fase } from './metamorfose';
 import { CITIES } from '../soulProfile/cities';
 import { generateOracleComplete } from '../soulProfile/pipeline';
 import { buildSoulProfile } from '../soulProfile/profile';
@@ -70,6 +70,18 @@ describe('faseDoTexto', () => {
       const r = generateOracle(pessoa({ rebirth: { criatura: 'borboletinha azul', escolaNome: 'Escola', elementoNome: 'Ar' } } as Partial<OracleInput>), i);
       expect(forma(r, 'rookie').imagePrompt).not.toMatch(/borbolet|butterfl/i);
       expect(faseDoTexto(forma(r, 'rookie').imagePromptFallback)).toBe('larva');
+    }
+  });
+
+  it('só o bicho principal conta; casulo e adulto valem em qualquer posição', () => {
+    const outros = ['wolf', 'lobo', 'dragon', 'dragão', 'cat'];
+    for (const x of ['caterpillar', 'centipede-wolf', 'lagarta-dragão', 'a green caterpillar with a cat face', 'wolf-beetle', 'dragão com casulo'])
+      expect(ehLarval(x, outros), x).toBe(true);
+    for (const x of ['wolf-centipede', 'lobo com centopeia', 'Dragão-lagarta', 'a wolf', ''])
+      expect(ehLarval(x, outros), x).toBe(false);
+    for (let i = 0; i < 40; i++) {
+      const r = generateOracle(pessoa({ petDescription: 'a wolf with a centipede tail' }), i);
+      for (const b of ALIGNMENT_ORDER) expect(PUPA_SHAPES.some(s => forma(r, 'champion', b).description.en.includes(s.en))).toBe(false);
     }
   });
 

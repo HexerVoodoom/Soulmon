@@ -3227,6 +3227,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `CHANCE_METAMORFOSE` (0,9), `PUPA_SHAPES`, `IMAGO_SHAPES` — a chance e os corpos do champion-pupa e do perfeito-adulto.
 - `Fase` (`larva | pupa | imago`), `LinhaImago` (`beetle | butterfly | moth`) (tipos).
 - `faseDoTexto(texto)` — a fase citada (pt/en, compostos contam), ou `null`. `linhaImago(texto)` — a linha do adulto citado.
+- `ehLarval(texto, outrosBichos)` — larval só se a larva é o 1º bicho citado; casulo/adulto em qualquer posição.
 - `textoNaFase(texto, fase, linha?)` — reescreve os termos de outra fase para a fase pedida.
 **Chamado por:** `src/utils/oracle/motor.ts`, `src/utils/soulProfile/pipeline.ts`.
 **Régua:** `oracle/metamorfose.test.ts`
