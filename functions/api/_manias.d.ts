@@ -1,5 +1,4 @@
-import type { SoulmonArchetype } from '../../src/utils/soulmonCharacter';
-
+// Sem import de src/: o tsc do servidor puxaria o cliente inteiro.
 export interface Mania { pt: string; en: string }
-export const MANIAS: Record<SoulmonArchetype, Mania[]>;
-export function maniaById(id: unknown): Mania | null;
+export declare const MANIAS: Record<string, Mania[]>;
+export declare function maniaById(id: unknown): Mania | null;

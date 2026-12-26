@@ -21,6 +21,7 @@
 import type { Ficha } from './types';
 import { hashString, type LText } from '../../oracle';
 import { baseElementLabel } from '../essenceLabels';
+import { sigilArt } from '../../sigilArt';
 import { buildRealPersonagem } from './realEngine';
 import { CLASS_ELEMENT_ORDER } from '../types';
 
@@ -277,7 +278,8 @@ export function sigiloDaClasse(condicao: CondicaoLike | undefined, ficha: Ficha,
     let melhor: string | undefined;
     let melhorPts = -Infinity;
     for (const [id, pts] of Object.entries(grupo ?? {})) {
-      if (pts > melhorPts) { melhor = id; melhorPts = pts; }
+      // Fusões (ex.: avatar_de_guerra) não têm sigilo desenhado: fica de fora.
+      if (pts > melhorPts && sigilArt(id)) { melhor = id; melhorPts = pts; }
     }
     return melhor;
   };

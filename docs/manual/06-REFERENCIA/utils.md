@@ -3241,6 +3241,14 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Régua:** `oracle/formas.test.ts`
 **Regra de negócio:** akasha nunca vira memória/arquivo/saber; sem cicatriz ou desgaste. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+### `src/utils/oracle/vocabularioClasse.ts`
+**Dono de:** o vocabulário visual do class system e do bestiário no prompt de sprite (26/12/2026). Só dado.
+**Exports:**
+- `CLASS_ELEMENT_LOOK`, `CLASS_SCHOOL_LOOK`, `BESTIARY_GROUP_LOOK` — traços por elemento de classe, por escola e por grupo da criatura-inspiração.
+**Chamado por:** `src/utils/oracle/motor.ts`.
+**Régua:** `oracle/vocabulario.test.ts`
+**Regra de negócio:** sem cor, rosto, expressão, máquina ou arma humana; a classe nunca aparece ao jogador (só entra no prompt de imagem). [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
 ### `src/utils/oracle/familias.ts`
 **Dono de:** os DADOS das famílias visuais do Oráculo — só dado, zero função. Extraído de `oracle.ts` na Fase 2 do Oráculo para sair do chunk de entrada.
 **Exports:**
