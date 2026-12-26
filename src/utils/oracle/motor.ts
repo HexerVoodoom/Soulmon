@@ -2569,7 +2569,8 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   const outrosBichos = CREATURE_FAMILIES.flatMap(f => [f.name, ...f.subs.map(s => s.noun)].flatMap(n => [n.pt, n.en]))
     .filter(n => !faseDoTexto(n));
   // Sem texto do pet, o bicho principal é o 1º slot; o 2º (lobo-centopeia) não conta (dono).
-  const larval = [petConceptRaw ?? fusionA.en, ...textosJogador].some(t => ehLarval(t, outrosBichos));
+  const larval = (!petConceptRaw && faseDoTexto(fusionA.en) !== null)
+    || [petConceptRaw ?? '', ...textosJogador].some(t => ehLarval(t, outrosBichos));
   const linhaPedida = textosJogador.map(linhaImago).find(Boolean);
   const metaRng = mulberry32((hashString(`${inputKey}|metamorfose`) ^ salt) >>> 0);
   const conceitoNa = (estagio: CreatureStage['stage'], fase: Fase | null, linha?: LinhaImago) => {

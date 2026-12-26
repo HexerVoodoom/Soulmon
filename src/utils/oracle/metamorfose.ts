@@ -44,15 +44,22 @@ export function faseDoTexto(texto: string): Fase | null {
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Só o bicho PRINCIPAL conta (dono): a larva precisa ser o 1º bicho citado.
+/** Só o bicho PRINCIPAL conta (dono): vale o texto, menos quando ele junta a
+ *  larva a outro bicho citado antes ("lobo com centopeia").
  *  Casulo ou adulto pedidos valem em qualquer posição, porque só nascem de larva. */
 export function ehLarval(texto: string, outrosBichos: string[]): boolean {
   const fase = faseDoTexto(texto);
   if (fase !== 'larva') return fase !== null;
   const t = semAcento(texto);
-  const larva = t.search(re(`${TERMOS.larva.en}|${TERMOS.larva.pt}`));
-  const antes = t.slice(0, larva);
-  return !outrosBichos.some(n => re(`(?<!\\p{L})${semAcento(n)}(?:s|es)?(?!\\p{L})`).test(antes));
+  const en = t.search(re(TERMOS.larva.en));
+  const pt = t.search(re(TERMOS.larva.pt));
+  const emIngles = en >= 0 && (pt < 0 || en < pt);
+  const antes = t.slice(0, emIngles ? en : pt);
+  // Outro bicho só toma o lugar quando o texto JUNTA os dois. Em inglês o bicho
+  // colado antes é qualificador ("dragon caterpillar" é lagarta); em português o
+  // primeiro é o principal ("lobo lagarta" é lobo).
+  const junta = `(?:-|[ ,]*(?:\\+|(?:with|and|com|e)(?!\\p{L}))${emIngles ? '' : '| +(?!(?:uma?|a|o) )'})`;
+  return !outrosBichos.some(n => re(`(?<!\\p{L})${semAcento(n)}(?:s|es)?${junta}`).test(antes));
 }
 
 export type LinhaImago = 'beetle' | 'butterfly' | 'moth';

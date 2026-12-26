@@ -74,16 +74,29 @@ describe('faseDoTexto', () => {
   });
 
   it('só o bicho principal conta; casulo e adulto valem em qualquer posição', () => {
-    const outros = ['wolf', 'lobo', 'dragon', 'dragão', 'cat'];
-    for (const x of ['caterpillar', 'centipede-wolf', 'lagarta-dragão', 'a green caterpillar with a cat face', 'wolf-beetle', 'dragão com casulo'])
+    const outros = ['wolf', 'lobo', 'dragon', 'dragão', 'cat', 'pega', 'rosa'];
+    for (const x of ['caterpillar', 'centipede-wolf', 'lagarta-dragão', 'a green caterpillar with a cat face', 'wolf-beetle', 'dragão com casulo', 'dragon caterpillar', 'pega uma lagarta', 'um bichinho rosa, uma lagarta'])
       expect(ehLarval(x, outros), x).toBe(true);
-    for (const x of ['wolf-centipede', 'lobo com centopeia', 'Dragão-lagarta', 'a wolf', ''])
+    for (const x of ['wolf-centipede', 'wolf and a centipede', 'lobo com centopeia', 'lobo lagarta', 'Dragão-lagarta', 'a wolf', ''])
       expect(ehLarval(x, outros), x).toBe(false);
     for (let i = 0; i < 40; i++) {
       const r = generateOracle(pessoa({ petDescription: 'a wolf with a centipede tail' }), i);
       for (const b of ALIGNMENT_ORDER) expect(PUPA_SHAPES.some(s => forma(r, 'champion', b).description.en.includes(s.en))).toBe(false);
     }
   });
+
+  it('todo bicho larval sorteado como principal é larval, lacraia inclusive', () => {
+    const vistos = new Set<string>();
+    for (let i = 0; i < 4000; i++) {
+      const r = generateOracle(pessoa(), i);
+      if (!/^(Caterpillar|Myriapod) family/.test(r.creature.concept.en)) continue;
+      const sub = /family \(([^)]+)\)/.exec(r.creature.concept.en)![1];
+      if (!faseDoTexto(sub)) continue; // piolho-de-cobra etc. já caem no nome
+      vistos.add(sub);
+      expect(faseDoTexto(forma(r, 'rookie').imagePromptFallback), sub).toBe('larva');
+    }
+    expect([...vistos].some(s => /centipede/i.test(s)), [...vistos].join()).toBe(true);
+  }, 120000);
 
   it('textoNaFase troca no idioma do termo e não toca no resto', () => {
     expect(textoNaFase('a blue butterfly', 'larva')).toBe('a blue caterpillar');

@@ -2024,7 +2024,7 @@ mariposa não são família de nascimento. Larval (lagarta, larva, centopeia) na
 no rookie, em cada ramo tem 90% de virar pupa no champion, e a pupa tem 90% de
 virar besouro/borboleta/mariposa no perfeito; mega e ultra seguem normais. Texto
 do jogador pedindo o adulto faz nascer a lagarta. Inspiração do bestiário de
-outra fase sai do prompt. Só o bicho principal (1º slot, ou o primeiro citado)
+outra fase sai do prompt. Só o bicho principal (1º slot; no texto, a larva perde só quando vem juntada a outro bicho)
 conta como larval. Dono: `src/utils/oracle/metamorfose.ts`; régua:
 `oracle/metamorfose.test.ts`.
 
