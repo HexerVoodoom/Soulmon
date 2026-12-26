@@ -177,7 +177,7 @@ describe('pet_line e grove_stage: chaves novas, allowlist dos dois lados', () =>
 
   it('TS: widgetPetLine só devolve "corvo", id de inicial ou vazio; widgetGroveStage só id de estágio', () => {
     expect(widgetPetLine({ soulmonMeta: { creature: 'corvo' } })).toBe('corvo');
-    expect(widgetPetLine({ demoCharacterId: 'kaelen' })).toBe('');
+    expect(widgetPetLine({ demoCharacterId: 'kaelen' })).toBe('meteoro');
     expect(widgetPetLine({ demoCharacterId: 'vida' })).toBe('vida');
     expect(widgetPetLine({ demoCharacterId: 'orrin' })).toBe('industrial'); // linha aposentada -> inicial de reserva (D-78)
     expect(widgetPetLine({})).toBe('');
