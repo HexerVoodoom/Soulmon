@@ -26,7 +26,7 @@ const randomSeeds = (n: number, s = 20261115): number[] => { const r = mulberry3
 /** Runs comuns: a Desgarrada fica de fora da regra (como da forma paralela). */
 const comuns = (n: number, s?: number): number[] => randomSeeds(n * 2, s).filter(x => !isStraySeed(x)).slice(0, n);
 const entryOf = (e: ArenaEnemy) => { const key = e.formaKey ?? e.paraleloKey; return key ? ENEMY_ROSTER.find(r => r.key === key) : undefined; };
-const sizeOf = (e: ArenaEnemy): ArenaComponentCount => { const en = entryOf(e); return (en ? entryComponents(en).length : 1) as ArenaComponentCount; };
+const sizeOf = (e: ArenaEnemy): ArenaComponentCount => { const en = entryOf(e); return (en ? Math.min(4, entryComponents(en).length) : 1) as ArenaComponentCount; }; // 5+ (primordial, nulo) contam na célula 4, como no pool
 
 describe('a tabela de pesos (a que o dono ajusta)', () => {
   it('só Ultimate e Mega têm linha; Rookie e Champion ficam como estavam', () => {
@@ -146,7 +146,8 @@ describe('Rookie e Champion ficam como estavam', () => {
   // de forma legítima, regrave com o dono; o que não pode é este teste passar porque o sorteio de Rookie/Champion mudou sem querer.
   // 09/12/2026 (ordem do dono, nomes sem "bru"): Brumefar/Rubrume renomeados mudam o JSON; hashes regravados de '476ca1f5'/'121e780a'. Sorteio idêntico (com os nomes antigos os hashes antigos passam).
   // 22/12/2026: o corvo ganhou nome EN ('Little Raven'); só o JSON muda (com nameEn 'Corvinho' os hashes '5d2eed6d'/'d99b7da' passam).
-  for (const [ladder, lv, hash] of [[0, 3, '8383a151'], [10, 10, 'dc234426']] as const) {
+  // 26/12/2026: as 48 formas dos 16 promovidos entram nos pools de Champion, então o hash da escada 10 foi regravado (era 'dc234426'); a escada 0 (só Rookie) segue idêntica.
+  for (const [ladder, lv, hash] of [[0, 3, '8383a151'], [10, 10, 'e4192149']] as const) {
     it(`escada ${ladder}, nível ${lv}: inimigos não-Ultimate idênticos aos da main`, () => {
       const all = randomSeeds(600, 777).map(s => [1, 2, 3, 4, 5].map(ro => arenaFoesOfSeed(s, ro, ladder, lv).filter(f => f.tier !== 'ultimate')));
       expect(fnv(JSON.stringify(all))).toBe(hash);

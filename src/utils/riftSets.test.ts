@@ -21,10 +21,9 @@ const melhorForma = (el: string, pedido: (typeof ORDEM)[number]): string => {
 };
 const stageDe = (key: string): string => key.slice(key.lastIndexOf('-') + 1);
 /** 26/12/2026: os 16 promovidos só têm rookie (arte pendente); a onda deles cai no rookie. */
-const SEM_FORMA_AINDA: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo'];
 /** A primeira camada (1-based) de cada contagem de elementos. */
 const primeiraCamada = (n: RiftCount): number => {
-  const i = ELEMENTOS_DA_MASMORRA.findIndex((_, k) => { const s = riftSetOfLayer(2 * k + 1); return s.count === n && !SEM_FORMA_AINDA.includes(s.element); });
+  const i = ELEMENTOS_DA_MASMORRA.findIndex((_, k) => { const s = riftSetOfLayer(2 * k + 1); return s.count === n; });
   return 2 * i + 1;
 };
 

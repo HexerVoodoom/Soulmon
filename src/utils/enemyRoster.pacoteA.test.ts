@@ -6,10 +6,7 @@ import { rosterSpriteOf } from './novosSoulmon';
 import { mulberry32 } from './combate/rng';
 
 /** O roster sem os 15 ramos legados (§445) e os 4 rookies e as 8 formas do lote 5 (P5, 23/11/2026), que vão no FIM de tudo (o pacote A fica logo antes deles). */
-const ROSTER_SEM_LEGADO = ENEMY_ROSTER.slice(0, -27);
-
-/** 26/12/2026: os 16 promovidos só têm rookie (arte pendente, `docs/ASSETS-A-GERAR.md`); a luta usa o rookie. */
-const SEM_FORMA_AINDA: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo'];
+const ROSTER_SEM_LEGADO = ENEMY_ROSTER.slice(0, -75);
 
 describe('formas do pacote A: 1 por combinação no estágio dela (dono, 16/11/2026)', () => {
   const pacote = ROSTER_SEM_LEGADO.slice(-205);
@@ -29,14 +26,13 @@ describe('formas do pacote A: 1 por combinação no estágio dela (dono, 16/11/2
     for (const k of [2, 3, 4]) {
       const elementos = new Set(ENEMY_ROSTER.filter(e => e.kind === 'combinado' && essenceComposition(e.element)?.length === k).map(e => e.element));
       for (const el of elementos) {
-        if (SEM_FORMA_AINDA.includes(el)) continue;
         expect(ENEMY_ROSTER.some(e => e.element === el && e.stage === alvo[k] && e.kind !== 'mascote'), `${el} (${k}) sem ${alvo[k]}`).toBe(true);
       }
     }
   });
   it('lote 5 (dono, 23/11/2026): fantasma, morto_vivo, sangue e furia têm champion e ultimate com nome próprio aprovado, no FIM de tudo', () => {
     const nomes: Record<string, [string, string]> = { fantasma: ['Spectrane', 'Spectrarch'], morto_vivo: ['Revenoxar', 'Revenolord'], sangue: ['Hemocarax', 'Hemocolossa'], furia: ['Furiozar', 'Furiotitan'] };
-    expect(ENEMY_ROSTER.slice(-8).every(e => e.kind === 'forma')).toBe(true);
+    expect(ENEMY_ROSTER.slice(-56, -48).every(e => e.kind === 'forma')).toBe(true);
     for (const [el, [c, u]] of Object.entries(nomes)) {
       const formas = ENEMY_ROSTER.filter(e => e.element === el && e.kind === 'forma');
       expect(formas.map(e => [e.stage, e.name]), el).toEqual([['champion', c], ['ultimate', u]]);

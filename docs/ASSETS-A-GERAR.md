@@ -1331,5 +1331,5 @@ Ids: `chama_demoniaca`, `paradoxo`, `big_bang`, `sinfonia`, `furacao`, `selva`, 
 
 - Poção `items/pocao-<id>.png` (16): hoje cai no ícone do elemento.
 - Chip `hex/chip-<id>.png` (16): hoje cai no ícone do elemento.
-- Formas champion/ultimate/mega (nº 193-204 e 208-211): só há rookie; a luta usa o rookie.
+- Formas champion/ultimate/mega (nº 193-204 e 208-211): GERADAS em 26/12/2026 (48, Higgsfield alpha + Oráculo, `scripts/evolucoes16-fila.mjs`), em `novos-arquivo/combinados-formas/`; aguardam o olho do dono (`E:/Soulmon-assets/evolucoes16/folha-contato.png`).
 - Ícone, FX e sprite rookie: já existem.
