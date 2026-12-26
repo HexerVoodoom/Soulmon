@@ -187,7 +187,7 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
   const ordem = PRESENTATION_ORDER as readonly string[];
 
   it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → passos → ocioso (o sono virou passo do onboarding, 25/11/2026)', () => {
-    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'habitLevelUp', 'bbDemora', 'nightmare', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', 'welcome']);
+    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'habitLevelUp', 'bbDemora', 'nightmare', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'pocaoCoach', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', 'welcome']);
   });
 
   it('o marco vem DEPOIS do relatório e do check-in (celebração depois do início de dia) e ANTES dos convites (posições, não só presença)', () => {
@@ -219,6 +219,14 @@ describe('os tutoriais da Vesca montam UMA vez e gravam o visto ao MOSTRAR', () 
     expect(app).toContain('formaCoach: formaCoach !== null || formaCoachElegivel !== null,');
     expect((app.match(/<VescaFormaCoach /g) ?? [])).toHaveLength(1);
     expect((app.match(/markCoachSeen\(prev, FORMA_COACH_KEY\)/g) ?? [])).toHaveLength(1);
+  });
+  it('pocaoCoach: logo depois do formaCoach, só para a conta que desenha', () => {
+    const o = PRESENTATION_ORDER as readonly string[];
+    expect(o.indexOf('pocaoCoach')).toBe(o.indexOf('formaCoach') + 1);
+    expect(app).toContain("pocaoParaEnsinar(gameState, temArtePropria && gameState.accountTier === 'paid')");
+    expect(app).toContain('pocaoCoach: pocaoCoach !== null || pocaoCoachElegivel !== null,');
+    expect((app.match(/<VescaPocaoCoach /g) ?? [])).toHaveLength(1);
+    expect((app.match(/markCoachSeen\(prev, POCAO_COACH_KEY\)/g) ?? [])).toHaveLength(1);
   });
 });
 

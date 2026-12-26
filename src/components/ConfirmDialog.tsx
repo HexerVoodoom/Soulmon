@@ -46,7 +46,7 @@ export function ConfirmDialog({
         /* "Cancel" `outline` + "Redo" `primary`, D-87: empilhados, CTA em cima (destrutivo = `danger`), MESMA largura
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
         <div className="sm2-acoes">
-          <button type="button" onClick={() => { if (!destructive) playBotaoPrincipal(); onConfirm(); }} style={confirmStyle}>
+          <button type="button" data-confirmar onClick={() => { if (!destructive) playBotaoPrincipal(); onConfirm(); }} style={confirmStyle}>
             {confirmLabel ?? tx('Confirmar', 'Confirm')}
           </button>
           <button type="button" onClick={() => { playBotaoCancelar(); onClose(); }} style={sm2Button('outline')}>

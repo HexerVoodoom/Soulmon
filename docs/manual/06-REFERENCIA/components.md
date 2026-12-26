@@ -3356,7 +3356,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/coach/VescaCoach.tsx` (26/12/2026)
 
-**Dono de:** os tutoriais da Vesca, passo a passo pelo toque no alvo real. `VescaFormaCoach`: Mapa → Laboratório → Centro de Evolução → Ver evolução → nó da forma → trocar (com confirmação só na troca lateral). Quem recebe: `utils/vescaCoach.ts`.
+**Dono de:** os tutoriais da Vesca, passo a passo pelo toque no alvo real. `VescaFormaCoach`: Mapa → Laboratório → Centro de Evolução → Ver evolução → nó da forma → trocar (com confirmação só na troca lateral). `VescaPocaoCoach`: Arquivos → Especiais → a poção → Usar → Dar a poção. Quem recebe: `utils/vescaCoach.ts`.
 
 ### `src/components/coach/LuvaApontando.tsx`
 
