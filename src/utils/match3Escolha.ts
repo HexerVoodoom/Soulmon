@@ -12,6 +12,7 @@
  * Determinístico: tudo sai de `mulberry32(semente)`; nunca `Math.random` aqui.
  */
 import { mulberry32 } from './combate/rng';
+import { isEssenceElement } from './elementDex';
 import { ENEMY_ROSTER } from './enemyRoster';
 import { isBossMatch } from './match3Boss';
 import { mixedElementPool, pickMixedElements, type PvpFoe } from './match3Pvp';
@@ -35,10 +36,10 @@ function sementeSemBoss(rng: () => number): number {
   return 1; // inalcançável na prática (3% de chance por tentativa)
 }
 
-/** Os elementos que podem ser tema de um time da Aventura: os do pool misturado que TÊM criatura no roster (o time cai daquele elemento). */
+/** Os elementos que podem ser tema de um time da Aventura: os do pool misturado que TÊM criatura no roster (o time cai daquele elemento) e essência própria (dono, 26/12/2026: a recompensa é a do elemento desafiado). */
 export function adventureElementPool(): string[] {
   const comCriatura = new Set(ENEMY_ROSTER.filter(e => e.kind !== 'mascote').map(e => e.element));
-  return mixedElementPool().filter(id => comCriatura.has(id));
+  return mixedElementPool().filter(id => comCriatura.has(id) && isEssenceElement(id));
 }
 
 /** As 3 opções da Aventura para uma semente de tela: 3 elementos DISTINTOS e uma semente de partida por opção. */
