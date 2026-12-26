@@ -3,16 +3,13 @@
 //
 // O pool (`pool.json`, gerado por `scripts/sync-oracle-data.mjs` do corpus
 // canônico do Besti-rio-, com SHA de procedência) é pontuado contra a leitura
-// COMPLETA do oráculo: o vetor dos 17 elementos do class-system (não só o
+// COMPLETA do oráculo: o vetor dos 20 elementos do class-system (não só o
 // dominante), o reino, o alinhamento e o papel. A criatura escolhida vira
-// INSPIRAÇÃO da geração — nunca cópia, e o nome dela NUNCA entra em prompt
-// de imagem (há teste travando).
+// INSPIRAÇÃO da geração — nunca cópia. A BASE do nome entra só no
+// `imagePrompt` ("Draw inspiration from X", D-B1), nunca no fallback.
 //
-// Padrão "coerente com fator aleatório real", o mesmo do companheiro e da
-// profissão: reduz à FAIXA de candidatas com pontuação próxima do topo e
-// sorteia dentro dela com seed determinística. A faixa tem tamanho mínimo —
-// é o que garante variedade E que toda criatura do pool seja alcançável
-// (verificado por simulação de cobertura).
+// Sorteio determinístico em três passos: GRUPO (faixa do topo, mínimo de
+// grupos, peso `GRUPO_PESO`) → ESPÉCIE → variante.
 // ---------------------------------------------------------------------------
 
 import { hashString, mulberry32, pick } from '../../oracle';

@@ -19,14 +19,13 @@ import type { DominantElementCandidate } from './derivedElements';
 export type { AlignmentId, ElementId, RealmId, RoleId };
 
 /**
- * Registro de 17 elementos do class-system
- * (`class-system/src/registry/elementos.ts`). Só 6 têm nome igual aos 8 do
- * Soulmon (`agua fogo terra ar sombra luz`); os outros 11 não têm âncora nos
- * dados de personalidade/astros/numerologia e ficam num piso baixo e
- * documentado em vez de inventados.
+ * Registro de 20 elementos do class-system
+ * (`class-system/src/registry/elementos.ts`). 8 têm nome igual aos do Soulmon
+ * e passam 1:1 (`ELEMENT_BRIDGE`); os outros 12 vêm principalmente da
+ * proeminência planetária. `axes.ts` padroniza os 20 antes do argmax.
  *
- * O Soulmon não consome esses elementos hoje — quem consome é a ficha de
- * personagem do class-system. Eles ficam aqui porque são parte do contrato de
+ * Quem consome é a ficha de personagem (e, por ela, bestiário e prompt).
+ * Eles ficam aqui porque são parte do contrato de
  * saída do motor, e manter o arquivo idêntico ao do `teste-personalidade` é o
  * que permite sincronizar os dois com um diff em vez de uma reescrita.
  */
