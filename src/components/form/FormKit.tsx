@@ -172,6 +172,9 @@ export function sm2Button(
   return { ...base, border: '1px solid var(--sm2-muted)', backgroundColor: 'var(--sm2-surface)', color: 'var(--sm2-ink)' };
 }
 
+/** Dono (26/12/2026): "Cancelar" é SEMPRE só texto sublinhado, sem arte nem caixa. Todo Cancelar do app usa este estilo (régua: `cancelarSoTexto.contract.test.ts`). */
+export const sm2Cancelar = (disabled = false, size: Sm2ButtonSize = 'md'): CSSProperties => ({ ...sm2Button('quiet', disabled, size), textDecoration: 'underline', textUnderlineOffset: 3 });
+
 /** Dono 08/12: botão simples (tela Sua conta), sem placa de arte. `sm` marca `--sm2-btn-chip`, que o CSS da arte exclui; a altura volta a 48. */
 export const sm2ButtonSimples = (variant: Sm2ButtonVariant, disabled = false): CSSProperties => ({ ...sm2Button(variant, disabled, 'sm'), minHeight: 48 });
 

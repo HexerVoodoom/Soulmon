@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ModalSheet, sm2Button, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Text } from '../form/FormKit';
 import { BackCircleButton } from '../ui/BackCircleButton';
 import { BotaoEspecial } from '../ui/BotaoEspecial';
 import { RankingPanel } from '../RankingPanel';
@@ -243,7 +243,7 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
         footer={sureNode && (
           <div className="sm2-acoes">
             <button type="button" data-rift-sure-yes onClick={() => { onRewind(sureNode.index); setSure(null); setNote(t.doneNote(sureNode.floors[0])); }} style={sm2Button('danger')}>{t.sureYes}</button>
-            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Button('outline')}>{t.sureNo}</button>
+            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Cancelar()}>{t.sureNo}</button>
           </div>
         )}>
         <p style={{ ...sm2Text, margin: 0 }}>{t.sureBody}</p>

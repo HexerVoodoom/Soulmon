@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
+import { sm2Cancelar, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 import {
@@ -171,7 +171,7 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
                   type="button"
                   onClick={() => { setEscolhida(null); setPhase('open'); }}
                   disabled={phase === 'working'}
-                  style={{ ...sm2Button('quiet'), width: '100%' }}
+                  style={{ ...sm2Cancelar(phase === 'working'), width: '100%' }}
                 >
                   {tx('Cancelar', 'Cancel')}
                 </button>

@@ -25,7 +25,7 @@ import { ANIM_ART } from '../utils/animArt';
 import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
-import { sm2Button } from './form/FormKit';
+import { sm2Cancelar, sm2Button } from './form/FormKit';
 import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
@@ -2127,7 +2127,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           </div>
         )}
         {onCristalCancelar && (
-          <button type="button" data-cristal-cancelar onClick={onCristalCancelar} style={{ ...sm2Button('outline', false, 'sm'), position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)', whiteSpace: 'nowrap', background: 'var(--sm2-surface)' }}>
+          <button type="button" data-cristal-cancelar onClick={onCristalCancelar} style={{ ...sm2Cancelar(false, 'sm'), position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: 'var(--sm2-viewport-ink)', textShadow: '0 0 3px var(--sm2-viewport-bg), 0 0 3px var(--sm2-viewport-bg), 0 1px 6px var(--sm2-viewport-bg)' }}>
             {tx('Cancelar', 'Cancel')}
           </button>
         )}
