@@ -6,6 +6,7 @@ import {
   ELEMENT_ORDER, ROLE_ORDER, ALIGNMENT_ORDER, REALM_ORDER, ORACLE_QUESTIONS,
   type OracleInput,
 } from './oracle';
+import { ELEMENT_PALETTES } from './oracle/motor';
 import { generateOracle } from '../test/oracleSync';
 
 const INPUT: OracleInput = {
@@ -368,7 +369,7 @@ describe('generateOracle', () => {
     // A criatura reflete os ajustes (rookie: acento do tipo Poder = red)
     const prompt = r.creature.stages[0].imagePrompt;
     expect(prompt).toContain('with only tiny murky swamp-green accents');
-    expect(prompt).toMatch(/steel gray|brass and copper|chrome and signal-orange/); // paleta industrial (pool)
+    expect(ELEMENT_PALETTES.industrial.some(p => prompt.includes(p.replace(' color palette', '')))).toBe(true); // paleta industrial (pool)
     expect(r.creature.concept.pt).toContain('Akasha');
   });
 
