@@ -1863,7 +1863,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** divisão de responsabilidade de propósito — `nodeArt.tsx` desenha, `SoulNode` interage, `EvolutionPath` monta o grafo; alvo sempre ≥44px mesmo quando o cristal desenhado é menor.
 
 ### `src/components/evolution/FormasAlternativasSheet.tsx`
-**Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `ehAtual = true`: se a forma do modal não é a atual (outra linha, mesmo nível) o botão diz "Trocar forma" e nenhuma é marcada EQUIPADA.
+**Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `ehAtual = true`: se a forma do modal não é a atual (outra linha, mesmo nível) o botão diz "Trocar forma" e nenhuma é marcada EQUIPADA. **26/12/2026 (dono):** trocar/equipar é um botão-ícone de 44 na mesma linha, à direita do nome (rótulo em `aria-label`); EQUIPADA é um visto no mesmo lugar; Cancelar/X/Esc da confirmação voltam à lista.
 **Dono de:** a tela das formas alternativas de UMA forma (05/11/2026): as desbloqueadas (equipáveis), sempre até 3 `???` abaixo, e a dica "degenerar e evoluir com poção elemental" enquanto não houver nenhuma.
 **Exports:** `FormaAltItem` · `FormasAlternativasSheet(props)`.
 **Chamado por:** `src/components/EvolutionPath.tsx` (setinha → do cartão da forma).

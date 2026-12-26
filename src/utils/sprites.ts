@@ -58,6 +58,10 @@ import bossCorallume from '../assets/soulmon/bosses/boss-corallume.png';
 import bossObsidarch from '../assets/soulmon/bosses/boss-obsidarch.png';
 import bossGlimmerswarm from '../assets/soulmon/bosses/boss-glimmerswarm.png';
 
+/** A TAG de boss (dono, 26/12/2026): arte de `bosses/` é inimigo, nunca representa um Soulmon (tela, demo, captura, mock). Para Soulmon use `STARTER_SPRITES` ou o acervo. */
+const BOSS_SPRITES: ReadonlySet<string> = new Set([bossCinderhorn, bossCorallume, bossObsidarch, bossGlimmerswarm]);
+export const isBossSprite = (url: string | undefined): boolean => !!url && BOSS_SPRITES.has(url);
+
 /** As linhas PRÓPRIAS do projeto (`assets/soulmon/lines/`, 4 estágios cada) — a arte que o Elemental Fusion usa nos inimigos. Os monstros de `DUNGEON_LINE_SPRITES` (arte de chefes) seguem na masmorra. */
 export const OWN_LINE_SPRITES: Record<'kaelen' | 'thalindra' | 'igni' | 'astrase', Record<'rookie' | 'champion' | 'ultimate' | 'mega', string>> = {
   kaelen: { rookie: kaelenRookie, champion: kaelenChampion, ultimate: kaelenUltimate, mega: kaelenMega },
