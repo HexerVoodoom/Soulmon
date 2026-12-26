@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
 import { render } from '../../test/renderTx';
 import { SkinCoach } from './SkinCoach';
+import { GroupCard } from '../form/FormKit';
 import { markCoachSeen } from '../../utils/coachSeen';
 import { SKIN_COACH_KEY, shouldStartSkinCoach } from '../../utils/homeCoach';
 
@@ -52,6 +53,22 @@ describe('SkinCoach', () => {
       expect(texto()).toMatch(fala);
       r.unmount();
     }
+  });
+
+  it('o tema mora num grupo FECHADO das Configurações: o tutorial abre o grupo para o dedo alcançar o botão', () => {
+    vi.useFakeTimers();
+    render(<>
+      <button data-profile-avatar-btn></button>
+      <GroupCard collapsible title="Soulmon"><button data-segment="tema-light"></button></GroupCard>
+      <SkinCoach language="en-US" onFim={() => {}} />
+    </>);
+    fireEvent.click(q('[data-coach-continuar]')!);
+    fireEvent.click(q('[data-profile-avatar-btn]')!);
+    act(() => { vi.advanceTimersByTime(400); });
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(q('[data-segment="tema-light"]')!.closest('[hidden]')).toBeNull();
+    expect(q('[data-coach-luva]')).not.toBeNull();
+    vi.useRealTimers();
   });
 
   it('Pular encerra', () => {
