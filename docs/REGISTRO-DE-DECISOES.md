@@ -7792,3 +7792,8 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Alternativas que perderam:** um sorteio só para a criatura inteira; besouro/borboleta nascendo no Rookie quando o jogador pede direto; converter quem já existe.
 - **O que falsifica:** sprites reais de champion-pupa saindo como lagarta (a arte anterior vai de referência) ou lagarta dominando os nascimentos.
 - **Régua:** `oracle/metamorfose.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §PESADELO-ESPECIAL-DIRETO — No Pesadelo o especial do Soulmon é sempre dano direto (26/12/2026, dono em modal)
+- **Decisão:** o especial do Soulmon do jogador no Pesadelo causa dano direto, mesmo que a ficha diga cura, escudo, buff, DoT ou debuff, sem o efeito de elemento. O nome continua o da ficha. O inimigo já era assim.
+- **Onde:** `dungeonFight.nightmareFight` (só o Pesadelo passa por ela). Masmorra, Arena, Match-3 e a ficha não mudam. Companheiro invocado segue a regra do especial direto (inclusive para quem tem ficha de cura, que antes não invocava).
+- **Régua:** `utils/nightmares.pesadelo.test.ts`. **Rollback:** reverter o PR.
