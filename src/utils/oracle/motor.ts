@@ -16,6 +16,7 @@ import { bbNoNascimento } from '../bbStage';
 import { umMotivoDeTempo, motivoTempoPorSemente, motivosNoTexto, MOTIVO_TEMPO_EN, type MotivoTempo } from '../motivoTempo';
 import { FAMILY_KIN, CHAMPION_MORPHS_EXTRA, PERFECT_MORPHS_EXTRA, MEGA_MORPHS_EXTRA, ELEMENT_MOTIFS, THEME_MOTIFS, type EvoShape, type KinGroup } from './formas';
 import { REALM_MOTIFS, ROLE_METAMORPHS_EXTRA } from './formasReino';
+import { CHANCE_METAMORFOSE, IMAGO_SHAPES, PUPA_SHAPES, ehLarval, faseDoTexto, linhaImago, textoNaFase, type Fase, type LinhaImago } from './metamorfose';
 import type { OracleInputSync, OracleInputWithClass, FamiliasOraculo, ElementId, RoleId, AlignmentId, RealmId, LText, OracleInput, OracleOverrides, ScoreEntry, ArchetypeResult, CreatureStage, OracleResult, FamilySlot, FamilyResult, QuestionEffects, CaminhoRitual } from '../oracle';
 import {
   hashString,
@@ -271,7 +272,7 @@ const MEGA_STAGE_PREFIXES: Record<AlignmentId, string[]> = {
 // ---------------------------------------------------------------------------
 
 
-const CHAMPION_SHAPES: EvoShape[] = [
+export const CHAMPION_SHAPES: EvoShape[] = [
   { pt: 'dinossauro tirano bípede com elmo de caveira', en: 'a bipedal tyrant dinosaur with a horned skull helm', elements: ['fogo', 'terra'], alignments: ['poder'] },
   { pt: 'fera lupina selvagem de quatro patas', en: 'a savage four-legged wolf beast with bristling fur', elements: ['sombra', 'agua'], alignments: ['poder', 'harmonia'] },
   { pt: 'ogro brutamontes com clava de osso', en: 'a hulking ogre brute swinging a bone club', elements: ['terra'], alignments: ['poder'] },
@@ -298,7 +299,7 @@ const CHAMPION_SHAPES: EvoShape[] = [
   { pt: 'tartaruga guerreira de rio', en: 'a river turtle warrior with a shell-shield', elements: ['agua', 'terra'], alignments: [] },
 ];
 
-const PERFECT_SHAPES: EvoShape[] = [
+export const PERFECT_SHAPES: EvoShape[] = [
   { pt: 'dinossauro bípede com um braço desproporcional', en: 'a bipedal dinosaur with one oversized arm and a heavy chest', elements: ['industrial', 'fogo'], alignments: ['poder'] },
   { pt: 'nobre vampiro de capa alta', en: 'a vampire noble with a high-collared cape', elements: ['sombra'], alignments: ['poder'] },
   { pt: 'general demônio de seis braços', en: 'a six-armed demon general gripping many weapons', elements: ['sombra', 'fogo'], alignments: ['poder'] },
@@ -306,7 +307,6 @@ const PERFECT_SHAPES: EvoShape[] = [
   { pt: 'leviatã couraçado colossal', en: 'a colossal armored leviathan breaching the deep', elements: ['agua'], alignments: ['poder'] },
   { pt: 'minotauro de guerra acorrentado', en: 'a chained war minotaur with cracked horns', elements: ['terra', 'fogo'], alignments: ['poder'] },
   { pt: 'cavaleiro de armadura completa', en: 'a full-plate armored knight with a greatsword', elements: ['industrial', 'terra'], alignments: ['harmonia', 'benevolencia'] },
-  { pt: 'besouro-samurai senhor da lâmina', en: 'a samurai beetle lord with katana-shaped horn blades', elements: ['industrial', 'planta'], alignments: ['harmonia'] },
   { pt: 'mago bípede de manto longo e mãos abertas', en: 'a long-robed biped with open channeling hands', elements: ['luz', 'agua'], alignments: ['harmonia'] },
   { pt: 'místico flutuante de ombros largos', en: 'a floating broad-shouldered mystic with trailing robes', elements: ['luz', 'sombra'], alignments: ['harmonia'] },
   { pt: 'esfinge enigmática', en: 'an enigmatic sphinx posing eternal riddles', elements: ['luz', 'terra'], alignments: ['harmonia'] },
@@ -322,7 +322,7 @@ const PERFECT_SHAPES: EvoShape[] = [
   { pt: 'juggernaut de armadura em camadas', en: 'a layered-armor juggernaut with a hulking frame', elements: ['fogo', 'terra'], alignments: [] },
 ];
 
-const MEGA_SHAPES: EvoShape[] = [
+export const MEGA_SHAPES: EvoShape[] = [
   { pt: 'dragão soberano de armadura negra', en: 'a dragon overlord clad in black spiked armor', elements: ['fogo', 'sombra'], alignments: ['poder'] },
   { pt: 'deus-demônio do abismo', en: 'an abyssal demon god wreathed in dark flames', elements: ['sombra'], alignments: ['poder'] },
   { pt: 'deus da guerra berserker de machados gêmeos', en: 'a berserker war god swinging twin great-axes', elements: ['fogo', 'terra'], alignments: ['poder'] },
@@ -418,7 +418,7 @@ const BIOLOGIA_TO_FAMILY_IDS: Record<string, string[]> = {
   'Anfíbio': ['amphibian'],
   'Ave': ['raptor', 'corvid', 'owl', 'songbird', 'waterfowl', 'seabird', 'ornamentalbird', 'ratite'],
   'Humanoide': ['halfhuman', 'goblinoid'],
-  'Inseto/Aracnídeo': ['beetle', 'butterfly', 'mantis', 'hymenopteran', 'dragonfly', 'orthopteran', 'myriapod', 'spider', 'scorpion'],
+  'Inseto/Aracnídeo': ['caterpillar', 'mantis', 'hymenopteran', 'dragonfly', 'orthopteran', 'myriapod', 'spider', 'scorpion'],
   'Invertebrado': ['cephalopod', 'crab', 'lobster'],
   'Mamífero': ['feline', 'canine', 'ursine', 'rodent', 'equine', 'bovine', 'deer', 'primate', 'mustelid', 'proboscidean', 'chiroptera'],
   'Molusco': ['cephalopod'],
@@ -435,7 +435,7 @@ const FAMILIA_TO_FAMILY_IDS: Record<string, string[]> = {
   fungo: ['fungus'],
   planta: ['flower', 'tree', 'carniplant', 'desertplant', 'vine', 'fruitgourd'],
   peixe: ['shark', 'deepsea', 'reeffish', 'eel', 'pelagicfish'],
-  inseto: ['beetle', 'butterfly', 'mantis', 'hymenopteran', 'dragonfly', 'orthopteran', 'myriapod'],
+  inseto: ['caterpillar', 'mantis', 'hymenopteran', 'dragonfly', 'orthopteran', 'myriapod'],
   aracnideo: ['spider', 'scorpion'],
   anfibio: ['amphibian'],
   reptil: ['reptile', 'dinosaur', 'dragon'],
@@ -570,7 +570,7 @@ const BESTIARY_FAMILY_PULL = 0.5;
  * 20260928); exportado mutável só para o script de calibração.
  */
 export const FAMILIA_PESO: Record<string, number> = {
-  amphibian: 0.43, aquamyth: 1.97, beetle: 1.57, bovine: 1.71, butterfly: 1.94,
+  amphibian: 0.43, aquamyth: 1.97, bovine: 1.71, caterpillar: 3,
   canine: 0.42, carniplant: 2.29, celestial: 0.87, cephalopod: 0.35,
   cetacean: 1.56, chimeric: 1.33, chiroptera: 1.23, cnidarian: 0.29,
   construct: 0.48, corvid: 1.64, crab: 0.89, deepsea: 1.63, deer: 1.24,
@@ -2320,7 +2320,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   // substantivos internos — o nome da criatura já foi removido antes de
   // chegar aqui). Só a ESCOLHA de família lê este texto: bio, conceito e
   // prompts continuam saindo dos bancos de palavras próprios.
-  const familyHintText = descText || (input.bestiaryInspiration ? normalizeText(input.bestiaryInspiration.texto) : '');
+  const familyHintText = textoNaFase(descText || (input.bestiaryInspiration ? normalizeText(input.bestiaryInspiration.texto) : ''), 'larva');
   /* ⚠️ **O NOME da inspiração passou a ir no prompt em 27/09/2026 (D-B1,
      decisão do dono).** Antes ele era removido de propósito — `pipeline.ts`
      cortava o nome da descrição e havia teste travando a ausência dele nos 11
@@ -2332,11 +2332,15 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   // calculada); sem lineage (caminho legado/`generateOracle` puro), cai no
   // nome único de sempre — nunca quebra quem não passa o campo novo.
   const inspiracaoPorEstagio = input.bestiaryLineageNomes;
-  const inspiracaoRookie = inspiracaoPorEstagio?.rookie?.trim() || inspiracaoNome;
-  const inspiracaoChampion = inspiracaoPorEstagio?.champion?.trim() || inspiracaoNome;
-  const inspiracaoPerfeito = inspiracaoPorEstagio?.perfeito?.trim() || inspiracaoNome;
-  const inspiracaoMega = inspiracaoPorEstagio?.mega?.trim() || inspiracaoNome;
-  const inspiracaoUltra = inspiracaoPorEstagio?.ultra?.trim() || inspiracaoNome;
+  // Metamorfose: inspiração de outra fase sai do prompt (citar um besouro
+  // desenharia um besouro antes da hora). `fase` null = criatura não larval.
+  const inspiracaoDe = (estagio: CreatureStage['stage'], fase: Fase | null): string | undefined => {
+    const daLinhagem = inspiracaoPorEstagio?.[estagio]?.trim();
+    const nome = daLinhagem || inspiracaoNome;
+    const faseDela = (daLinhagem ? input.bestiaryLineageFases?.[estagio] : faseDoTexto(input.bestiaryInspiration?.texto ?? ''))
+      ?? faseDoTexto(nome ?? '');
+    return !faseDela || faseDela === fase || (faseDela === 'larva' && fase === null) ? nome : undefined;
+  };
   // ⚠️ Achado de 28/09/2026: `familia`/`biologia` chegavam em
   // `bestiaryInspiration` e nunca eram lidos aqui — a taxonomia que
   // `select.ts` já calculou com confiança (bônus de `REALM_TO_FAMILIAS`) era
@@ -2366,7 +2370,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   });
   const family = pickFamilies(
     CREATURE_FAMILIES, rng, dominantElement, secondaryElement, dominantRealm,
-    descText, bestiaryFamilyHint,
+    descText ? familyHintText : '', bestiaryFamilyHint,
     descText ? '' : familyHintText,
     motivo?.familias ?? [],
   );
@@ -2553,11 +2557,32 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   const herancaClause = herdadoEl && ELEMENT_INFO[herdadoEl]
     ? ` Carries a trace of its previous cycle: subtle ${ELEMENT_INFO[herdadoEl].name.en.toLowerCase()} tones in its markings.`
     : '';
-  const rebirthClause = input.rebirth
-    ? `Reborn form: shaped after "${input.rebirth.criatura}", `
+  const rebirthClauseDe = (criatura: string) => input.rebirth
+    ? `Reborn form: shaped after "${criatura}", `
       + `of the ${input.rebirth.escolaNome} school, `
       + `${input.rebirth.elementoNome} element.` + herancaClause
     : undefined;
+  // Metamorfose: larval é a criatura cuja espécie OU texto do jogador cita uma
+  // das fases; pedir "borboleta" direto faz nascer a lagarta dela (a regra vence).
+  const criaturaRenascida = input.rebirth?.criatura ?? '';
+  const textosJogador = [criaturaRenascida, petConceptRaw ?? '', favoriteCreature ?? ''];
+  const outrosBichos = CREATURE_FAMILIES.flatMap(f => [f.name, ...f.subs.map(s => s.noun)].flatMap(n => [n.pt, n.en]))
+    .filter(n => !faseDoTexto(n));
+  // Sem texto do pet, o bicho principal é o 1º slot; o 2º (lobo-centopeia) não conta (dono).
+  const larval = (!petConceptRaw && faseDoTexto(fusionA.en) !== null)
+    || [petConceptRaw ?? '', ...textosJogador].some(t => ehLarval(t, outrosBichos));
+  const linhaPedida = textosJogador.map(linhaImago).find(Boolean);
+  const metaRng = mulberry32((hashString(`${inputKey}|metamorfose`) ^ salt) >>> 0);
+  const conceitoNa = (estagio: CreatureStage['stage'], fase: Fase | null, linha?: LinhaImago) => {
+    const t = (texto: string) => (fase ? textoNaFase(texto, fase, linha) : texto);
+    return {
+      concept: t(spriteConcept),
+      favoriteCreature: favoriteCreature && t(favoriteCreature),
+      rebirth: rebirthClauseDe(t(criaturaRenascida)),
+      inspiracao: inspiracaoDe(estagio, fase),
+    };
+  };
+  const conceitoRookie = conceitoNa('rookie', larval ? 'larva' : null);
   // Bio: descrição breve e legível da criatura (não some no prompt, é exibida
   // na página/exportação). Se o dono descreveu o pet, essa descrição vale.
   const bio: LText = petConceptRaw
@@ -2594,9 +2619,8 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       en: `${rookieName} is the base form: a small, simple little monster where ${family.mono ? `the ${fusionA.en} family` : `the ${fusionA.en}-${fusionB.en} blend`} already shows, ${alignTrait.en}. All 3 evolution lines branch from here. ${behaviorSentence.en}`,
     },
     ...composeSpritePrompts({
-      concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
+      ...conceitoRookie, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
       ...visualFor(dominantAlignment),
-      favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoRookie,
       levelBlock: rookieLevel,
     }),
   });
@@ -2604,9 +2628,8 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   // ----- BB exclusivo (Onboarding Velado D31): com o Início BB ou o interruptor ligado; não consome o `rng` -----
   const bbPrompts = bbNoNascimento()
     ? composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
+        ...conceitoRookie, inspiracao: undefined, colorDesc, accent: accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim), chroma: chromaDe(accentFor(dominantAlignment, colorDesc, dominantElement, goldTrim)),
         ...visualFor(dominantAlignment),
-        favoriteCreature, rebirth: rebirthClause,
         levelBlock: BB_LEVEL_BLOCK,
       })
     : undefined;
@@ -2615,6 +2638,8 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   const usedShapes = new Set<string>();
   const petElements: ElementId[] = [dominantElement, ...(secondaryElement ? [secondaryElement] : [])];
   const megaShapeByBranch = {} as Record<AlignmentId, EvoShape>;
+  const faseMegaByBranch = {} as Record<AlignmentId, { fase: Fase | null; linha?: LinhaImago }>;
+  const imagoPool = linhaPedida ? IMAGO_SHAPES.filter(s => linhaImago(s.en) === linhaPedida) : IMAGO_SHAPES;
 
   for (const branch of ALIGNMENT_ORDER) {
     const bInfo = ALIGNMENT_INFO[branch];
@@ -2622,11 +2647,18 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
     const bManifest = pick(rng, ELEMENT_MANIFESTS[secondaryElement ?? dominantElement]);
     const bRegalia = pick(rng, MEGA_REGALIAS[branch]);
     const bAccent = accentFor(branch, colorDesc, dominantElement, goldTrim);
-    const champShape = pickShape(rng, CHAMPION_SHAPES, branch, petElements, usedShapes, speciesKin);
+    const [sorteioPupa, sorteioImago] = [metaRng(), metaRng()];
+    const virouPupa = larval && sorteioPupa < CHANCE_METAMORFOSE;
+    const virouImago = virouPupa && sorteioImago < CHANCE_METAMORFOSE;
+    const champShape = pickShape(rng, virouPupa ? PUPA_SHAPES : CHAMPION_SHAPES, branch, petElements, usedShapes, speciesKin);
     const champMotif = pickMotif(lookRng, petElements, usedMotifs, motivoTempo);
     const perfMotif = pickMotif(lookRng, petElements, usedMotifs, motivoTempo);
     const megaMotif = pickMotif(lookRng, petElements, usedMotifs, motivoTempo);
-    const perfShape = pickShape(rng, PERFECT_SHAPES, branch, petElements, usedShapes);
+    const perfShape = pickShape(rng, virouImago ? imagoPool : PERFECT_SHAPES, branch, petElements, usedShapes);
+    const faseSemPupa: Fase | null = larval ? 'larva' : null; // quem escapa segue larval
+    const fasePerf = virouImago ? 'imago' : faseSemPupa;
+    const linha = virouImago ? linhaImago(perfShape.en) ?? undefined : undefined;
+    faseMegaByBranch[branch] = { fase: fasePerf, linha };
     const megaShape = pickShape(rng, MEGA_SHAPES, branch, petElements, usedShapes);
     megaShapeByBranch[branch] = megaShape;
 
@@ -2642,13 +2674,14 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       stageName: STAGE_NAMES.champion,
       name: champName,
       description: {
-        pt: `${champName} — Champion da ${linePt}: ${rookieName} evolui para ${champShape.pt}, ${bTrait.pt}. Maior e mais selvagem, mas com o mesmo rosto e a mesma crista. ${behaviorSentence.pt}`,
-        en: `${champName} — Champion of the ${lineEn}: ${rookieName} evolves into ${champShape.en}, ${bTrait.en}. Bigger and wilder, yet with the same face and crest. ${behaviorSentence.en}`,
+        pt: `${champName} — Champion da ${linePt}: ${rookieName} evolui para ${champShape.pt}, ${bTrait.pt}. ${virouPupa ? 'Quieto por fora, mudando por dentro. A mesma alma, guardada na casca.' : 'Maior e mais selvagem, mas com o mesmo rosto e a mesma crista.'} ${behaviorSentence.pt}`,
+        en: `${champName} — Champion of the ${lineEn}: ${rookieName} evolves into ${champShape.en}, ${bTrait.en}. ${virouPupa ? 'Still on the outside, changing within. The same soul, held in its shell.' : 'Bigger and wilder, yet with the same face and crest.'} ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
-        favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoChampion,
-        levelBlock: `it has evolved into a larger, more defined version of its own species, ${champShape.en}, with ${champMotif.en}. Its body has grown ${roleGrowth}. Habitat trait: ${realmChamp.en}`,
+        ...conceitoNa('champion', virouPupa ? 'pupa' : faseSemPupa), colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
+        levelBlock: virouPupa
+          ? `it has transformed into ${champShape.en}, with ${champMotif.en}. Habitat trait: ${realmChamp.en}. This is the resting pupa stage of its species`
+          : `it has evolved into a larger, more defined version of its own species, ${champShape.en}, with ${champMotif.en}. Its body has grown ${roleGrowth}. Habitat trait: ${realmChamp.en}`,
       }),
     });
 
@@ -2662,8 +2695,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         en: `${perfName} — Perfect of the ${lineEn}: full metamorphosis — it becomes ${perfShape.en}. Its element materializes (${bManifest.en}) and ${emblem.en} of the ${realmInfo.name.en} marks its body. Same face, same crest. ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
-        favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoPerfeito,
+        ...conceitoNa('perfeito', fasePerf, linha), colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         levelBlock: `it has transformed into ${perfShape.en}, with ${perfMotif.en}. Habitat trait: ${realmPerf.en}`,
       }),
     });
@@ -2678,8 +2710,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         en: `${megaName} — Mega of the ${lineEn}: the apotheosis — it ascends as ${megaShape.en}. ${upperFirstText(bRegalia.en.split(':')[0])}. Its body partially transmutes into living ${elName.en}. ${behaviorSentence.en}`,
       },
       ...composeSpritePrompts({
-        concept: spriteConcept, colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
-        favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoMega,
+        ...conceitoNa('mega', fasePerf, linha), colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         levelBlock: `in its final form, it is ${megaShape.en}, with ${megaMotif.en}. It carries ${realmMass.en}`,
       }),
     });
@@ -2699,8 +2730,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
       en: `${ultraName} is the Ultra: the fusion of the three Megas — ${megaShapeByBranch.poder.en}, ${megaShapeByBranch.harmonia.en} and ${megaShapeByBranch.benevolencia.en} — into a single transcendent being uniting the ferocity of Power, the balance of Harmony and the nobility of Benevolence. The absolute apex of the archetype "${archetype.phrase.en}". ${behaviorSentence.en}`,
     },
     ...composeSpritePrompts({
-      concept: spriteConcept, colorDesc, accent: `${PODER_ACENTO}, cyan and ${accentFor('benevolencia', colorDesc, dominantElement, goldTrim)}`, chroma: chromaDe(PODER_ACENTO), ...visualFor(dominantAlignment),
-      favoriteCreature, rebirth: rebirthClause, inspiracao: inspiracaoUltra,
+      ...conceitoNa('ultra', faseMegaByBranch[dominantAlignment].fase, faseMegaByBranch[dominantAlignment].linha), colorDesc, accent: `${PODER_ACENTO}, cyan and ${accentFor('benevolencia', colorDesc, dominantElement, goldTrim)}`, chroma: chromaDe(PODER_ACENTO), ...visualFor(dominantAlignment),
       levelBlock: `${pick(rng, ULTRA_LOOK)}, the ultra fusion of its three mega forms`,
     }),
   });

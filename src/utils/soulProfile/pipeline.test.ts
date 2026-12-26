@@ -18,6 +18,7 @@ import { entradaPermitida } from '../../../scripts/bestiario-procedencia.mjs';
 import { DERIVED_ELEMENT_PAIRS, BASE_ELEMENT_LABELS } from './derivedElements';
 import { essenceHasEn, PROFISSAO_EN } from './essenceLabels';
 import { computeClassTitle } from './ficha/classTitle';
+import { faseDoTexto } from '../oracle/metamorfose';
 import type { OracleInput } from '../oracle';
 import type { Answers } from './personality/types';
 import { items } from './personality/questions';
@@ -88,20 +89,32 @@ describe('pipeline completo do oráculo', () => {
       rookie: 'rookie', champion: 'champion', perfeito: 'ultimate', mega: 'mega', ultra: 'ultra',
     };
 
+    let citadas = 0;
     for (const seed of [3, 14, 62, 240]) {
       const input = makeInput(`Pessoa Teste ${seed}`, QUIZ, seed % 2 === 0);
       const { result, bestiaryLineage } = await generateOracleComplete(input, seed);
 
       for (const stage of result.creature.stages) {
-        const alvo = baseOf(bestiaryLineage[FICHA_STAGE_FOR[stage.stage]].creature.nome);
-        expect(stage.imagePrompt.toLowerCase(), `a 1ª tentativa (${stage.stage}) leva a inspiração nomeada`)
-          .toContain(alvo);
+        const inspiracao = bestiaryLineage[FICHA_STAGE_FOR[stage.stage]].creature;
+        const alvo = baseOf(inspiracao.nome);
+        // Metamorfose (26/12/2026): inspiração pupa/besouro/borboleta/mariposa sai do
+        // prompt de quem não está nessa fase (régua: `oracle/metamorfose.test.ts`).
+        const faseDela = faseDoTexto(`${inspiracao.nome} ${inspiracao.descricao}`);
+        const faseDaForma = faseDoTexto(stage.imagePromptFallback);
+        const sai = faseDela !== null && faseDela !== faseDaForma && !(faseDela === 'larva' && faseDaForma === null);
+        if (sai) expect(stage.imagePrompt).not.toContain('Draw inspiration from');
+        else {
+          citadas++;
+          expect(stage.imagePrompt.toLowerCase(), `a 1ª tentativa (${stage.stage}) leva a inspiração nomeada`)
+            .toContain(`draw inspiration from ${alvo}`);
+        }
         // A cláusula inteira, não só a palavra: com o corpus do bestiário sem allowlist,
         // o nome pode ser uma palavra comum que o conceito também usa (ex.: "golem").
         expect(stage.imagePromptFallback.toLowerCase(), 'o FALLBACK tem de ficar limpo')
           .not.toContain(`draw inspiration from ${alvo}`);
       }
     }
+    expect(citadas).toBeGreaterThan(22); // de 44: a regra não esvazia a inspiração
   });
 
   it('a cláusula "não copie personagem de franquia" continua nas DUAS variantes', async () => {

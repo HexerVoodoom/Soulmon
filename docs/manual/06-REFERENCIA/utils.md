@@ -3171,6 +3171,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Forma BB:** `BB_LEVEL_BLOCK` — o bloco de prompt do estágio Baby ("a tiny newborn baby creature, very round and chubby…"), usado na geração da forma BB do Onboarding Velado.
 
 **Exports adicionais (cobertura 09/12/2026):**
+- `CHAMPION_SHAPES`, `PERFECT_SHAPES`, `MEGA_SHAPES` (const) — os pools gerais de corpos por estágio (já somados aos extras de `formas.ts`); exportados para a régua da metamorfose.
 - `FAMILIA_PESO` (const) — peso de sorteio por família de criatura (calibrado por simulação, seed 20260928, para nivelar raridade; exportado mutável só para o script de calibração).
 - `ELEMENT_PALETTES` (const) — por elemento, pool de frases de paleta/textura em inglês para o prompt (sorteio semeado).
 - `ALIGNMENT_ACCENT` (const) — cor de acento por alinhamento (`poder` verde pantanoso só em detalhe mínimo, `harmonia` cyan, `benevolencia` com dourado raro).
@@ -3219,6 +3220,18 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Exports adicionais (cobertura 09/12/2026):**
 - `CHAMPION_MORPHS_EXTRA` (const) — formas corporais extras de champion (PT + descrição EN + tags), ex. quadrúpede esguio.
 - `PERFECT_MORPHS_EXTRA` (const) — formas extras do estágio perfeito (centauro, multi-braços, serpentiforme).
+
+### `src/utils/oracle/metamorfose.ts`
+**Dono de:** a regra de metamorfose (26/12/2026, REGISTRO §METAMORFOSE): larva → pupa → besouro/borboleta/mariposa, 90% em cada degrau, um sorteio por ramo. Só dado e função pura.
+**Exports:**
+- `CHANCE_METAMORFOSE` (0,9), `PUPA_SHAPES`, `IMAGO_SHAPES` — a chance e os corpos do champion-pupa e do perfeito-adulto.
+- `Fase` (`larva | pupa | imago`), `LinhaImago` (`beetle | butterfly | moth`) (tipos).
+- `faseDoTexto(texto)` — a fase citada (pt/en, compostos contam), ou `null`. `linhaImago(texto)` — a linha do adulto citado.
+- `ehLarval(texto, outrosBichos)` — a larva perde só quando o texto a junta a outro bicho citado antes; casulo/adulto em qualquer posição.
+- `textoNaFase(texto, fase, linha?)` — reescreve os termos de outra fase para a fase pedida.
+**Chamado por:** `src/utils/oracle/motor.ts`, `src/utils/soulProfile/pipeline.ts`.
+**Régua:** `oracle/metamorfose.test.ts`
+**Regra de negócio:** nunca importar estaticamente do chunk de entrada; família de nascimento e pools gerais não têm pupa nem adulto. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
 ### `src/utils/oracle/formasReino.ts`
 **Dono de:** motivos de REINO (clima/habitat, NARRATIVA 7.2; Mega leva o pool `mass`) e o crescimento por PAPEL no Champion (`ROLE_METAMORPHS_EXTRA`). Só dado.
