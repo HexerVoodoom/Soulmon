@@ -92,7 +92,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
                 ? <span style={{ ...sm2Hint, color: 'var(--sm2-primary-ink)', fontWeight: 600 }}>{tx('EQUIPADA', 'EQUIPPED')}</span>
                 : modo === 'degenerar'
                   ? <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{tx('Degenerar', 'Degenerate')}</button>
-                  : <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{ehAtual ? tx('Equipar', 'Equip') : tx('Trocar forma', 'Switch form')}</button>}
+                  : <button type="button" data-forma-trocar onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{ehAtual ? tx('Equipar', 'Equip') : tx('Trocar forma', 'Switch form')}</button>}
             </div>
           );
         })}
