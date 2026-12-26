@@ -7,6 +7,10 @@
 import { normalizeName } from '../oracle/nome';
 import type { OracleInput } from '../oracle';
 
+/** Motor da ficha com que o perfil foi CRIADO (nascimento, reroll, renascimento). Ausente = 1 (pet antigo:
+ *  a ficha é recalculada do perfil e não pode mudar). Fica só no `soulmon-profile`, fora da identidade. */
+export const FICHA_VERSAO = 2;
+
 /** Identidade estável — NÃO inclui o salt, de propósito. As respostas do
  *  ritual entram SEMPRE (não só na ausência do teste de 20): mesma data de
  *  nascimento com respostas diferentes é outra pessoa para a ficha. */

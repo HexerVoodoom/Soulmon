@@ -187,6 +187,8 @@ export interface OracleInput {
    * pelos dois caminhos.
    */
   soulProfile?: SoulProfile;
+  /** Versão do motor da ficha em que o perfil nasceu (`FICHA_VERSAO`, soulProfile/identity.ts). */
+  fichaVersao?: number;
 }
 
 /**

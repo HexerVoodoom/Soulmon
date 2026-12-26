@@ -4228,6 +4228,7 @@ dominância populacional — por isso ±15%. Régua nova:
 **Dono de:** A chave de identidade estável do perfil (sem o salt) — mesma leitura para quem repete as respostas.
 **Exports:**
 - `function identityKey(input: OracleInput): string` — Identidade estável — NÃO inclui o salt, de propósito. As respostas do ritual entram SEMPRE (não só na ausência do teste de 20): mesma data de nascimento com respostas diferentes é outra pessoa para a ficha.
+- `const FICHA_VERSAO = 2` — motor da ficha gravado em `OracleInput.fichaVersao` só ao CRIAR o perfil (nascimento, nova leitura, renascimento); ausente = pet antigo, ficha byte a byte igual. Na 2, empate no elemento do topo vira sorteio por pet (`buildSheet.ts`, régua `ficha/desempateTopo.test.ts`).
 **Chamado por:** `src/utils/soulProfile/index.ts`, `src/utils/soulProfile/pipeline.ts`, `src/components/PetPage.tsx`
 **Régua:** nenhuma (`ls src/utils/soulProfile/identity*.test.ts` vazio).
 

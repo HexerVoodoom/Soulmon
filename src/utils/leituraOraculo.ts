@@ -2,6 +2,7 @@
 import { generateOracleAsync, type OracleInput, type OracleResult } from './oracle';
 import type { City } from './soulProfile/cities';
 import type { Answers as SoulAnswers } from './soulProfile/personality/types';
+import { FICHA_VERSAO } from './soulProfile/identity';
 
 export interface DadosLeitura {
   fullName: string; birthDate: string; birthTime: string; timeUnknown: boolean; birthPlace: string;
@@ -31,6 +32,7 @@ export async function lerOraculo(d: DadosLeitura): Promise<{ r: OracleResult; in
     answers: d.answers,
     // `favoriteCreature` não é mais coletado no ritual (ver FAVORITE_STEP). Texto do jogador no prompt só depois do Renascimento.
     soulProfile,
+    fichaVersao: FICHA_VERSAO,
   };
   if (!soulProfile) return { r: await generateOracleAsync(input), input };
   // Pipeline completo: ficha do class-system, companheiro e criatura-inspiração do bestiário.

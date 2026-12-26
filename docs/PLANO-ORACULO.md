@@ -138,7 +138,8 @@ Fonte: mensagens dos 3 commits da branch e `docs/reviews/oraculo-auditoria/2026-
 | Combinações de personalidade | 8 | ~1700 |
 
 ### Pendências abertas
-- **(a)** Desempate do elemento do topo da ficha por sorteio: aprovado pelo dono, **não implementado**, porque a ficha é recalculada do perfil e mudaria pets existentes.
+- **(a)** FEITA (26/12): empate no topo vira sorteio por pet, só em perfil criado com `fichaVersao: 2` (nascimento, nova leitura, renascimento); pets antigos idênticos.
+  Topo no rookie (N=4000): 9,6× → 1,8× (`ficha/desempateTopo.test.ts`).
 - **(b)** Recorte "sem hora de nascimento" em 1,46× (meta 1,4). Valor não conferido no repositório.
 - **(c)** Classe sem progressão coerente entre estágios: o título troca em 66% das evoluções.
 - **(d)** O caminho muda conforme a rota: poder 26% com o teste longo × 37% só com as 6 perguntas.

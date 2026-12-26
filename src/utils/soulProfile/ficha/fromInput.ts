@@ -13,6 +13,7 @@
 import type { OracleInput } from '../../oracle';
 import { applyRitualAnswers } from '../ritualAnswers';
 import { buildFicha, type ElementPlan } from './buildSheet';
+import { FICHA_VERSAO } from '../identity';
 import { planoDoComportamento, fatiasDaJanela, PESO_COMPORTAMENTO } from './comportamento';
 import type { FichaJornada } from '../../fichaJornada';
 import type { PerfilEstagio } from './estabilidadeFamilia';
@@ -59,7 +60,7 @@ export function buildFichaESkills(
   const fichaByStage = Object.fromEntries(
     FICHA_STAGE_ORDER.map(stage => {
       const plano = planoByStage[stage];
-      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined)];
+      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined, (input.fichaVersao ?? 1) >= FICHA_VERSAO)];
     }),
   ) as Record<FichaStage, Ficha>;
   return {

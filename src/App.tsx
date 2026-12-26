@@ -151,6 +151,7 @@ import { initialNotificationsEnabled, readSystemNotificationPermission } from '.
 import { hashString, creatureFormId, ELEMENT_INFO } from './utils/oracle/base';
 import type { OracleInput, OracleResult, ElementId } from './utils/oracle';
 import type { Manifestacao } from './utils/soulProfile/ficha/manifestacaoSave';
+import { FICHA_VERSAO } from './utils/soulProfile/identity';
 import { skillsTemFamilia, fichaStageOf, stageSkillsFor } from './utils/soulProfile/ficha/stageSkillsFor';
 import { hexOverrides } from './utils/hexsmith';
 import type { FichaStage } from './utils/soulProfile/ficha/types';
@@ -6135,6 +6136,7 @@ export default function App() {
     const { readingSeed } = await import('./utils/newReading');
     const newSeed = readingSeed(novasRespostas, leituras);
     saved.answers = novasRespostas;
+    saved.fichaVersao = FICHA_VERSAO; // leitura nova = pet novo (a antiga fica como está se isto falhar)
     // GERA ANTES DE COBRAR. Conferir só a existência do perfil não bastava: um
     // perfil salvo corrompido (sem `oracle.classElements`, sem `psychometric`,
     // sem `astrology`) faz a geração lançar — e a ordem antiga já tinha
@@ -6233,6 +6235,7 @@ export default function App() {
     const heranca = herancaDoCiclo(gameState);
     const comEscolhas: OracleInput = {
       ...saved,
+      fichaVersao: FICHA_VERSAO,
       rebirth: {
         criatura: choices.criatura, escolaNome, elementoNome,
         ...(heranca ? { herdado: { elemento: heranca.elemento as ElementId } } : {}),
