@@ -8,7 +8,7 @@
  * O bônus mostrado é HONESTO: o que as peças dão por atributo e o que vale em luta depois do teto único de 5% somado ao talento.
  */
 import { TelaMoldura } from './ui/TelaMoldura';
-import { sm2Button } from './form/FormKit';
+import { sm2Cancelar, sm2Button } from './form/FormKit';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useGameStateOptional } from '../contexts/GameStateContext';
@@ -344,7 +344,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             </p>
           )}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-            <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Cancelar', 'Cancel')}</button>
+            <button type="button" style={sm2Cancelar(false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Cancelar', 'Cancel')}</button>
             {dialog.mode === 'upgrade' ? (
               <button type="button" style={sm2Button('primary', !!refUp, 'sm')} data-forge-confirm disabled={!!refUp} onClick={() => confirmar()}
                 aria-label={isPt ? `Confirmar · ${upgradeBitsCost(alvo - 1)} Bits` : `Confirm · ${upgradeBitsCost(alvo - 1)} Bits`}>{tx('Confirmar', 'Confirm')} · <BitsAmount value={upgradeBitsCost(alvo - 1)} size={16} style={{ color: 'inherit' }} /></button>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ModalSheet, sm2Button } from './form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 
 /**
@@ -34,7 +34,7 @@ export function ForgeResultModal({ language, title, name, effect, art, onClose, 
         // D-87: empilhados, CTA em cima; sem CTA, o fechar é o único botão (primário).
         <div className="sm2-acoes">
           {primary && <button type="button" data-forge-result-primary style={sm2Button('primary')} onClick={primary.onClick}>{primary.label}</button>}
-          <button type="button" data-forge-result-close style={sm2Button(primary ? 'quiet' : 'primary')} onClick={onClose}>{closeLabel}</button>
+          <button type="button" data-forge-result-close style={primary ? sm2Cancelar() : sm2Button('primary')} onClick={onClose}>{closeLabel}</button>
         </div>
       )}>
       <div data-forge-result className="sm2-forja-resultado" role="status">

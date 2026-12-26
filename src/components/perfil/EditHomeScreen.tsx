@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BackArrow } from '../ui/BackArrow';
 import { Icon } from '../ui/Icon';
 import { PetStageDecor } from '../PetStageDecor';
@@ -210,7 +210,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={sm2Button('primary', !dirty)}>
             {tx('Salvar', 'Save')}
           </button>
-          <button type="button" data-edit-home-cancel onClick={onClose} style={sm2Button('outline')}>
+          <button type="button" data-edit-home-cancel onClick={onClose} style={sm2Cancelar()}>
             {tx('Cancelar', 'Cancel')}
           </button>
         </div>

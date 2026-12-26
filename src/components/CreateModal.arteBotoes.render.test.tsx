@@ -13,11 +13,12 @@ const mk = () => render(
 );
 
 describe('CreateModal: arte dos botões sm2', () => {
-  it('Cancel/Save trazem os marcadores de variante e altura (a arte vem do escopo global html:not([data-ui="minimal"]), sem classe no CreateModal)', () => {
+  it('Cancel é só texto sublinhado (sem arte); Save traz o marcador de variante (a arte vem do escopo global html:not([data-ui="minimal"]), sem classe no CreateModal)', () => {
     mk();
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     const save = screen.getByRole('button', { name: 'Save' });
-    expect(cancel.getAttribute('style')).toMatch(/--sm2-btn-kind:\s*outline/);
+    expect(cancel.getAttribute('style')).toMatch(/--sm2-btn-kind:\s*quiet/);
+    expect(cancel.style.textDecoration).toBe('underline');
     expect(save.getAttribute('style')).toMatch(/--sm2-btn-kind:\s*primary/);
     expect(cancel.getAttribute('style')).toMatch(/--sm2-btn-h:\s*48px/);
   });

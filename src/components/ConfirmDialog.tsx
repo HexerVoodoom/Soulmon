@@ -1,4 +1,4 @@
-import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Text } from './form/FormKit';
 import { resolveLanguage, type Language, tx } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -43,13 +43,13 @@ export function ConfirmDialog({
   return (
     <ModalSheet open={isOpen} moldura="dono" fundoVazio {...(centered ? { placement: 'center' as const, titulo: 'inline' as const } : {})} onClose={onClose} language={lang} title={title} maxWidth={420} dismissOnBackdrop={!destructive}
       footer={
-        /* "Cancel" `outline` + "Redo" `primary`, D-87: empilhados, CTA em cima (destrutivo = `danger`), MESMA largura
-           (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
+        /* "Cancel" só texto sublinhado (`sm2Cancelar`) + "Redo" `primary`, D-87: empilhados, CTA em cima (destrutivo = `danger`), MESMA largura
+           (canvas Conta `RefazerRitual`). */
         <div className="sm2-acoes">
           <button type="button" onClick={() => { if (!destructive) playBotaoPrincipal(); onConfirm(); }} style={confirmStyle}>
             {confirmLabel ?? tx('Confirmar', 'Confirm')}
           </button>
-          <button type="button" onClick={() => { playBotaoCancelar(); onClose(); }} style={sm2Button('outline')}>
+          <button type="button" onClick={() => { playBotaoCancelar(); onClose(); }} style={sm2Cancelar()}>
             {cancelLabel ?? tx('Cancelar', 'Cancel')}
           </button>
         </div>

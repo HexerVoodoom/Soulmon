@@ -13,7 +13,7 @@ import { Language, useTranslation, tx } from '../utils/i18n';
 import { WEEKDAY_INDEXES, weekdayFull, weekdayShort } from '../utils/weekdays';
 import { ROUTINE_PRESETS, presetDeRotina, type RoutinePreset } from '../types/taskModel';
 import {
-  CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label, sm2Text,
+  CheckRow, Chip, Field, ModalSheet, Segment, sm2Cancelar, sm2Button, sm2Hint, sm2Label, sm2Text,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
 import { TipoIcon } from './TipoIcon';
@@ -674,7 +674,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
         >
           {isAtCap ? txt.limitReached : txt.save}
         </button>
-        <button type="button" onClick={onClose} style={{ ...sm2Button('outline') }}>{txt.cancel}</button>
+        <button type="button" onClick={onClose} style={sm2Cancelar()}>{txt.cancel}</button>
       </div>
       {passoAberto && (
         <p id="sm-create-passo-motivo" ref={motivoRef} tabIndex={-1} data-create-passo-motivo style={{ ...sm2Hint, margin: '8px 0 0', outline: 'none' }}>
