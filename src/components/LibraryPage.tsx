@@ -48,7 +48,7 @@ import { amigosPresente, amigosDueloAmistoso } from '../assets/soulmon/icones-ui
 import { InfoTip } from './ui/InfoTip';
 import { MiniGlass } from './ui/MiniGlass';
 import { RetratoRedondo } from './ui/RetratoRedondo';
-import { Field, ModalSheet, sm2Button } from './form/FormKit';
+import { Field, ModalSheet, sm2Cancelar, sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { PlayerDayAnchor } from '../utils/playerDay';
 import { useLibraryMemory } from '../hooks/useLibraryMemory';
@@ -966,7 +966,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
             >
               {confirmRemove.step === 1 ? tx('Continuar', 'Continue') : tx('Remover', 'Remove')}
             </button>
-            <button type="button" onClick={() => setConfirmRemove(null)} style={sm2Button('outline', false, 'md', { wide: true })}>{tx('Cancelar', 'Cancel')}</button>
+            <button type="button" onClick={() => setConfirmRemove(null)} style={sm2Cancelar()}>{tx('Cancelar', 'Cancel')}</button>
           </div>
         </RitualDialog>
       )}

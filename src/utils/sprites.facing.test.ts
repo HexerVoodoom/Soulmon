@@ -3,9 +3,9 @@ import { artFacesLeft, LEFT_FACING_LINES, DUNGEON_LINE_SPRITES } from './sprites
 
 describe('para onde a arte olha', () => {
   it('linhas de perfil esquerdo são declaradas; as demais olham para a direita/de frente', () => {
-    expect(artFacesLeft('rookie', 'igni')).toBe(true);
+    expect(artFacesLeft('rookie', 'igni')).toBe(false); // 26/12/2026: linha de boss → inicial
     expect(artFacesLeft('champion', 'nautilu')).toBe(false); // D-78: aposentada → inicial de reserva (de frente)
-    expect(artFacesLeft('rookie', 'kaelen')).toBe(true);
+    expect(artFacesLeft('rookie', 'kaelen')).toBe(false);
     expect(artFacesLeft('rookie', 'corvo')).toBe(true);
     expect(artFacesLeft('ultra', 'corvo')).toBe(true);
     for (const f of ['champion-power', 'ultimate-harmony', 'mega-benevolence']) expect(artFacesLeft(f, 'corvo'), f).toBe(false);
@@ -30,7 +30,7 @@ describe('os iniciais: para onde a arte olha', () => {
 describe('spriteUrlFacesLeft (o combate lê a URL)', () => {
   it('arte de perfil esquerdo é reconhecida; direita/de frente/própria não', async () => {
     const { spriteUrlFacesLeft, getSpriteForStage } = await import('./sprites');
-    expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'igni'))).toBe(true);
+    expect(spriteUrlFacesLeft(DUNGEON_LINE_SPRITES.igni.rookie)).toBe(true);
     expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'meteoro'))).toBe(false);
     expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'thalindra'))).toBe(false);
     expect(spriteUrlFacesLeft(getSpriteForStage('rookie', 'nascente'))).toBe(false);

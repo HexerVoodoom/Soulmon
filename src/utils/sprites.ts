@@ -58,6 +58,10 @@ import bossCorallume from '../assets/soulmon/bosses/boss-corallume.png';
 import bossObsidarch from '../assets/soulmon/bosses/boss-obsidarch.png';
 import bossGlimmerswarm from '../assets/soulmon/bosses/boss-glimmerswarm.png';
 
+/** A TAG de boss (dono, 26/12/2026): arte de `bosses/` é inimigo, nunca representa um Soulmon (tela, demo, captura, mock). Para Soulmon use `STARTER_SPRITES` ou o acervo. */
+const BOSS_SPRITES: ReadonlySet<string> = new Set([bossCinderhorn, bossCorallume, bossObsidarch, bossGlimmerswarm]);
+export const isBossSprite = (url: string | undefined): boolean => !!url && BOSS_SPRITES.has(url);
+
 /** As linhas PRÓPRIAS do projeto (`assets/soulmon/lines/`, 4 estágios cada) — a arte que o Elemental Fusion usa nos inimigos. Os monstros de `DUNGEON_LINE_SPRITES` (arte de chefes) seguem na masmorra. */
 export const OWN_LINE_SPRITES: Record<'kaelen' | 'thalindra' | 'igni' | 'astrase', Record<'rookie' | 'champion' | 'ultimate' | 'mega', string>> = {
   kaelen: { rookie: kaelenRookie, champion: kaelenChampion, ultimate: kaelenUltimate, mega: kaelenMega },
@@ -120,9 +124,17 @@ export const RETIRED_LINE_STAND_IN: Readonly<Record<typeof RETIRED_LINE_IDS[numb
 };
 export const isRetiredLineId = (id: unknown): id is typeof RETIRED_LINE_IDS[number] =>
   typeof id === 'string' && (RETIRED_LINE_IDS as readonly string[]).includes(id);
-/** O id de arte a DESENHAR: linha aposentada vira o inicial de reserva; o resto passa igual. */
+/**
+ * As linhas da masmorra (arte de boss) quando o id vem de um SOULMON (save, perfil, membro, NPC): inicial de elemento
+ * próximo ao da arte antiga (dono, 26/12/2026). Só a arte exibida muda; o id gravado no save fica como está.
+ */
+export const BOSS_LINE_STAND_IN = {
+  kaelen: 'meteoro', thalindra: 'nascente', igni: 'industrial', astrase: 'alento',
+} as const satisfies Record<string, StarterId>;
+const LINE_STAND_IN: ReadonlyMap<string, StarterId> = new Map(Object.entries({ ...RETIRED_LINE_STAND_IN, ...BOSS_LINE_STAND_IN }));
+/** O id de arte a DESENHAR num Soulmon: linha aposentada ou de boss vira o inicial de reserva; o resto passa igual. */
 export const resolveArtLineId = (id: string | undefined): string | undefined =>
-  isRetiredLineId(id) ? RETIRED_LINE_STAND_IN[id] : id;
+  id === undefined ? id : LINE_STAND_IN.get(id) ?? id;
 
 /**
  * O `eggType` de um save (campo legado, só o HUD o lê): id aposentado (`ignar`/`lumel`/`serah`...) vira o inicial de
@@ -295,7 +307,7 @@ export function setOwnSprites(map: Readonly<Record<string, string>>, fallback?: 
 }
 
 /**
- * O sprite da LINHA de arte (starter, linha da masmorra, corvinho ou inicial de reserva), SEM consultar `ownSprites`.
+ * O sprite da LINHA de arte (starter, corvinho ou inicial de reserva), SEM consultar `ownSprites`.
  * Usado por `opponentArt.ts` para desenhar OUTRO jogador: o sprite gerado da conta logada (`ownSprites`) nunca pode
  * vazar para o oponente/terceiro quando o estágio coincide.
  */
@@ -304,12 +316,6 @@ export function getLineSpriteForStage(stage: string, demoCharacterIdRaw?: string
   const key = stage.toLowerCase();
   if (demoCharacterId === CORVO_LINE) return corvoSpriteFor(key, size);
   if (isStarterId(demoCharacterId)) return STARTER_SPRITES[demoCharacterId];
-  if (demoCharacterId && DUNGEON_LINE_SPRITES[demoCharacterId]) {
-    const levelRaw = key === 'rookie' || key === 'ultra' ? key : key.split('-')[0];
-    const level = (levelRaw === 'ultra' ? 'mega' : levelRaw) as 'rookie' | 'champion' | 'ultimate' | 'mega';
-    const line = DUNGEON_LINE_SPRITES[demoCharacterId];
-    return line[level] ?? line.rookie;
-  }
   return STARTER_SPRITES[fallbackStarterFor(key)];
 }
 
@@ -326,14 +332,6 @@ export function getSpriteForStage(stage: string, demoCharacterIdRaw?: string, si
   // mesmo que o jogador já tenha evoluído e só tenha a arte gerada de outra forma no acervo (`Object.values(ownSprites)[0]`).
   // Início BB (17/11/2026): a arte do BB (`bb`) é berço e nunca vale por outra forma (D20): o inicial que nasceu BB volta a ser ele no rookie.
   if (isStarterId(demoCharacterId)) return ownSprites[key] ?? semBB(ownSprites)[0] ?? STARTER_SPRITES[demoCharacterId];
-  // Modo demo (utils/monetization.ts): personagem pré-pronto, sem branch —
-  // um sprite só por nível (rookie/champion/ultimate/mega; ultra reusa mega).
-  if (demoCharacterId && DUNGEON_LINE_SPRITES[demoCharacterId]) {
-    const levelRaw = key === 'rookie' || key === 'ultra' ? key : key.split('-')[0];
-    const level = (levelRaw === 'ultra' ? 'mega' : levelRaw) as 'rookie' | 'champion' | 'ultimate' | 'mega';
-    const line = DUNGEON_LINE_SPRITES[demoCharacterId];
-    return line[level] ?? line.rookie;
-  }
   // O Soulmon PRÓPRIO (criatura do Oráculo) já adotado no acervo; enquanto ele ainda não nasceu, o cristal (`setOwnSprites`).
   // 10/11/2026: forma sem arte própria usa antes a arte de OUTRA forma do MESMO nível (linha irmã) e só depois a 1ª do acervo
   // (que é a Rookie): equipar/trocar nunca devolve a Rookie num Ultimate que tem arte.

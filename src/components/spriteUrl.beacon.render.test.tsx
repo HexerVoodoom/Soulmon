@@ -22,7 +22,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
-import { getSpriteForStage, DUNGEON_LINE_SPRITES } from '../utils/sprites';
+import { getSpriteForStage, STARTER_SPRITES } from '../utils/sprites';
 import type { DirectoryPlayer } from '../utils/community';
 import { isSafeSpriteSrc, isSafeSpriteUrl } from '../utils/spriteLibrary';
 
@@ -111,7 +111,7 @@ describe('LibraryPage — o sprite do diretorio publico', () => {
     await vi.advanceTimersByTimeAsync(400);
     await waitFor(() => expect(screen.getByText('Kaelen')).toBeTruthy());
 
-    const asset = DUNGEON_LINE_SPRITES.kaelen.champion;
+    const asset = STARTER_SPRITES.meteoro;
     // Forma real do que o Vite entrega: caminho de RAIZ, same-origin.
     expect(asset.startsWith('/')).toBe(true);
     expect(asset.startsWith('//')).toBe(false);
@@ -172,7 +172,7 @@ describe('PlayerDetailModal — o mesmo dado, na tela de perfil', () => {
   });
 
   it('MANTEM o asset empacotado do NPC', () => {
-    const asset = DUNGEON_LINE_SPRITES.astrase.ultimate;
+    const asset = STARTER_SPRITES.alento;
     renderWithCss(
       <PlayerDetailModal
         player={{ ...jogadorHostil(), stage: 'ultimate-harmony', spriteUrl: asset } as DirectoryPlayer & { spriteUrl?: string }}

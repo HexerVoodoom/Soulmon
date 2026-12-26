@@ -1863,7 +1863,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** divisão de responsabilidade de propósito — `nodeArt.tsx` desenha, `SoulNode` interage, `EvolutionPath` monta o grafo; alvo sempre ≥44px mesmo quando o cristal desenhado é menor.
 
 ### `src/components/evolution/FormasAlternativasSheet.tsx`
-**Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `ehAtual = true`: se a forma do modal não é a atual (outra linha, mesmo nível) o botão diz "Trocar forma" e nenhuma é marcada EQUIPADA.
+**Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `ehAtual = true`: se a forma do modal não é a atual (outra linha, mesmo nível) o botão diz "Trocar forma" e nenhuma é marcada EQUIPADA. **26/12/2026 (dono):** trocar/equipar é um botão-ícone de 44 na mesma linha, à direita do nome (rótulo em `aria-label`); EQUIPADA é um visto no mesmo lugar; Cancelar/X/Esc da confirmação voltam à lista.
 **Dono de:** a tela das formas alternativas de UMA forma (05/11/2026): as desbloqueadas (equipáveis), sempre até 3 `???` abaixo, e a dica "degenerar e evoluir com poção elemental" enquanto não houver nenhuma.
 **Exports:** `FormaAltItem` · `FormasAlternativasSheet(props)`.
 **Chamado por:** `src/components/EvolutionPath.tsx` (setinha → do cartão da forma).
@@ -1911,6 +1911,8 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Chamado por:** praticamente toda a árvore de telas/modais (`grep -rl "from '.*/FormKit'" src` lista dezenas de arquivos — `AISettingsModal`, `AccountDataSection`, `CreateModal`, `DailyReportModal`, `ShopModal`, `SoulmonOnboarding` etc., 09/09/2026).
 **Régua:** nenhuma direta (`find src/components/form -maxdepth 1 -name 'FormKit.*test.ts*'` vazio, 09/09/2026); exercitado indiretamente por todos os `.render.test.tsx` das telas que o usam.
 **Avisos do arquivo:** `Field` é nativo, não o `Input` do shadcn (aquele sorteia `id`/`name` a cada montagem, quebrando `htmlFor`, e traz `--foreground`/`--background` presos ao tema claro); tudo por `style` inline, nada por classe utilitária nova (Tailwind pré-compilado — classe fora do `index.css` não aplica nada, footgun 1); `ModalSheet` vem de baixo de propósito (o polegar alcança).
+
+**Cancelar (dono, 26/12/2026):** novo export `sm2Cancelar(disabled?, size?)`: todo botão "Cancelar" do app é SEMPRE só texto sublinhado, sem arte nem caixa, alvo de 44px ou mais. Régua: `src/components/form/cancelarSoTexto.contract.test.ts`.
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `sm2ButtonSimples(variant, disabled?)` (dono, 08/12/2026): botão simples da tela Sua conta, sem placa de arte (`sm2Button(..., 'sm')` + `minHeight: 48`; o `sm` marca `--sm2-btn-chip`, que o CSS da arte exclui).
 
@@ -2440,7 +2442,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 | `GuildSheet` (erro sem conta) | Entrar na conta + Tentar de novo | `CtaButton`; Tentar de novo vira `CtaTextButton` (sem conta/CTA ao lado, segue `outline`) |
 | `App.tsx` Laboratório, `FocusBoard`, `EvoRecapModal` | CTA sozinho, largura total | `CtaButton`, sem secundária |
 | **Celebração/revelação em tela cheia (§364, 14/11/2026, dono)** — `PocaoCriada` (OK, `auto`), `EvolutionCeremony` e `MilestoneCeremony` ("Seguimos juntos"), `GroveMilestoneCeremony` (botão do marco) | CTA sozinho, sem secundária | `CtaButton` (`data-vesca-ok`/`data-cer-close` mantidos); foco, toque e fila iguais. Fora: `LevelUpOverlay` (toque na tela), `BossSplash` (aviso pré-luta), `DropNotice` (cartão pequeno), `ResultScreen` (par de escolhas) |
-| `TalentTree` (modal do nó) | Confirmar + Cancelar | botão padrão do app em linha (`sm2-kit-btn-primary` + `quiet`) |
+| `TalentTree` (modal do nó) | Confirmar + Cancelar | botão padrão do app + `sm2Cancelar` (só texto sublinhado) |
 | `ElementPotionSheet` (rodapé) | Confirmar | botão padrão do app (`sm2-kit-btn-md sm2-kit-btn-primary`, `minWidth: 220`, centralizado) |
 | `VescaPotionOffer` | Depois + Fazer a poção | botão padrão do app em linha (`sm2Button('quiet')` + `sm2Button('primary')`) |
 | `ConfirmDialog` e demais confirmações pequenas | Sim/Não | nunca usaram `CtaButton`; seguem em linha |

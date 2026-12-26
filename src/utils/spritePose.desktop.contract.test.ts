@@ -14,7 +14,7 @@ describe('overlay do desktop x pose do sprite', () => {
     expect(dsk('main.ts')).toContain("classList.toggle('air'");
   });
   it('facesLeft é o MESMO dono do app (linhas de arte que olham para a esquerda)', () => {
-    expect(facesLeft('rookie', 'igni')).toBe(true);
+    expect(facesLeft('rookie', 'corvo')).toBe(true);
     expect(facesLeft('rookie')).toBe(false);
   });
   it('flipX inverte o espelho ao andar', () => {

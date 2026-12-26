@@ -20,9 +20,9 @@ describe('lineIcons', () => {
     }
   });
 
-  it('lineIconForStage: demo → a linha escolhida; legado → inicial de reserva (sem ícone); árvore do jogador → undefined', () => {
-    expect(lineIconForStage('champion-power', 64, 'igni')).toMatch(/igni-champion-64\.png$/);
-    expect(lineIconForStage('ultra', 32, 'thalindra')).toMatch(/thalindra-mega-32\.png$/);
+  it('lineIconForStage: linha de boss (save antigo) ou aposentada → inicial de reserva (sem ícone); árvore do jogador → undefined', () => {
+    expect(lineIconForStage('champion-power', 64, 'igni')).toBeUndefined();
+    expect(lineIconForStage('ultra', 32, 'thalindra')).toBeUndefined();
     expect(lineIconForStage('ultra', 32, 'ignar')).toBeUndefined();
     expect(lineIconForStage('ultra', 32, 'lumel')).toBeUndefined();
     // D-78: linha aposentada → inicial de reserva (sem ícone-ficha), nunca o ícone da linha velha

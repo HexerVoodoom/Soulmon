@@ -148,7 +148,7 @@ describe('nenhum nome de criatura leva sufixo fixo `-mon`', () => {
     expect(PREMADE_CHARACTERS.map(c => c.name))
       .toEqual(STARTER_IDS.map(id => STARTER_NAMES[id]));
     expect(LIBRARY_NPCS.map(n => n.petName))
-      .toEqual([DUNGEON_LINE_NAMES.kaelen, DUNGEON_LINE_NAMES.astrase, DUNGEON_LINE_NAMES.thalindra]);
+      .toEqual([STARTER_NAMES.meteoro, STARTER_NAMES.alento, STARTER_NAMES.nascente]);
     for (const c of PREMADE_CHARACTERS) expect(proibido(c.name)).toBe(false);
     for (const n of LIBRARY_NPCS) expect(proibido(String(n.petName))).toBe(false);
   });
@@ -183,7 +183,7 @@ describe('nenhum nome de criatura leva sufixo fixo `-mon`', () => {
     }
     expect(resolveArtLineId('ignar')).toBe('meteoro'); // 20/10/2026
     expect(resolveArtLineId('lumel')).toBe('alento');
-    expect(resolveArtLineId('igni')).toBe('igni');
+    expect(resolveArtLineId('igni')).toBe('industrial'); // 26/12/2026: linha de boss
     expect(resolveArtLineId(undefined)).toBeUndefined();
   });
 });

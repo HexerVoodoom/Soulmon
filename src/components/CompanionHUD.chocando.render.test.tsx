@@ -52,9 +52,10 @@ describe('registro dos sprites próprios (todas as outras telas)', () => {
     setOwnSprites({}, PLACEHOLDER_ART.forming);
     expect(getSpriteForStage('rookie')).toBe(PLACEHOLDER_ART.forming);
   });
-  it('quem usa uma linha pronta de masmorra (demo) não é afetado', () => {
+  it('save antigo com linha de boss vale como o inicial de reserva: o sprite gerado vence, sem cristal no lugar (26/12/2026)', () => {
     setOwnSprites({ rookie: '/assets/meu-peixe.png' }, PLACEHOLDER_ART.forming);
-    expect(getSpriteForStage('rookie', 'kaelen')).not.toBe('/assets/meu-peixe.png');
+    expect(getSpriteForStage('rookie', 'kaelen')).toBe('/assets/meu-peixe.png');
+    setOwnSprites({}, PLACEHOLDER_ART.forming);
     expect(getSpriteForStage('rookie', 'kaelen')).not.toBe(PLACEHOLDER_ART.forming);
   });
   it('inicial de reserva: o sprite gerado do jogador vence (dono, 21/10/2026)', () => {

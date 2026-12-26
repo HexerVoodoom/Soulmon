@@ -4,7 +4,7 @@ import { getSpriteForStage } from '../utils/sprites';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { ritualLabel } from './ritual/RitualKit';
-import { sm2Hint, sm2Button } from './form/FormKit';
+import { sm2Hint, sm2Cancelar, sm2Button } from './form/FormKit';
 import { CtaButton } from './ui/CtaButton';
 import { fragmentsGatherLine, fragmentsSpentLine } from '../utils/soulFragment';
 import { pointsResetLine } from '../utils/betaResetGrant';
@@ -375,7 +375,7 @@ export function EvolutionCeremony({
           </CtaButton>
         ) : (
           pocao && esperando && onCancelar
-            ? <button type="button" data-cer-cancelar style={{ ...sm2Button('outline'), minWidth: 200, marginTop: 6 }} onClick={onCancelar}>{tx('Cancelar', 'Cancel')}</button>
+            ? <button type="button" data-cer-cancelar style={{ ...sm2Cancelar(), minWidth: 200, marginTop: 6 }} onClick={onCancelar}>{tx('Cancelar', 'Cancel')}</button>
             : <span aria-busy="true" style={{ display: 'block', minHeight: 48, marginTop: 6 }} />
         )}
       </div>

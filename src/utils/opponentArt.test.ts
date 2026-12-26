@@ -53,7 +53,7 @@ describe('opponentArt', () => {
   it('oponente nunca herda ownSprites do jogador logado e usa spriteUrl proprio quando presente', () => {
     setOwnSprites({ rookie: '/api/sprite-image?k=11111111111111111111111111111111' });
     try {
-      expect(opponentSprite({ stage: 'rookie', artLine: 'kaelen', id: 'opp1' })).toBe(DUNGEON_LINE_SPRITES.kaelen.rookie);
+      expect(opponentSprite({ stage: 'rookie', artLine: 'kaelen', id: 'opp1' })).toBe(STARTER_SPRITES.meteoro);
       expect(opponentSprite({ stage: 'rookie', artLine: 'meteoro', id: 'opp1' })).toBe(STARTER_SPRITES.meteoro);
       expect(opponentSprite({ stage: 'rookie', artLine: null, id: 'opp1' })).not.toBe('/api/sprite-image?k=11111111111111111111111111111111');
       const oppCustom = '/api/sprite-image?k=22222222222222222222222222222222';
