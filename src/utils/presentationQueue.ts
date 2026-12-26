@@ -61,6 +61,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  9. `levelUp` (celebração), 10. `evolveTask` ("crie mais atividades" depois de evoluir), 11. `groveMilestone`;
  *  ── FORA do início de dia ──
  * 11a'. `formaCoach` — a Vesca ensina a trocar de forma (`components/coach/VescaCoach`), UMA vez, quando há outra forma no mesmo nível (26/12/2026): depois do início de dia e das celebrações, sem gastar o teto; o Soulmon dormindo o segura;
+ * 11a''. `pocaoCoach` — a Vesca ensina a usar a primeira poção elemental (mesmo componente e mesma classe do `formaCoach`);
  * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez (só beta; 01/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
  * 11c. `diaAtipico` — "Foi um dia atípico?" (SPEC-v5 §4.2): à noite, desde 2 h antes da janela de sono, sem nada marcado e com uso na semana; "Agora não" adia sem gastar;
  * 12. `catalogLevelInvite`, 13. (o antigo `restSetup` virou passo do onboarding), convite: só numa abertura sem nada do início de dia;
@@ -99,6 +100,7 @@ export const PRESENTATION_ORDER = [
   'groveMilestone',
   'messenger',
   'formaCoach',
+  'pocaoCoach',
   'vescaSurvey',
   'diaAtipico',
   'catalogLevelInvite',
@@ -136,7 +138,7 @@ export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTas
 export const INVITE_IDS: readonly PresentationId[] = ['catalogLevelInvite'];
 
 /** Quem o Soulmon dormindo (`holdDayStart`) segura: início de dia, celebrações e convites. O que nasce de GESTO (triagem, intro de prédio, mapa) e o onboarding não. */
-const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'groveColheita', 'vescaSurvey', 'formaCoach']);
+const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'groveColheita', 'vescaSurvey', 'formaCoach', 'pocaoCoach']);
 
 /** Contexto da fila (opcional: sem ele, a regra é a de sempre — sem teto, sem espera). */
 export interface PresentationContext {

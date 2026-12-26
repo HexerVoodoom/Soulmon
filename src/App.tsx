@@ -55,7 +55,7 @@ import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor, telaLivre, type PresentationId } from './utils/presentationQueue';
 import { markCoachSeen, marcarSeTutorial, marcarTutorialNestaAbertura } from './utils/coachSeen';
-import { FORMA_COACH_KEY, formaParaEnsinar, type FormaParaEnsinar } from './utils/vescaCoach';
+import { FORMA_COACH_KEY, POCAO_COACH_KEY, formaParaEnsinar, pocaoParaEnsinar, type FormaParaEnsinar } from './utils/vescaCoach';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
@@ -642,6 +642,7 @@ const EvoRecapModal = lazy(() => import('./components/EvoRecapModal').then(m => 
 const DailyReportModal = lazy(() => import('./components/DailyReportModal').then(m => ({ default: m.DailyReportModal })));
 const WelcomeTour = lazy(() => import('./components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
 const SkinCoach = lazy(() => import('./components/coach/SkinCoach').then(m => ({ default: m.SkinCoach })));
+const VescaPocaoCoach = lazy(() => import('./components/coach/VescaCoach').then(m => ({ default: m.VescaPocaoCoach })));
 const VescaFormaCoach = lazy(() => import('./components/coach/VescaCoach').then(m => ({ default: m.VescaFormaCoach })));
 const HomeCoach = lazy(() => import('./components/coach/HomeCoach').then(m => ({ default: m.HomeCoach })));
 const MapTutorial = lazy(() => import('./components/MapTutorial').then(m => ({ default: m.MapTutorial })));
@@ -2796,6 +2797,9 @@ export default function App() {
   const [formaCoach, setFormaCoach] = useState<FormaParaEnsinar | null>(null);
   const formaCoachElegivel = vescaCoachPode
     && buildingGateFor('laboratorio.evolucao', bondLevelFor(gameState.totalXP ?? 0)).open ? formaParaEnsinar(gameState) : null;
+  const [pocaoCoach, setPocaoCoach] = useState<string | null>(null);
+  // Desenhar pede conta paga (o servidor recusa a grátis): sem isso o tutorial levaria a uma recusa.
+  const pocaoCoachElegivel = vescaCoachPode ? pocaoParaEnsinar(gameState, temArtePropria && gameState.accountTier === 'paid') : null;
   /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez, só beta (o servidor decide), depois da abertura e do cristal, na Home. */
   const surveyAutoPronto = useVescaSurveyAuto(!demo && hasCompletedOnboarding && hasCompletedTutorial && !primeiroDiaAtivo
     && toasterMontado && !showIntro && !bbNoCristal && !chocarAberto
@@ -2843,6 +2847,7 @@ export default function App() {
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       skinCoach: skinCoachAberto || skinCoachElegivel,
       formaCoach: formaCoach !== null || formaCoachElegivel !== null,
+      pocaoCoach: pocaoCoach !== null || pocaoCoachElegivel !== null,
       triage: Boolean(triageTasks),
       valorFeito: valorFeito !== null,
       diaAtipico: atipicoAberto,
@@ -2921,6 +2926,9 @@ export default function App() {
       } else if (id === 'formaCoach' && formaCoachElegivel) {
         setFormaCoach(formaCoachElegivel);
         setGameState(prev => markCoachSeen(prev, FORMA_COACH_KEY));
+      } else if (id === 'pocaoCoach' && pocaoCoachElegivel) {
+        setPocaoCoach(pocaoCoachElegivel);
+        setGameState(prev => markCoachSeen(prev, POCAO_COACH_KEY));
       } else if (id === 'mapTutorial') {
         setMapTutorialShown(true);
         setGameState(prev => (prev.mapTutorialSeen === true ? prev : { ...prev, mapTutorialSeen: true }));
@@ -2960,6 +2968,7 @@ export default function App() {
         case 'homeCoach': encerrarCoach(); break;
         case 'skinCoach': setSkinCoachAberto(false); break;
         case 'formaCoach': setFormaCoach(null); break;
+        case 'pocaoCoach': setPocaoCoach(null); break;
         case 'triage': setTriageTasks(null); break;
         case 'valorFeito': setValorFeito(null); break;
         case 'diaAtipico': fecharAtipico(); break;
@@ -11140,6 +11149,11 @@ export default function App() {
       {interstitial === 'formaCoach' && formaCoach && (
         <PresentationSlot id="formaCoach" onFail={() => { setFormaCoach(null); presentation.fail('formaCoach'); }} fallback={null}>
           <VescaFormaCoach {...formaCoach} language={language} onFim={() => setFormaCoach(null)} />
+        </PresentationSlot>
+      )}
+      {interstitial === 'pocaoCoach' && pocaoCoach && (
+        <PresentationSlot id="pocaoCoach" onFail={() => { setPocaoCoach(null); presentation.fail('pocaoCoach'); }} fallback={null}>
+          <VescaPocaoCoach pocao={pocaoCoach} language={language} onFim={() => setPocaoCoach(null)} />
         </PresentationSlot>
       )}
       {interstitial === 'vescaSurvey' && surveyAutoOpen && (

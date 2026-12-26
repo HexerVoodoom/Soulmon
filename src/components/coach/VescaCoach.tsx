@@ -59,3 +59,17 @@ export function VescaFormaCoach({ formId, lateral, language, onFim }: { formId: 
   ];
   return <PassosDaVesca passos={passos} language={language} onFim={onFim} />;
 }
+
+/** PRIMEIRA POÇÃO ELEMENTAL: uma vez, quando há uma poção que dá para usar agora (`pocaoParaEnsinar`). */
+export function VescaPocaoCoach({ pocao, language, onFim }: { pocao: string; language: Language; onFim: () => void }) {
+  const usar = tx('Abra a aba Especiais, escolha a poção e toque em Usar.', 'Open the Specials tab, select the potion and tap Use.');
+  return <PassosDaVesca language={language} onFim={onFim} passos={[
+    { fala: tx('Você ganhou uma poção de elemento. Ela dá ao seu Soulmon uma forma nova no mesmo estágio.', 'You got an element potion. It gives your Soulmon a new form at the same stage.') },
+    { alvo: '[data-cuidado="mochila"]', fala: tx('Abra os Arquivos.', 'Open Files.') },
+    // A mochila abre em "Comida e chips"; a poção mora em "Especiais".
+    { alvo: '#sm3-aba-especiais', fala: usar },
+    { alvo: `[data-item="${pocao}"]`, fala: usar },
+    { alvo: '[data-mochila-usar] > button', fala: usar },
+    { alvo: '[data-confirmar]', fala: tx('Toque em Dar a poção. Seu Soulmon vira um cristal enquanto a nova forma é desenhada. O estágio e o progresso ficam, e você pode voltar à forma antiga de graça.', 'Tap Give potion. Your Soulmon turns into a crystal while the new form is drawn. Stage and progress stay, and you can go back to the old form for free.') },
+  ]} />;
+}

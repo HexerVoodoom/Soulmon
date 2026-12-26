@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as v from './vescaCoach';
+import { emptySpriteLibrary, recordSprite } from './spriteLibrary';
 
 const base = { evolutionStage: 'champion-harmony', unlockedEvolutions: ['rookie', 'champion-harmony'], coachSeen: [] as string[] };
 /** Módulos novos = abertura nova do app (a marca "já houve tutorial" é da sessão). */
@@ -31,5 +32,32 @@ describe('formaParaEnsinar', () => {
     c.marcarSeTutorial('formaCoach');
     expect(v.formaParaEnsinar(s)).toBeNull();
     expect((await reabrir()).v.formaParaEnsinar(s)).not.toBeNull();
+  });
+});
+
+describe('pocaoParaEnsinar', () => {
+  const s = { ...base, healthPoints: 1, maxHealthPoints: 1, foodInventory: { '🍎': 3, 'potion:fogo': 1 } as Record<string, number> } as never as Parameters<typeof v.pocaoParaEnsinar>[0];
+  it('dispara com a poção que dá para usar agora; sem poção, não', () => {
+    expect(v.pocaoParaEnsinar(s, true)).toBe('potion:fogo');
+    expect(v.pocaoParaEnsinar({ ...s, foodInventory: { '🍎': 3 } }, true)).toBeNull();
+    expect(v.pocaoParaEnsinar({ ...s, foodInventory: { 'potion:fogo': 0 } }, true)).toBeNull();
+  });
+  it('espera enquanto a poção seria recusada: BB, Rookie, conta que não desenha, cristal', () => {
+    for (const evolutionStage of ['bb', 'rookie']) expect(v.pocaoParaEnsinar({ ...s, evolutionStage }, true)).toBeNull();
+    expect(v.pocaoParaEnsinar(s, false)).toBeNull();
+    expect(v.pocaoParaEnsinar({ ...s, pocaoEmCurso: { formKey: 'champion-harmony@fogo', element: 'fogo', formId: 'champion-harmony', since: 'x' } }, true)).toBeNull();
+  });
+  it('pula a poção do elemento já equipado e a de forma já desenhada (não seria forma nova)', () => {
+    const eq = { ...s, formasAlt: { 'champion-harmony': ['fogo'] }, formaAltEquipada: { 'champion-harmony': 'fogo' } };
+    expect(v.pocaoParaEnsinar(eq, true)).toBeNull();
+    expect(v.pocaoParaEnsinar({ ...eq, foodInventory: { 'potion:fogo': 1, 'potion:agua': 1 } }, true)).toBe('potion:agua');
+    const spriteLibrary = recordSprite(emptySpriteLibrary(), { url: 'https://x.test/a.png', formId: 'champion-harmony@fogo', at: 1 }, { adopt: 'now' });
+    expect(v.pocaoParaEnsinar({ ...s, spriteLibrary }, true)).toBeNull();
+  });
+  it('uma vez na vida e um tutorial por abertura', async () => {
+    const { v, c } = await reabrir();
+    expect(v.pocaoParaEnsinar(c.markCoachSeen(s, v.POCAO_COACH_KEY), true)).toBeNull();
+    c.marcarSeTutorial('pocaoCoach');
+    expect(v.pocaoParaEnsinar(s, true)).toBeNull();
   });
 });
