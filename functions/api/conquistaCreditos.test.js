@@ -49,7 +49,7 @@ describe('Créditos por conquista (Drive)', () => {
     expect(driveDegrausAbertos(DRIVE_BASE.slice(1))).toEqual([]);
     expect(driveDegrausAbertos([...DRIVE_BASE, ...DRIVE_DUPLOS])).toEqual([1, 2]);
     expect(driveDegrausAbertos(undefined)).toEqual([]);
-    expect(DRIVE_DEGRAUS.map(g => g.ids.length)).toEqual([20, 190, 44, 273]);
+    expect(DRIVE_DEGRAUS.map(g => g.ids.length)).toEqual([20, 190, 57, 289]);
   });
 
   it('paga uma vez (+10), a repetição é duplicata e não credita; o extrato é próprio', async () => {

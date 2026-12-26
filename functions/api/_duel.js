@@ -149,6 +149,8 @@ export const ELEMENTOS_FICHA = new Set([
   // os 50 curados (§232)
   'geiser', 'vulcao', 'deserto', 'relampago_seco', 'supernova', 'nevasca', 'permafrost', 'monsoes', 'peste_negra', 'coro_dos_afogados', 'ossario_vivo', 'jardim_eterno', 'aurora_boreal', 'duelista_temporal', 'pulso_cosmico', 'sabbat', 'hipnose', 'materia_escura', 'milagre', 'memoria', 'coral_celeste', 'via_lactea', 'delirio', 'cacador_de_almas', 'presagio', 'horizonte_de_eventos', 'lamina_do_juizo', 'bencao_marcial', 'arauto', 'farol', 'carniceiro', 'entropia_final', 'gladiador', 'punho_gravitico', 'avatar_elemental', 'titano_forjado', 'cataclismo', 'sopro_do_dragao', 'ragnarok', 'genesis', 'tempestade_perfeita', 'leviata', 'senhor_da_praga', 'sinfonia_do_caos', 'vontade_absoluta', 'arquiteto_da_realidade', 'ceifador_estelar', 'renascimento', 'juizo_final', 'cavaleiro_absoluto',
   // curados novos e promovidos (emenda ao §232, 05/11/2026)
+  // 26/12/2026: os 16 promovidos
+  'chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo',
   'clareira', 'alto_forno', 'bencao_feerica', 'floresta_ancestral', 'colosso_blindado', 'corte_feerica', 'pestilencia', 'maldicao', 'cyber',
   // lote 5 (23/11/2026, P5)
   'fantasma', 'morto_vivo', 'sangue', 'furia',

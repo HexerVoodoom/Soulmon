@@ -1,6 +1,6 @@
 /**
- * CONQUISTAS DO DRIVE (S45, dono 06/12/2026): liberar elementos no dex em 4 degraus: 1 simples (20), 2 duplos (190), 3 triplos (44),
- * 4 todos (273). Só 1 e 2 pagam CRÉDITOS (10 e 15), e quem decide e paga é o SERVIDOR (`functions/api/_conquistaCreditos.js`, que lê
+ * CONQUISTAS DO DRIVE (S45, dono 06/12/2026): liberar elementos no dex em 4 degraus: 1 simples (20), 2 duplos (190), 3 triplos (57),
+ * 4 todos (289). Só 1 e 2 pagam CRÉDITOS (10 e 15), e quem decide e paga é o SERVIDOR (`functions/api/_conquistaCreditos.js`, que lê
  * o save gravado); o cliente só deriva o que abriu para mostrar e pedir. Os degraus 3 e 4 pagam cosmético (outro PR).
  * Espelho das listas do servidor: `functions/api/_driveElements.js` (paridade em `driveElements.parity.test.js`).
  */
@@ -9,7 +9,7 @@ import { CURATED_ELEMENT_IDS, curatedComponents } from './elementosCurados';
 
 const nComp = (id: string) => new Set(curatedComponents(id) ?? []).size;
 const TRIPLOS = CURATED_ELEMENT_IDS.filter(id => nComp(id) === 3);
-const QUADRUPLOS = CURATED_ELEMENT_IDS.filter(id => nComp(id) === 4);
+const QUADRUPLOS = CURATED_ELEMENT_IDS.filter(id => nComp(id) >= 4);
 
 export interface DriveDegrau { n: 1 | 2 | 3 | 4; key: string; ids: readonly string[]; creditos: number }
 export const DRIVE_DEGRAUS: readonly DriveDegrau[] = [

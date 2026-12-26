@@ -24,9 +24,9 @@ describe('hexsmith — catálogo', () => {
       expect(parseHexItem(bad)).toBeUndefined();
     }
   });
-  it('slots de elemento aceitam os 273 elementos com poção', () => {
+  it('slots de elemento aceitam os 289 elementos com poção', () => {
     expect(hexValuesOf('amuleto')).toBe(ESSENCE_ELEMENT_IDS);
-    expect(ESSENCE_ELEMENT_IDS.length).toBe(273);
+    expect(ESSENCE_ELEMENT_IDS.length).toBe(289);
     expect(hexValuesOf('coroa').length).toBe(13); // 7 famílias + 3 efeitos + 3 famílias só de Coroa (H2) efeitos (hot, slow, silence)
     expect(hexValuesOf('luvas')).toEqual(['magic', 'ranged-slash', 'melee-slash', 'melee-smash']);
   });

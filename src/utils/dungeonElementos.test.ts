@@ -22,11 +22,11 @@ describe('a fila de elementos', () => {
   it('começa pelos elementos base, um a um, na ordem do catálogo', () => {
     BASE_ELEMENT_IDS.forEach((id, i) => expect(elementoDaCamada(2 * i + 1)).toBe(id));
   });
-  it('ordem: todos os base, depois os de 2, depois os de 3, depois os de 4 componentes (nunca volta atrás)', () => {
+  it('ordem: todos os base, depois os de 2, depois os de 3, depois os de 4, o de 5 e o de 20 componentes (nunca volta atrás)', () => {
     const n = ELEMENTOS_DA_MASMORRA.map(id => componentesDoElemento(id)!);
-    expect(n.every(x => x >= 1 && x <= 4)).toBe(true);
+    expect(n.every(x => x >= 1 && x <= 20)).toBe(true);
     expect([...n].sort((a, b) => a - b)).toEqual(n);
-    expect(new Set(n)).toEqual(new Set([1, 2, 3, 4]));
+    expect(new Set(n)).toEqual(new Set([1, 2, 3, 4, 5, 20]));
     expect(n.filter(x => x === 1).length).toBe(BASE_ELEMENT_IDS.length);
   });
   it('sem repetição, sem o neutro (o corvo não é elemento de camada)', () => {

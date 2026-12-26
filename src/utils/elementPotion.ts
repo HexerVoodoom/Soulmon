@@ -25,11 +25,11 @@ export { POTION_COSTS };
 
 /** Quantos slots de elemento base o jogador preenche. */
 export const POTION_MAX_BASES = 3;
-/** Máximo de bases na composição de um elemento (curados têm até 4). */
-export const POTION_MAX_COMPONENTS = 4;
+/** Máximo de bases na composição de um elemento (o Nulo tem as 20). */
+export const POTION_MAX_COMPONENTS = BASE_ELEMENT_IDS.length; // o Nulo é a mistura das 20
 
 export { POTION_PREFIX };
-/** Elementos que têm poção: os 269 do catálogo de essências E o Neutro (16/11/2026, receita própria em `neutroPotion.ts`). O Pesadelo NÃO tem (só coleta). */
+/** Elementos que têm poção: os 289 do catálogo de essências E o Neutro (16/11/2026, receita própria em `neutroPotion.ts`). O Pesadelo NÃO tem (só coleta). */
 export const isPotionElement = (id: unknown): id is string => isEssenceElement(id) || id === ELEMENTO_NEUTRO_ID;
 export const potionKey = (elementId: string): string => POTION_PREFIX + elementId;
 export const isPotionKey = (key: unknown): key is string =>

@@ -56,7 +56,8 @@ export function essenceCombos(base: string): string[][] {
     c = [[], [], [], []];
     for (const id of ESSENCE_ELEMENT_IDS) {
       const comp = essenceComposition(id);
-      if (comp?.includes(base) && comp.length <= 4) c[comp.length - 1].push(id);
+      // 5+ componentes (Primordial, Nulo) caem no degrau de 4; as chances por degrau não mudam.
+      if (comp?.includes(base)) c[Math.min(4, comp.length) - 1].push(id);
     }
     combosCache.set(base, c);
   }

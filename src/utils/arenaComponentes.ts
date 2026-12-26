@@ -62,8 +62,8 @@ export function combinedPoolOf(stage: EnemyStage, runElement: string): ReadonlyM
   for (const e of ENEMY_ROSTER) {
     if (e.stage !== stage || (e.kind !== 'forma' && e.kind !== 'paralelo')) continue;
     const comps = entryComponents(e);
-    if (comps.length < 2 || comps.length > 4 || !comps.includes(runElement)) continue;
-    const n = comps.length as ArenaComponentCount;
+    if (comps.length < 2 || !comps.includes(runElement)) continue;
+    const n = Math.min(4, comps.length) as ArenaComponentCount;
     out.set(n, [...(out.get(n) ?? []), e]);
   }
   CACHE.set(key, out);
