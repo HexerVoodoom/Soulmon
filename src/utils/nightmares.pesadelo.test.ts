@@ -11,6 +11,7 @@ import {
   nightmareFoe, sanitizeNightmareState, specialLanded, type NightmareState,
 } from './nightmares';
 import { buildNightmareWave } from './nightmareWave';
+import { SPECIAL_FAMILIES } from './combate/specials';
 import { nightmareRefs, playSequence, simulateNightmareScenario, nightmareFight, dungeonFight, NIGHTMARE_FOE_DAMAGE_FACTOR, NIGHTMARE_KNOBS, SCENARIO_FULL, SCENARIO_NONE, type NightmareScenario } from './dungeonFight';
 import { createRestState, recordNight, type RestState } from './restWindow';
 import { REFERENCE_BUILDS, combatantAt } from './combate/level';
@@ -282,3 +283,18 @@ describe('sanitizeNightmareState (cliente)', () => {
 });
 
 describe('LADDER', () => { it('a escada segue com 6 tiers', () => { expect(LADDER_TIERS).toHaveLength(6); }); });
+
+describe('Pesadelo: o especial do Soulmon é sempre dano direto (dono, 26/12/2026)', () => {
+  it('qualquer família da ficha (e o efeito do elemento) vira `direct`; a Masmorra segue a ficha', () => {
+    const combatant = combatantAt(18, REFERENCE_BUILDS.balanced);
+    const direto = nightmareFight({ combatant, family: 'direct', pesadelo: true }, nightmareFoe(18, 3), 1, () => 0);
+    for (const family of SPECIAL_FAMILIES) {
+      const p = { combatant, family, efeitoElemento: 'fogo', pesadelo: true };
+      const f = nightmareFight(p, nightmareFoe(18, 3), 1, () => 0);
+      expect(f.player.special, family).toEqual(direto.player.special);
+      expect(f.player.special?.family).toBe('direct');
+      expect(f.castScale({ who: 0, ring: 'bom', dodge: null })).toBe(direto.castScale({ who: 0, ring: 'bom', dodge: null }));
+      expect(dungeonFight({ ...p, pesadelo: false }, nightmareFoe(18, 3), 1).player.special?.family).toBe(family);
+    }
+  });
+});
