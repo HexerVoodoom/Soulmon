@@ -29,6 +29,7 @@ export type { SoulProfile };
 // Tipos das famílias (só tipo — some na compilação). Os DADOS vêm por
 // parâmetro: ver `generateOracleAsync` / `FamiliasOraculo`.
 import type { CreatureFamily, Subfamily } from './oracle/familias';
+import type { Fase } from './oracle/metamorfose';
 
 /** O que `generateOracleWithFamilies` precisa do módulo `./oracle/familias`
  *  (o próprio namespace do `import()` satisfaz este tipo). */
@@ -149,6 +150,9 @@ export interface OracleInput {
   bestiaryLineageNomes?: {
     rookie?: string; champion?: string; perfeito?: string; mega?: string; ultra?: string;
   };
+  /** Fase de metamorfose (`oracle/metamorfose.ts`) da inspiração de cada
+   *  estágio: a de fase diferente da criatura sai do prompt. */
+  bestiaryLineageFases?: Partial<Record<StageId, Fase | null>>;
   /**
    * Classe REAL da criatura — arquétipo do class-system (`ficha/classTitle.ts`,
    * motor real, `calcularProgressao`), calculada a partir da ficha ULTRA (a

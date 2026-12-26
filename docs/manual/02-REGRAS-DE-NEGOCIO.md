@@ -2019,6 +2019,14 @@ espécie" — só a inspiração de IMAGEM evolui com ele). Régua:
 `src/utils/soulProfile/pipeline.test.ts` (o caso do nome no prompt confere
 por ESTÁGIO contra a linhagem).
 
+**Metamorfose (26/12/2026, dono, REGISTRO §METAMORFOSE):** besouro, borboleta e
+mariposa não são família de nascimento. Larval (lagarta, larva, centopeia) nasce
+no rookie, em cada ramo tem 90% de virar pupa no champion, e a pupa tem 90% de
+virar besouro/borboleta/mariposa no perfeito; mega e ultra seguem normais. Texto
+do jogador pedindo o adulto faz nascer a lagarta. Inspiração do bestiário de
+outra fase sai do prompt. Dono: `src/utils/oracle/metamorfose.ts`; régua:
+`oracle/metamorfose.test.ts`.
+
 O pool que alimenta isso foi cortado no mesmo dia (1.718 → **617** criaturas,
 critério em `scripts/bestiario-procedencia.mjs`; ver
 [`BESTIARIO-PROCEDENCIA.md`](../BESTIARIO-PROCEDENCIA.md)) e, também em

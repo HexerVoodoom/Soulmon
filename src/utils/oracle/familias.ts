@@ -1,7 +1,7 @@
 /**
  * Dados das famílias visuais do Oráculo — SÓ dado, zero função.
  *
- * Por que este arquivo existe (Fase 2, PR 1): `CREATURE_FAMILIES` (72
+ * Por que este arquivo existe (Fase 2, PR 1): `CREATURE_FAMILIES` (71
  * famílias) e `MOTIVO_ELEMENTO_CLASSE` só são lidos na CRIAÇÃO da criatura,
  * mas moravam em `oracle.ts`, que o `App.tsx` importa estaticamente — o que
  * os prendia no chunk de entrada (+15 KB, `orcamentoDeBytes.contract.test.ts`).
@@ -122,18 +122,14 @@ export const CREATURE_FAMILIES: CreatureFamily[] = [
     sf('porco-espinho', 'porcupine', 'porco-espinho', 'porcupine'),
     sf('capivara', 'capybara', 'capivara', 'capybara'),
   ]},
-  { id: 'beetle', name: { pt: 'Besouro', en: 'Beetle' }, elements: ['terra', 'industrial'], realms: ['floresta', 'deserto', 'campina'], subs: [
-    sf('besouro-rinoceronte', "rhinoceros beetle", 'besouro-rinoceronte', "rhinoceros beetle"),
-    sf('escaravelho', "scarab", 'escaravelho', "scarab"),
-    sf('besouro-veado', "stag beetle", 'besouro-veado', "stag beetle"),
-    sf('joaninha', "ladybug", 'joaninha', "ladybug"),
-    sf('vaga-lume', "firefly", 'vaga-lume', "firefly"),
-  ]},
-  { id: 'butterfly', name: { pt: 'Borboleta', en: 'Butterfly' }, elements: ['ar', 'luz', 'planta'], realms: ['floresta', 'campina'], subs: [
-    sf('borboleta-monarca', "monarch butterfly", 'borboleta-monarca', "monarch butterfly"),
-    sf('mariposa-atlas', "atlas moth", 'mariposa-atlas', "atlas moth"),
-    sf('mariposa-lua', "luna moth", 'mariposa-lua', "luna moth"),
-    sf('borboleta-asa-de-vidro', "glasswing butterfly", 'borboleta-asa-de-vidro', "glasswing butterfly"),
+  // Besouro, borboleta e mariposa NÃO são família de nascimento: só vêm de pupa
+  // (`./metamorfose.ts`, REGISTRO §METAMORFOSE). Quem nasce é a lagarta.
+  { id: 'caterpillar', name: { pt: 'Lagarta', en: 'Caterpillar' }, elements: ['terra', 'industrial', 'ar', 'luz', 'planta'], realms: ['floresta', 'deserto', 'campina'], subs: [
+    sf('lagarta', "caterpillar", 'lagarta', "caterpillar"),
+    sf('mandruvá', "hornworm", 'mandruvá', "horned caterpillar"),
+    sf('taturana', "woolly caterpillar", 'taturana', "woolly caterpillar"),
+    sf('bicho-da-seda', "silkworm", 'bicho-da-seda', "silk caterpillar"),
+    sf('larva', "grub", 'larva', "grub"),
   ]},
   { id: 'mantis', name: { pt: 'Louva-a-deus', en: 'Mantis' }, elements: ['planta', 'ar'], realms: ['floresta', 'campina'], subs: [
     sf('louva-a-deus-orquídea', "orchid mantis", 'louva-a-deus-orquídea', "orchid mantis"),
@@ -458,7 +454,7 @@ export const MOTIVO_ELEMENTO_CLASSE: Record<string, { en: string; pt: string; fa
   morte: { en: 'bone-white skull motifs', pt: 'motivos de osso', familias: ['skeleton', 'ghost', 'zombie', 'corvid'] },
   vida: { en: 'sprouting leaf buds', pt: 'brotos de folha', familias: ['flower', 'tree', 'deer', 'fungus'] },
   vigor: { en: 'thick muscular build', pt: 'corpo robusto', familias: ['ursine', 'bovine', 'proboscidean', 'giantkin'] },
-  marcial: { en: 'battle-worn armor plates', pt: 'placas de armadura', familias: ['beetle', 'crab', 'feline', 'mantis'] },
+  marcial: { en: 'battle-worn armor plates', pt: 'placas de armadura', familias: ['caterpillar', 'crab', 'feline', 'mantis'] },
   tempo: { en: 'a single small time motif', pt: 'um motivo de tempo (ampulheta OU relógio, §324)', familias: ['cephalopod', 'reptile', 'tree', 'construct'] },
   som: { en: 'sound-wave ripple markings', pt: 'marcas de onda sonora', familias: ['songbird', 'orthopteran', 'cetacean', 'chiroptera'] },
   gravidade: { en: 'orbiting pebble satellites', pt: 'pedrinhas em órbita', familias: ['geological', 'golem', 'proboscidean', 'deepsea'] },
