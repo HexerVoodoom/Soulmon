@@ -7441,6 +7441,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 - `const isMeetTask = (t: { id: string; name: string }): boolean => t.id.startsWith('meet-') || MEET_NAMES.includes(t.name);` — função; `true` se o id começa com `meet-` ou o nome é um dos nomes da tarefa de boas-vindas (inclui "Conhecer o seu Soulmon").
 - `function meetTask(isPt: boolean, now: Date = new Date()): Task` — função; cria a tarefa de boas-vindas (`id` `meet-<ms>`, categoria `mente`, emoji 💫, aberta) no idioma pedido.
 
+### `src/utils/vescaCoach.ts` (26/12/2026)
+
+**Dono de:** quem recebe os tutoriais da Vesca (tela: `components/coach/VescaCoach`). `FORMA_COACH_KEY` (`'forma:vesca'`, em `coachSeen`), `formaParaEnsinar` (o nó da árvore a apontar, `FormaParaEnsinar`, ou `null`): só outra forma do nível ATUAL, fora do cristal, uma vez na vida e um tutorial por abertura. **Régua:** `src/utils/vescaCoach.test.ts`.
+
 ### `src/utils/claDoacao.ts` (29/11/2026, REGISTRO §550)
 **Dono de:** `applyGuildDonation` — o crédito no save da doação ao clã ACEITA pelo servidor: desconta a carteira, conta a diária `cla` (Missão do Clã) e a conquista do doador (`clanShopBuys`).
 **Chamado por:** `src/App.tsx`. **Régua:** `src/utils/claDoacao.test.ts`.

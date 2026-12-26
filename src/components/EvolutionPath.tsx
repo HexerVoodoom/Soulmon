@@ -1002,7 +1002,7 @@ export function EvolutionPath({
               : `Switch to ${confirmDegenerate.name}? No cost: you can switch back any time.`}
           </p>
           <div className="sm2-acoes">
-            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
+            <button type="button" data-forma-trocar-confirmar onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
               {tx('Trocar', 'Switch')}
             </button>
             <button type="button" onClick={voltarALista} style={cancelarTexto}>

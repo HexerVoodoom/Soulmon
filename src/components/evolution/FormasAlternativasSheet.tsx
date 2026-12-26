@@ -18,7 +18,7 @@ import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
 import { CURATED_ELEMENT_IDS } from '../../utils/elementosCurados';
 import { elementoNomeDe } from '../../utils/soulProfile/ficha/elementoNome';
 import { tx } from '../../utils/i18n';
-import trocarIcone from '../../assets/soulmon/icons/icon-reset.png';
+import trocarIcone from '../../assets/soulmon/icons/icon-trocar-forma.png';
 
 const ehOriginal = (el: string) => el === ALT_ORIGINAL || el === '__atual';
 const nomeDoElemento = (el: string, isPt: boolean) => (ehOriginal(el) ? tx('Original', 'Original') : elementoNomeDe(el)[isPt ? 'pt' : 'en']);
@@ -101,7 +101,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
                 ? <span role="img" aria-label={tx('EQUIPADA', 'EQUIPPED')} title={tx('EQUIPADA', 'EQUIPPED')} style={{ width: 44, height: 44, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={24} tone="primary" /></span>
                 : modo === 'degenerar'
                   ? <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{tx('Degenerar', 'Degenerate')}</button>
-                  : <button type="button" onClick={() => onEquip(it.elemento)} aria-label={rotulo} aria-describedby={`sm-forma-nome-${it.elemento}`} title={rotulo}
+                  : <button type="button" data-forma-trocar onClick={() => onEquip(it.elemento)} aria-label={rotulo} aria-describedby={`sm-forma-nome-${it.elemento}`} title={rotulo}
                     style={{ width: 44, height: 44, flex: 'none', padding: 0, background: 'none', border: 0, cursor: 'pointer' }}><img src={trocarIcone} alt="" width={44} height={44} style={{ display: 'block' }} /></button>}
             </div>
           );
