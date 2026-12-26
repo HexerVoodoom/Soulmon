@@ -3356,6 +3356,10 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 **Dono de:** o tutorial da skin da Home (Ambra): avatar → Home → Algodão-doce → Salvar, uma vez para quem já passou do onboarding e não usa a Rosa (`shouldStartSkinCoach` em `utils/homeCoach.ts`). **Régua:** `src/components/coach/SkinCoach.render.test.tsx`.
 
+### `src/components/coach/VescaCoach.tsx` (26/12/2026)
+
+**Dono de:** os tutoriais da Vesca, passo a passo pelo toque no alvo real. `VescaFormaCoach`: Mapa → Laboratório → Centro de Evolução → Ver evolução → nó da forma → trocar (com confirmação só na troca lateral). Quem recebe: `utils/vescaCoach.ts`.
+
 ### `src/components/coach/LuvaApontando.tsx`
 
 **Dono de:** a mãozinha de luva branca (arte em `assets/soulmon/coach/`: apontar; arrastar no passo de arrasto).
