@@ -34,13 +34,13 @@ const SEED = 31337;
  *  viraram base) — é esse grupo que entrava numa escala maior que a dos cósmicos. */
 const COMPARTILHADOS = ['fogo', 'agua', 'terra', 'ar', 'sombra', 'luz', 'planta', 'industrial'];
 
-function medir() {
-  const rng = mulberry32(SEED);
+function medir(n = N, seed = SEED) {
+  const rng = mulberry32(seed);
   const soma: Record<string, number> = {};
   const dominou: Record<string, number> = {};
   for (const e of CLASS_ELEMENT_ORDER) { soma[e] = 0; dominou[e] = 0; }
 
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < n; i++) {
     const c = CITIES[Math.floor(rng() * CITIES.length)];
     // ⚠️ Nome VARIADO, não `Elem ${i}`: `normalizeName` descarta dígitos, e
     // índice no nome dá numerologia idêntica à amostra inteira. Ver
@@ -95,6 +95,14 @@ describe('ocorrência dos 20 elementos do class-system', () => {
     const maior = Math.max(...CLASS_ELEMENT_ORDER.map(e => dominou[e])) / N;
     expect(maior, `maior fatia: ${(maior * 100).toFixed(1)}%`).toBeLessThanOrEqual(0.22);
   });
+
+  it('os 20 dominam com chance parecida (dono, 26/12/2026: meta 1,25×)', () => {
+    // Calibrado em `axes.ts` (`CLASSE_CALIBRACAO`): 1,15× em 30.000 perfis.
+    // N=250 só dá ruído, então a régua usa amostra própria (seed ≠ calibração).
+    const d = medir(4000, 90210).dominou;
+    const v = CLASS_ELEMENT_ORDER.map(e => d[e]);
+    expect(Math.max(...v) / Math.min(...v), JSON.stringify(d)).toBeLessThanOrEqual(1.6);
+  }, 120000);
 
   it('`vileza` e `morte` estão DESACOPLADAS — as duas alcançam o topo', () => {
     // Histórico, para não ser redescoberto: as duas saíam do MESMO planeta

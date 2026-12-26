@@ -113,6 +113,67 @@ function argmax<K extends string>(record: Record<K, number>, order: K[]): K {
  * assimetria encontrada e o que a corrigiu; mexer num coeficiente sem refazer
  * a simulação reabre exatamente o buraco que ele fechou.
  */
+// ---- Calibração dos 20 elementos do class-system (dono, 26/12/2026: razão
+// máx/mín do DOMINANTE ≤1,25× entre os 20). Antes, os 8 de nome compartilhado
+// (escala crua do eixo) e os 12 ancorados em planeta tinham médias parecidas e
+// variâncias diferentes: o argmax ia de ar 15,4% a vigor 0,57% (27×).
+// Cada elemento é padronizado para a mesma média/desvio e recebe um offset que
+// compensa o que vem DEPOIS (o ritual soma pontos só nos 8, assimetrias de
+// planeta). Tabela: [média crua, desvio cru, offset], medida em população
+// sintética (seeds 26122026 e 777, 30.000 perfis cada; nomes de
+// `perfisSinteticos.ts`; 30% só as 6 perguntas). Há duas porque sem os 20
+// itens os traços são neutros e a variância dos 8 cai pela metade. Mudou
+// qualquer fórmula de `classElements` abaixo? Recalibre.
+type Calibracao = Record<ClassElementId, readonly [number, number, number]>;
+const CLASSE_ALVO_MEDIA = 46;
+const CLASSE_ALVO_DESVIO = 14;
+const CLASSE_CALIBRACAO: Record<'curto' | 'longo', Calibracao> = {
+  curto: {
+    fogo: [41.3, 12.68, -10.91],
+    agua: [41.16, 11.27, -5.04],
+    terra: [42.93, 11.51, -7.51],
+    ar: [43.07, 12.47, -15.9],
+    eletricidade: [47.08, 16.23, 18.61],
+    arcano: [55.17, 16.12, 19.46],
+    sombra: [40.10, 9.95, -30.92],
+    luz: [44.65, 8.66, -10.96],
+    vileza: [51.73, 12.09, 20.56],
+    morte: [52.18, 16.22, 19.22],
+    vida: [47.85, 16.69, 19.35],
+    vigor: [46.68, 14.28, 18.98],
+    marcial: [49.14, 16.52, 21.21],
+    tempo: [48.25, 16.77, 19.61],
+    som: [47.43, 16.5, 17.86],
+    gravidade: [45.33, 14.43, 17.85],
+    espaco: [44.66, 14.72, 17.64],
+    fada: [51.32, 17.63, 19.62],
+    industrial: [44.66, 6.61, -2.35],
+    planta: [45.84, 6.97, -8.45],
+  },
+  longo: {
+    fogo: [39.72, 14.15, -11.61],
+    agua: [46, 14.1, -5.12],
+    terra: [43.97, 15.34, -7.02],
+    ar: [45.79, 15.82, -16.22],
+    eletricidade: [46.87, 16.08, 18.57],
+    arcano: [55.82, 15.72, 19.02],
+    sombra: [38.61, 12.51, -30.54],
+    luz: [50.36, 13.55, -11.01],
+    vileza: [50.97, 11.87, 19.95],
+    morte: [52.46, 15.81, 18.75],
+    vida: [48.25, 16.41, 19.14],
+    vigor: [46.86, 14.1, 18.64],
+    marcial: [48.95, 16.21, 20.91],
+    tempo: [48.28, 16.54, 19.52],
+    som: [47.27, 16.28, 17.58],
+    gravidade: [45.44, 14.21, 17.67],
+    espaco: [44.71, 14.67, 17.25],
+    fada: [51.94, 17.32, 19.09],
+    industrial: [44.09, 20.4, -2.8],
+    planta: [51.34, 14.28, -8.1],
+  },
+};
+
 export function generateOracleAxes(inputs: OracleAxesInput): OracleAxes {
   const { traits, jung, astrologyElements, astrologyPolarities, numerologyNumbers } = inputs;
 
@@ -438,18 +499,12 @@ export function generateOracleAxes(inputs: OracleAxesInput): OracleAxes {
   const P = (body: string) => inputs.planetProminence?.[body] ?? 10;
   const dev = (body: string) => P(body) - 10;
   const ANCHOR_BASE = 45;
-  // ⚠️ 25/10/2026: com `planta` e `industrial` virando base do class-system, as respostas do ritual que antes
-  // espalhavam em vida/terra/marcial/eletricidade (`ELEMENT_BRIDGE`) passaram a ir para elas mesmas, e quem mais
-  // ganhou com o vácuo foi `sombra`, que é cópia crua do oráculo: dominância no class-system 15,7% → 20,8%
-  // (600 perfis, mesma sonda de `ponte8para17`). O amortecedor vale SÓ do lado do class-system — o eixo do jogo
-  // (`elements.sombra`) não muda, então `elementoOcorrencia.test.ts` fica onde estava. 0,88 devolve 15,0%.
-  const SOMBRA_CLASSE = 0.88;
   const ANCHOR_GAIN = 4.2;
   const anchored = (d: number, extra: number) => Math.max(0, ANCHOR_BASE + d * ANCHOR_GAIN + extra);
   const assertividade = facet(inputs, 'extraversion', 'assertividade', traits.extraversion);
   const classElements: Record<ClassElementId, number> = {
     fogo: elements.fogo, agua: elements.agua, terra: elements.terra, ar: elements.ar,
-    sombra: elements.sombra * SOMBRA_CLASSE, luz: elements.luz,
+    sombra: elements.sombra, luz: elements.luz,
     eletricidade: anchored(dev('Urano'), traits.extraversion * 0.06),
     arcano: anchored(dev('Netuno'), traits.openness * 0.1 + soft(100 - jung.SN) * 0.06),
     // ⚠️ **`vileza` DEIXOU de ser só Plutão em 22/09/2026** (decisão do dono:
@@ -485,6 +540,13 @@ export function generateOracleAxes(inputs: OracleAxesInput): OracleAxes {
     industrial: elements.industrial,
     fada: anchored(dev('Vênus') * 0.8 + dev('Netuno') * 0.8, traits.agreeableness * 0.06 + traits.openness * 0.05),
   };
+
+  // Traços todos neutros = nenhum item respondido (caminho das 6 perguntas).
+  const calibracao = CLASSE_CALIBRACAO[Object.values(traits).every((v) => v === 50) ? 'curto' : 'longo'];
+  for (const el of CLASS_ELEMENT_ORDER) {
+    const [media, desvio, offset] = calibracao[el];
+    classElements[el] = Math.max(0, CLASSE_ALVO_MEDIA + ((classElements[el] - media) / desvio) * CLASSE_ALVO_DESVIO + offset);
+  }
 
   const sharedClassElements = toShare(classElements, CLASS_ELEMENT_ORDER);
 
