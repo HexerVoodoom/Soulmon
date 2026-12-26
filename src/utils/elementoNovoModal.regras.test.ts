@@ -67,10 +67,10 @@ describe('sem frase de poção na carta (dono, 15/11/2026)', () => {
 });
 
 describe('componentesDoElemento', () => {
-  it('base = nenhum; derivado = o par; curado = sua receita (até 4)', () => {
+  it('base = nenhum; derivado = o par; curado = sua receita (o Nulo tem as 20)', () => {
     expect(componentesDoElemento(a)).toEqual([]);
     expect(componentesDoElemento('pantano')).toEqual(['agua', 'terra']);
-    expect(Math.max(...CURATED_ELEMENT_IDS.map(i => componentesDoElemento(i).length))).toBe(4);
+    expect(Math.max(...CURATED_ELEMENT_IDS.map(i => componentesDoElemento(i).length))).toBe(20);
   });
 });
 

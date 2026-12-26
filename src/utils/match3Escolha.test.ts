@@ -45,8 +45,8 @@ describe('match3Escolha — Aventura', () => {
   it('elemento sem essência no catálogo não é oferecido, e a lista tem sempre 3 distintos', () => {
     const pool = adventureElementPool();
     expect(pool.filter(e => !isEssenceElement(e))).toEqual([]);
-    expect(pool.filter(e => ['eclipse', 'nulo', 'furacao', 'big_bang'].includes(e))).toEqual([]);
-    expect(pool.length).toBeGreaterThan(250);
+    expect(pool).toEqual(expect.arrayContaining(['eclipse', 'nulo', 'furacao', 'big_bang', 'primordial']));
+    expect(pool).toHaveLength(289);
     for (let s = 0; s < 2000; s++) {
       const els = adventureChoices(s).map(c => c.element);
       expect(new Set(els).size).toBe(M3_CHOICES);

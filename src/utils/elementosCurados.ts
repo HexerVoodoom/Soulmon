@@ -15,7 +15,7 @@ import { COMBINADOS_LOTE5_DATA } from './elementosLote5.data';
 export interface ElementoCurado { num: string; id: string; componentes: readonly string[] }
 
 /**
- * 63 elementos: os 50 dos lotes 1–3 (212–261), os 6 do lote 4 (262–267, planta/industrial/fada), os 4 trios do lote 5 (268–271: Fantasma,
+ * 79 elementos (26/12/2026: + os 16 de 193-204 e 208-211): os 50 dos lotes 1–3 (212–261), os 6 do lote 4 (262–267, planta/industrial/fada), os 4 trios do lote 5 (268–271: Fantasma,
  * Morto-Vivo, Sangue, Fúria; 23/11/2026) e os 3 trios promovidos (205–207: Pestilência, Maldição, Cyber; 05/11/2026, emenda ao §232).
  * Os promovidos não geram roster (já existem).
  */
@@ -25,7 +25,7 @@ export const ELEMENTOS_CURADOS: readonly ElementoCurado[] = [
   ...CURADOS_PROMOVIDOS_DATA.map(([num, id, ...componentes]) => ({ num, id, componentes: componentes as readonly string[] })),
 ].sort((a, b) => Number(a.num) - Number(b.num));
 
-/** Os 63 curados (205–207 e 212–271) e, por último, o neutro do corvo. */
+/** Os 79 curados (193–271) e, por último, o neutro do corvo. */
 export const CURATED_ELEMENT_IDS: readonly string[] = [...ELEMENTOS_CURADOS.map(e => e.id), 'neutro'];
 
 const CURADO = new Map(ELEMENTOS_CURADOS.map(e => [e.id, e]));
@@ -97,6 +97,22 @@ export const CURATED_ELEMENT_NAMES: Readonly<Record<string, { pt: string; en: st
   morto_vivo: { pt: 'Morto-Vivo', en: 'Undead' },
   sangue: { pt: 'Sangue', en: 'Blood' },
   furia: { pt: 'Fúria', en: 'Fury' },
+  chama_demoniaca: { pt: 'Chama Demoníaca', en: 'Demonic Flame' },
+  paradoxo: { pt: 'Paradoxo', en: 'Paradox' },
+  big_bang: { pt: 'Big Bang', en: 'Big Bang' },
+  sinfonia: { pt: 'Sinfonia', en: 'Symphony' },
+  furacao: { pt: 'Furacão', en: 'Hurricane' },
+  selva: { pt: 'Selva', en: 'Jungle' },
+  abominacao: { pt: 'Abominação', en: 'Abomination' },
+  eclipse: { pt: 'Eclipse', en: 'Eclipse' },
+  reencarnacao: { pt: 'Reencarnação', en: 'Reincarnation' },
+  sobrecarga: { pt: 'Sobrecarga', en: 'Overload' },
+  ascensao: { pt: 'Ascensão', en: 'Ascension' },
+  nucleo: { pt: 'Núcleo', en: 'Core' },
+  avatar_de_guerra: { pt: 'Avatar de Guerra', en: 'War Avatar' },
+  primordial: { pt: 'Primordial', en: 'Primordial' },
+  ciclo: { pt: 'Ciclo', en: 'Cycle' },
+  nulo: { pt: 'Nulo', en: 'Void' },
   neutro: { pt: 'Neutro', en: 'Neutral' },
 };
 

@@ -9,10 +9,10 @@ const rico = (id: string) => ({ foodInventory: { [potionKey(id)]: 1 }, gamePoint
 
 describe('Hexsmith: todo elemento com poção cria item (bug do Carniceiro, 01/12/2026)', () => {
   it('há simples, duplos, triplos e quádruplos na lista', () => {
-    expect([...new Set(ESSENCE_ELEMENT_IDS.map(id => essenceComposition(id)!.length))].sort()).toEqual([1, 2, 3, 4]);
+    expect([...new Set(ESSENCE_ELEMENT_IDS.map(id => essenceComposition(id)!.length))].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 20]);
   });
 
-  it.each(HEX_ELEMENT_SLOTS)('%s: aparece no catálogo e forja no app e no servidor, os 273', slot => {
+  it.each(HEX_ELEMENT_SLOTS)('%s: aparece no catálogo e forja no app e no servidor, os 289', slot => {
     for (const el of ESSENCE_ELEMENT_IDS) {
       expect(hexValuesOf(slot)).toContain(el);
       const id = hexItemId(slot, el);

@@ -8,6 +8,9 @@ import { mulberry32 } from './combate/rng';
 /** O roster sem os 15 ramos legados (§445) e os 4 rookies e as 8 formas do lote 5 (P5, 23/11/2026), que vão no FIM de tudo (o pacote A fica logo antes deles). */
 const ROSTER_SEM_LEGADO = ENEMY_ROSTER.slice(0, -27);
 
+/** 26/12/2026: os 16 promovidos só têm rookie (arte pendente, `docs/ASSETS-A-GERAR.md`); a luta usa o rookie. */
+const SEM_FORMA_AINDA: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo'];
+
 describe('formas do pacote A: 1 por combinação no estágio dela (dono, 16/11/2026)', () => {
   const pacote = ROSTER_SEM_LEGADO.slice(-205);
   const alvo: Record<number, string> = { 2: 'champion', 3: 'ultimate', 4: 'mega' };
@@ -26,6 +29,7 @@ describe('formas do pacote A: 1 por combinação no estágio dela (dono, 16/11/2
     for (const k of [2, 3, 4]) {
       const elementos = new Set(ENEMY_ROSTER.filter(e => e.kind === 'combinado' && essenceComposition(e.element)?.length === k).map(e => e.element));
       for (const el of elementos) {
+        if (SEM_FORMA_AINDA.includes(el)) continue;
         expect(ENEMY_ROSTER.some(e => e.element === el && e.stage === alvo[k] && e.kind !== 'mascote'), `${el} (${k}) sem ${alvo[k]}`).toBe(true);
       }
     }
