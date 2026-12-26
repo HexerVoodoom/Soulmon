@@ -7797,3 +7797,13 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Decisão:** o especial do Soulmon do jogador no Pesadelo causa dano direto, mesmo que a ficha diga cura, escudo, buff, DoT ou debuff, sem o efeito de elemento. O nome continua o da ficha. O inimigo já era assim.
 - **Onde:** `dungeonFight.nightmareFight` (só o Pesadelo passa por ela). Masmorra, Arena, Match-3 e a ficha não mudam. Companheiro invocado segue a regra do especial direto (inclusive para quem tem ficha de cura, que antes não invocava).
 - **Régua:** `utils/nightmares.pesadelo.test.ts`. **Rollback:** reverter o PR.
+
+## §ELEM-16 — Os 16 elementos do roster 193-204 e 208-211 viram elementos completos (26/12/2026, dono em modal; emenda ao §232 e ao §237)
+
+**Pedido.** "Quero que implemente os 16 elementos completamente, inclusive essência, e leve-os para o match 3 e todos outros lugares como os demais elementos."
+
+**Como fica.** Os 16 entram em `ELEMENTOS_CURADOS` por `CURADOS_PROMOVIDOS_DATA` (caminho dos 3 promovidos do §237), com a receita completa de `docs/ELEMENTO-POR-SPRITE.md`. Catálogo de essência 273 para 289; Biblioteca e `ELEMENT_DEX_MAX` 274 para 290; `ESSENCE_MAX_KEYS` 306; `HEX_MAX_OWNED` acompanha. Nulo (20 componentes) exige 50 essências de Nulo e 1 poção de cada um dos 20 base; preço no teto (3+ bases). A Aventura do Combina 3 volta ao pool completo.
+
+**Generalizações para 5 e 20 componentes.** Masmorra/Rift: camadas próprias depois dos de 4. Drive: entram no degrau 4. Sorteio de essência do Foco: entram no degrau de 4 (chances por degrau inalteradas). Arena e dificuldade: contam como 4. Elemento por estágio (§232): o teto segue 4, então Primordial e Nulo não saem na evolução. Nulo não recebe pista visual por componente (teto de 260 caracteres).
+
+**Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.

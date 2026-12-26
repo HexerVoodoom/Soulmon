@@ -254,11 +254,11 @@ describe('HexsmithSheet', () => {
     expect(Number(q('[data-hex-item]').querySelector('img')!.getAttribute('width'))).toBe(40);
   });
 
-  it('catálogo de elemento: 273 itens (com os 63 curados, com ícone), quem pode pagar vem primeiro, filtro por bases e uma rolagem só', () => {
+  it('catálogo de elemento: 289 itens (com os 79 curados, com ícone), quem pode pagar vem primeiro, filtro por bases e uma rolagem só', () => {
     abrir({ gamePoints: 2000, foodInventory: { [potionKey('luz')]: 3 }, equipment: { owned: [], equipped: {}, fragments: HEX_COSTS.element.fragments } });
     click(q('[data-hex-slot="amuleto"]'));
     const items = document.querySelectorAll('[data-hex-item]');
-    expect(items).toHaveLength(273);
+    expect(items).toHaveLength(289);
     for (const id of ['pestilencia', 'avatar_elemental']) {
       const linha = q(`[data-hex-item="amuleto:${id}"]`);
       expect(linha.querySelector(`img[data-hex-chip="${id}"]`)!.getAttribute('src'), id).toBeTruthy();

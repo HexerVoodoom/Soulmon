@@ -6550,8 +6550,8 @@ Rótulos dos 20 elementos base (`BASE_ELEMENT_LABELS_EN`, `elementLabel(id, isPt
 
 ### `src/utils/elementDex.ts`
 **Dono de:** o dex de elementos (27/10/2026): o catálogo (20 base + 190 derivados), o id de elemento de um inimigo (`elementIdOfFoe`: composto libera só o composto, nunca as bases), `applyElementsDefeated` (idempotente) e `sanitizeDefeatedElements` (forma segura do campo `defeatedElements`, espelhada no servidor). Começa vazio para todos, sem retroativo. **Chamado por:** `dungeonRewards.ts`, `GameStateContext.tsx`, `Match3Game.tsx`, `ArenaGame.tsx`, `TournamentPage.tsx`, `ElementDex.tsx`. **Régua:** `elementDex.test.ts`, `functions/api/elementDex.parity.test.js`.
-**Sincronização 09/11/2026:** `ESSENCE_ELEMENT_IDS` (os 210 do catálogo + os 59 curados `ELEMENTOS_CURADOS`, sem o `neutro`), `isEssenceElement(id)` e `essenceComposition(id)` (bases distintas: base = ele mesmo; par = 2; curado = 3–4; `undefined` sem essência) — 08/11/2026, dono: curados "funcionam iguais aos equivalentes" (têm essência e poção). `ALL_ELEMENT_IDS` segue fixo em 210 (Forja Hex, arte de item, paridade da Loja).
-**Biblioteca (01/11/2026):** `ELEMENT_DEX_MAX` passa de 210 para **261** (inclui os curados de `elementosCurados.ts`; **hoje 274**, `ELEMENT_DEX_MAX` no fonte); `LIBRARY_ELEMENT_IDS` (dex + curados) · `isLibraryElement(id)` · `dexIdsOfFoe(foe)` (os ids do dex que vencer este inimigo libera).
+**Sincronização 09/11/2026:** `ESSENCE_ELEMENT_IDS` (os 210 do catálogo + os 79 curados `ELEMENTOS_CURADOS`, sem o `neutro`), `isEssenceElement(id)` e `essenceComposition(id)` (bases distintas: base = ele mesmo; par = 2; curado = 3–5, o Nulo 20; `undefined` sem essência) — 08/11/2026, dono: curados "funcionam iguais aos equivalentes" (têm essência e poção). `ALL_ELEMENT_IDS` segue fixo em 210 (Forja Hex, arte de item, paridade da Loja).
+**Biblioteca (01/11/2026):** `ELEMENT_DEX_MAX` passa de 210 para **261** (inclui os curados de `elementosCurados.ts`; **hoje 290**, `ELEMENT_DEX_MAX` no fonte); `LIBRARY_ELEMENT_IDS` (dex + curados) · `isLibraryElement(id)` · `dexIdsOfFoe(foe)` (os ids do dex que vencer este inimigo libera).
 (O catálogo da "Dono de" acima, 20 base + 190 derivados = 210, vale até 31/10/2026; a Biblioteca soma os curados e o teto é 261.)
 
 **Exports adicionais (cobertura 09/12/2026):**
@@ -6726,7 +6726,7 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 - `COMBINADOS_LOTE3_DATA` (const) — lote 3 de elementos combinados (números 246–261; lote 1 = 212–228, lote 2 = 229–245): tuplas `[número, id, nome, elem 1, elem 2, elem 3, elem 4]` (ex.: `avatar_elemental` = fogo+água+terra+ar). Sem arte própria ainda: `enemyRosterArt.ts` cai para o rookie da criatura base do elemento dominante.
 
 ### `src/utils/elementosLote4.data.ts`
-**Dono de:** o lote 4 dos elementos curados (nº 262-267: Clareira Sagrada, Alto-Forno, Bênção Feérica, Floresta Ancestral, Colosso Blindado, Corte Feérica) e `CURADOS_PROMOVIDOS_DATA` (Pestilência, Maldição, Cyber, nº 205-207). **Chamado por:** `elementosCurados.ts`, `enemyRoster.ts`, `enemyRosterArt.ts`, `spriteElement.ts`.
+**Dono de:** o lote 4 dos elementos curados (nº 262-267: Clareira Sagrada, Alto-Forno, Bênção Feérica, Floresta Ancestral, Colosso Blindado, Corte Feérica) e `CURADOS_PROMOVIDOS_DATA` (os 19 do roster nº 193-211: Pestilência, Maldição, Cyber e os 16 de 26/12/2026). **Chamado por:** `elementosCurados.ts`, `enemyRoster.ts`, `enemyRosterArt.ts`, `spriteElement.ts`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `Lote4Row` (type) — linha de dados `[número, slug, nome do Soulmon, elemento 1 (dominante), elemento 2, elemento 3, (elemento 4)]`.
@@ -6748,7 +6748,7 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 - `type ElementoCategoria = 'base' | 'ii' | 'iii' | 'iv' | 'special';` — tipo. CATEGORIAS DA ABA ELEMENTOS (P5/24.3): Base (20), Comb II (pares), Comb III (curados de 3), Comb IV (curados de 4) e Special (o neutro do corvo).
 
 ### `src/utils/elementosCurados.ts`
-**Dono de:** os 63 elementos curados (205–207 promovidos, 212–271, lotes 1–5) + `neutro` no dex da BIBLIOTECA (01/11/2026): ids, componentes e nome exibido. Fora de `ALL_ELEMENT_IDS` (Loja/Poção não mudam). **Chamado por:** `elementDex.ts` (`LIBRARY_ELEMENT_IDS`, `dexIdsOfFoe`), `ElementDex.tsx`. **Régua:** `elementosCurados.test.ts`.
+**Dono de:** os 79 elementos curados (193–211 promovidos, 212–271, lotes 1–5) + `neutro` no dex da BIBLIOTECA (01/11/2026): ids, componentes e nome exibido. Fora de `ALL_ELEMENT_IDS` (Loja/Poção não mudam). **Chamado por:** `elementDex.ts` (`LIBRARY_ELEMENT_IDS`, `dexIdsOfFoe`), `ElementDex.tsx`. **Régua:** `elementosCurados.test.ts`.
 **Sincronização 09/11/2026:** os curados passaram de 50 para 59 (os 50 dos lotes 1–3, os 6 do lote 4 de `elementosLote4.data.ts` — planta, industrial e fada — e os 3 trios promovidos 205–207: Pestilência, Maldição, Cyber; 05/11/2026, emenda ao §232). Os promovidos não geram roster (já existem). Nomes novos de cenário/elemento: `clareira`, `alto_forno`, `bencao_feerica`, `floresta_ancestral`, `colosso_blindado`, `corte_feerica`, `pestilencia`, `maldicao`, `cyber`.
 **Sincronização 23/11/2026 (P5, §500):** de 59 para 63, com os 4 trios do lote 5 (`fantasma`, `morto_vivo`, `sangue`, `furia`; ver `elementosLote5.data.ts`). `ELEMENT_DEX_MAX` 270 para 274 (cliente e servidor).
 

@@ -1324,3 +1324,12 @@ Hoje caem no glifo da área (`TravessiaIcon`). Mesmo padrão dos 14 do PR #1648 
 
 - `food-nuts.png`: "pixel art game item icon, a small handful of mixed nuts (almond, hazelnut, walnut), warm browns, 1px dark outline, transparent background, no text, no gears; at most one tiny discreet Soulmon touch (a small turquoise glint)".
 - `food-honey.png`: "pixel art game item icon, a small glass jar of golden honey with a cork lid, 1px dark outline, transparent background, no text, no gears; at most one tiny discreet Soulmon touch (a copper string around the neck)".
+
+## Os 16 elementos promovidos (26/12/2026, §ELEM-16): arte pendente
+
+Ids: `chama_demoniaca`, `paradoxo`, `big_bang`, `sinfonia`, `furacao`, `selva`, `abominacao`, `eclipse`, `reencarnacao`, `sobrecarga`, `ascensao`, `nucleo`, `avatar_de_guerra`, `primordial`, `ciclo`, `nulo`.
+
+- Poção `items/pocao-<id>.png` (16): hoje cai no ícone do elemento.
+- Chip `hex/chip-<id>.png` (16): hoje cai no ícone do elemento.
+- Formas champion/ultimate/mega (nº 193-204 e 208-211): só há rookie; a luta usa o rookie.
+- Ícone, FX e sprite rookie: já existem.

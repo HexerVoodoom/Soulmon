@@ -3,8 +3,8 @@ import { DRIVE_DEGRAUS, driveDegrausAbertos, driveChavesPagaveis } from './drive
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS } from './elementDex';
 
 describe('conquistas do Drive (4 degraus)', () => {
-  it('tamanhos 20 / 190 / 44 / 273 e só 1 e 2 pagam Créditos (10 e 15, total 25)', () => {
-    expect(DRIVE_DEGRAUS.map(g => g.ids.length)).toEqual([20, 190, 44, 273]);
+  it('tamanhos 20 / 190 / 57 / 289 e só 1 e 2 pagam Créditos (10 e 15, total 25)', () => {
+    expect(DRIVE_DEGRAUS.map(g => g.ids.length)).toEqual([20, 190, 57, 289]);
     expect(DRIVE_DEGRAUS.map(g => g.creditos)).toEqual([10, 15, 0, 0]);
   });
   it('sem dex nada abre; os simples abrem o 1; simples + duplos abrem o 1 e o 2', () => {

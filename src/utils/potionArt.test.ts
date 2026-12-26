@@ -7,7 +7,7 @@ import { CURATED_ELEMENT_IDS } from './elementosCurados';
 import { DERIVED_ELEMENT_IDS, ESSENCE_ELEMENT_IDS } from './elementDex';
 
 /** Dívida de arte declarada (P5, 23/11/2026): os 4 trios do lote 5 ainda não têm poção nem chip (ver `docs/ASSETS-A-GERAR.md`); caem no ícone. Tire daqui quando a arte entrar. */
-const SEM_POCAO_AINDA: readonly string[] = []; // 24/11/2026: poção e chip dos 4 trios do lote 5 instalados (P6)
+const SEM_POCAO_AINDA: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo']; // 26/12/2026: os 16 promovidos; caem no ícone do elemento
 
 const BASES = 'fogo agua terra ar eletricidade arcano sombra luz vileza morte vida vigor marcial tempo som gravidade espaco fada industrial planta'.split(' ');
 
@@ -23,9 +23,9 @@ describe('arte das poções e chips de essência', () => {
     expect(DERIVED_ELEMENT_IDS).toHaveLength(190);
     for (const id of DERIVED_ELEMENT_IDS) expect(potionArt(id), id).toBeTruthy();
   });
-  it('a Mochila tem a arte das 273 poções (inclusive triplas e quádruplas)', () => {
-    expect(ESSENCE_ELEMENT_IDS).toHaveLength(273);
-    for (const id of ESSENCE_ELEMENT_IDS) expect(ITEM_ART[potionKey(id)], id).toBe(potionArt(id));
+  it('a Mochila tem a arte das 289 poções (inclusive triplas e quádruplas)', () => {
+    expect(ESSENCE_ELEMENT_IDS).toHaveLength(289);
+    for (const id of ESSENCE_ELEMENT_IDS.filter(i => !SEM_POCAO_AINDA.includes(i))) expect(ITEM_ART[potionKey(id)], id).toBe(potionArt(id));
   });
   it('elemento sem arte própria devolve undefined', () => {
     expect(potionArt('inexistente')).toBeUndefined();

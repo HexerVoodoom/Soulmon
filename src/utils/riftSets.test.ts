@@ -20,22 +20,24 @@ const melhorForma = (el: string, pedido: (typeof ORDEM)[number]): string => {
   return [...ORDEM.slice(0, i0 + 1).reverse(), ...ORDEM.slice(i0 + 1)].find(st => tem.has(st))!;
 };
 const stageDe = (key: string): string => key.slice(key.lastIndexOf('-') + 1);
+/** 26/12/2026: os 16 promovidos só têm rookie (arte pendente); a onda deles cai no rookie. */
+const SEM_FORMA_AINDA: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo'];
 /** A primeira camada (1-based) de cada contagem de elementos. */
 const primeiraCamada = (n: RiftCount): number => {
-  const i = ELEMENTOS_DA_MASMORRA.findIndex((_, k) => riftSetOfLayer(2 * k + 1).count === n);
+  const i = ELEMENTOS_DA_MASMORRA.findIndex((_, k) => { const s = riftSetOfLayer(2 * k + 1); return s.count === n && !SEM_FORMA_AINDA.includes(s.element); });
   return 2 * i + 1;
 };
 
 describe('riftSets: a ordem dos conjuntos', () => {
-  it('são 273 conjuntos: 20 base, 190 pares, 44 trios, 19 quádruplos, nesta ordem', () => {
-    expect(RIFT_SET_COUNT).toBe(273);
+  it('são 273 conjuntos: 20 base, 190 pares, 57 trios, 22 de 4 ou mais, nesta ordem', () => {
+    expect(RIFT_SET_COUNT).toBe(289);
     const seq = Array.from({ length: RIFT_SET_COUNT }, (_, k) => riftSetOfLayer(2 * k + 1).count);
     const corridas: [number, number][] = [];
     for (const c of seq) {
       const u = corridas[corridas.length - 1];
       if (u && u[0] === c) u[1]++; else corridas.push([c, 1]);
     }
-    expect(corridas).toEqual([[1, 20], [2, 190], [3, 44], [4, 19]]);
+    expect(corridas).toEqual([[1, 20], [2, 190], [3, 57], [4, 22]]);
   });
 
   it('cada conjunto ocupa 2 andares seguidos e o seguinte começa no andar 2k+3', () => {
@@ -48,7 +50,7 @@ describe('riftSets: a ordem dos conjuntos', () => {
     }
   });
 
-  it('depois do último conjunto a lista dá a volta (o andar 547 é o 1)', () => {
+  it('depois do último conjunto a lista dá a volta (o andar 579 é o 1)', () => {
     expect(riftSetOfLayer(2 * RIFT_SET_COUNT + 1).element).toBe(riftSetOfLayer(1).element);
     expect(riftSetOfLayer(999).index).toBeLessThan(RIFT_SET_COUNT);
   });
@@ -126,7 +128,7 @@ describe('riftSets: a onda do Rift', () => {
     }
   });
 
-  it('mini-boss dos 190 pares e dos 44 trios: sempre forma do PRÓPRIO conjunto, no melhor estágio que ele tem', () => {
+  it('mini-boss dos 190 pares e dos 57 trios: sempre forma do PRÓPRIO conjunto, no melhor estágio que ele tem', () => {
     let pares = 0;
     let trios = 0;
     for (const el of ELEMENTOS_DA_MASMORRA) {
@@ -140,7 +142,7 @@ describe('riftSets: a onda do Rift', () => {
         expect(e.stage, `${el} seed ${seed}`).toBe(melhorForma(el, pedido));
       }
     }
-    expect([pares, trios]).toEqual([190, 44]);
+    expect([pares, trios]).toEqual([190, 57]);
   });
 
   it('o inimigo é do elemento do conjunto quando existe forma dele no estágio', () => {

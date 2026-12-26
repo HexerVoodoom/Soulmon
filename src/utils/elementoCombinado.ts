@@ -78,7 +78,7 @@ const PISTA_CURTA_BASE: Readonly<Record<string, string>> = {
 };
 
 /** Elementos PUROS do lote 5 (dono, 23/11/2026): o descritor é só o tema do próprio elemento; NUNCA se completa com a forma curta dos componentes (folha, gema, coroa de osso...). */
-export const ELEMENTOS_PUROS_LOTE5: ReadonlySet<string> = new Set(['fantasma', 'morto_vivo', 'sangue', 'furia']);
+export const ELEMENTOS_PUROS_LOTE5: ReadonlySet<string> = new Set(['fantasma', 'morto_vivo', 'sangue', 'furia', 'nulo']); // nulo (20 componentes) não cabe no teto
 
 /**
  * Extra SÓ do Rookie (root) de um elemento (dono, 23/11/2026): o Hemolisk (sangue) nasce como um Tarrasque bebê. Não entra no descritor geral

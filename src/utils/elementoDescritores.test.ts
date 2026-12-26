@@ -162,6 +162,8 @@ const REGEX_FRANQUIA = /digimon|pok[eé]mon|monster rancher|yu-?gi-?oh|warhammer
 
 /** Lote 5 (P5, 23/11/2026): descritores provisórios montados dos componentes, fora do hash dos 183 originais. */
 const LOTE5_PROVISORIO: readonly string[] = ['fantasma', 'morto_vivo', 'sangue', 'furia'];
+/** Os 16 promovidos em 26/12/2026: também fora do hash dos originais. */
+const PROMOVIDOS_16: readonly string[] = ['chama_demoniaca', 'paradoxo', 'big_bang', 'sinfonia', 'furacao', 'selva', 'abominacao', 'eclipse', 'reencarnacao', 'sobrecarga', 'ascensao', 'nucleo', 'avatar_de_guerra', 'primordial', 'ciclo', 'nulo'];
 
 describe('Hemolisk: override só do root (REGISTRO §505)', () => {
   const rookie = (id: string, stage: string) => (stagesComElemento([{ stage, branch: 'poder', imagePrompt: RAW, imagePromptFallback: RAW }] as never, undefined, { [stage === 'rookie' ? 'rookie' : 'ultimate']: id } as never, undefined)![0] as P);
@@ -216,7 +218,7 @@ describe('descritores autorais (REGISTRO §407)', () => {
     }
   });
   it('os outros 183 elementos: hash do conteúdo (REGISTRO §408 trocou as pistas fracas em 112 deles; antes de §408 o hash era 909d77b1…; §411 trocou mais 114 deles (180 dos 269 no total: 66 autorais + 114 daqui), hash 0c25ed7d… anterior; §412 trocou as pistas de espaço e vigor em 58 descritores no total, hash aae74725… anterior)', () => {
-    const resto = Object.keys(DESCRITORES_ELEMENTO).filter(i => !REESCRITOS.includes(i) && !LOTE5_PROVISORIO.includes(i)).sort(); // o lote 5 (P5, 23/11/2026) é provisório e vem abaixo: o hash dos 183 originais NÃO muda
+    const resto = Object.keys(DESCRITORES_ELEMENTO).filter(i => !REESCRITOS.includes(i) && !LOTE5_PROVISORIO.includes(i) && !PROMOVIDOS_16.includes(i)).sort(); // o lote 5 (P5, 23/11/2026) é provisório e vem abaixo: o hash dos 183 originais NÃO muda
     const h = createHash('sha256').update(JSON.stringify(resto.map(i => [i, DESCRITORES_ELEMENTO[i]]))).digest('hex');
     expect([resto.length, h]).toEqual([183, 'fa8c9f70b156ccff3e0a4be1b3d478392ad8a8111e0b7cc1bf70d496ea5c8442']);
   });
@@ -274,6 +276,7 @@ describe('sem repetição de texto e formas grandes novas (REGISTRO §411)', () 
   });
   it('ar: anel de vento solto, cinza/prata (nunca lê como água); arcano: disco de runa violeta; morte: osso pálido', () => {
     for (const id of ESSENCE_ELEMENT_IDS) {
+      if (id === 'nulo') continue;
       const t = textoDoDescritor(id);
       const comp = essenceComposition(id) ?? [];
       if (comp.includes('ar')) { expect(t, id).toContain('ring of wind'); expect(t, id).not.toMatch(/sky blue/); }
@@ -284,6 +287,7 @@ describe('sem repetição de texto e formas grandes novas (REGISTRO §411)', () 
   });
   it('som é um OBJETO (sino), vigor é uma gema âmbar, gravidade é uma pedra escura em órbita de um anel', () => {
     for (const id of ESSENCE_ELEMENT_IDS) {
+      if (id === 'nulo') continue;
       const t = textoDoDescritor(id); const comp = essenceComposition(id) ?? [];
       if (comp.includes('som')) expect(t, id).toContain('big bronze bell');
       if (comp.includes('vigor') && !ELEMENTOS_PUROS_LOTE5.has(id)) expect(t, id).toContain('big amber gem glowing on its chest');
@@ -293,7 +297,7 @@ describe('sem repetição de texto e formas grandes novas (REGISTRO §411)', () 
   it('terra: cada combinado usa a forma que o hash do id manda, e as 3 formas aparecem', () => {
     const usadas = new Set<string>();
     for (const id of ESSENCE_ELEMENT_IDS) {
-      if (!(essenceComposition(id) ?? []).includes('terra')) continue;
+      if (id === 'nulo' || !(essenceComposition(id) ?? []).includes('terra')) continue; // nulo: tema próprio, sem pista por componente
       const esperada = pistaTerraDe(id);
       expect(textoDoDescritor(id), id).toContain(esperada);
       usadas.add(esperada);
