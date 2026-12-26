@@ -1588,7 +1588,8 @@ export default function App() {
      chega à tela: só à fala. Sem teste = neutro. */
   const soulTestAnswersRaw = (gameState as { soulTestAnswers?: unknown }).soulTestAnswers;
   const voiceModeRaw = (gameState as { soulmonVoiceMode?: unknown }).soulmonVoiceMode;
-  const [bigFive, setBigFive] = useState<{ traitPoints: TraitPoints; answered: number } | null>(null);
+  const [bigFive, setBigFive] = useState<{ traitPoints: TraitPoints; facetPoints: TraitPoints; answered: number } | null>(null);
+  const petIdentity = gameState.soulmonMeta?.seed ?? gameState.soulmonMeta?.baseName;
   useEffect(() => {
     let vivo = true;
     if (!soulTestAnswersRaw) { setBigFive(null); return; }
@@ -1599,12 +1600,14 @@ export default function App() {
     () => soulmonCharacterFor({
       traitPoints: bigFive?.traitPoints,
       answered: bigFive?.answered,
+      facetPoints: bigFive?.facetPoints,
+      petId: petIdentity,
       mode: voiceModeRaw === 'similar' ? 'similar' : 'complementar',
       struggles: personalityProfileFromSave({ onboardingProfile: onboardingProfileRaw }).struggles,
     }),
-    [bigFive, voiceModeRaw, onboardingProfileRaw],
+    [bigFive, voiceModeRaw, onboardingProfileRaw, petIdentity],
   );
-  useEffect(() => { setPetVoiceArchetype(soulmonCharacter.archetype); }, [soulmonCharacter.archetype]);
+  useEffect(() => { setPetVoiceArchetype(soulmonCharacter.archetype, soulmonCharacter.nuance, soulmonCharacter.manias); }, [soulmonCharacter]);
   const chatPersonality = useMemo(
     () => chatSettingsFor(personalityProfileFromSave({ onboardingProfile: onboardingProfileRaw }), aiSettings, soulmonCharacter),
     [onboardingProfileRaw, aiSettings, soulmonCharacter],

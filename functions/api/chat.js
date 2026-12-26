@@ -24,6 +24,7 @@ import { minimizeForAi, redactionCount } from './_redact.js';
 import { callChatModel, hasChatProvider } from './_llm.js';
 import { TOOLS, sanitizeToolCalls } from './_chatActions.js';
 import { searchKnowledge, knowledgeBlock } from './_chatKnowledge.js';
+import { maniaById } from './_manias.js';
 
 // ---------------------------------------------------------------------------
 // `customKeywords` NO PROMPT DE SISTEMA — o que esta camada faz e o que ela não
@@ -432,7 +433,7 @@ export function intentAllows(action, message) {
 // ---------------------------------------------------------------------------
 // O CARÁTER DO SOULMON no prompt (beta12, B1/B2). O cliente deriva do Big Five do
 // teste do jogador (complementar ou similar; `src/utils/soulmonCharacter.ts`) e
-// manda `aiSettings.character = { archetype, traits }`. Lista FECHADA: só ids
+// manda `aiSettings.character = { archetype, traits, nuance?, manias? }`. Lista FECHADA: só ids
 // conhecidos passam, o resto é descartado (nada de texto livre do cliente no
 // prompt). O jogador nunca vê o tipo; o modelo é proibido de nomeá-lo.
 // ---------------------------------------------------------------------------
@@ -465,8 +466,13 @@ export function characterBlock(character) {
     const pole = raw[dim];
     if (typeof pole === 'string' && TRAIT_POLES.has(pole) && pole !== 'mid') traits.push(poles[pole]);
   }
-  return `- Character (your own personality; never name it, never say it comes from a test or a type): ${base}${traits.length ? ' Also: ' + traits.join('; ') + '.' : ''}
-`;
+  const nuance = character.nuance !== character.archetype && typeof character.nuance === 'string'
+    && Object.hasOwn(CHARACTER_ARCHETYPES, character.nuance) ? CHARACTER_ARCHETYPES[character.nuance] : null;
+  // No máximo 2: o teto vale antes da busca, para um array gigante não custar nada.
+  const manias = (Array.isArray(character.manias) ? character.manias.slice(0, 2) : []).map(maniaById).filter(Boolean);
+  return `- Character (your own personality; never name it, never say it comes from a test or a type): ${base}${traits.length ? ' Also: ' + traits.join('; ') + '.' : ''}${nuance ? ' With a lighter touch of this, without losing the above: ' + nuance : ''}
+${manias.length ? `- Your own little quirks (mention one only now and then, when it fits; never as a request): ${manias.map(m => m.en).join(' ')}
+` : ''}`;
 }
 
 function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, language, aiSettings, context, extra = '' }) {
