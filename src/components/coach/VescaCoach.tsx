@@ -62,7 +62,7 @@ export function VescaFormaCoach({ formId, lateral, language, onFim }: { formId: 
 
 /** PRIMEIRA POÇÃO ELEMENTAL: uma vez, quando há uma poção que dá para usar agora (`pocaoParaEnsinar`). */
 export function VescaPocaoCoach({ pocao, language, onFim }: { pocao: string; language: Language; onFim: () => void }) {
-  const usar = tx('Selecione a poção e toque em Usar.', 'Select the potion and tap Use.');
+  const usar = tx('Abra a aba Especiais, escolha a poção e toque em Usar.', 'Open the Specials tab, select the potion and tap Use.');
   return <PassosDaVesca language={language} onFim={onFim} passos={[
     { fala: tx('Você ganhou uma poção de elemento. Ela dá ao seu Soulmon uma forma nova no mesmo estágio.', 'You got an element potion. It gives your Soulmon a new form at the same stage.') },
     { alvo: '[data-cuidado="mochila"]', fala: tx('Abra os Arquivos.', 'Open Files.') },

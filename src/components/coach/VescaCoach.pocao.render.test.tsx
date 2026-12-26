@@ -31,11 +31,11 @@ describe('VescaPocaoCoach', () => {
     r.rerender(tela(true, false));
     // a poção mora em Especiais; a Mochila abre em Comida e chips
     expect(q('[data-item="potion:fogo"]')).toBeNull();
-    expect(texto()).toMatch(/Select the potion and tap Use/);
+    expect(texto()).toMatch(/select the potion and tap Use/);
     fireEvent.click(q('#sm3-aba-especiais')!);
-    expect(texto()).toMatch(/Select the potion and tap Use/);
+    expect(texto()).toMatch(/select the potion and tap Use/);
     fireEvent.click(q('[data-item="potion:fogo"]')!);
-    expect(texto()).toMatch(/Select the potion and tap Use/);
+    expect(texto()).toMatch(/select the potion and tap Use/);
     fireEvent.click(q('[data-mochila-usar] > button')!);
     expect(onUse).toHaveBeenCalledWith('potion:fogo');
     r.rerender(tela(false, true));
