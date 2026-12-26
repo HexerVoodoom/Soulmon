@@ -151,8 +151,8 @@ export const EVENT_SCHEMA = {
   task_skipped: { kind: { min: 0, max: 1 } },
   day_close: { planned: { min: 0, max: 50 }, done: { min: 0, max: 50 } },
   session_end: { band: { min: 0, max: 11 }, build: { min: 0, max: 9999 } },
-  gate_login: { outcome: { min: 0, max: 14 } }, // ESPELHO de src/utils/telemetry.ts
-  gate_login_vc: { outcome: { min: 0, max: 14 }, build: { min: 0, max: 9999 } }, // idem
+  gate_login: { outcome: { min: 0, max: 15 } }, // ESPELHO de src/utils/telemetry.ts
+  gate_login_vc: { outcome: { min: 0, max: 15 }, build: { min: 0, max: 9999 } }, // idem
 };
 
 /**
