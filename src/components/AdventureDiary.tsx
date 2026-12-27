@@ -33,7 +33,7 @@ import { useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
-import { cenaCss } from '../utils/fundoHorario';
+import { cenaDoHorario, useTurnoDaArte } from '../utils/fundoHorario';
 import { BackArrow } from './ui/BackArrow';
 import { Icon } from './ui/Icon';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
@@ -114,7 +114,7 @@ export function AdventureDiary({ entries, language, spriteUrl, sceneId }: Advent
 function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: AdventureDiaryProps & { onClose: () => void }) {
   const isPt = language === 'pt-BR';
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
-  const bg = PET_BACKGROUNDS[sceneId ?? ''] ?? PET_BACKGROUNDS['bg-room'];
+  const cena = cenaDoHorario(sceneId && PET_BACKGROUNDS[sceneId] ? sceneId : 'bg-room', useTurnoDaArte());
   // Do mais recente para o mais antigo, sem mutar a lista do save.
   const linhas = [...entries].reverse()
     .map(e => ({ e, achado: findAnyById(e.id) }))
@@ -132,8 +132,8 @@ function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: Adventu
       className="sm2-sheet-fade"
       style={{
         position: 'fixed', inset: 0, zIndex: 120, display: 'flex', flexDirection: 'column',
-        backgroundColor: bg?.baseColor ?? '#031716',
-        backgroundImage: cenaCss(sceneId && PET_BACKGROUNDS[sceneId] ? sceneId : 'bg-room'), backgroundSize: 'cover', backgroundPosition: 'center bottom',
+        backgroundColor: cena?.baseColor ?? '#031716',
+        backgroundImage: cena?.css, backgroundSize: 'cover', backgroundPosition: 'center bottom',
       }}
     >
       {/* Cabeçalho: fechar à esquerda, o "i" ÚNICO à direita (I2). */}

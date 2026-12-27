@@ -1,25 +1,49 @@
-import { describe, it, expect } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
 import { PET_BACKGROUNDS } from './backgrounds';
-import { cenaCss, periodoDoDia, urlDoHorario } from './fundoHorario';
-import { sceneCss } from './backgroundPortrait';
+import { cenaDoHorario, cenaEscura, periodoDoDia, turnoDaArte, usePeriodoDoDia, useTurnoDaArte } from './fundoHorario';
+import { cenaDaCaixa } from './backgroundPortrait';
 
-const as = (h: number) => periodoDoDia(new Date(2026, 0, 1, h, 0));
+const as = (h: number, m = 0) => new Date(2026, 0, 1, h, m);
+
+afterEach(() => { vi.useRealTimers(); });
 
 describe('fundo por horário', () => {
-  it('5h–17h é dia; 17h–5h é noite', () => {
-    // bg-room nasceu noturno: só tem a versão de dia
-    for (const h of [5, 12, 16]) expect(urlDoHorario('bg-room', as(h))).toContain('hora-bg-room-dia');
-    for (const h of [17, 23, 4]) expect(cenaCss('bg-room', as(h))).toBe(PET_BACKGROUNDS['bg-room'].css);
+  it('6h–18h é dia; 18h–6h é noite, com as bordas', () => {
+    for (const d of [as(6), as(12), as(17, 59)]) expect(turnoDaArte(d)).toBe('dia');
+    for (const d of [as(18), as(23), as(0), as(5, 59)]) expect(turnoDaArte(d)).toBe('noite');
   });
-  it('cenário nascido de dia troca à noite; alias usa a arte da origem', () => {
-    expect(urlDoHorario('bg-el-ar', 'night')).toContain('hora-bg-el-ar-noite');
-    expect(cenaCss('bg-el-ar', 'day')).toBe(PET_BACKGROUNDS['bg-el-ar']?.css);
-    expect(urlDoHorario('bg-sub-2026q4-lago', 'day')).toContain('hora-bg-lakeside-dia');
+  it('o céu sem cenário mantém as faixas dele', () => {
+    expect([4, 5, 10, 11, 16, 17, 20, 21].map(h => periodoDoDia(as(h)))).toEqual(['night', 'dawn', 'dawn', 'day', 'day', 'dusk', 'dusk', 'night']);
+  });
+  it('cenário nascido noturno só troca de dia; nascido de dia, só à noite; alias usa a arte da origem', () => {
+    expect(cenaDoHorario('bg-room', 'dia')?.css).toContain('hora-bg-room-dia');
+    expect(cenaDoHorario('bg-room', 'noite')).toBe(PET_BACKGROUNDS['bg-room']);
+    expect(cenaDoHorario('bg-el-ar', 'noite')?.css).toContain('hora-bg-el-ar-noite');
+    expect(cenaDoHorario('bg-el-ar', 'dia')).toBe(PET_BACKGROUNDS['bg-el-ar']);
+    expect(cenaDoHorario('bg-sub-2026q4-lago', 'dia')?.css).toContain('hora-bg-lakeside-dia');
+    expect(cenaDoHorario('nao-existe', 'dia')).toBeUndefined();
   });
   it('retrato segue a hora e sem variante cai no original', () => {
-    expect(sceneCss('bg-campina', 100, 200, 'day')).toContain('hora-bg-campina-dia-portrait');
-    expect(sceneCss('bg-campina', 100, 200, 'night')).toContain('bg-campina-portrait');
-    expect(sceneCss('bg-campina', 100, 200, 'night')).not.toContain('hora-');
-    expect(cenaCss('nao-existe', 'day')).toBeUndefined();
+    expect(cenaDaCaixa('bg-campina', 'dia', 100, 200)?.css).toContain('hora-bg-campina-dia-portrait');
+    expect(cenaDaCaixa('bg-campina', 'noite', 100, 200)?.css).toContain('bg-campina-portrait');
+    expect(cenaDaCaixa('bg-campina', 'noite', 100, 200)?.css).not.toContain('hora-');
+  });
+  it('folha do Z: arte de noite é escura, arte de dia clara não', () => {
+    expect(cenaEscura('bg-el-luz', 'noite')).toBe(true);
+    expect(cenaEscura('bg-night', 'dia')).toBe(false);
+    expect(cenaEscura('bg-room', 'dia')).toBe(true);
+    expect(cenaEscura('bg-room', 'noite')).toBe(true);
+  });
+  it('a tela aberta troca na virada: pelo timer e ao voltar para o app', () => {
+    vi.useFakeTimers({ now: as(17, 55) });
+    const { result } = renderHook(() => ({ turno: useTurnoDaArte(), periodo: usePeriodoDoDia() }));
+    expect(result.current).toEqual({ turno: 'dia', periodo: 'dusk' });
+    act(() => { vi.advanceTimersByTime(600000); });
+    expect(result.current.turno).toBe('noite');
+    vi.setSystemTime(new Date(2026, 0, 2, 7, 0));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(result.current).toEqual({ turno: 'dia', periodo: 'dawn' });
   });
 });

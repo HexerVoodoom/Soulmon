@@ -11,8 +11,7 @@
  */
 import { useState } from 'react';
 import giftArt from '../../assets/soulmon/items/item-gift.png';
-import { PET_BACKGROUNDS } from '../../utils/backgrounds';
-import { sceneCss } from '../../utils/backgroundPortrait';
+import { cenaDoHorario, useTurnoDaArte } from '../../utils/fundoHorario';
 import { DECOR_ART } from '../../utils/decorArt';
 import { donatableItems } from '../../utils/guildHouse';
 import { getPraca, setPracaSlot, sendPresente, claimPresente, PRACA_SLOTS, type PracaView } from '../../utils/claApi';
@@ -45,8 +44,7 @@ interface PracaVisorProps {
 }
 
 export function PracaVisor({ stage, slots, hasGift, reducedMotion, label }: PracaVisorProps) {
-  const bgId = `bg-guild-${stage ?? 'clareira'}`;
-  const bg = PET_BACKGROUNDS[bgId];
+  const cena = cenaDoHorario(`bg-guild-${stage ?? 'clareira'}`, useTurnoDaArte());
   return (
     <span
       className="sm2-viewport-screen sm2-visor sm2-praca-screen"
@@ -55,7 +53,7 @@ export function PracaVisor({ stage, slots, hasGift, reducedMotion, label }: Prac
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      style={{ height: H, background: bg && `${sceneCss(bgId)} center bottom / cover no-repeat`, backgroundColor: bg?.baseColor }}
+      style={{ height: H, background: cena && `${cena.css} center bottom / cover no-repeat`, backgroundColor: cena?.baseColor }}
     >
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="xMidYMax meet" shapeRendering="crispEdges" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
         {/* o chão da praça: uma laje larga de latão */}

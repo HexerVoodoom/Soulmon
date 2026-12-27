@@ -7,7 +7,7 @@ import { PetStageDecor } from '../PetStageDecor';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { PET_BACKGROUNDS, visibleBackground } from '../../utils/backgrounds';
-import { cenaCss } from '../../utils/fundoHorario';
+import { cenaDoHorario, useTurnoDaArte } from '../../utils/fundoHorario';
 import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, slotParaItem, type SlotId } from '../../utils/petStage';
 import { DECOR_ART } from '../../utils/decorArt';
 import {
@@ -60,6 +60,11 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
   const [picking, setPicking] = useState<SlotId | null>(null);
 
   const bg = equippedBackground ? PET_BACKGROUNDS[equippedBackground] : null;
+  const turno = useTurnoDaArte();
+  const pintura = (id: string) => {
+    const cena = cenaDoHorario(id, turno);
+    return `${cena?.css} center bottom / cover no-repeat, ${cena?.baseColor ?? 'var(--sm2-surface)'}`;
+  };
   const slots = editableSlots(equippedBackground);
   const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground || (!!homeSkins && skinDraft !== (homeSkins.equipped ?? HOME_SKIN_PADRAO));
   const bgOptions = ownedBackgroundOptions(ownedBackgrounds, savedBackground);
@@ -104,7 +109,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           style={{
             position: 'relative', width: '100%', maxWidth: 440, height: STAGE_HEIGHT, flexShrink: 0,
             overflow: 'hidden', borderRadius: 'var(--sm2-radius-lg)', border: '1px solid var(--sm2-line)',
-            background: bg ? `${cenaCss(equippedBackground!)} center bottom / cover no-repeat, ${bg.baseColor ?? 'var(--sm2-surface)'}` : 'var(--sm2-surface)',
+            background: bg ? pintura(equippedBackground!) : 'var(--sm2-surface)',
             imageRendering: 'pixelated',
           }}
         >
@@ -125,7 +130,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
             <span aria-hidden="true" style={{
               width: 28, height: 28, borderRadius: 8, opacity: 0.85, boxSizing: 'border-box',
               border: '2px solid #fff', boxShadow: '0 0 0 3px rgba(255,255,255,.18)',
-              background: bg ? `${cenaCss(equippedBackground!)} center bottom / cover no-repeat, ${bg.baseColor ?? 'var(--sm2-surface)'}` : 'var(--sm2-surface)',
+              background: bg ? pintura(equippedBackground!) : 'var(--sm2-surface)',
               imageRendering: 'pixelated',
             }} />
           </button>
@@ -242,7 +247,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
                   onClick={() => { setBgDraft(id); setPickingBg(false); }}
                   leading={<span aria-hidden style={{
                     width: 40, height: 40, borderRadius: 8, boxSizing: 'border-box', border: '1px solid var(--sm2-line)',
-                    background: `${cenaCss(id)} center bottom / cover no-repeat, ${b.baseColor ?? 'var(--sm2-surface)'}`, imageRendering: 'pixelated',
+                    background: pintura(id), imageRendering: 'pixelated',
                   }} />}
                 />
               </li>

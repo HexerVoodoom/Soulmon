@@ -4,8 +4,7 @@
  * estágio, a linha nem o nome de uma pessoa de outra clã (LV-G10), então aqui não há o que desenhar além
  * da forma. Dentro do vidro ("O Visor"), sobre o cenário da arena; movimento reduzido para o balanço.
  */
-import { PET_BACKGROUNDS } from '../../utils/backgrounds';
-import { urlDoHorario } from '../../utils/fundoHorario';
+import { useTurnoDaArte, varianteDoHorario } from '../../utils/fundoHorario';
 // W5 (19/10/2026): cenário PRÓPRIO da guerra (arena com cristais vermelhos). O `bg-arena-spotlight` segue só como cenário da loja.
 import bgArenaGuerra from '../../assets/backgrounds/bg-arena-guerra.png';
 import { GROUND_Y } from '../../utils/petStage';
@@ -24,7 +23,7 @@ interface Props {
 }
 
 export function GuerraVisor({ guild, mySprite, enemyCount, reducedMotion, label }: Props) {
-  const bg = PET_BACKGROUNDS['bg-arena-spotlight'];
+  const cena = varianteDoHorario('bg-arena-guerra', useTurnoDaArte()) ?? { css: `url(${bgArenaGuerra})`, baseColor: '#0b1d1e' };
   const outros = guild.members.filter(m => !m.euMesmo).slice(0, 3);
   const nossos = [{ key: 'own', sprite: mySprite }, ...outros.map(m => ({ key: m.id ?? m.name ?? 'm', sprite: spriteForMember(m.id ?? m.name ?? 'm', m.sprite) }))];
   const n = Math.min(4, Math.max(2, enemyCount));
@@ -39,7 +38,7 @@ export function GuerraVisor({ guild, mySprite, enemyCount, reducedMotion, label 
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      style={{ height: GUERRA_VISOR_HEIGHT, background: `url(${urlDoHorario('bg-arena-guerra') ?? bgArenaGuerra}) center bottom / cover no-repeat`, backgroundColor: bg?.baseColor }}
+      style={{ height: GUERRA_VISOR_HEIGHT, background: `${cena.css} center bottom / cover no-repeat`, backgroundColor: cena.baseColor }}
     >
       {nossos.map((c, i) => (
         <img

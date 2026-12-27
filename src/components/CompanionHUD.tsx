@@ -30,9 +30,9 @@ import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/deskto
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
-import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
+import { PET_BACKGROUNDS } from '../utils/backgrounds';
 import { FUNDO_CRT_FILTRO, FUNDO_CRT_TRAMA, useFundoCrt } from '../utils/fundoCrt';
-import { cenaCss, periodoDoDia } from '../utils/fundoHorario';
+import { cenaDoHorario, cenaEscura, usePeriodoDoDia, useTurnoDaArte } from '../utils/fundoHorario';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
 import { isFoodKey } from '../utils/shop';
@@ -457,7 +457,8 @@ export const CompanionHUD = memo(function CompanionHUD({
   const [direction, setDirection] = useState<'right' | 'left'>('right');
   const [isBlinking, setIsBlinking] = useState(false);
   const [isGreeting, setIsGreeting] = useState(false);
-  const [periodo, setPeriodo] = useState(() => periodoDoDia());
+  const periodo = usePeriodoDoDia();
+  const turno = useTurnoDaArte();
   /** Tela medida e quantizada (ver o bloco de escala no topo do arquivo). */
   const [tela, setTela] = useState(() => ({
     w: Math.floor((STAGE_FALLBACK_W - RING_PX * 2) / VIEW_SCALE),
@@ -917,15 +918,6 @@ export const CompanionHUD = memo(function CompanionHUD({
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', onVis); };
   }, [speak, language, reducedMotion]);
 
-  /* O céu do visor acompanha a hora. 10 min de resolução é de sobra para uma
-     transição de período, e não é um relógio re-renderizando a Home. */
-  useEffect(() => {
-    const id = setInterval(() => setPeriodo(periodoDoDia()), 600000);
-    const onVis = () => { if (!document.hidden) setPeriodo(periodoDoDia()); };
-    document.addEventListener('visibilitychange', onVis);
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis); };
-  }, []);
-
   // Random idle speech every 3 min — preset shown immediately, then API updates it
   useEffect(() => {
     const getIdlePhrase = (): string => {
@@ -1337,9 +1329,8 @@ export const CompanionHUD = memo(function CompanionHUD({
   const cenarioId = equippedBackground && PET_BACKGROUNDS[equippedBackground]
     ? equippedBackground
     : DEFAULT_PET_BACKGROUND;
-  const cenario = cenaCss(cenarioId, periodo);
-  /** Cor atrás da arte no visor — só cenário pintado declara (ver backgrounds.ts). */
-  const cenarioBase = PET_BACKGROUNDS[cenarioId]?.baseColor;
+  /** `cenarioBase`: cor atrás da arte no visor — só cenário pintado declara (ver backgrounds.ts). */
+  const { css: cenario, baseColor: cenarioBase } = cenaDoHorario(cenarioId, turno) ?? {};
 
   /* WP3.1 — o contexto do chat, montado AQUI porque é aqui que os números já
      existem. Duas cautelas, e as duas vêm do contrato do servidor
@@ -1865,14 +1856,14 @@ export const CompanionHUD = memo(function CompanionHUD({
             {/* O Z do sono mora DENTRO do grupo do pet: cresce e anda com ele.
                 Quadro a quadro (entrega 4), acima e à direita da cabeça (X8). O
                 `sleep-z` é teal escuro e some sobre `bg-room` — sobre cenário
-                escuro (`isDarkBackground`) entra a folha clara `sleepZLight`. */}
+                escuro (`cenaEscura`) entra a folha clara `sleepZLight`. */}
             {isSleeping && (() => {
               /* Posição pelo cálculo puro `utils/sleepZ.ts`: ao lado da cabeça e NUNCA acima do topo visível do palco (o Z antigo, ancorado
                  acima da cabeça, saía da tela depois do zoom da cena). O `min()` segura também a borda direita. */
               const z = sleepZPlacement({ footY: STAGE_HEIGHT - PET_BOTTOM_IN_STAGE, spriteBox: PET_RENDER, size: SLEEP_Z_PX, zoom: CENA_ZOOM, airLiftPx: noAr ? AIR_LIFT_PX : 0 });
               return (
                 <SpriteAnim
-                  sheet={isDarkBackground(cenarioId) ? ANIM_ART.sleepZLight : ANIM_ART.sleepZ}
+                  sheet={cenaEscura(cenarioId, turno) ? ANIM_ART.sleepZLight : ANIM_ART.sleepZ}
                   size={SLEEP_Z_PX}
                   durationMs={1800}
                   loop
