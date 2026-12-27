@@ -7807,3 +7807,15 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 **Generalizações para 5 e 20 componentes.** Masmorra/Rift: camadas próprias depois dos de 4. Drive: entram no degrau 4. Sorteio de essência do Foco: entram no degrau de 4 (chances por degrau inalteradas). Arena e dificuldade: contam como 4. Elemento por estágio (§232): o teto segue 4, então Primordial e Nulo não saem na evolução. Nulo não recebe pista visual por componente (teto de 260 caracteres).
 
 **Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.
+
+## §554 — Match-3: uma família de cor por tabuleiro (rodada 4, 27/12/2026, dono: "muitos ícones muito parecidos, fica confuso")
+
+**Regra nova** em `match3Cores.ts`, por cima das do §400 e §402: dois ícones coloridos do mesmo tabuleiro precisam de 40 graus de matiz entre as cores dominantes (`M3_MIN_MATIZ`); a cor forte da paleta do outro (peso de 30% ou mais) também conta, com 15 graus de folga. Dois ícones sem cor precisam de 25 de diferença de brilho. Mais 7 pares na lista curada, vistos a olho (cristais turquesa claros, cometa/meteoro, carnificina/pira_eterna).
+
+**Relaxamento:** se não fecham 6, cede primeiro SÓ a regra de família (4 graus por rodada); os limiares medidos do §402 só cedem depois, então as garantias antigas não mudaram.
+
+**Medição (4 000 sementes, 289 ícones):** a regra de família cede em 0,4% dos sorteios; todos os 289 ícones aparecem; o menos frequente caiu para 21 vezes (esperado 83), ou seja, alguns ícones ficam mais raros.
+
+**Alternativa que perdeu:** comparar toda cor da paleta a 40 graus: 8% dos sorteios cediam e poucos ícones dominavam os tabuleiros.
+
+**Riscos aceitos:** conferido em pranchas de 24 tabuleiros, não no jogo; só a Aventura usa o sorteio (PvP e Boss têm os 6 fixos). **Gatilho de revisão:** o dono ver par parecido na tela ou um ícone sumir.
