@@ -58,6 +58,18 @@ describe('desempate do topo da ficha', () => {
     expect(razao(depois)).toBeLessThanOrEqual(2);
   });
 
+  it('com a marca não sobra empate no topo em estágio nenhum, nem com as empatadas presas num par comprado', () => {
+    for (const p of perfis(400)) {
+      const velha = buildFichaESkills(p, identityKey(p)).fichaByStage;
+      const nova = buildFichaESkills({ ...p, fichaVersao: 2 }, identityKey(p)).fichaByStage;
+      for (const st of Object.keys(nova) as (keyof typeof nova)[]) {
+        const pts = CLASS_ELEMENT_ORDER.map(e => nova[st].elementos[e] ?? 0);
+        expect(pts.filter(x => x === Math.max(...pts)), st).toHaveLength(1);
+        expect(nova[st].totals).toEqual(velha[st].totals);
+      }
+    }
+  });
+
   it('a marca chega pela fonte única (perfil salvo → buildFichaESkills)', () => {
     const todos = perfis(40);
     const mudou = todos.filter(p => JSON.stringify(buildFichaESkills({ ...p, fichaVersao: 2 }, identityKey(p)).fichaByStage)

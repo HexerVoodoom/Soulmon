@@ -2,14 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { buildSoulProfile } from '../soulProfile/profile';
 import { CLASS_ELEMENT_ORDER } from '../soulProfile/types';
 import { GRUPO_PESO } from '../soulProfile/bestiary/select';
-import { generateOracleWithFamilies, POOLS_DE_PROMPT } from './motor';
+import { generateOracleWithFamilies, POOLS_DE_PROMPT, CLASS_MATRIX, MEGA_REGALIAS, REALM_EMBLEMS } from './motor';
+import { applyRitualAnswers } from '../soulProfile/ritualAnswers';
+import { nomeSintetico, nascimentoSintetico } from '../soulProfile/perfisSinteticos';
+import { CITIES } from '../soulProfile/cities';
+import { ORACLE_QUESTIONS, mulberry32, ALIGNMENT_ORDER } from '../oracle';
+import { CHAMPION_MORPHS_EXTRA, PERFECT_MORPHS_EXTRA, MEGA_MORPHS_EXTRA } from './formas';
+import { ROLE_METAMORPHS_EXTRA } from './formasReino';
 import * as familias from './familias';
 import { BESTIARY_GROUP_LOOK, CLASS_ELEMENT_LOOK, CLASS_SCHOOL_LOOK } from './vocabularioClasse';
 import { ELEMENT_MOTIFS, THEME_MOTIFS } from './formas';
 import { REALM_MOTIFS } from './formasReino';
 import { IMAGO_SHAPES, PUPA_SHAPES } from './metamorfose';
 
-const PROIBIDO = /\b(gears?|cogs?|clockwork|steampunk|harness|pipes?|circuits?)\b/i;
+const PROIBIDO = /\b(gears?|cogs?|clockwork|steampunk|harness|pipes?|circuits?|armou?r(ed)?|knight(ly)?|blades?|cannons?|gauntlets?|helm(et)?s?|(great)?swords?)\b/i;
+// Cor que briga com o acento do caminho (dourado na benevolência só pelo acento 1-em-4).
+const PROIBIDO_POR_CAMINHO = { benevolencia: /\b(gold(en)?|amber|yellow)\b/i, poder: /\b(magenta|pink)\b/i, harmonia: null };
+
+/** Toda string em inglês dentro de um pool (ignora pt, ids e chaves de sorteio). */
+function ingles(v: unknown): string[] {
+  if (typeof v === 'string') return [v];
+  if (!v || typeof v !== 'object') return [];
+  return Object.entries(v).filter(([k]) => !['pt', 'nounPt', 'id', 'familias', 'elements', 'alignments', 'kin'].includes(k))
+    .flatMap(([, x]) => ingles(x));
+}
 type Item = string | { en: string };
 const texto = (x: Item | { noun: { en: string } }) =>
   typeof x === 'string' ? x : 'en' in x ? x.en : (x as { noun: { en: string } }).noun.en;
@@ -40,6 +56,39 @@ describe('pools de prompt', () => {
       expect(t.filter(x => PROIBIDO.test(x)), nome).toEqual([]);
     }
   });
+
+  it('nenhum pool lido pelo motor tem termo proibido nem cor que briga com o caminho', () => {
+    const tudo = [todos.map(([, l]) => l), CLASS_MATRIX, MEGA_REGALIAS, REALM_EMBLEMS, familias, CHAMPION_MORPHS_EXTRA, PERFECT_MORPHS_EXTRA,
+      MEGA_MORPHS_EXTRA, ROLE_METAMORPHS_EXTRA];
+    expect([...new Set(ingles(tudo).filter(x => PROIBIDO.test(x)))]).toEqual([]);
+    const P = POOLS_DE_PROMPT;
+    for (const al of ALIGNMENT_ORDER) {
+      const re = PROIBIDO_POR_CAMINHO[al];
+      if (!re) continue;
+      const doCaminho = [P.TYPE_LOOK[al], P.ALIGNMENT_DESIGNS[al], MEGA_REGALIAS[al],
+        [...P.CHAMPION_SHAPES, ...P.PERFECT_SHAPES, ...P.MEGA_SHAPES].filter(f => f.alignments.includes(al))];
+      expect(ingles(doCaminho).filter(x => re.test(x)), al).toEqual([]);
+    }
+  });
+
+  it('o traço de classe segue o dominante PÓS-ritual, e os 20 aparecem (máx/mín ≤2×)', () => {
+    const rng = mulberry32(27122026);
+    const contagem = Object.fromEntries(CLASS_ELEMENT_ORDER.map(e => [e, 0]));
+    for (let i = 0; i < 2000; i++) {
+      const c = CITIES[Math.floor(rng() * CITIES.length)];
+      const base = { fullName: nomeSintetico(rng), ...nascimentoSintetico(rng), birthPlace: c.name };
+      const soul = buildSoulProfile({ ...base, timeUnknown: false, placeLabel: c.name, latitude: c.latitude,
+        longitude: c.longitude, timeZone: c.timeZone }, {});
+      const answers = Object.fromEntries(ORACLE_QUESTIONS.map(q => [q.id, q.options[Math.floor(rng() * q.options.length)].id]));
+      const pos = applyRitualAnswers(soul.oracle, answers).classElements;
+      const dominante = CLASS_ELEMENT_ORDER.reduce((m, e) => (pos[e] > pos[m] ? e : m), CLASS_ELEMENT_ORDER[0]);
+      const p = generateOracleWithFamilies({ ...base, answers, soulProfile: soul }, familias, i).creature.stages[0].imagePrompt;
+      expect(CLASS_ELEMENT_LOOK[dominante].some(t => p.includes(t)), dominante).toBe(true);
+      contagem[dominante]++;
+    }
+    const v = Object.values(contagem);
+    expect(Math.max(...v) / Math.min(...v), JSON.stringify(contagem)).toBeLessThanOrEqual(2);
+  }, 180000);
 
   it('toda família visual tem >= 4 subfamílias; todo grupo do bestiário e elemento de classe tem traço', () => {
     for (const f of familias.CREATURE_FAMILIES) {

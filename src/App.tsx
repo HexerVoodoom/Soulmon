@@ -143,7 +143,7 @@ import type { StarterId } from './utils/sprites';
 import { petElementOf, petBaseOf } from './utils/starterElements';
 import { carregarDescritoresElemento, aoCarregarDescritores, descritoresCarregados } from './utils/elementoDescritoresStore';
 import { elementoParaGerar, formasDasPocoes, pocoesDoEstado, registrarElementoDoEstagio, stagesComElemento } from './utils/elementoCombinado';
-import { identityKey } from './utils/soulProfile/identity';
+import { identityKey, perfilEhDoPet, type PerfilDoPet } from './utils/soulProfile/identity';
 import {
   readFlag, readFlagOr, readFlagState, readJson, readLocal, readNumber, removeLocal, writeFlag, writeJson, writeLocal,
 } from './utils/safeStorage';
@@ -151,7 +151,6 @@ import { initialNotificationsEnabled, readSystemNotificationPermission } from '.
 import { hashString, creatureFormId, ELEMENT_INFO } from './utils/oracle/base';
 import type { OracleInput, OracleResult, ElementId } from './utils/oracle';
 import type { Manifestacao } from './utils/soulProfile/ficha/manifestacaoSave';
-import { FICHA_VERSAO } from './utils/soulProfile/identity';
 import { skillsTemFamilia, fichaStageOf, stageSkillsFor } from './utils/soulProfile/ficha/stageSkillsFor';
 import { hexOverrides } from './utils/hexsmith';
 import type { FichaStage } from './utils/soulProfile/ficha/types';
@@ -568,10 +567,31 @@ const EMPTY_RHYTHM = emptyRhythm();
 
 /** §232: a chave da sorte e as afinidades da leitura. Sem perfil local, a semente da criatura; a sorte fica congelada no save de qualquer modo. */
 function dadosDaSorte(seed: number | undefined, sufixo = ''): { chave: string; afinidades?: Record<string, number> } {
-  const perfil = readJson<(OracleInput & { seed?: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
+  const perfil = readJson<(OracleInput & PerfilDoPet) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
   let chave = `seed:${seed ?? 0}`;
   try { if (perfil?.soulProfile) chave = identityKey(perfil); } catch { /* perfil corrompido: fica a semente */ }
-  return { chave: chave + sufixo, afinidades: perfil?.soulProfile?.oracle?.classElements as Record<string, number> | undefined };
+  return { chave: chave + sufixo, afinidades: perfil?.afinidades ?? perfil?.soulProfile?.oracle?.classElements as Record<string, number> | undefined };
+}
+
+/** Os caches da ficha do pet que acabou de nascer (Nova Leitura, Renascimento): sem isto o combate segue com as skills do anterior. */
+async function cachesDoPetNovo(perfil: OracleInput): Promise<Partial<GameState>> {
+  if (!perfil.soulProfile) return {}; // perfil antigo não tem de onde recalcular: fica o que está no save
+  const vazios: Partial<GameState> = {
+    soulmonSkills: undefined, soulmonClassTitles: undefined, soulmonManifestacao: undefined, soulmonCompanheiro: undefined, soulmonEvocacao: undefined,
+  };
+  try {
+    const { recalcularCaches } = await import('./utils/soulProfile/ficha/jornadaRefresh');
+    const r = await recalcularCaches(perfil, { v: 1, estagios: {} });
+    return {
+      ...vazios, // `soulmonEvocacao` fica vazio como no nascimento: o primeiro valor vence e ele depende da jornada
+      soulmonSkills: r.skills as GameState['soulmonSkills'],
+      soulmonClassTitles: r.classTitles as GameState['soulmonClassTitles'],
+      soulmonManifestacao: r.manifestacao,
+      soulmonCompanheiro: r.companheiro ?? undefined,
+    };
+  } catch {
+    return vazios; // os efeitos do boot e a página do Pet refazem
+  }
 }
 
 /** §232: o registro do Soulmon que nasce. `u` herdada = nova leitura não rola a sorte de novo; renascer passa sem ela e tem sorte nova. */
@@ -6127,16 +6147,17 @@ export default function App() {
    * repetir a mesma resposta continua devolvendo a mesma criatura.
    */
   const handleNewReading = useCallback(async (novasRespostas: Record<string, string>): Promise<boolean> => {
-    const saved = readJson<(OracleInput & { seed: number; readings?: number }) | null>(
+    const salvo = readJson<(OracleInput & { seed: number; readings?: number }) | null>(
       STORAGE_KEYS.SOULMON_PROFILE, null);
     // Confere o perfil ANTES de cobrar — cobrar e depois falhar seria roubo.
-    if (!saved) return false;
-    const leituras = Number(saved.readings ?? 0) + 1;
+    if (!salvo) return false;
+    const leituras = Number(salvo.readings ?? 0) + 1;
     // `newReading.ts` puxa as perguntas do Oráculo (copy longa): só carrega aqui.
     const { readingSeed } = await import('./utils/newReading');
     const newSeed = readingSeed(novasRespostas, leituras);
-    saved.answers = novasRespostas;
-    saved.fichaVersao = FICHA_VERSAO; // leitura nova = pet novo (a antiga fica como está se isto falhar)
+    // Leitura nova = pet novo: eixos refeitos na calibração de hoje (o perfil gravado só muda depois da cobrança).
+    const { renovarPerfil } = await import('./utils/soulProfile/ficha/renovarPerfil');
+    const saved = renovarPerfil({ ...salvo, answers: novasRespostas });
     // GERA ANTES DE COBRAR. Conferir só a existência do perfil não bastava: um
     // perfil salvo corrompido (sem `oracle.classElements`, sem `psychometric`,
     // sem `astrology`) faz a geração lançar — e a ordem antiga já tinha
@@ -6157,6 +6178,7 @@ export default function App() {
     } catch {
       return false; // nada foi cobrado
     }
+    const caches = await cachesDoPetNovo(saved);
     const ent = await spendCredits(REROLL_COST_CREDITS, 'reroll');
     if (!ent) return false;
     // Reroll JA COBRADO em Creditos (dinheiro real): perder a seed nova e
@@ -6188,6 +6210,7 @@ export default function App() {
       currentBranch: 'harmony',
       degeneratedByHP: false,
       soulmonStages: result.creature.stages,
+      ...caches,
       fichaJornada: undefined,
       elementoJornada: nascerElementoJornada(result.dominantElement, result.seed, prev.elementoJornada),
       soulmonMeta: {
@@ -6233,9 +6256,10 @@ export default function App() {
     // (`herancaDoCiclo`), nunca da tela — o jogador escolhe três coisas, e a
     // quarta é o que ficou dele mesmo.
     const heranca = herancaDoCiclo(gameState);
+    // Pet novo: eixos refeitos na calibração de hoje.
+    const { renovarPerfil } = await import('./utils/soulProfile/ficha/renovarPerfil');
     const comEscolhas: OracleInput = {
-      ...saved,
-      fichaVersao: FICHA_VERSAO,
+      ...renovarPerfil(saved),
       rebirth: {
         criatura: choices.criatura, escolaNome, elementoNome,
         ...(heranca ? { herdado: { elemento: heranca.elemento as ElementId } } : {}),
@@ -6260,6 +6284,7 @@ export default function App() {
       return false; // a chance única NÃO foi gasta
     }
 
+    const caches = await cachesDoPetNovo(comEscolhas);
     writeJson(STORAGE_KEYS.SOULMON_PROFILE, { ...comEscolhas, seed: result.seed });
     // A decisão de SE renasce é tomada aqui fora, sobre o estado que a tela
     // viu; o updater só reaplica a mesma função pura sobre o `prev` — nada de
@@ -6282,6 +6307,7 @@ export default function App() {
         currentBranch: 'harmony',
         degeneratedByHP: false,
         soulmonStages: result.creature.stages,
+        ...caches,
         fichaJornada: undefined,
         elementoJornada: nascerElementoJornada(result.dominantElement, result.seed, null, `|renasceu:${now.toISOString()}`),
         soulmonMeta: {
@@ -6433,10 +6459,11 @@ export default function App() {
      visita à página do Pet (o precedente de `soulmonSkills` tem esse buraco).
      Imports dinâmicos: só a ficha (0,06 ms), nunca o barril `soulProfile`. */
   const manifestacaoPronta = !!gameState.soulmonManifestacao;
+  const petSeed = gameState.soulmonMeta?.seed;
   useEffect(() => {
     if (manifestacaoPronta) return;
     const saved = readJson<(OracleInput & { seed: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
-    if (!saved?.soulProfile) return;
+    if (!saved?.soulProfile || !perfilEhDoPet(saved, petSeed)) return;
     let vivo = true;
     Promise.all([
       import('./utils/soulProfile/ficha/fromInput'),
@@ -6448,7 +6475,7 @@ export default function App() {
       setGameState(prev => (prev.soulmonManifestacao ? prev : { ...prev, soulmonManifestacao: m }));
     }).catch(() => { /* perfil corrompido: a masmorra e a voz seguem no padrão */ });
     return () => { vivo = false; };
-  }, [manifestacaoPronta, setGameState]);
+  }, [manifestacaoPronta, petSeed, setGameState]);
   /* Causa do "Especial" genérico em combate: o cache `soulmonSkills` só era gravado ao ABRIR a página do Pet (e para
      os iniciais). Quem tem perfil do Oráculo mas entrou direto numa luta (aparelho novo, save restaurado, cache
      antigo sem família) lutava com `skills` indefinido e via "ESPECIAL!". Mesmo padrão da manifestação: no boot,
@@ -6457,7 +6484,7 @@ export default function App() {
   useEffect(() => {
     if (starterDoSave || starterSkillsProntas) return;
     const saved = readJson<(OracleInput & { seed: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
-    if (!saved?.soulProfile) return;
+    if (!saved?.soulProfile || !perfilEhDoPet(saved, petSeed)) return;
     let vivo = true;
     Promise.all([
       import('./utils/soulProfile/ficha/fromInput'),
@@ -6467,7 +6494,7 @@ export default function App() {
       handleSkillsComputed(buildFichaESkills(saved, identityKey(saved), jornadaDasSkills).stageSkills as NonNullable<GameState['soulmonSkills']>);
     }).catch(() => { /* perfil corrompido: segue o selo padrão */ });
     return () => { vivo = false; };
-  }, [starterDoSave, starterSkillsProntas, jornadaDasSkills, handleSkillsComputed]);
+  }, [starterDoSave, starterSkillsProntas, jornadaDasSkills, petSeed, handleSkillsComputed]);
   // O nome do especial escolhido pelo jogador, por cima da ficha (só leitura: o cache do save não muda).
     const skillsDoJogador = useMemo(() => comNomeDoEspecial(gameState.soulmonSkills, gameState.especialNome), [gameState.soulmonSkills, gameState.especialNome]);
   // Para as lutas que não recebem `skills` (ver `utils/especialDoJogador.ts`): o mesmo par e a mesma Coroa da Arena.
@@ -6488,7 +6515,7 @@ export default function App() {
   useEffect(() => {
     if (!jornadaPendente) return;
     const saved = readJson<(OracleInput & { seed: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
-    if (!saved?.soulProfile) return;
+    if (!saved?.soulProfile || !perfilEhDoPet(saved, petSeed)) return;
     const jornada = jornadaAtual;
     if (!jornada) return;
     let vivo = true;
@@ -6505,7 +6532,7 @@ export default function App() {
       }));
     }).catch(() => { /* perfil corrompido: a ficha segue no cache que já está no save */ });
     return () => { vivo = false; };
-  }, [jornadaPendente, jornadaAtual, setGameState]);
+  }, [jornadaPendente, jornadaAtual, petSeed, setGameState]);
 
   // COMPANHEIRO INVOCADO (PR 2): save que já passou da jornada não volta ao efeito acima, então o cache `soulmonEvocacao` do estágio atual
   // é preenchido aqui, UMA vez, a partir do perfil local. Só com a flag LIGADA; desligada, `faltaEvocacao` é sempre `false` (nada roda).
@@ -6513,14 +6540,14 @@ export default function App() {
   useEffect(() => {
     if (!faltaEvocacao || !jornadaAtual) return;
     const saved = readJson<(OracleInput & { seed: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
-    if (!saved?.soulProfile) return;
+    if (!saved?.soulProfile || !perfilEhDoPet(saved, petSeed)) return;
     let vivo = true;
     import('./utils/soulProfile/ficha/jornadaRefresh').then(({ recalcularCaches }) => recalcularCaches(saved, jornadaAtual)).then(r => {
       if (!vivo || !r.evocacao) return;
       setGameState(prev => aplicarEvocacao(prev, r.evocacao, r.companheiro)); // mesma referência quando nada muda: sem spam de cloud save
     }).catch(() => { /* perfil corrompido: segue sem o cache e o estágio fica sem companheiro (nunca adivinha) */ });
     return () => { vivo = false; };
-  }, [faltaEvocacao, jornadaAtual, setGameState]);
+  }, [faltaEvocacao, jornadaAtual, petSeed, setGameState]);
 
   const handleToggleEvolutionLock = useCallback(() => {
     setGameState(prev => ({ ...prev, evolutionLocked: !(prev.evolutionLocked ?? false) }));
@@ -8937,6 +8964,7 @@ export default function App() {
               petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
               savedSkills={gameState.soulmonSkills}
               fichaJornada={gameState.fichaJornada}
+              petSeed={petSeed}
               onSkillsComputed={handleSkillsComputed}
               savedClassTitles={gameState.soulmonClassTitles}
               onClassTitlesComputed={handleClassTitlesComputed}

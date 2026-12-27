@@ -56,6 +56,8 @@ export interface OracleAxesInput {
    *  class-system que não têm sinal psicométrico. Opcional: sem mapa, todo
    *  planeta vale 10 (neutro) e nenhum dos 11 ganha ou perde. */
   planetProminence?: Record<string, number>;
+  /** Nascimento sem hora: sem casas, a proeminência fica mais chapada (`CLASSE_OFFSET_SEM_HORA`). */
+  timeUnknown?: boolean;
 }
 
 function facet(inputs: OracleAxesInput, dimension: string, name: string, fallback: number): number {
@@ -172,6 +174,13 @@ const CLASSE_CALIBRACAO: Record<'curto' | 'longo', Calibracao> = {
     industrial: [44.09, 20.4, -2.8],
     planta: [51.34, 14.28, -8.1],
   },
+};
+
+// Sem hora de nascimento não há bônus de casa angular e os cósmicos variam menos: offset EXTRA desse recorte, somado
+// ao de cima. Medido com seed 777 (15.000 perfis por caminho); conferido com 27122026.
+export const CLASSE_OFFSET_SEM_HORA: Record<'curto' | 'longo', Partial<Record<ClassElementId, number>>> = {
+  curto: { fogo: -2.39, agua: -1.46, terra: -1.2, ar: -2, eletricidade: 0.87, arcano: 1.41, sombra: 0.05, luz: -0.93, vileza: 0.93, morte: 1.47, vida: 1.2, vigor: 0.43, marcial: 0.84, tempo: 0.85, som: 0.98, gravidade: 1.16, espaco: -0.24, fada: 0.88, industrial: -0.62, planta: -1 },
+  longo: { fogo: -0.69, agua: -1.55, terra: -1.61, ar: -0.84, eletricidade: 0.51, arcano: 1.23, sombra: -1.57, luz: -0.34, vileza: 0.65, morte: 0.99, vida: 0.94, vigor: 0.41, marcial: 0.31, tempo: 0.54, som: 1.19, gravidade: 0.47, espaco: 0.26, fada: 0.86, industrial: -1.02, planta: -0.02 },
 };
 
 export function generateOracleAxes(inputs: OracleAxesInput): OracleAxes {
@@ -542,9 +551,10 @@ export function generateOracleAxes(inputs: OracleAxesInput): OracleAxes {
   };
 
   // Traços todos neutros = nenhum item respondido (caminho das 6 perguntas).
-  const calibracao = CLASSE_CALIBRACAO[Object.values(traits).every((v) => v === 50) ? 'curto' : 'longo'];
+  const caminho = Object.values(traits).every((v) => v === 50) ? 'curto' : 'longo';
   for (const el of CLASS_ELEMENT_ORDER) {
-    const [media, desvio, offset] = calibracao[el];
+    const [media, desvio, base] = CLASSE_CALIBRACAO[caminho][el];
+    const offset = base + (inputs.timeUnknown ? CLASSE_OFFSET_SEM_HORA[caminho][el] ?? 0 : 0);
     classElements[el] = Math.max(0, CLASSE_ALVO_MEDIA + ((classElements[el] - media) / desvio) * CLASSE_ALVO_DESVIO + offset);
   }
 

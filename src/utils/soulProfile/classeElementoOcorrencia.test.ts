@@ -34,7 +34,7 @@ const SEED = 31337;
  *  viraram base) — é esse grupo que entrava numa escala maior que a dos cósmicos. */
 const COMPARTILHADOS = ['fogo', 'agua', 'terra', 'ar', 'sombra', 'luz', 'planta', 'industrial'];
 
-function medir(n = N, seed = SEED) {
+function medir(n = N, seed = SEED, timeUnknown = false) {
   const rng = mulberry32(seed);
   const soma: Record<string, number> = {};
   const dominou: Record<string, number> = {};
@@ -49,7 +49,7 @@ function medir(n = N, seed = SEED) {
     const perfil = buildSoulProfile({
       fullName: nome,
       ...nascimentoSintetico(rng),
-      timeUnknown: false,
+      timeUnknown,
       placeLabel: c.name,
       latitude: c.latitude, longitude: c.longitude, timeZone: c.timeZone,
     }, {} as Answers);
@@ -100,6 +100,12 @@ describe('ocorrência dos 20 elementos do class-system', () => {
     // Calibrado em `axes.ts` (`CLASSE_CALIBRACAO`): 1,15× em 30.000 perfis.
     // N=250 só dá ruído, então a régua usa amostra própria (seed ≠ calibração).
     const d = medir(4000, 90210).dominou;
+    const v = CLASS_ELEMENT_ORDER.map(e => d[e]);
+    expect(Math.max(...v) / Math.min(...v), JSON.stringify(d)).toBeLessThanOrEqual(1.6);
+  }, 120000);
+
+  it('sem hora de nascimento os 20 continuam parecidos (recorte próprio em `axes.ts`)', () => {
+    const d = medir(4000, 90210, true).dominou;
     const v = CLASS_ELEMENT_ORDER.map(e => d[e]);
     expect(Math.max(...v) / Math.min(...v), JSON.stringify(d)).toBeLessThanOrEqual(1.6);
   }, 120000);

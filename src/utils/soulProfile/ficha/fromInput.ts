@@ -13,7 +13,6 @@
 import type { OracleInput } from '../../oracle';
 import { applyRitualAnswers } from '../ritualAnswers';
 import { buildFicha, type ElementPlan } from './buildSheet';
-import { FICHA_VERSAO } from '../identity';
 import { planoDoComportamento, fatiasDaJanela, PESO_COMPORTAMENTO } from './comportamento';
 import type { FichaJornada } from '../../fichaJornada';
 import type { PerfilEstagio } from './estabilidadeFamilia';
@@ -57,10 +56,12 @@ export function buildFichaESkills(
     const plano = g ? planoDoComportamento(g) : null;
     if (plano && g) { planoByStage[stage] = plano; galhosByStage[stage] = fatiasDaJanela(g) ?? undefined; }
   }
+  // `2` literal, não `FICHA_VERSAO`: o desempate nasceu na versão 2 e não pode sumir dos pets dela quando a constante subir.
+  const desempatar = (input.fichaVersao ?? 1) >= 2;
   const fichaByStage = Object.fromEntries(
     FICHA_STAGE_ORDER.map(stage => {
       const plano = planoByStage[stage];
-      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined, (input.fichaVersao ?? 1) >= FICHA_VERSAO)];
+      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined, desempatar)];
     }),
   ) as Record<FichaStage, Ficha>;
   return {

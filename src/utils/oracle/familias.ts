@@ -383,7 +383,7 @@ export const CREATURE_FAMILIES: CreatureFamily[] = [
   ]},
   { id: 'skeleton', name: { pt: 'Esqueleto', en: 'Skeleton' }, elements: ['sombra', 'terra'], realms: ['cavernas', 'deserto', 'gelo'], subs: [
     sf('esqueleto', "skeleton", 'esqueleto', "skeleton"),
-    sf('cavaleiro-esqueleto', "skeleton knight", 'cavaleiro-esqueleto', "skeleton knight"),
+    sf('campeão-esqueleto', "skeleton champion", 'campeão-esqueleto', "skeleton champion"),
     sf('lich', "lich", 'lich', "lich"),
     sf('esqueleto de fera', 'beast skeleton', 'esqueleto de fera', 'beast skeleton'),
     sf('esqueleto de ave', 'bird skeleton', 'esqueleto de ave', 'bird skeleton'),
@@ -541,7 +541,7 @@ export const MOTIVO_ELEMENTO_CLASSE: Record<string, { en: string; pt: string; fa
   morte: { en: 'bone-white skull motifs', pt: 'motivos de osso', familias: ['skeleton', 'ghost', 'zombie', 'corvid'] },
   vida: { en: 'sprouting leaf buds', pt: 'brotos de folha', familias: ['flower', 'tree', 'deer', 'fungus'] },
   vigor: { en: 'thick muscular build', pt: 'corpo robusto', familias: ['ursine', 'bovine', 'proboscidean', 'giantkin'] },
-  marcial: { en: 'battle-worn armor plates', pt: 'placas de armadura', familias: ['caterpillar', 'crab', 'feline', 'mantis'] },
+  marcial: { en: 'battle-worn hide plates', pt: 'placas de couro marcadas', familias: ['caterpillar', 'crab', 'feline', 'mantis'] },
   tempo: { en: 'a single small time motif', pt: 'um motivo de tempo (ampulheta OU relógio, §324)', familias: ['cephalopod', 'reptile', 'tree', 'construct'] },
   som: { en: 'sound-wave ripple markings', pt: 'marcas de onda sonora', familias: ['songbird', 'orthopteran', 'cetacean', 'chiroptera'] },
   gravidade: { en: 'orbiting pebble satellites', pt: 'pedrinhas em órbita', familias: ['geological', 'golem', 'proboscidean', 'deepsea'] },

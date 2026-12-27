@@ -69,6 +69,8 @@ interface PetPageProps {
   savedSkills?: Record<FichaStage, StageSkills>;
   /** PR15b: o comportamento gravado por estágio; a derivação local usa o MESMO registro que o save. */
   fichaJornada?: import('../utils/fichaJornada').FichaJornada;
+  /** Semente do pet do save: perfil local de outro pet não recalcula nada. */
+  petSeed?: number;
   /** Chamado quando a página recomputa as skills a partir do perfil local —
    *  é assim que o cache do save se preenche sozinho, sem tocar nos pontos de
    *  criação/reroll/upgrade. */
@@ -241,7 +243,7 @@ const ROMANO = ['', 'I', 'II', 'III'];
 export function PetPage({
   stages,
   dominantElement, achievements = [], achievementPoints, achievementLevels, achievementProgress, recompensa, unlockedEvolutions, currentStageId, demoCharacterId, petName,
-  savedSkills, fichaJornada, onSkillsComputed, savedClassTitles, onClassTitlesComputed,
+  savedSkills, fichaJornada, petSeed, onSkillsComputed, savedClassTitles, onClassTitlesComputed,
   savedCompanheiro, onCompanheiroComputed, language = 'pt-BR', headingLevel = 1,
 }: PetPageProps) {
   const isPt = language === 'pt-BR';
@@ -270,10 +272,11 @@ export function PetPage({
         // `soulProfile` inteiro arrastava a astronomy-engine e o pool de 2.000
         // criaturas do bestiário — ~144 KB gzip e ~18 ms de linhagem — para
         // renderizar duas skills que custam 0,06 ms e dependem só da ficha.
-        const [{ buildFichaESkills }, { identityKey }] = await Promise.all([
+        const [{ buildFichaESkills }, { identityKey, perfilEhDoPet }] = await Promise.all([
           import('../utils/soulProfile/ficha/fromInput'),
           import('../utils/soulProfile/identity'),
         ]);
+        if (!perfilEhDoPet(saved, petSeed)) return;
         const { fichaByStage, stageSkills, dominantElement } = buildFichaESkills(saved, identityKey(saved), fichaJornada);
         if (!vivo) return;
         setSkills(stageSkills);
@@ -330,7 +333,7 @@ export function PetPage({
       }
     })();
     return () => { vivo = false; };
-    }, [onSkillsComputed, onClassTitlesComputed, onCompanheiroComputed, fichaJornada]);
+    }, [onSkillsComputed, onClassTitlesComputed, onCompanheiroComputed, fichaJornada, petSeed]);
 
   // Só as formas JÁ desbloqueadas, em ordem de estágio — nunca as futuras.
   const formas = useMemo(() => {

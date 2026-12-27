@@ -11,6 +11,18 @@ import type { OracleInput } from '../oracle';
  *  a ficha é recalculada do perfil e não pode mudar). Fica só no `soulmon-profile`, fora da identidade. */
 export const FICHA_VERSAO = 2;
 
+/** O que o `soulmon-profile` local guarda além da leitura. */
+export interface PerfilDoPet {
+  seed?: number;
+  /** Os 20 elementos já com o ritual, a mesma fonte do topo da ficha. Só em perfil v2; pet antigo segue nos eixos crus. */
+  afinidades?: Record<string, number>;
+}
+
+/** `false` = o perfil deste aparelho é de OUTRO pet (o save foi refeito em outro aparelho): não recalcular nada dele. */
+export function perfilEhDoPet(perfil: PerfilDoPet, petSeed: number | undefined): boolean {
+  return perfil.seed == null || petSeed == null || perfil.seed === petSeed;
+}
+
 /** Identidade estável — NÃO inclui o salt, de propósito. As respostas do
  *  ritual entram SEMPRE (não só na ausência do teste de 20): mesma data de
  *  nascimento com respostas diferentes é outra pessoa para a ficha. */

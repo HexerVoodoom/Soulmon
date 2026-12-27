@@ -42,7 +42,7 @@ export const REALM_MOTIFS: Record<RealmId, { motifs: LText[]; mass: LText[] }> =
   },
   cavernas: {
     motifs: [t('uma fagulha como única fonte de luz', 'a single spark as the only light source'), t('brilho que vem de dentro do próprio corpo', 'a glow that comes from within its own body'), t('formas recolhidas, sem nada apontado para fora', 'inward-gathered forms with nothing pointing outward'), t('tons profundos e escuros ao redor da fagulha', 'deep dark tones around the spark'),
-      t('cogumelos de caverna que brilham suave nas costas', 'soft glowing cave mushrooms along the back'), t('aglomerados de cristal entre as omoplatas', 'crystal clusters growing between the shoulder blades'), t('bigodes longos que sentem o escuro', 'long whiskers that feel the dark')],
+      t('cogumelos de caverna que brilham suave nas costas', 'soft glowing cave mushrooms along the back'), t('aglomerados de cristal entre as omoplatas', 'crystal clusters growing between the shoulders'), t('bigodes longos que sentem o escuro', 'long whiskers that feel the dark')],
     mass: [t('ferragem escura recolhida das cavernas', 'dark ironwork gathered from the caves'), t('placas pesadas que só brilham por dentro', 'heavy plates that glow only from within'),
       t('aglomerados de cristal recolhidos das paredes', 'clusters of crystal gathered from the cave walls'), t('chifres de pedra lisa como estalactites', 'hanging stalactite-like horns of smooth stone'), t('um xale de fungo luminoso dos salões fundos', 'a shawl of glowing fungus from the deep halls')],
   },
@@ -71,7 +71,7 @@ export const REALM_MOTIFS: Record<RealmId, { motifs: LText[]; mass: LText[] }> =
 export const ROLE_METAMORPHS_EXTRA: Record<RoleId, Array<{ en: string; pt: string }>> = {
   tanque: [
     { en: 'a bastion stalwart: a broad domed carapace, thick pillar-like legs and a wide shielding forearm', pt: 'baluarte firme: carapaça larga em cúpula, pernas grossas como pilares e um antebraço largo de escudo' },
-    { en: 'a rampart beast: stacked armored ridges along the spine and a heavy low-slung frame', pt: 'fera-muralha: cristas blindadas empilhadas ao longo da coluna e uma testa baixa e pesada' },
+    { en: 'a rampart beast: stacked bony ridges along the spine and a heavy low-slung frame', pt: 'fera-muralha: cristas ósseas empilhadas ao longo da coluna e uma testa baixa e pesada' },
     { en: 'a cliffside guardian: a thick rock-like hide in broad layers, short strong legs and a wide steady back', pt: 'guardião de penhasco: couro espesso como rocha em camadas largas, pernas curtas e fortes e costas largas e firmes' },
     { en: 'a tree-trunk warden: a bark-ringed torso, root-like toes gripping the ground and branching ridges over the shoulders', pt: 'sentinela-tronco: tronco anelado de casca, dedos como raízes agarrando o chão e cristas ramificadas sobre os ombros' },
   ],
@@ -94,7 +94,7 @@ export const ROLE_METAMORPHS_EXTRA: Record<RoleId, Array<{ en: string; pt: strin
     { en: 'a bloom channeler: a flower-like crest that glows softly and long petal-like fingers', pt: 'canalizador de flor: crista em forma de flor que brilha suave e dedos longos como pétalas' },
   ],
   alcance: [
-    { en: 'a long-sighted skirmisher: a long slim snout or beak, a tall upright frame and a spring-loaded tail', pt: 'escaramuçador de longa vista: focinho ou bico longo e esguio e cauda de mola' },
+    { en: 'a far-sighted scout: a long slim snout or beak, a tall upright frame and a spring-loaded tail', pt: 'atirador de olho longe: focinho ou bico longo e fino, porte alto e ereto e cauda de mola' },
     { en: 'a lance thrower: a long prehensile arm with a shoulder rest for aiming, standing tall on slim legs', pt: 'lançador de dardos: braço longo e preênsil com apoio no ombro para mirar, de pé sobre pernas esguias' },
     { en: 'a quill launcher: a fan of long loose quills along the back, a narrow aiming snout and steady planted feet', pt: 'lançador de espinhos: um leque de espinhos longos e soltos nas costas, focinho estreito para mirar e pés firmes' },
     { en: 'a long-neck spotter: a tall slender neck, a small alert head and a tail used as a steadying prop', pt: 'vigia de pescoço longo: pescoço alto e esguio, cabeça pequena e alerta e cauda usada como apoio' },

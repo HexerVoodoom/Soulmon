@@ -19,7 +19,7 @@ export type MotivoTempo = 'ampulheta' | 'relogio';
 /** O motivo pedido no prompt, em inglês (o que a cláusula e as trocas usam). */
 export const MOTIVO_TEMPO_EN: Readonly<Record<MotivoTempo, string>> = {
   ampulheta: 'hourglass',
-  relogio: 'clockwork dial',
+  relogio: 'clock dial',
 };
 
 /** Palavras de cada família. Relógio inclui mostrador, ponteiros, relógio de bolso, relógio de sol e pêndulo. */
@@ -43,8 +43,8 @@ const PARA_AMPULHETA: ReadonlyArray<readonly [RegExp, string]> = [
 const PARA_RELOGIO: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bhourglass sand(?: grains)?\b/gi, 'sand grains'],
   [/\bhourglass-shaped\b/gi, 'dial-shaped'],
-  [/\bhourglass motifs?\b/gi, 'clockwork dial motif'],
-  [/\bhourglass(?:es)?\b/gi, 'clockwork dial'],
+  [/\bhourglass motifs?\b/gi, 'clock dial motif'],
+  [/\bhourglass(?:es)?\b/gi, 'clock dial'],
 ];
 
 /** Início fixo da cláusula (o teste e a limpeza procuram por ele). */

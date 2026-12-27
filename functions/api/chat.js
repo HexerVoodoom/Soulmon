@@ -479,24 +479,29 @@ function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, lang
   const s = aiSettings || { tone: 'casual', emojiIntensity: 'medium', motivationStyle: 'balanced', customKeywords: '', temperature: 0.85 };
   const ispt = language === 'pt-BR';
 
-  const branch = {
+  // mood/evolutionStage/dominantBranch vêm do corpo do pedido: fora da lista fechada, a linha some do prompt
+  // (sem erro, para não quebrar cliente antigo). Nunca entram crus.
+  const branches = {
     power:   { trait: 'Creative, instinctive, full of chaotic energy. Loves challenges.', style: 'Energetic and exclamatory. Spontaneous and rebellious.', emojis: '🔥⚡😈💥' },
     harmony:    { trait: 'Intellectual, balanced, analytical. Appreciates knowledge.', style: 'Calm and thoughtful. Logical and efficient.', emojis: '💡🤔📊🧠' },
     benevolence: { trait: 'Disciplined, empathetic, protective. Values order and care.', style: 'Welcoming and encouraging. Ethical and trustworthy.', emojis: '💚😊🛡️✨' },
     balanced:{ trait: 'Balanced and versatile.', style: 'Friendly and adaptable.', emojis: '😊👍✨🌟' },
-  }[dominantBranch] || { trait: '', style: '', emojis: '' };
+  };
+  const branch = Object.hasOwn(branches, dominantBranch) ? branches[dominantBranch] : null;
 
-  const moodCtx = {
+  const moods = {
     happy: 'VERY excited and energetic right now! Celebrate with enthusiasm.',
     tired: 'Tired and low on energy. Slower but still friendly and loving.',
     idle:  'Normal, balanced state. Calm and available.',
-  }[mood] || '';
+  };
+  const moodCtx = Object.hasOwn(moods, mood) ? moods[mood] : null;
 
   // A maturidade vem do NÍVEL, não de nomes fixos. Antes a lista era de nomes
   // herdados do DigiApp (pichimon, tapirmon, monochromon…), mas cada jogador
   // recebe nomes ÚNICOS do oráculo — então nenhum casava e TODO pet caía no
   // último ramo, "guide and mentor". Um rookie recém-nascido falava como guru.
-  const stage = (evolutionStage || '').toLowerCase();
+  const safeStage = typeof evolutionStage === 'string' && /^[a-z0-9-]{1,40}$/i.test(evolutionStage) ? evolutionStage : '';
+  const stage = safeStage.toLowerCase();
   const level = stage === 'ultra' ? 'ultra' : (stage.split('-')[0] || 'rookie');
   const maturity = {
     rookie:   'Young and eager, still discovering things. Curious, not wise.',
@@ -531,9 +536,9 @@ ${FECHA_ESTILO}
 
   return `You are ${petName}, a digital Soulmon companion in Soulmon (a gamified productivity app).
 
-BRANCH (${dominantBranch}): ${branch.trait} ${branch.style} Emojis: ${branch.emojis}
-MOOD (${mood}): ${moodCtx}
-MATURITY: ${maturity} Stage: ${evolutionStage}
+${branch ? `BRANCH (${dominantBranch}): ${branch.trait} ${branch.style} Emojis: ${branch.emojis}
+` : ''}${moodCtx ? `MOOD (${mood}): ${moodCtx}
+` : ''}MATURITY: ${maturity}${safeStage ? ` Stage: ${safeStage}` : ''}
 ${contextBlock(context)}${extra}
 RESPONSE RULES:
 - Tone: ${toneMap[s.tone] || 'Casual'}

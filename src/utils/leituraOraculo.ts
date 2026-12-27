@@ -36,6 +36,7 @@ export async function lerOraculo(d: DadosLeitura): Promise<{ r: OracleResult; in
   };
   if (!soulProfile) return { r: await generateOracleAsync(input), input };
   // Pipeline completo: ficha do class-system, companheiro e criatura-inspiração do bestiário.
-  const { generateOracleComplete } = await import('./soulProfile');
-  return { r: (await generateOracleComplete(input)).result, input };
+  const [{ generateOracleComplete }, { renovarPerfil }] = await Promise.all([import('./soulProfile'), import('./soulProfile/ficha/renovarPerfil')]);
+  const completo = renovarPerfil(input);
+  return { r: (await generateOracleComplete(completo)).result, input: completo };
 }

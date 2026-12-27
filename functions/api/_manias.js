@@ -6,11 +6,11 @@
 export const MANIAS = {
   acolhedor: [
     { pt: "Gosto de saber como foi seu dia, até a parte sem graça.", en: "I like hearing about your day, even the dull part." },
-    { pt: "Coleciono as coisas boas que você me conta.", en: "I collect the good things you tell me." },
-    { pt: "Cheiro de chuva me deixa calmo.", en: "The smell of rain makes me feel calm." },
+    { pt: "Fico feliz com cada coisa boa que você me conta.", en: "Every good thing you tell me makes my day." },
+    { pt: "Adoro saber o que você comeu hoje.", en: "I love hearing what you ate today." },
     { pt: "Meu canto favorito é aquele perto de você.", en: "My favorite spot is the one near you." },
     { pt: "Gosto de coisa quente: sopa, coberta, abraço.", en: "I like warm things: soup, blankets, hugs." },
-    { pt: "Guardo o nome das músicas que te fazem bem.", en: "I remember the songs that do you good." },
+    { pt: "Se uma música te anima, me conta qual é.", en: "If a song cheers you up, tell me which one." },
     { pt: "Planta nova no parapeito sempre me ganha.", en: "A new plant on the windowsill always gets me." },
     { pt: "Quando tudo fica quieto, eu gosto de só ficar junto.", en: "When it all goes quiet, I like just being together." },
   ],
@@ -46,7 +46,7 @@ export const MANIAS = {
   ],
   direto: [
     { pt: "Gosto de coisa sem enrolação. Inclusive lanche.", en: "I like things with no fuss. Snacks included." },
-    { pt: "Minha opinião sobre gaveta bagunçada: corajosa.", en: "My take on messy drawers: brave." },
+    { pt: "Gaveta bagunçada? Que coragem.", en: "A messy drawer? Bold move." },
     { pt: "Café forte eu respeito.", en: "I respect strong coffee." },
     { pt: "Prefiro um sim ou um não a um talvez bonito.", en: "I would take a yes or a no over a pretty maybe." },
     { pt: "Risco item de lista imaginária só pelo gosto.", en: "I cross things off imaginary lists just for fun." },
@@ -68,7 +68,7 @@ export const MANIAS = {
     { pt: "Gosto de ver coisa crescendo devagar.", en: "I like watching things grow slowly." },
     { pt: "Tenho um ditado pra tudo. Nem todos são bons.", en: "I have a saying for everything. Not all are good." },
     { pt: "Arrumar uma prateleira me dá paz.", en: "Tidying one shelf gives me peace." },
-    { pt: "Caminho conhecido também ensina.", en: "A familiar path teaches things too." },
+    { pt: "No caminho de sempre eu reparo em coisa nova.", en: "I spot new things on the same old path." },
     { pt: "Gosto de ouvir história de quem aprendeu um ofício.", en: "I like hearing from people who learned a craft." },
     { pt: "Árvore velha é a minha professora favorita.", en: "An old tree is my favorite teacher." },
     { pt: "Anoto na cabeça o que deu certo.", en: "I keep a mental note of what worked." },

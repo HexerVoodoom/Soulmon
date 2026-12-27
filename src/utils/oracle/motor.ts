@@ -16,6 +16,7 @@ import { bbNoNascimento } from '../bbStage';
 import { umMotivoDeTempo, motivoTempoPorSemente, motivosNoTexto, MOTIVO_TEMPO_EN, type MotivoTempo } from '../motivoTempo';
 import { FAMILY_KIN, CHAMPION_MORPHS_EXTRA, PERFECT_MORPHS_EXTRA, MEGA_MORPHS_EXTRA, ELEMENT_MOTIFS, THEME_MOTIFS, type EvoShape, type KinGroup } from './formas';
 import { REALM_MOTIFS, ROLE_METAMORPHS_EXTRA } from './formasReino';
+import { applyRitualAnswers } from '../soulProfile/ritualAnswers';
 import { CLASS_ELEMENT_LOOK, CLASS_SCHOOL_LOOK, BESTIARY_GROUP_LOOK } from './vocabularioClasse';
 import { CHANCE_METAMORFOSE, IMAGO_SHAPES, PUPA_SHAPES, ehLarval, faseDoTexto, linhaImago, textoNaFase, type Fase, type LinhaImago } from './metamorfose';
 import type { OracleInputSync, OracleInputWithClass, FamiliasOraculo, ElementId, RoleId, AlignmentId, RealmId, LText, OracleInput, OracleOverrides, ScoreEntry, ArchetypeResult, CreatureStage, OracleResult, FamilySlot, FamilyResult, QuestionEffects, CaminhoRitual } from '../oracle';
@@ -120,7 +121,7 @@ const ADJECTIVES_BY_ROLE: Record<RoleId, LText[]> = {
   ],
   tanque: [
     { pt: 'inabalável', en: 'unshakable' }, { pt: 'protetor', en: 'protective' }, { pt: 'colossal', en: 'colossal' },
-    { pt: 'firme', en: 'steadfast' }, { pt: 'blindado', en: 'armored' },
+    { pt: 'firme', en: 'steadfast' }, { pt: 'de casca dura', en: 'hard-shelled' },
   ],
   fisico: [
     { pt: 'feroz', en: 'fierce' }, { pt: 'indomável', en: 'untamable' }, { pt: 'veloz', en: 'swift' },
@@ -155,7 +156,7 @@ const ADJECTIVES_BY_ELEMENT: Record<ElementId, LText[]> = {
   ar: [
     { pt: 'ligeiro', en: 'nimble' }, { pt: 'etéreo', en: 'airy' }, { pt: 'imprevisível', en: 'unpredictable' },
     { pt: 'ventoso', en: 'breezy' }, { pt: 'altaneiro', en: 'soaring' }, { pt: 'plumoso', en: 'feathery' },
-    { pt: 'rodopiante', en: 'swirling' }, { pt: 'imponderável', en: 'weightless' },
+    { pt: 'rodopiante', en: 'swirling' }, { pt: 'sem peso', en: 'weightless' },
   ],
   sombra: [
     { pt: 'noturno', en: 'nocturnal' }, { pt: 'oculto', en: 'hidden' }, { pt: 'insondável', en: 'unfathomable' },
@@ -200,7 +201,7 @@ const ELEMENT_FLAVOR_WORDS: Record<ElementId, LText[]> = {
     { pt: 'rochoso', en: 'rocky' }, { pt: 'ancestral', en: 'ancient' },
     { pt: 'argiloso', en: 'clay-formed' }, { pt: 'cristalino', en: 'crystalline' },
     { pt: 'musgoso', en: 'mossy' }, { pt: 'fossilizado', en: 'fossilized' },
-    { pt: 'mineral', en: 'mineral-crusted' }, { pt: 'blindado', en: 'armored' },
+    { pt: 'mineral', en: 'mineral-crusted' }, { pt: 'de casca dura', en: 'hard-shelled' },
   ],
   ar: [
     { pt: 'etéreo', en: 'ethereal' }, { pt: 'emplumado', en: 'feathered' },
@@ -306,22 +307,22 @@ const MEGA_STAGE_PREFIXES: Record<AlignmentId, string[]> = {
 
 
 export const CHAMPION_SHAPES: EvoShape[] = [
-  { pt: 'dinossauro tirano bípede com elmo de caveira', en: 'a bipedal tyrant dinosaur with a horned skull helm', elements: ['fogo', 'terra'], alignments: ['poder'] },
+  { pt: 'dinossauro tirano bípede com crista de caveira', en: 'a bipedal tyrant dinosaur with a horned skull crest', elements: ['fogo', 'terra'], alignments: ['poder'] },
   { pt: 'fera lupina selvagem de quatro patas', en: 'a savage four-legged wolf beast with bristling fur', elements: ['sombra', 'agua'], alignments: ['poder', 'harmonia'] },
   { pt: 'ogro brutamontes com clava de osso', en: 'a hulking ogre brute swinging a bone club', elements: ['terra'], alignments: ['poder'] },
   { pt: 'guerreiro demônio de asas rasgadas', en: 'a horned demon warrior with tattered wings', elements: ['sombra'], alignments: ['poder'] },
   { pt: 'predador marinho de barbatanas-navalha', en: 'a razor-finned sea predator with a harpoon snout', elements: ['agua'], alignments: ['poder'] },
   { pt: 'serpente venenosa de capuz', en: 'a hooded venomous serpent with dripping fangs', elements: ['sombra', 'planta'], alignments: ['poder'] },
   { pt: 'bípede ambulante de boca larga e dentada', en: 'a walking biped with a broad head and a lunging stance', elements: ['planta'], alignments: ['poder'] },
-  { pt: 'fera elegante de cauda-lâmina', en: 'a sleek quadruped beast with a blade-tipped tail', elements: [], alignments: ['harmonia'] },
-  { pt: 'inseto blindado de chifre elétrico', en: 'a giant armored insect with a crackling electric horn', elements: ['industrial', 'ar'], alignments: ['harmonia'] },
+  { pt: 'fera elegante de cauda em meia-lua', en: 'a sleek quadruped beast with a crescent-tipped tail', elements: [], alignments: ['harmonia'] },
+  { pt: 'inseto de carapaça e chifre elétrico', en: 'a giant carapaced insect with a crackling electric horn', elements: ['industrial', 'ar'], alignments: ['harmonia'] },
   { pt: 'coruja-fera de asas rúnicas', en: 'a great owl beast with rune-marked wings', elements: ['ar', 'sombra'], alignments: ['harmonia'] },
   { pt: 'golem sentinela de pedra', en: 'a stone golem sentinel with glowing core lines', elements: ['terra'], alignments: ['harmonia'] },
   { pt: 'raposa mística de várias caudas', en: 'a mystic fox with multiple flowing tails', elements: ['sombra', 'luz'], alignments: ['harmonia'] },
   { pt: 'andarilho bípede de juntas marcadas', en: 'a stiff-legged walking biped with clearly marked joints', elements: ['industrial'], alignments: ['harmonia'] },
   { pt: 'dragão-marinho de coral', en: 'a coral sea-dragon with gem-studded scales', elements: ['agua'], alignments: ['harmonia'] },
   { pt: 'corcel alado nobre', en: 'a noble winged stallion with a shining mane', elements: ['luz', 'ar'], alignments: ['benevolencia'] },
-  { pt: 'cão de guarda em armadura de bronze', en: 'a loyal guardian hound in bronze armor', elements: ['luz', 'terra'], alignments: ['benevolencia'] },
+  { pt: 'cão de guarda de carapaça cor de bronze', en: 'a loyal guardian hound with a bronze-toned carapace', elements: ['luz', 'terra'], alignments: ['benevolencia'] },
   { pt: 'lutador angélico de bastão sagrado', en: 'an angelic fighter wielding a sacred staff', elements: ['luz'], alignments: ['benevolencia'] },
   { pt: 'dragão-flor de asas de pétala', en: 'a flower dragon with petal wings', elements: ['planta'], alignments: ['benevolencia'] },
   { pt: 'yeti guardião das neves', en: 'a gentle snow yeti guardian with icicle bracers', elements: ['agua', 'terra'], alignments: ['benevolencia'] },
@@ -337,26 +338,26 @@ export const PERFECT_SHAPES: EvoShape[] = [
   { pt: 'nobre vampiro de capa alta', en: 'a vampire noble with a high-collared cape', elements: ['sombra'], alignments: ['poder'] },
   { pt: 'general demônio de seis braços', en: 'a six-armed demon general gripping many weapons', elements: ['sombra', 'fogo'], alignments: ['poder'] },
   { pt: 'ceifador espectral de foice', en: 'a spectral reaper wraith carrying a great scythe', elements: ['sombra'], alignments: ['poder'] },
-  { pt: 'leviatã couraçado colossal', en: 'a colossal armored leviathan breaching the deep', elements: ['agua'], alignments: ['poder'] },
+  { pt: 'leviatã de escamas em placas colossal', en: 'a colossal plate-scaled leviathan breaching the deep', elements: ['agua'], alignments: ['poder'] },
   { pt: 'minotauro de guerra acorrentado', en: 'a chained war minotaur with cracked horns', elements: ['terra', 'fogo'], alignments: ['poder'] },
-  { pt: 'cavaleiro de armadura completa', en: 'a full-plate armored knight with a greatsword', elements: ['industrial', 'terra'], alignments: ['harmonia', 'benevolencia'] },
+  { pt: 'campeão de placas ósseas e grande chifre curvo', en: 'a towering bone-plated champion with a great curved horn', elements: ['industrial', 'terra'], alignments: ['harmonia', 'benevolencia'] },
   { pt: 'mago bípede de manto longo e mãos abertas', en: 'a long-robed biped with open channeling hands', elements: ['luz', 'agua'], alignments: ['harmonia'] },
   { pt: 'místico flutuante de ombros largos', en: 'a floating broad-shouldered mystic with trailing robes', elements: ['luz', 'sombra'], alignments: ['harmonia'] },
   { pt: 'esfinge enigmática', en: 'an enigmatic sphinx posing eternal riddles', elements: ['luz', 'terra'], alignments: ['harmonia'] },
   { pt: 'atirador bípede de braço longo e postura firme', en: 'a steady-stanced biped gunner with one long extended arm', elements: ['industrial'], alignments: ['harmonia'] },
   { pt: 'rainha-inseto da colmeia', en: 'a regal insect queen with layered wing veils', elements: ['planta', 'ar'], alignments: ['harmonia'] },
-  { pt: 'valquíria de lança luminosa', en: 'a valkyrie with a luminous lance and winged helm', elements: ['luz', 'ar'], alignments: ['benevolencia'] },
+  { pt: 'valquíria de lança luminosa e crista alada', en: 'a valkyrie with a luminous lance and a winged crest', elements: ['luz', 'ar'], alignments: ['benevolencia'] },
   { pt: 'sumo-sacerdote bestial', en: 'a beastly high priest in ceremonial vestments', elements: ['luz'], alignments: ['benevolencia'] },
   { pt: 'paladino canino de escudo duplo', en: 'a canine paladin bearing twin shields', elements: ['luz', 'terra'], alignments: ['benevolencia'] },
   { pt: 'rainha do jardim vivo', en: 'a garden queen whose gown blooms with living flowers', elements: ['planta'], alignments: ['benevolencia'] },
   { pt: 'dama da geleira', en: 'a glacier maiden crowned with aurora ice', elements: ['agua', 'luz'], alignments: ['benevolencia'] },
   { pt: 'harpia rainha das tempestades', en: 'a storm harpy queen wreathed in lightning', elements: ['ar'], alignments: [] },
   { pt: 'ancião treant de galhos sábios', en: 'an elder treant with wise branching antlers', elements: ['planta', 'terra'], alignments: [] },
-  { pt: 'juggernaut de armadura em camadas', en: 'a layered-armor juggernaut with a hulking frame', elements: ['fogo', 'terra'], alignments: [] },
+  { pt: 'juggernaut de carapaça em camadas', en: 'a layered-carapace juggernaut with a hulking frame', elements: ['fogo', 'terra'], alignments: [] },
 ];
 
 export const MEGA_SHAPES: EvoShape[] = [
-  { pt: 'dragão soberano de armadura negra', en: 'a dragon overlord clad in black spiked armor', elements: ['fogo', 'sombra'], alignments: ['poder'] },
+  { pt: 'dragão soberano de escamas negras e espinhos', en: 'a dragon overlord covered in black spiked scales', elements: ['fogo', 'sombra'], alignments: ['poder'] },
   { pt: 'deus-demônio do abismo', en: 'an abyssal demon god wreathed in dark flames', elements: ['sombra'], alignments: ['poder'] },
   { pt: 'deus da guerra berserker de machados gêmeos', en: 'a berserker war god swinging twin great-axes', elements: ['fogo', 'terra'], alignments: ['poder'] },
   { pt: 'serpente do fim que morde o horizonte', en: 'a doom serpent vast enough to bite the horizon', elements: ['agua', 'sombra'], alignments: ['poder'] },
@@ -367,8 +368,8 @@ export const MEGA_SHAPES: EvoShape[] = [
   { pt: 'soberano de postura régia e coroa-halo', en: 'a regal sovereign form crowned with a floating halo', elements: ['industrial', 'luz'], alignments: ['harmonia'] },
   { pt: 'imperador-fera dos sábios', en: 'a sage emperor beast draped in scholar silks', elements: ['terra', 'luz'], alignments: ['harmonia'] },
   { pt: 'imperatriz-esfinge estelar', en: 'a star sphinx empress with galaxy-pattern wings', elements: ['sombra', 'luz'], alignments: ['harmonia'] },
-  { pt: 'duelista divino de mercúrio', en: 'a quicksilver divine duelist with liquid-metal blades', elements: ['agua', 'industrial'], alignments: ['harmonia'] },
-  { pt: 'cavaleiro sagrado de branco e ouro', en: 'a holy knight in white-and-gold plate armor with a cape', elements: ['luz'], alignments: ['benevolencia'] },
+  { pt: 'duelista divino de mercúrio', en: 'a quicksilver divine duelist with flowing liquid-metal crests', elements: ['agua', 'industrial'], alignments: ['harmonia'] },
+  { pt: 'campeão sagrado de couraça branca e capa', en: 'a holy champion with white plated hide and a flowing cape', elements: ['luz'], alignments: ['benevolencia'] },
   { pt: 'serafim de dez asas', en: 'a ten-winged seraph radiating gentle light', elements: ['luz', 'ar'], alignments: ['benevolencia'] },
   { pt: 'deusa da vida do jardim eterno', en: 'a life goddess of the eternal garden trailing blossoms', elements: ['planta', 'luz'], alignments: ['benevolencia'] },
   { pt: 'imperador fênix solar', en: 'a solar phoenix emperor with a corona crest', elements: ['fogo', 'luz'], alignments: ['benevolencia'] },
@@ -560,10 +561,10 @@ function makeSlot(fam: CreatureFamily, sub: Subfamily): FamilySlot {
 /** Famílias/subfamílias citadas pelo nome num texto já normalizado. */
 function familiasCitadas(CREATURE_FAMILIES: CreatureFamily[], text: string): Array<{ f: CreatureFamily; s: Subfamily }> {
   if (!text) return [];
-  return CREATURE_FAMILIES.flatMap(f => f.subs.filter(s =>
-    text.includes(normalizeText(s.noun.en)) || text.includes(normalizeText(s.noun.pt)) ||
-    text.includes(normalizeText(f.name.en)) || text.includes(normalizeText(f.name.pt)),
-  ).map(s => ({ f, s })));
+  // Palavra inteira (com plural): por substring, "ant" casava "wearing a lantern", "crow" casava "crown", "eel" casava "steel".
+  const cita = (nome: string) => new RegExp(`\\b${normalizeText(nome).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?\\b`).test(text);
+  return CREATURE_FAMILIES.flatMap(f => f.subs.filter(s => [s.noun.en, s.noun.pt, f.name.en, f.name.pt].some(cita))
+    .map(s => ({ f, s })));
 }
 
 /**
@@ -919,7 +920,7 @@ export function chromaFor(colorDesc: string, accent: string, elements: ElementId
 // Caçador, Paladino, Curandeiro Bruxo/Witch Doctor, Berserker, Bruxo,
 // Tecnomante, Mago, Zelote...) ele é usado puro, sem prefixo de elemento.
 // ---------------------------------------------------------------------------
-const CLASS_MATRIX: Record<RoleId, Record<AlignmentId, Record<ElementId, LText>>> = {
+export const CLASS_MATRIX: Record<RoleId, Record<AlignmentId, Record<ElementId, LText>>> = {
   suporte: {
     poder: {
       agua: { pt: 'Xamã da Maré', en: 'Tide Shaman' },
@@ -1104,13 +1105,13 @@ const TYPE_LOOK: Record<AlignmentId, string[]> = {
     'a smooth curved crest', 'balanced twin features', 'a zen sitting pose', 'soft flowing curves',
     'a tidy folded cloak', 'tiny orbiting dots', 'a mirrored pattern', 'a poised stance',
     'a spiral emblem', 'a monk-like robe', 'a delicate tail curl', 'clean minimal lines',
-    'a rounded crystal pendant', 'a harmonious form', 'a balanced stance', 'a layered collar', 'a long flowing scarf',
+    'a rounded crystal pendant', 'a harmonious form', 'a measured stride', 'a layered collar', 'a long flowing scarf',
   ],
   benevolencia: [
-    'a rounded sturdy body', 'a flowing short mantle', 'a soft rounded body', 'a small halo',
+    'a rounded sturdy body', 'a flowing short mantle', 'wide sheltering shoulders', 'a small halo',
     'angelic feather tufts', 'a protective posture', 'a soft glowing chest gem', 'a gentle glowing aura',
     'a tiny cape', 'a pair of small wings', 'a shield emblem', 'a gem pendant',
-    'a ribbon sash', 'a little bell charm', 'a noble upright stance', 'a golden trim',
+    'a ribbon sash', 'a little bell charm', 'a noble upright stance', 'a braided trim',
     'a gentle bow', 'open welcoming arms', 'a soft rounded tail', 'a guardian sigil',
     'a leaf-shaped crest', 'a star badge', 'a neat feathered collar', 'a small crown',
     'an elegant bearing', 'an imposing presence', 'a confident stance', 'a courageous posture', 'a smooth round belly',
@@ -1401,7 +1402,7 @@ const ELEMENT_MANIFESTS: Record<ElementId, Array<{ en: string; pt: string }>> = 
   ar: [
     { en: 'wind-swept plumes and small cyclone rings around the arms', pt: 'plumas ao vento e pequenos anéis de ciclone nos braços' },
     { en: 'a personal whirlwind that lifts it slightly off the ground', pt: 'um redemoinho pessoal que o ergue de leve do chão' },
-    { en: 'blade-thin air currents visible as white streaks', pt: 'correntes de ar finas como lâminas, visíveis em riscos brancos' },
+    { en: 'razor-thin air currents visible as white streaks', pt: 'correntes de ar finas como lâminas, visíveis em riscos brancos' },
     { en: 'long feathered streamers trailing from the wrists', pt: 'longas fitas de penas descendo dos pulsos' },
     { en: 'a halo of small drifting clouds', pt: 'uma auréola de pequenas nuvens à deriva' },
     { en: 'a spiral of gentle breezes curling around the tail', pt: 'uma espiral de brisas suaves enrolando-se na cauda' },
@@ -1458,7 +1459,7 @@ const ALIGNMENT_DESIGNS: Record<AlignmentId, string[]> = {
   poder: [
     `POWER-attribute design language: jagged asymmetric silhouette, sharp angular spikes, pointed claws, ${PODER_DETALHE}, villainous but charming build`,
     `POWER-attribute design language: apex-predator build, lean muscular stance ready to pounce, scratch-mark motifs, ${PODER_DETALHE}, wild untamed build`,
-    `POWER-attribute design language: gladiator bearing, broad armored frame, a chipped horn, ${PODER_DETALHE}, veteran brawler build`,
+    `POWER-attribute design language: gladiator bearing, broad plated-hide frame, a chipped horn, ${PODER_DETALHE}, veteran brawler build`,
     `POWER-attribute design language: cunning trickster energy, sharp angular ears or fins, mismatched asymmetric details, ${PODER_DETALHE}, streetwise rogue build`,
     `POWER-attribute design language: stormy berserker energy, bristling fur or plating standing on end, jagged lightning-shaped marks, ${PODER_DETALHE}, untamable build`,
     `POWER-attribute design language: silent hunter poise, low crouched stance, arrow-sharp silhouette edges, ${PODER_DETALHE}, ruthless precision build`,
@@ -1478,7 +1479,7 @@ const ALIGNMENT_DESIGNS: Record<AlignmentId, string[]> = {
     'HARMONY-attribute design language: nocturne quiet grace, soft feathery antennae, folded patterned wings, one pale cyan accent, gentle wanderer bearing',
   ],
   benevolencia: [
-    'BENEVOLENCE-attribute design language: noble heroic silhouette, soft rounded shapes with upright proud posture, white and pearl highlights, knightly guardian bearing',
+    'BENEVOLENCE-attribute design language: noble heroic silhouette, soft rounded shapes with upright proud posture, white and pearl highlights, noble guardian bearing',
     'BENEVOLENCE-attribute design language: gentle-healer build, rounded sturdy proportions, ribbon or bandage motifs, soft white and blush highlights, caretaker bearing',
     'BENEVOLENCE-attribute design language: loyal-shepherd bearing, sturdy dependable frame, bell or lantern charm, ivory and sky highlights, protector bearing',
     'BENEVOLENCE-attribute design language: cheerful-champion energy, bouncy confident posture, star and medal motifs, sky-blue and white highlights, inspiring hero bearing',
@@ -1523,11 +1524,11 @@ const ALIGNMENT_TRAIT_WORDS: Record<AlignmentId, LText[]> = {
   ],
 };
 
-const MEGA_REGALIAS: Record<AlignmentId, Array<{ en: string; pt: string }>> = {
+export const MEGA_REGALIAS: Record<AlignmentId, Array<{ en: string; pt: string }>> = {
   poder: [
     { en: 'warlord-monarch apotheosis: a crown-like crest, a tattered banner-cape and one oversized weapon-arm', pt: 'apoteose de monarca da guerra: crista em coroa, capa-estandarte esfarrapada e um braço-arma desproporcional' },
     { en: 'apex-predator apotheosis: a colossal beast frame, saber fangs and trophy scars worn like medals', pt: 'apoteose de predador supremo: corpo colossal de fera, presas de sabre e cicatrizes-troféu exibidas como medalhas' },
-    { en: 'grand-gladiator apotheosis: spiked champion armor, a chained gauntlet and an arena-champion stance', pt: 'apoteose de grande gladiador: armadura de campeão com espinhos, manopla acorrentada e postura de campeão de arena' },
+    { en: 'grand-gladiator apotheosis: spiked champion carapace, a chain-marked forelimb and an arena-champion stance', pt: 'apoteose de grande gladiador: carapaça de campeão com espinhos, membro dianteiro marcado por correntes e postura de campeão de arena' },
     { en: 'storm-tyrant apotheosis: crackling energy horns, a mantle of living lightning and thunderous presence', pt: 'apoteose de tirano da tempestade: chifres de energia crepitante, manto de relâmpago vivo e presença trovejante' },
   ],
   harmonia: [
@@ -1538,13 +1539,13 @@ const MEGA_REGALIAS: Record<AlignmentId, Array<{ en: string; pt: string }>> = {
   ],
   benevolencia: [
     { en: 'guardian seraph apotheosis: a protective mantle of layered wings, a soft aureole and open embracing arms', pt: 'apoteose de serafim guardião: manto protetor de asas em camadas, auréola suave e braços abertos que acolhem' },
-    { en: 'holy-paladin apotheosis: radiant plate armor, a banner of hope and a greatshield planted at its side', pt: 'apoteose de paladino sagrado: armadura de placas radiante, estandarte da esperança e escudo enorme fincado ao lado' },
+    { en: 'holy-paladin apotheosis: a radiant carapace, a banner of hope and a greatshield planted at its side', pt: 'apoteose de paladino sagrado: carapaça radiante, estandarte da esperança e escudo enorme fincado ao lado' },
     { en: 'great-shepherd apotheosis: a colossal gentle frame that smaller creatures shelter beneath, lantern staff in hand', pt: 'apoteose de grande pastor: corpo colossal e gentil sob o qual criaturas menores se abrigam, cajado-lanterna na mão' },
     { en: 'life-fountain apotheosis: healing springs flowing from the shoulders and blooming flowers in its footsteps', pt: 'apoteose de fonte da vida: nascentes curativas fluindo dos ombros e flores brotando por onde pisa' },
   ],
 };
 
-const REALM_EMBLEMS: Record<RealmId, Array<{ en: string; pt: string }>> = {
+export const REALM_EMBLEMS: Record<RealmId, Array<{ en: string; pt: string }>> = {
   deserto: [
     { en: 'a sun-disc emblem', pt: 'um emblema de disco solar' },
     { en: 'a scarab-seal emblem', pt: 'um emblema de selo de escaravelho' },
@@ -1569,7 +1570,7 @@ const REALM_EMBLEMS: Record<RealmId, Array<{ en: string; pt: string }>> = {
     { en: 'an abyssal-lantern emblem', pt: 'um emblema de lanterna abissal' },
     { en: 'a pearl-shell emblem', pt: 'um emblema de concha de pérola' },
     { en: 'a kelp-spiral emblem', pt: 'um emblema de espiral de alga' },
-    { en: 'a jellyfish-bell emblem', pt: 'um emblema de sino de água-viva' },
+    { en: 'a jellyfish-bell emblem', pt: 'um emblema de água-viva' },
     { en: 'a whale-tail emblem', pt: 'um emblema de cauda de baleia' },
   ],
   pantano: [
@@ -2075,9 +2076,11 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
     : null;
   // O mais forte dos 11 elementos exclusivos do class-system (ver
   // `MOTIVO_ELEMENTO_CLASSE`). Só existe no caminho com perfil de alma.
-  const motivoId = soul
+  // Sempre o PÓS-ritual (o que a ficha consome): os offsets de `axes.ts` só equilibram depois dos pontos do ritual.
+  const classElements = soul ? applyRitualAnswers(soul.oracle, input.answers).classElements : undefined;
+  const motivoId = classElements
     ? Object.keys(MOTIVO_ELEMENTO_CLASSE)
-      .sort((a, b) => (soul.oracle.classElements[b as keyof typeof soul.oracle.classElements] ?? 0) - (soul.oracle.classElements[a as keyof typeof soul.oracle.classElements] ?? 0))[0]
+      .sort((a, b) => (classElements[b as keyof typeof classElements] ?? 0) - (classElements[a as keyof typeof classElements] ?? 0))[0]
     : undefined;
   // Tempo (dono, 13/11/2026, REGISTRO §324): UM motivo por criatura, OU ampulheta OU relógio, pelo hash estável da criatura (+ salt do
   // reroll). Vale para o motivo de classe e para TODA forma (pós-passe `umTempo` abaixo troca a outra família e põe a cláusula negativa).
@@ -2144,9 +2147,9 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
   };
   // Class system e bestiário (dono, 26/12): 1 traço do elemento de classe dominante, 1 da escola e 1 do grupo da
   // inspiração. Iguais em todas as formas. Sem perfil/ficha/inspiração nada é sorteado.
-  const classElement = soul
+  const classElement = classElements
     ? (Object.keys(CLASS_ELEMENT_LOOK) as Array<keyof typeof CLASS_ELEMENT_LOOK>)
-      .sort((a, b) => (soul.oracle.classElements[b] ?? 0) - (soul.oracle.classElements[a] ?? 0))[0]
+      .sort((a, b) => (classElements[b] ?? 0) - (classElements[a] ?? 0))[0]
     : undefined;
   const classElementLook = classElement ? pick(lookRng, CLASS_ELEMENT_LOOK[classElement]) : undefined;
   const escola = 'classSchool' in input ? input.classSchool : undefined;
@@ -2421,7 +2424,7 @@ export function generateOracleWithFamilies(input: OracleInputSync | OracleInputW
         ...conceitoNa('champion', virouPupa ? 'pupa' : faseSemPupa), colorDesc, accent: bAccent, chroma: chromaDe(bAccent), ...visualFor(branch),
         levelBlock: virouPupa
           ? `it has transformed into ${champShape.en}, with ${champMotif.en}. Habitat trait: ${realmChamp.en}. This is the resting pupa stage of its species`
-          : `it has evolved into a larger, more defined version of its own species, ${champShape.en}, with ${champMotif.en}. Its body has grown ${roleGrowth}. Habitat trait: ${realmChamp.en}`,
+          : `it has evolved into a larger, more defined version of its own species, ${champShape.en}, with ${champMotif.en}. It now shows ${roleGrowth}. Habitat trait: ${realmChamp.en}`,
       }),
     });
 
