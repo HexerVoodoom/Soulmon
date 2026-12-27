@@ -25,7 +25,8 @@ interface SoulmonDesktopApi {
   // Mapa 3D (opcionais: preload antigo não tem).
   uiInfo?(): Promise<{ ui: 'map3d' | 'classic'; appMode: boolean; pinned: boolean }>;
   setUiMode?(mode: 'map3d' | 'classic'): void;
-  openArea?(area: string): void;
+  /** `area` ou `area/predio`. */
+  openArea?(destino: string): void;
   setPinned?(on: boolean): void;
   moveWindowBy?(dx: number, dy: number): void;
   windowControl?(action: 'minimize' | 'close'): void;

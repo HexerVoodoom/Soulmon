@@ -7843,6 +7843,7 @@ export default function App() {
     modais: modalDepth,
     bondLevel: bondLevelFor(gameState.totalXP ?? 0),
     irPara: goTo,
+    abrirFolha: setPendingSheet,
   });
 
   const rubContadoDiaRef = useRef<string | null>(null);

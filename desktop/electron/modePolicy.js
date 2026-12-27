@@ -39,9 +39,23 @@ function resolveUiMode(prefs, env) {
 /** As sete areas do Mapa: lista FECHADA do que o mapa 3D pode pedir ao app (espelho de `AREAS`, `src/navigation.ts`; paridade em `modePolicy.test.ts`). */
 const MAP_AREAS = ['mercado', 'jogos', 'arena', 'exploracao', 'forja', 'laboratorio', 'hall'];
 
-/** @param {unknown} v @returns {string | null} a area, ou `null` se nao for uma das sete */
-function sanitizeArea(v) {
-  return typeof v === 'string' && MAP_AREAS.includes(v) ? v : null;
+/** Os predios de cada mapa interno: lista FECHADA (espelho de `MAPA_LOTES`, `src/utils/desktopNav.ts`; paridade em `modePolicy.test.ts`). */
+const MAP_LOTS = {
+  mercado: ['itens', 'conquistas', 'background', 'decoracao', 'cambista', 'restaurante'],
+  jogos: ['salao', 'mente'],
+  arena: ['guerra', 'torneio', 'duelo'],
+  exploracao: ['fenda', 'dungeon'],
+  forja: ['caderno', 'hexsmith', 'ferreiro', 'refugio', 'oficina'],
+  laboratorio: ['stats', 'biblioteca', 'evolucao', 'perfil'],
+  hall: ['feira', 'grove', 'guilda'],
+};
+
+/** @param {unknown} v `area` ou `area/predio` @returns {string | null} o mesmo pedido, ou `null` se estiver fora das listas */
+function sanitizeDestino(v) {
+  if (typeof v !== 'string') return null;
+  if (MAP_AREAS.includes(v)) return v;
+  const [area, lote, ...resto] = v.split('/');
+  return !resto.length && MAP_AREAS.includes(area) && MAP_LOTS[area].includes(lote) ? v : null;
 }
 
 /**
@@ -62,4 +76,4 @@ function restoreMapPosition(salvo, tamanho, areas) {
   return cabe ? { x: Math.round(px), y: Math.round(py) } : null;
 }
 
-module.exports = { isAppMode, resolveUiMode, sanitizeArea, restoreMapPosition, UI_MODES, DEFAULT_UI_MODE, MAP_AREAS };
+module.exports = { isAppMode, resolveUiMode, sanitizeDestino, restoreMapPosition, UI_MODES, DEFAULT_UI_MODE, MAP_AREAS, MAP_LOTS };

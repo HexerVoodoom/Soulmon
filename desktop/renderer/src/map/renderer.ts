@@ -1,71 +1,29 @@
-// Desenho do mapa 3D: WebGL2 cru, sem biblioteca. Duas passadas sobre o MESMO
-// buffer de pontos (opaca com profundidade + brilho aditivo) e um quadro
-// texturizado para o Soulmon. O fundo é transparente: a ilha flutua sobre a
-// área de trabalho.
-import { STRIDE } from './cloud';
+// Desenho do mapa 3D: WebGL2 cru, sem biblioteca. Uma passada de blocos com
+// profundidade e um quadro texturizado para o Soulmon. O fundo é transparente:
+// a ilha flutua sobre a área de trabalho.
+import { STRIDE } from './blocks';
 
 const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aCol;
-layout(location=2) in float aSize;
-layout(location=3) in float aKind;
-layout(location=4) in float aArea;
-layout(location=5) in float aPhase;
+layout(location=2) in float aGlow;
+layout(location=3) in float aOwner;
 uniform mat4 uVP;
-uniform float uTime, uPx, uHover, uBob, uNear, uFar, uMotion;
-uniform highp int uPass;
-out vec3 vCol;
+uniform float uTime, uHover, uBob;
+flat out vec3 vCol;
 void main() {
-  vec3 p = aPos;
-  vec3 col = aCol;
-  float size = aSize;
-  float glow = 0.0;
-  float t = uTime * uMotion;
-  p.y += uBob;
-  if (aKind == 1.0) {            // água: faixas de luz descendo
-    float w = fract(aPhase * 4.0 - t * 0.9);
-    col *= 0.5 + 0.9 * smoothstep(0.0, 0.3, w) * (1.0 - smoothstep(0.6, 1.0, w));
-    glow = 0.5;
-  } else if (aKind == 2.0) {     // cristal, lava, janela
-    col *= 0.9 + 0.22 * sin(t * 2.0 + aPhase * 6.2831);
-    glow = 1.0;
-  } else if (aKind == 3.0) {     // fumaça
-    float f = fract(aPhase + t * 0.22);
-    p.y += f * 0.9;
-    p.x += sin(f * 5.0 + aPhase * 40.0) * 0.12 * f;
-    size *= 0.4 + (1.0 - f) * 1.4;
-    col *= 1.0 - f * 0.5;
-  } else if (aKind == 4.0) {     // véu do portal: espiral que gira
-    col *= 0.55 + 0.75 * (0.5 + 0.5 * sin(6.2831 * (aPhase * 2.0 - t * 0.45)));
-    glow = 1.0;
-  } else if (aKind == 5.0) {     // rocha solta
-    p.y += sin(t * 0.6 + aPhase * 6.2831) * 0.12;
-  }
-  if (uHover > 0.0 && aArea == uHover) col = col * (1.28 + 0.1 * sin(uTime * 5.0)) + vec3(0.03, 0.07, 0.07);
-  vec4 clip = uVP * vec4(p, 1.0);
-  col *= mix(1.1, 0.68, smoothstep(uNear, uFar, clip.w));
-  if (uPass == 1) {
-    if (glow < 0.4) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; return; }
-    size *= 3.4;
-    col *= glow;
-  }
-  vCol = col;
-  gl_Position = clip;
-  gl_PointSize = max(1.0, size * uPx / clip.w);
+  vec3 col = aCol * (1.0 + aGlow * 0.12 * sin(uTime * 2.0));
+  if (uHover > 0.0 && aOwner == uHover) col = col * 1.25 + vec3(0.04, 0.08, 0.08);
+  vCol = min(col, vec3(1.0));
+  gl_Position = uVP * vec4(aPos + vec3(0.0, uBob, 0.0), 1.0);
 }`;
 
 const FRAG = `#version 300 es
 precision mediump float;
-in vec3 vCol;
-uniform highp int uPass;
+flat in vec3 vCol;
 out vec4 o;
-void main() {
-  if (uPass == 0) { o = vec4(vCol, 1.0); return; }
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = pow(max(0.0, 1.0 - d), 2.0) * 0.3;
-  o = vec4(vCol * a, a * 0.55);
-}`;
+void main() { o = vec4(vCol, 1.0); }`;
 
 const SPRITE_VERT = `#version 300 es
 precision highp float;
@@ -144,8 +102,8 @@ export interface Camera {
   /** Inclinação acima do horizonte (rad). */
   pitch: number;
   distance: number;
-  /** Altura para onde a câmera olha. */
-  targetY: number;
+  /** Para onde a câmera olha. */
+  targetX: number; targetY: number; targetZ: number;
 }
 
 export interface Projected { x: number; y: number; depth: number; scale: number }
@@ -156,11 +114,12 @@ export const FOV = (30 * Math.PI) / 180;
 
 export class MapRenderer {
   private gl: WebGL2RenderingContext;
-  private points: WebGLProgram;
+  private blocks: WebGLProgram;
   private sprite: WebGLProgram;
   private vao: WebGLVertexArrayObject;
   private quad: WebGLVertexArrayObject;
-  private count: number;
+  private buffer: WebGLBuffer;
+  private count = 0;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private su: Record<string, WebGLUniformLocation | null> = {};
   private tex: WebGLTexture | null = null;
@@ -171,23 +130,22 @@ export class MapRenderer {
   /** Pixels do canvas por px de CSS (já contando o "grão"). */
   private ratio = 1;
 
-  constructor(private canvas: HTMLCanvasElement, data: Float32Array) {
+  constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) throw new Error('webgl2');
     this.gl = gl;
-    this.points = program(gl, VERT, FRAG);
+    this.blocks = program(gl, VERT, FRAG);
     this.sprite = program(gl, SPRITE_VERT, SPRITE_FRAG);
-    for (const n of ['uVP', 'uTime', 'uPx', 'uHover', 'uBob', 'uNear', 'uFar', 'uPass', 'uMotion']) this.u[n] = gl.getUniformLocation(this.points, n);
+    for (const n of ['uVP', 'uTime', 'uHover', 'uBob']) this.u[n] = gl.getUniformLocation(this.blocks, n);
     for (const n of ['uVP', 'uCenter', 'uRight', 'uSize', 'uFlip', 'uTex', 'uDim']) this.su[n] = gl.getUniformLocation(this.sprite, n);
 
-    this.count = data.length / STRIDE;
     this.vao = gl.createVertexArray()!;
     gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    this.buffer = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     const B = STRIDE * 4;
     const attr = (loc: number, size: number, off: number) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, B, off * 4); };
-    attr(0, 3, 0); attr(1, 3, 3); attr(2, 1, 6); attr(3, 1, 7); attr(4, 1, 8); attr(5, 1, 9);
+    attr(0, 3, 0); attr(1, 3, 3); attr(2, 1, 6); attr(3, 1, 7);
 
     this.quad = gl.createVertexArray()!;
     gl.bindVertexArray(this.quad);
@@ -196,6 +154,14 @@ export class MapRenderer {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
+  }
+
+  /** Troca o mapa desenhado (a ilha principal ou o interior de um distrito). */
+  setMesh(data: Float32Array): void {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    this.count = data.length / STRIDE;
   }
 
   /** Ajusta o canvas ao tamanho CSS; `grain` = quantos px de tela cada pixel do desenho ocupa. */
@@ -239,29 +205,22 @@ export class MapRenderer {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const ex = Math.sin(cam.yaw) * cp * cam.distance, ez = Math.cos(cam.yaw) * cp * cam.distance, ey = cam.targetY + sp * cam.distance;
+    const ex = cam.targetX + Math.sin(cam.yaw) * cp * cam.distance, ez = cam.targetZ + Math.cos(cam.yaw) * cp * cam.distance, ey = cam.targetY + sp * cam.distance;
     const proj = perspective(FOV, W / H, 0.5, 80);
-    const view = lookAt(ex, ey, ez, 0, cam.targetY, 0);
+    const view = lookAt(ex, ey, ez, cam.targetX, cam.targetY, cam.targetZ);
     this.vp = mul(proj, view.m);
     this.right = view.right;
     this.bob = motion ? Math.sin(time * 0.7) * 0.07 : 0;
 
-    gl.useProgram(this.points);
+    gl.useProgram(this.blocks);
     gl.uniformMatrix4fv(this.u.uVP, false, this.vp);
-    gl.uniform1f(this.u.uTime, time);
-    gl.uniform1f(this.u.uMotion, motion ? 1 : 0);
-    gl.uniform1f(this.u.uPx, (H * proj[5]) / 2);
+    gl.uniform1f(this.u.uTime, motion ? time : 0);
     gl.uniform1f(this.u.uHover, hover);
     gl.uniform1f(this.u.uBob, this.bob);
-    gl.uniform1f(this.u.uNear, cam.distance - 5);
-    gl.uniform1f(this.u.uFar, cam.distance + 6);
     gl.bindVertexArray(this.vao);
 
     gl.enable(gl.DEPTH_TEST);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    gl.uniform1i(this.u.uPass, 0);
-    gl.drawArrays(gl.POINTS, 0, this.count);
+    gl.drawArrays(gl.TRIANGLES, 0, this.count);
 
     if (sprite && this.tex) {
       gl.useProgram(this.sprite);
@@ -276,18 +235,8 @@ export class MapRenderer {
       gl.uniform1i(this.su.uTex, 0);
       gl.bindVertexArray(this.quad);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.useProgram(this.points);
-      gl.bindVertexArray(this.vao);
     }
 
-    // Brilho: aditivo, testa a profundidade mas não escreve nela.
-    gl.depthMask(false);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    gl.uniform1i(this.u.uPass, 1);
-    gl.drawArrays(gl.POINTS, 0, this.count);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
 
     if (!probe) return 0;

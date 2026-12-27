@@ -1,9 +1,10 @@
 // MAPA 3D FLUTUANTE — a casca padrão do Soulmon no desktop.
 //
-// A ilha do Mapa do app, gerada por código em nuvem de pontos (`world.ts`),
+// A ilha do Mapa do app, por enquanto em blocos provisórios (`world.ts`),
 // flutua sobre a área de trabalho numa janela transparente. Arrastar gira,
-// a roda aproxima, clicar num distrito abre a área no Soulmon completo, clicar
-// no Soulmon abre o menu de cuidado. O que está FORA da ilha deixa o clique
+// a roda aproxima, clicar num distrito ENTRA no mapa interno dele, clicar num
+// prédio abre esse prédio no Soulmon completo, clicar no Soulmon abre o menu
+// de cuidado; Esc ou a seta da barra voltam à ilha. O que está FORA da ilha deixa o clique
 // atravessar para o que estiver atrás (mesmo recurso da faixa do overlay).
 //
 // R-NOVA (docs/SOM.md): superfície nova nasce MUDA — não há som aqui.
@@ -12,7 +13,9 @@ import { areaLabel, type AreaId } from '../../../../src/navigation';
 import { mirrorSprite } from '../../../../src/utils/spritePose';
 import { loadState, type DesktopState } from '../state';
 import { petSprite, facesLeft } from '../sprites';
-import { buildWorld, areaIndex, CENTER_AREA, type Spot } from './world';
+import { mercadoLots, arenaLots, laboratorioLots, hallLots } from '../../../../src/utils/areaSheetCopy';
+import { exploracaoLots, forjaLots, jogosLots } from '../../../../src/utils/playAreaLots';
+import { buildWorld, buildDistrict, PLAZA_OWNER, type Spot, type World } from './world';
 import { MapRenderer, type Camera } from './renderer';
 
 let state: DesktopState = loadState();
@@ -33,10 +36,13 @@ const GRAIN_KEY = 'soulmon_desktop_map_grain';
 /** Px de tela por pixel do desenho: 1 = fino, 2 = pixel (padrão), 3 = bem granulado. */
 let grain = Math.min(3, Math.max(1, Number(localStorage.getItem(GRAIN_KEY)) || 2));
 
-const world = buildWorld();
+/** O mapa na tela: a ilha principal (`district` nulo) ou o interior de um distrito. */
+let district: AreaId | null = null;
+let world: World = buildWorld();
 let renderer: MapRenderer;
 try {
-  renderer = new MapRenderer(canvas, world.points);
+  renderer = new MapRenderer(canvas);
+  renderer.setMesh(world.mesh);
 } catch (erro) {
   // Sem WebGL2 o mapa não existe: volta sozinho para a UI clássica em vez de uma janela vazia.
   console.error('[mapa 3D]', erro);
@@ -46,29 +52,83 @@ try {
 renderer.resize(grain);
 window.addEventListener('resize', () => renderer.resize(grain));
 
-const cam: Camera = { yaw: 0.55, pitch: 0.56, distance: 24.5, targetY: -0.35 };
+/** Distância que enquadra o mapa atual inteiro. */
+const fit = () => 5 + world.extent * 3.8;
+const cam: Camera = { yaw: 0.55, pitch: 0.56, distance: fit(), targetX: 0, targetY: -0.35, targetZ: 0 };
 let yawVel = 0;
 
 // ---------------------------------------------------------------- rótulos
-const labels = new Map<AreaId, HTMLButtonElement>();
-for (const s of world.spots) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.dataset.hit = '1';
-  b.dataset.area = s.id;
-  b.addEventListener('click', () => openArea(s));
-  b.addEventListener('focus', () => { focused = s; });
-  b.addEventListener('blur', () => { if (focused === s) focused = null; });
-  areasEl.appendChild(b);
-  labels.set(s.id, b);
+const LOTES = { mercado: mercadoLots, jogos: jogosLots, arena: arenaLots, exploracao: exploracaoLots, forja: forjaLots, laboratorio: laboratorioLots, hall: hallLots };
+/** Só o nome: a dica do app (`areaHint`) cita atividade que nada fora do app pode citar (R-38). */
+function spotLabel(id: string): string {
+  if (!district) return areaLabel(id as AreaId, isPt());
+  const lotes: ReadonlyArray<{ id: string; label: string }> = LOTES[district](isPt() ? 'pt-BR' : 'en-US');
+  return lotes.find(l => l.id === id)?.label ?? id;
+}
+const labels = new Map<string, HTMLButtonElement>();
+function buildLabels() {
+  labels.clear();
+  focused = null;
+  areasEl.replaceChildren(...world.spots.map(s => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.hit = '1';
+    b.dataset.spot = s.id;
+    b.addEventListener('click', () => choose(s));
+    b.addEventListener('focus', () => { focused = s; });
+    b.addEventListener('blur', () => { if (focused === s) focused = null; });
+    labels.set(s.id, b);
+    return b;
+  }));
 }
 function paintLabels() {
-  for (const s of world.spots) {
-    const b = labels.get(s.id)!;
-    // Só o nome: a dica do app (`areaHint`) cita atividade que nada fora do app pode citar (R-38).
-    b.textContent = areaLabel(s.id, isPt());
+  for (const [id, b] of labels) b.textContent = spotLabel(id);
+  areasEl.setAttribute('aria-label', district ? areaLabel(district, isPt()) : t('Mapa', 'Map'));
+}
+
+// ------------------------------------------------------- entrar e sair
+const MERGULHO_MS = 380;
+/** A câmera a caminho: aproxima de `spot`, troca o mapa no meio e abre de novo. */
+let dive: { start: number; swapped: boolean; to: AreaId | null; from: { x: number; y: number; z: number; d: number }; x: number; y: number; z: number } | null = null;
+
+function show(to: AreaId | null) {
+  const comFoco = areasEl.contains(document.activeElement) || document.activeElement === backBtn;
+  district = to;
+  world = to ? buildDistrict(to) : buildWorld();
+  renderer.setMesh(world.mesh);
+  hovered = null;
+  buildLabels();
+  paintLabels();
+  paintBar();
+  // Pelo teclado, o foco segue para o mapa novo em vez de se perder com os botões que saíram.
+  if (comFoco) areasEl.querySelector('button')?.focus();
+}
+function goInto(to: AreaId | null, spot?: Spot) {
+  if (dive || to === district) return;
+  yawVel = 0;
+  dive = { start: performance.now(), swapped: false, to, from: { x: cam.targetX, y: cam.targetY, z: cam.targetZ, d: cam.distance }, x: spot?.x ?? 0, y: spot?.y ?? cam.targetY, z: spot?.z ?? 0 };
+}
+/** Um passo da viagem; com "reduzir movimento" a troca é seca. */
+function stepDive(now: number, motion: boolean) {
+  if (!dive) return;
+  const k = motion ? Math.min(1, (now - dive.start) / MERGULHO_MS) : 1;
+  const e = k * k * (3 - 2 * k);
+  if (!dive.swapped) {
+    // Entrando, mergulha; saindo, recua.
+    const f = dive.from, longe = dive.to ? f.d * 0.35 : f.d * 1.4;
+    cam.targetX = f.x + (dive.x - f.x) * e; cam.targetY = f.y + (dive.y - f.y) * e; cam.targetZ = f.z + (dive.z - f.z) * e;
+    cam.distance = f.d + (longe - f.d) * e;
+    if (k < 1) return;
+    show(dive.to);
+    dive.swapped = true; dive.start = now;
+    cam.targetX = 0; cam.targetY = -0.35; cam.targetZ = 0;
+    // De dentro, quase de frente e mais do alto: os prédios de trás não somem atrás dos da frente.
+    cam.yaw = dive.to ? 0.3 : 0.55; cam.pitch = dive.to ? 0.78 : 0.56;
+    if (motion) { cam.distance = fit() * (dive.to ? 1.4 : 0.45); return; }
   }
-  areasEl.setAttribute('aria-label', t('Mapa', 'Map'));
+  const de = fit() * (dive.to ? 1.4 : 0.45);
+  cam.distance = de + (fit() - de) * (motion ? e : 1);
+  if (k >= 1) dive = null;
 }
 
 // ------------------------------------------------------------------ barra
@@ -78,6 +138,7 @@ const ICON = {
   classic: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 20h18"/>',
   app: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   min: '<path d="M5 18h14"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 let pinned = false;
@@ -93,7 +154,7 @@ function barButton(icon: keyof typeof ICON, pt: string, en: string, run: (el: HT
 }
 const grip = document.createElement('span');
 grip.className = 'grip';
-grip.textContent = 'SOULMON';
+const backBtn = barButton('back', 'Voltar para o mapa', 'Back to the map', () => goInto(null));
 bar.appendChild(grip);
 barButton('grain', 'Mudar o grão do desenho', 'Change drawing grain', () => {
   grain = grain >= 3 ? 1 : grain + 1;
@@ -111,6 +172,8 @@ barButton('classic', 'Voltar para a interface clássica', 'Switch to classic int
 barButton('min', 'Minimizar', 'Minimize', () => api?.windowControl?.('minimize'));
 barButton('close', 'Fechar o Soulmon', 'Close Soulmon', () => api?.quit());
 function paintBar() {
+  backBtn.hidden = !district;
+  grip.textContent = district ? areaLabel(district, isPt()) : 'SOULMON';
   grip.title = t('Arraste para mover a janela', 'Drag to move the window');
   for (const b of barButtons) { const s = t(b.pt, b.en); b.el.title = s; b.el.setAttribute('aria-label', s); }
 }
@@ -130,7 +193,6 @@ grip.addEventListener('pointerup', stopMoving);
 grip.addEventListener('pointercancel', stopMoving);
 
 // ---------------------------------------------------------------- Soulmon
-const PET_RING = 0.95;
 const PET_HEIGHT = 1.3;
 const pet = { ang: 1.2, dir: 1 as 1 | -1, walking: true, until: 0, x: 0, z: 0 };
 function applyPet() { renderer.setSprite(petSprite(state.stage, state.demoCharacterId)); }
@@ -146,21 +208,24 @@ let interactive = false;
 function pick(x: number, y: number): Spot | 'pet' | null {
   const p = renderer.project(pet.x, PET_HEIGHT / 2, pet.z);
   const half = (PET_HEIGHT / 2) * p.scale;
-  let best: { what: Spot | 'pet'; depth: number } | null =
-    Math.abs(x - p.x) < half && Math.abs(y - p.y) < half ? { what: 'pet', depth: p.depth - 0.5 } : null;
+  if (Math.abs(x - p.x) < half * 0.8 && Math.abs(y - p.y) < half) return 'pet';
+  // O lugar cujo CENTRO está mais perto do ponteiro, e não o mais próximo da câmera: assim o prédio de trás segue clicável.
+  let best: Spot | null = null, menor = 1;
   for (const s of world.spots) {
-    const c = renderer.project(s.x, s.y + s.top * 0.4, s.z);
-    const r = s.radius * c.scale;
-    const dx = (x - c.x) / r, dy = (y - c.y) / (r * 0.85);
-    if (dx * dx + dy * dy <= 1 && (!best || c.depth < best.depth)) best = { what: s, depth: c.depth };
+    const c = renderer.project(s.x, s.y + s.top * 0.5, s.z);
+    const r = Math.max(s.radius, s.top * 0.6) * c.scale;
+    const d = Math.hypot(x - c.x, y - c.y) / r;
+    if (d < menor) { menor = d; best = s; }
   }
-  return best?.what ?? null;
+  return best;
 }
 
-function openArea(s: Spot) {
-  api?.openArea?.(s.id);
-  // O Soulmon corre para o lado do distrito escolhido.
-  const target = Math.atan2(s.z, s.x);
+function choose(s: Spot) {
+  if (dive) return;
+  if (!district) { goInto(s.id as AreaId, s); return; }
+  api?.openArea?.(`${district}/${s.id}`);
+  // O Soulmon corre para o lado do prédio escolhido.
+  const target = Math.atan2(s.z - world.walk.z, s.x - world.walk.x);
   const diff = Math.atan2(Math.sin(target - pet.ang), Math.cos(target - pet.ang));
   pet.dir = diff >= 0 ? 1 : -1;
   pet.walking = true;
@@ -192,13 +257,13 @@ const endDrag = (e: PointerEvent) => {
   if (!wasClick || e.type === 'pointercancel') return;
   const hit = pick(e.clientX, e.clientY);
   if (hit === 'pet') api?.openMenu(e.clientX);
-  else if (hit) openArea(hit);
+  else if (hit) choose(hit);
 };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  cam.distance = Math.min(34, Math.max(14, cam.distance + Math.sign(e.deltaY) * 1.2));
+  if (!dive) cam.distance = Math.min(fit() * 1.4, Math.max(fit() * 0.55, cam.distance + Math.sign(e.deltaY) * 1.2));
   lastInput = performance.now();
 }, { passive: false });
 
@@ -213,7 +278,8 @@ document.addEventListener('mouseleave', () => {
   if (interactive && !drag && !moving) { interactive = false; api?.setInteractive(false); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') cam.yaw -= 0.15;
+  if (e.key === 'Escape' && district) goInto(null);
+  else if (e.key === 'ArrowLeft') cam.yaw -= 0.15;
   else if (e.key === 'ArrowRight') cam.yaw += 0.15;
   else if (e.key === 'ArrowUp') cam.pitch = Math.min(1.05, cam.pitch + 0.06);
   else if (e.key === 'ArrowDown') cam.pitch = Math.max(0.22, cam.pitch - 0.06);
@@ -227,11 +293,13 @@ let skip = false;
 function frame(now: number) {
   // Parado (sem ponteiro, sem arrasto, sem foco) o mapa desenha quadro sim, quadro não: é um enfeite da área
   // de trabalho ligado o dia inteiro, e não deve disputar a GPU com o que a pessoa está fazendo.
-  skip = !skip && !drag && !moving && !focused && now - lastInput > 2000;
+  skip = !skip && !drag && !dive && !moving && !focused && now - lastInput > 2000;
   if (skip) { requestAnimationFrame(frame); return; }
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const motion = !reduced.matches;
+
+  stepDive(now, motion);
 
   // Câmera: inércia do arrasto; parada há um tempo, gira devagar sozinha.
   if (!drag) {
@@ -248,8 +316,8 @@ function frame(now: number) {
     pet.until = now + 2500 + Math.random() * 5000;
   }
   if (pet.walking && !state.sleeping) pet.ang += pet.dir * 0.45 * dt;
-  pet.x = Math.cos(pet.ang) * PET_RING;
-  pet.z = Math.sin(pet.ang) * PET_RING;
+  pet.x = world.walk.x + Math.cos(pet.ang) * world.walk.r;
+  pet.z = world.walk.z + Math.sin(pet.ang) * world.walk.r;
   // Para onde ele anda NA TELA: a tangente do círculo projetada no eixo direito da câmera.
   const r = renderer.screenRight;
   const goingLeft = (-Math.sin(pet.ang) * r[0] + Math.cos(pet.ang) * r[2]) * pet.dir < 0;
@@ -257,13 +325,13 @@ function frame(now: number) {
   const hop = pet.walking && motion ? Math.abs(Math.sin(now * 0.012)) * 0.05 : 0;
 
   const target = focused ?? (hovered && hovered !== 'pet' ? hovered : null);
-  const hoverIndex = target ? areaIndex(target.id) : hovered === 'pet' ? CENTER_AREA : 0;
+  const hoverIndex = target ? world.spots.indexOf(target) + 1 : hovered === 'pet' ? PLAZA_OWNER : 0;
   const alpha = renderer.render(cam, now / 1000, hoverIndex, motion,
     { x: pet.x, y: 0.02 + hop, z: pet.z, height: PET_HEIGHT, flip, dim: state.sleeping ? 0.55 : 1 }, pointer);
 
   // Quem está sob o ponteiro, e se o clique é nosso ou do que está atrás.
   const overUi = pointer ? !!document.elementFromPoint(pointer.x, pointer.y)?.closest('[data-hit]') : false;
-  hovered = pointer && !drag && !overUi ? pick(pointer.x, pointer.y) : drag ? hovered : null;
+  hovered = pointer && !drag && !dive && !overUi ? pick(pointer.x, pointer.y) : drag ? hovered : null;
   canvas.classList.toggle('over-area', !!hovered && !drag);
   const want = !!drag || !!moving || overUi || alpha > 0 || !!hovered;
   if (want !== interactive) { interactive = want; api?.setInteractive(want); }
@@ -285,6 +353,7 @@ function repaint() {
   paintBar();
   applyPet();
 }
+buildLabels();
 repaint();
 requestAnimationFrame(frame);
 
@@ -296,7 +365,7 @@ void api?.uiInfo?.().then(info => {
 
 const HINT_KEY = 'soulmon_desktop_map_hint';
 if (!localStorage.getItem(HINT_KEY)) {
-  hint.textContent = t('Arraste para girar. Clique num distrito para entrar.', 'Drag to rotate. Click a district to enter.');
+  hint.textContent = t('Arraste para girar. Clique num distrito para entrar nele.', 'Drag to rotate. Click a district to step inside.');
   window.setTimeout(() => hint.classList.add('open'), 800);
   window.setTimeout(() => { hint.classList.remove('open'); localStorage.setItem(HINT_KEY, '1'); }, 9000);
 }

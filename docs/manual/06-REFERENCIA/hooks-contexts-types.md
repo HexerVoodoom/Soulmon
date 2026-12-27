@@ -377,7 +377,7 @@ Entradas novas acima: `useRegenAparencia`, `useReviewWatcher`. Já cobertos ante
 
 ### `src/hooks/useDesktopNav.ts`
 
-`useDesktopNav({ pronto, view, modais, bondLevel, irPara })` (27/12/2026): recebe a área pedida pelo mapa 3D do desktop (`watchDesktopNav`, `src/utils/desktopNav.ts`) e navega com as mesmas travas do destino da notificação: espera o app pronto e sem modal, não tira o jogador de área de atividade, o pedido expira em 2 min; área trancada pelo Vínculo (`areaLockedAt`) abre o Mapa, que explica a trava. Uso: `App.tsx`. Régua: `src/hooks/useDesktopNav.render.test.tsx`.
+`useDesktopNav({ pronto, view, modais, bondLevel, irPara, abrirFolha })` (27/12/2026): recebe a área ou o prédio pedido pelo mapa 3D do desktop (`watchDesktopNav`, `src/utils/desktopNav.ts`) e navega com as mesmas travas do destino da notificação: espera o app pronto e sem modal, não tira o jogador de área de atividade, o pedido expira em 2 min; área trancada pelo Vínculo (`areaLockedAt`) abre o Mapa, que explica a trava. Uso: `App.tsx`. Régua: `src/hooks/useDesktopNav.render.test.tsx`.
 
 ### `src/hooks/useDestinoDaNotificacao.ts`
 

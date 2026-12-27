@@ -3,17 +3,19 @@ import { describe, it, expect } from 'vitest';
 import fonte from '../../electron/modePolicy.js?raw';
 
 import { AREAS } from '../../../src/navigation';
+import { MAPA_LOTES } from '../../../src/utils/desktopNav';
 
 const modulo = { exports: {} as {
   isAppMode(pkg: unknown, env?: object): boolean;
   resolveUiMode(prefs: unknown, env?: object): 'map3d' | 'classic';
-  sanitizeArea(v: unknown): string | null;
+  sanitizeDestino(v: unknown): string | null;
   restoreMapPosition(salvo: unknown, tamanho: { width: number; height: number }, areas: Array<{ x: number; y: number; width: number; height: number }>): { x: number; y: number } | null;
   MAP_AREAS: string[];
+  MAP_LOTS: Record<string, string[]>;
   DEFAULT_UI_MODE: string;
 } };
 new Function('module', 'exports', fonte)(modulo, modulo.exports);
-const { isAppMode, resolveUiMode, sanitizeArea, restoreMapPosition, MAP_AREAS, DEFAULT_UI_MODE } = modulo.exports;
+const { isAppMode, resolveUiMode, sanitizeDestino, restoreMapPosition, MAP_AREAS, MAP_LOTS, DEFAULT_UI_MODE } = modulo.exports;
 
 describe('modo app x overlay', () => {
   it('o padrao continua sendo o overlay', () => {
@@ -49,13 +51,18 @@ describe('casca do desktop (resolveUiMode)', () => {
   });
 });
 
-describe('área pedida pelo mapa 3D (sanitizeArea)', () => {
+describe('área pedida pelo mapa 3D (sanitizeDestino)', () => {
   it('a lista do processo principal é a MESMA do app (AREAS)', () => {
     expect([...MAP_AREAS]).toEqual([...AREAS]);
   });
-  it('só passa uma das sete áreas', () => {
-    for (const a of AREAS) expect(sanitizeArea(a)).toBe(a);
-    for (const lixo of ['home', 'map', 'area:mercado', 'https://x.example', '', null, undefined, 3, {}]) expect(sanitizeArea(lixo)).toBeNull();
+  it('a lista de prédios é a MESMA do app (MAPA_LOTES)', () => {
+    expect(MAP_LOTS).toEqual(MAPA_LOTES);
+  });
+  it('só passa área ou prédio das listas', () => {
+    for (const a of AREAS) expect(sanitizeDestino(a)).toBe(a);
+    for (const a of AREAS) for (const l of MAPA_LOTES[a]) expect(sanitizeDestino(`${a}/${l}`)).toBe(`${a}/${l}`);
+    for (const lixo of ['mercado/', 'mercado/torneio', 'mercado/itens/x', 'x/itens', '__proto__/itens']) expect(sanitizeDestino(lixo)).toBeNull();
+    for (const lixo of ['home', 'map', 'area:mercado', 'https://x.example', '', null, undefined, 3, {}]) expect(sanitizeDestino(lixo)).toBeNull();
   });
 });
 

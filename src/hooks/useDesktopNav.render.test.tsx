@@ -16,12 +16,12 @@ function ponte(area: unknown) {
   (window as unknown as Win).soulmonDesktopNav = { take: () => Promise.resolve(area), onGoTo: () => () => {} };
 }
 const montar = async (p: { pronto?: boolean; view?: ViewType; modais?: number; bondLevel?: number }) => {
-  const irPara = vi.fn();
-  const h = renderHook(props => useDesktopNav({ irPara, ...props }), {
+  const irPara = vi.fn(), abrirFolha = vi.fn();
+  const h = renderHook(props => useDesktopNav({ irPara, abrirFolha, ...props }), {
     initialProps: { pronto: p.pronto ?? true, view: p.view ?? ('home' as ViewType), modais: p.modais ?? 0, bondLevel: p.bondLevel ?? 99 },
   });
   await act(async () => { await Promise.resolve(); });
-  return { irPara, ...h };
+  return { irPara, abrirFolha, ...h };
 };
 
 describe('useDesktopNav: clique no mapa 3D do desktop', () => {
@@ -29,6 +29,16 @@ describe('useDesktopNav: clique no mapa 3D do desktop', () => {
     ponte('mercado');
     const { irPara } = await montar({});
     expect(irPara).toHaveBeenCalledWith('area:mercado');
+  });
+
+  it('prédio: abre a folha dele na área; com a área já aberta, passa pelo Mapa para ela remontar', async () => {
+    ponte('mercado/itens');
+    const { irPara, abrirFolha, rerender } = await montar({ view: 'area:mercado' });
+    expect(irPara).toHaveBeenLastCalledWith('map');
+    expect(abrirFolha).not.toHaveBeenCalled();
+    rerender({ pronto: true, view: 'map', modais: 0, bondLevel: 99 });
+    expect(abrirFolha).toHaveBeenCalledWith({ area: 'mercado', lot: 'itens' });
+    expect(irPara).toHaveBeenLastCalledWith('area:mercado');
   });
 
   it('área trancada pelo Vínculo abre o Mapa (que explica a trava), nunca a área', async () => {
