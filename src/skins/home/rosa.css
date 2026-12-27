@@ -100,7 +100,7 @@
 :root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check] > span { width: 22px !important; height: 22px !important; border-radius: 6px !important; border-color: var(--rosa-borda) !important; background-color: #fff; }
 :root[data-home-skin="rosa"] [data-home-scroll] .sm2-ritual-name { font-size: 14px; }
 /* D-82: marcado = caixa cheia de rosa com check branco, como na referência. */
-:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span { background: linear-gradient(#FDB5C2, #F6AABB) !important; border-color: #F0A2B4 !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span { background: linear-gradient(#FD8EA2, #F07A94) !important; border-color: #E8708C !important; }
 :root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span > * { color: #fff !important; filter: none !important; }
 :root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span::after { content: none; }
 /* Barra do chat: pílula de borda rosa grossa, ">_" na tinta da skin. */

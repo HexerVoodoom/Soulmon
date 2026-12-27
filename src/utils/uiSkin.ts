@@ -33,7 +33,7 @@ export function molduraDaPele(skin: UiSkin): boolean {
 }
 
 /** Interface + tema que cada skin da Home liga ao ser equipada (`null` = a Home de sempre = Padrão). */
-const PADRAO_DA_HOME_SKIN: Record<string, [UiSkin, 'light' | 'dark']> = { rosa: ['minimal', 'light'], padrao: ['arte', 'dark'] };
+const PADRAO_DA_HOME_SKIN: Record<string, [UiSkin, 'light' | 'dark']> = { rosa: ['arte', 'light'], padrao: ['arte', 'dark'] };
 
 /**
  * Evento "TROCOU a skin da Home": aplica o padrão de interface + tema da skin nova.
