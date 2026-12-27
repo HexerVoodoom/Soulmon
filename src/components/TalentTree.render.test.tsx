@@ -169,7 +169,7 @@ describe('legibilidade: "o que a sua árvore dá agora" e a linha Agora / No gra
     expect(ramo('combate')).toMatch(/Duelo, Torneio e Fenda: \+1% de dano · \+0,5% de defesa · \+0% de ritmo/);
     expect(ramo('combate')).toMatch(/Arena e Pesadelo: \+1,5%/);
     expect(ramo('tarefas')).toMatch(/\+10% de XP de Vínculo por tarefa e hábito · \+10 Bits no dia completo/);
-    expect(ramo('sorte')).toMatch(/4% de desconto em Bits/);
+    expect(ramo('sorte')).toMatch(/2% de desconto em Bits/);
     fireEvent.click(screen.getByRole('button', { name: 'Como funcionam os talentos' }));
     expect(document.body.textContent).toMatch(/até 48.*param em 5% de bônus de combate/);
   });
@@ -177,7 +177,7 @@ describe('legibilidade: "o que a sua árvore dá agora" e a linha Agora / No gra
     localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [], totalXP: xpForLevel(5), talentPicks: ['sor-desconto'] }));
     render(<GameStateProvider><TalentTree language="pt-BR" bare /></GameStateProvider>);
     expect(estadoTxt()).toMatch(/^1\/5 pontos/);
-    expect(ramo('sorte')).toMatch(/4% de desconto/);
+    expect(ramo('sorte')).toMatch(/2% de desconto/);
     expect(ramo('tarefas')).toMatch(/Nada ainda/);
   });
   it('EN: o mesmo resumo em inglês', () => {
