@@ -32,7 +32,7 @@ Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `regis
 
 ## Tokens `--sv-*` (PR 2)
 
-`node scripts/servidores-tokens.mjs` troca, em `src/index.css`, cada `url()` de moldura, botão e modal por `var(--sv-<slot>)` e escreve o bloco `sv:tokens` no fim do arquivo (`:root` = Soul Flame; `html[data-servidor="cotton-candy"]` só quando o registro tem arquivo próprio). Idempotente; `--check` falha se o CSS divergir. Os guards de contrato leem o CSS por `src/servidores/lerCss.ts`, que devolve os tokens a `url()`. Prova de Soul Flame idêntica: o CSS expandido é igual ao anterior.
+`node scripts/servidores-tokens.mjs` troca, em `src/index.css`, cada `url()` de moldura, botão e modal por `var(--sv-<slot>)` e escreve o bloco `sv:tokens` no fim do arquivo (`:root` = Soul Flame; as versões Cotton Candy ficam em `src/servidores/cotton-candy.css`; `html[data-servidor="cotton-candy"]` só quando o registro tem arquivo próprio). Idempotente; `--check` falha se o CSS divergir. Os guards de contrato leem o CSS por `src/servidores/lerCss.ts`, que devolve os tokens a `url()`. Prova de Soul Flame idêntica: o CSS expandido é igual ao anterior.
 
 ## Homologação local
 
@@ -42,7 +42,7 @@ Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `regis
 
 - O pink forte fica para a E-girl; a Cotton Candy é pastel (rosa-bebê, pêssego, lavanda) com texto ameixa.
 - **Peças** (molduras, botões, Files, ranking, barrinha): `node scripts/servidores-recolorir.mjs` recolore a arte Soul Flame atual, grava em `src/assets/servidores/cotton-candy/` e preenche `cottonCandy` no registro. Depois rode `servidores-tokens.mjs` e `servidores.mjs`. Rodar de novo não muda nada. São recolorações automáticas: arte própria pode substituir uma peça depois, mas tire a peça do script, senão ele a sobrescreve.
-- **Cores**: bloco `SERVIDOR COTTON CANDY` no `src/index.css` (contraste AA travado em `cottonCandy.contraste.test.ts`). As folhas que forçam tema escuro por dentro recebem a mesma paleta.
+- **Cores**: `src/servidores/cotton-candy.css` (paleta + tokens da skin; só baixa quem a equipa, via `carregarServidor`; contraste AA travado em `cottonCandy.contraste.test.ts`). As folhas que forçam tema escuro por dentro recebem a mesma paleta.
 - **Home**: `src/skins/home/rosa.css` e `src/assets/skins-home/rosa/` foram clareados uma vez.
 - **Mapa e áreas (9 fundos, prédios inclusos):** gerados de novo no Gemini a partir do original, com fundo claro (dono, 27/12/2026); mestres em `E:/Soulmon-assets/cotton-candy-mapa/`, com luz, contraste e saturação igualados aos do mapa principal por `igualar-luz.mjs`, na mesma pasta (a Forja passa antes por `clarear-forja.mjs`). Ligação em `src/servidores/arteMapa.ts`: arquivo `cc-<nome do original>.webp`, MESMA medida e geometria, porque os alvos de toque são % da imagem. O prefixo `cc-` os deixa fora do pré-download essencial.
 - **Ainda com a arte Soul Flame:** NPCs, ícones, chips, cenários, telas de abertura e carregamento.
