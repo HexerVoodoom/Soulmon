@@ -438,6 +438,123 @@
       ]
     },
     {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.arena",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-arena.webp",
+      "cottonCandy": null,
+      "dimensoes": "721x1603",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.exploracao",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-exploracao.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.forja",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-forja.webp",
+      "cottonCandy": null,
+      "dimensoes": "641x1425",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.guilda",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-guilda.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.hall",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-hall.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.jogos",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-jogos.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.laboratorio",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-laboratorio.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.mapa",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-mapa.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.mercado",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-mercado.webp",
+      "cottonCandy": null,
+      "dimensoes": "741x1648",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
       "slot": "soulmon.adventures.adv.mapa.rasgado",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/adventures/adv-mapa-rasgado.png",
@@ -448,6 +565,526 @@
       "prompt": "",
       "referencias": [
         "src/utils/adventureArt.ts:38"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.arena",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-arena.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-arena.webp",
+      "dimensoes": "721x1603",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:13"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.exploracao",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-exploracao.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-exploracao.webp",
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:50"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.forja",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-forja.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-forja.webp",
+      "dimensoes": "641x1425",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.hall",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-hall.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-hall.webp",
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:123"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.jogos",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-jogos.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-jogos.webp",
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:51"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.laboratorio",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-laboratorio.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-laboratorio.webp",
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:124"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.mercado",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-mercado.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-mercado.webp",
+      "dimensoes": "741x1648",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:12"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.duelo",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-duelo.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:25"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.feira",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-feira.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.guerra",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-guerra.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:26"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.torneio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-torneio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:24"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.caderno.v3",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-caderno-v3.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:76"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.endless.rift",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-endless-rift.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:53"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.oficina.v3",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-oficina-v3.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:67"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.passeio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-passeio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:61"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.caderno",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-caderno.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.ferreiro",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.hexsmith",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-hexsmith.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.oficina",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-oficina.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.refugio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.biblioteca",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-biblioteca.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:137"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.grove",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-grove.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:152"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.guilda.luz",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-guilda-luz.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:138"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.dungeon.cripta",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-dungeon-cripta.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:56"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.mente",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:81"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.ppt",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-ppt.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:57"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.refugio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:82"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.biblioteca.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-biblioteca-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.evolucao.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-evolucao-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.vinculo.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-vinculo-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.evolucao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-evolucao.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:133"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.perfil",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-perfil.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:136"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.stats",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-stats.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:134"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.background",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-background.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:16"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.decoracao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-decoracao.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:15"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.itens",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-itens.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.cambista",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-cambista.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.conquistas",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-conquistas.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.ferreiro",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.restaurante",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-restaurante.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:23"
       ]
     },
     {
@@ -2324,7 +2961,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/nav/AreaScene.tsx:15"
+        "src/components/nav/AreaScene.tsx:16"
       ]
     },
     {
@@ -2956,7 +3593,7 @@
       "slot": "soulmon.mapa.bg.guilda",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/mapa/bg-guilda.png",
-      "cottonCandy": null,
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-guilda.webp",
       "dimensoes": "841x1870",
       "fatia": "",
       "estados": "normal",
@@ -2969,7 +3606,7 @@
       "slot": "soulmon.mapa.bg.mapa",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/mapa/bg-mapa.png",
-      "cottonCandy": null,
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-mapa.webp",
       "dimensoes": "821x1826",
       "fatia": "",
       "estados": "normal",

@@ -8590,6 +8590,13 @@ html[data-servidor="cotton-candy"] .sm2-moldura-modal--cristal::after { border-c
 html[data-servidor="cotton-candy"] .sm3-files .sm3-mochila-abas button[data-on] { color: #8C2C53; }
 html[data-servidor="cotton-candy"] .sm2-cristal-chama { filter: hue-rotate(160deg) saturate(.55) brightness(1.25); }
 html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color-scheme: light; }
+/* mapa e áreas: o fundo é claro, então rótulo, título e sombras do topo invertem (cores fixas no componente, por isso o !important) */
+html[data-servidor="cotton-candy"] :is([data-map-label], [data-area-lot-label], [data-guilda-predio] > span) { background: rgba(255, 247, 250, .92) !important; border-color: #E79DB8 !important; color: #4A2233 !important; box-shadow: 0 1px 4px rgba(142, 85, 116, .3) !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar-scrim] { background: linear-gradient(to bottom, rgba(255, 240, 245, .85), rgba(255, 240, 245, .4) 60%, rgba(255, 240, 245, 0)) !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar]:has([data-area-topbar-scrim]) :is(h1, h2, p) { color: #6B2A47 !important; text-shadow: 0 0 3px #FFF5F9, 0 0 6px #FFF5F9, 0 0 10px #FFF5F9 !important; }
+html[data-servidor="cotton-candy"] [data-map-vinheta] { display: none; }
+html[data-servidor="cotton-candy"] .sm2-mapa-fundo, html[data-servidor="cotton-candy"] [data-map-page] { --sm2-mapa-sat: 1; }
+html[data-servidor="cotton-candy"] :is([data-corner-ring], [data-area-topbar]:has([data-area-topbar-scrim]) [data-area-back]) { background: rgba(255, 247, 250, .88) !important; border-color: #E79DB8 !important; color: #6B2A47 !important; }
 /* <<< SERVIDOR COTTON CANDY */
 
 /* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */

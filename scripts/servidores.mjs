@@ -24,8 +24,8 @@ export const CATEGORIAS = [
   ['modal', /modal|sheet|painel|panel/],
   ['botao', /btn|botao|button|\/ui\/sm2\//],
   ['balao', /balao|speech|fala/],
-  ['mapa', /mapa|\/map/],
-  ['predio', /predio|building|dominios\//],
+  ['mapa', /mapa|\/map|soulmon\/areas\/bg-/],
+  ['predio', /predio|building|dominios\/|soulmon\/areas\/lote-/],
   ['npc', /npc|avatares\//],
   ['icone-ui', /\/icons\/|icones-ui|\/ui\//],
 ];
