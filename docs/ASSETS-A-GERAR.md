@@ -1329,7 +1329,7 @@ Hoje caem no glifo da área (`TravessiaIcon`). Mesmo padrão dos 14 do PR #1648 
 
 Ids: `chama_demoniaca`, `paradoxo`, `big_bang`, `sinfonia`, `furacao`, `selva`, `abominacao`, `eclipse`, `reencarnacao`, `sobrecarga`, `ascensao`, `nucleo`, `avatar_de_guerra`, `primordial`, `ciclo`, `nulo`.
 
-- Poção `items/pocao-<id>.png` (16): hoje cai no ícone do elemento.
-- Chip `hex/chip-<id>.png` (16): hoje cai no ícone do elemento.
+- Poção `items/pocao-<id>.png` (16): ✅ instalada 26/12/2026 (ChatGPT, folha 4x4 com ref = folha das 20 bases + os 16 `el-<id>.png`; alfa real; 256² e prompts em `E:/Soulmon-assets/pocoes-chips16/`, 128² no app).
+- Chip `hex/chip-<id>.png` (16): ✅ instalado 26/12/2026 (mesmo lote).
 - Formas champion/ultimate/mega (nº 193-204 e 208-211): GERADAS em 26/12/2026 (48, Higgsfield alpha + Oráculo, `scripts/evolucoes16-fila.mjs`), em `novos-arquivo/combinados-formas/`; aguardam o olho do dono (`E:/Soulmon-assets/evolucoes16/folha-contato.png`).
 - Ícone, FX e sprite rookie: já existem.
