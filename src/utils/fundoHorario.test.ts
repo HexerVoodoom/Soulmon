@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { readdirSync } from 'node:fs';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { PET_BACKGROUNDS } from './backgrounds';
 import { cenaDoHorario, cenaEscura, periodoDoDia, turnoDaArte, usePeriodoDoDia, useTurnoDaArte } from './fundoHorario';
+import { FUNDO_HORARIO_CORES } from './fundoHorarioCores';
 import { cenaDaCaixa } from './backgroundPortrait';
 import { aplicarCatalogosNovos } from './catalogosNovos';
 
@@ -33,6 +35,12 @@ describe('fundo por horário', () => {
       expect(cenaDoHorario(id, 'noite'), id).toBe(PET_BACKGROUNDS[id]);
       expect(PET_BACKGROUNDS[id], id).toBeTruthy();
     }
+  });
+  it('a cor do chão é a da arte exibida, e toda arte da pasta tem a sua', () => {
+    expect(cenaDoHorario('bg-el-luz', 'noite')?.baseColor).toBe(FUNDO_HORARIO_CORES['hora-bg-el-luz-noite']);
+    expect(cenaDoHorario('bg-desert', 'dia')?.baseColor).not.toBe(PET_BACKGROUNDS['bg-desert'].baseColor);
+    const artes = readdirSync('src/assets/backgrounds/horario').map(f => f.replace(/\.\w+$/, '')).sort();
+    expect(Object.keys(FUNDO_HORARIO_CORES).sort()).toEqual(artes); // falhou? node scripts/gen-fundo-horario-cores.mjs
   });
   it('retrato segue a hora e sem variante cai no original', () => {
     expect(cenaDaCaixa('bg-campina', 'dia', 100, 200)?.css).toContain('hora-bg-campina-dia-portrait');

@@ -334,6 +334,9 @@ Filtro de tela anos 90 (CRT) no fundo da Home: liga/desliga por aparelho (`STORA
 ### `src/utils/fundoHorario.ts`
 Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h) escolhe a arte; `periodoDoDia` segue só para o céu sem cenário. `useTurnoDaArte` e `usePeriodoDoDia` trocam a tela aberta na virada (10 min e ao voltar ao app). `cenaDoHorario(id, turno)` e `varianteDoHorario` devolvem `Cena` (`css` + `baseColor`); `cenaEscura` escolhe a folha do Z. Arte do outro horário em `assets/backgrounds/horario/hora-*`; sem arquivo, vale o original. A loja lê sempre `PET_BACKGROUNDS[id].css`. Régua: `src/utils/fundoHorario.test.ts`.
 
+### `src/utils/fundoHorarioCores.ts`
+`FUNDO_HORARIO_CORES`: `baseColor` (média dos 32 px de baixo) de cada arte de `assets/backgrounds/horario/`. GERADO por `node scripts/gen-fundo-horario-cores.mjs`; não editar à mão. No tema claro a Home pinta essa cor no pé da cena.
+
 ### `src/utils/bond.ts`
 **Dono de:** O Nível de Vínculo: a trilha unificadora de XP que soma todos os sistemas de cuidado (`docs/PLANO-PRODUTO.md`, Parte 4). ⚠️ Desde o combate v3 (PR7, 06/10/2026) o Vínculo é também o level do usuário (1 ponto de talento por Vínculo, portões em `gates.ts`): o invariante 3 "recompensas só cosméticas" foi reescrito (REGISTRO §24 item 1); o catálogo `BOND_REWARDS` segue cosmético.
 **Exports:**

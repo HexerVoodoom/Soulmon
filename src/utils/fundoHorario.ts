@@ -1,9 +1,11 @@
 // Fundos de dia e de noite (27/12/2026): troca só automática, pelo relógio do aparelho.
 // `assets/backgrounds/horario/hora-<id>-<dia|noite>[-portrait]` guarda SÓ o outro horário de cada cenário; sem
 // arquivo para a hora atual, vale o original. Prefixo `hora-` (não `bg-`): o prefetch do onboarding não os baixa como essenciais.
+// Arte nova ou trocada ali: rodar `node scripts/gen-fundo-horario-cores.mjs`.
 import { useSyncExternalStore } from 'react';
 import { BG_ART_ALIASES } from './artAliases';
 import { PET_BACKGROUNDS, isDarkBackground, type PetBackground } from './backgrounds';
+import { FUNDO_HORARIO_CORES } from './fundoHorarioCores';
 
 export type Periodo = 'dawn' | 'day' | 'dusk' | 'night';
 
@@ -37,13 +39,13 @@ const assinarHora = (f: () => void) => {
 export const usePeriodoDoDia = (): Periodo => useSyncExternalStore(assinarHora, periodoDoDia, periodoDoDia);
 export const useTurnoDaArte = (): TurnoDaArte => useSyncExternalStore(assinarHora, turnoDaArte, turnoDaArte);
 
-/** A arte (`background` CSS) e a cor de base atrás dela. */
+/** A arte (`background` CSS) e a cor do chão DELA: no tema claro a Home pinta essa cor no pé da cena. */
 export type Cena = Pick<PetBackground, 'css' | 'baseColor'>;
 
 /** A arte do outro horário para este turno, ou `undefined` quando vale o original. */
 export function varianteDoHorario(id: string, turno: TurnoDaArte, retrato = false): Cena | undefined {
   const nome = `hora-${BG_ART_ALIASES[id]?.from ?? id}-${turno}${retrato ? '-portrait' : ''}`;
-  return POR_NOME[nome] ? { css: `url(${POR_NOME[nome]})`, baseColor: PET_BACKGROUNDS[id]?.baseColor } : undefined;
+  return POR_NOME[nome] ? { css: `url(${POR_NOME[nome]})`, baseColor: FUNDO_HORARIO_CORES[nome] } : undefined;
 }
 
 /** O cenário `id` como se vê neste turno; a loja segue lendo `PET_BACKGROUNDS[id]`. */
