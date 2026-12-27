@@ -5,6 +5,13 @@
  * Skin do catálogo remoto (D-48): o CSS é MONTADO em `catalogoRemoto.ts` a partir de valores já validados, nunca baixado.
  */
 const modulos = import.meta.glob('../skins/home/*.css');
+/** CSS do servidor Cotton Candy (paleta + arte, app inteiro): ~15 KB que só baixa quem equipa a Rosa. Falhou = segue Soul Flame e tenta de novo. */
+let cottonCandy: Promise<boolean> | null = null;
+export function carregarServidor(id: string): Promise<boolean> {
+  if (id !== 'cotton-candy') return Promise.resolve(true);
+  return cottonCandy ??= import('../servidores/cotton-candy.css').then(() => true, () => { cottonCandy = null; return false; });
+}
+
 const cache = new Map<string, Promise<boolean>>();
 const remotas = new Map<string, string>();
 
@@ -28,7 +35,8 @@ export function carregarHomeSkin(id: string): Promise<boolean> {
   if (!chave) return Promise.resolve(false);
   let p = cache.get(id);
   if (!p) {
-    p = modulos[chave]().then(() => true, () => { cache.delete(id); return false; });
+    // a skin Rosa ajusta por cima do servidor: entra sempre DEPOIS dele na cascata
+    p = carregarServidor(id === 'rosa' ? 'cotton-candy' : id).then(() => modulos[chave]()).then(() => true, () => { cache.delete(id); return false; });
     cache.set(id, p);
   }
   return p;

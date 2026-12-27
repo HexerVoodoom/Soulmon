@@ -7801,3 +7801,9 @@ O nome do especial que o jogador definiu na Hexsmith (`gameState.especialNome`),
 ### `src/utils/elementCores.data.ts`
 
 Gerado por `scripts/element-cores.py`: cores externas e internas de cada ícone de elemento; lido por `combatArt.combatEspecialCores`. Tabela legível: `docs/ELEMENTOS-CORES.md`.
+
+### `src/utils/dreamCatalog.data.ts` (27/12/2026)
+**Dono de:** a tabela `DREAM_CATALOG` (só dados). A regra e a reexportação ficam em `restWindow.ts`; separada para sair do JS de entrada.
+
+### `src/utils/soulProfile/ficha/nomeEspecial.data.ts` (27/12/2026)
+**Dono de:** `SUBSTANTIVOS_ESPECIAL`, `SUBSTANTIVOS_EFEITO` e `SUBSTANTIVOS_LEGADO` (só dados). A regra e a reexportação ficam em `nomeEspecial.ts`.

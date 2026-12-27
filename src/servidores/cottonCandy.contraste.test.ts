@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { lerCss } from './lerCss';
 
 /** A paleta clara da Cotton Candy (dono, 27/12/2026) só vale se o texto continuar legível: AA (4,5:1). */
-const css = lerCss('src/index.css');
+const css = lerCss('src/servidores/cotton-candy.css');
 const bloco = /html\[data-servidor="cotton-candy"\][^{]*\{([^}]*--sm2-bg:[^}]*)\}/.exec(css)?.[1] ?? '';
 const cor = (t: string) => new RegExp(`${t}:\\s*(#[0-9A-Fa-f]{6})`).exec(bloco)?.[1] ?? '';
 const lum = (hex: string) => {

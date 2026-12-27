@@ -1,0 +1,117 @@
+/* >>> SERVIDOR COTTON CANDY (dono, 27/12/2026: rosa CLARO e delicado; o pink forte é da E-girl).
+   Só visual. Paleta única nos dois temas (o servidor é claro por natureza). A arte das peças vem dos tokens `--sv-*` no fim deste arquivo
+   (`scripts/servidores-recolorir.mjs`); como o miolo das peças é claro, aqui o texto sobre elas vira ameixa. Soul Flame não lê nada daqui. */
+/* As folhas com moldura forçam `data-theme="dark"` por dentro (arte noturna na Soul Flame); aqui o miolo é claro, então recebem a mesma paleta. */
+html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data-theme="light"], .sm2-moldura-modal[data-theme]) {
+  --sm2-bg: #FFF7FA; --sm2-home-marfim: #FFF7FA; --sm2-surface: #FFFFFF; --sm2-surface-2: #FFEFF5; --sm2-line: #F7D9E4;
+  --sm2-ink: #4A2233; --sm2-muted: #82506A;
+  --sm2-primary-ink: #A83A66; --sm2-primary-fill: #F8BFD2; --sm2-primary-deep: #F2A6C0; --sm2-primary-soft: #FFE6EF; --sm2-on-primary: #4A2233;
+  --sm2-hex-slot-on: #F2A6C0;
+  --sm2-gold-ink: #8F5534; --sm2-gold-fill: #F0B79F; --sm2-on-gold: #4A2233;
+  --sm2-danger-ink: #B3261E; --sm2-danger-fill: #F2A5B0; --sm2-on-danger: #4A2233; --sm2-rank-faixa: #F2A5B0;
+  --sm2-key-bancada: #9A6B12; --sm2-key-relampago: #0E7C8A; --sm2-key-quadrantes: #5B6B76; --sm2-key-brejo: #4E7330; --sm2-key-elo: #A3532A; --sm2-key-pena: #7A5BA8;
+  --sm2-credit-ink: #087480; --sm2-haunted: #6B5C80;
+  --sm2-viewport-bg: #FFF0F5; --sm2-viewport-ink: #4A2233; --sm2-viewport-ring: #E79DB8; --sm2-viewport-ring-deep: #C9829E;
+  --sm2-viewport-danger: #B3261E; --sm2-viewport-warn: #8F5534; --sm2-viewport-accent: #A83A66; --sm2-topbar-fundo: #FBD9E4;
+  --sm-bg: #FFF7FA; --sm-surface: #FFFFFF; --sm-ink: #4A2233; --sm-muted: #82506A; --sm-line: #F7D9E4;
+  --sm-primary: #A83A66; --sm-primary-deep: #8C2C53; --sm-primary-soft: #FFE6EF; --sm-gold: #8F5534; --sm-gold-soft: #FFEDE4; --sm-btn-text: #FFFFFF;
+}
+html[data-servidor="cotton-candy"] .sm-app-bg { background: linear-gradient(180deg, #FFF9FB 0%, #FFF1F6 55%, #FDF0FA 100%); }
+html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]) {
+  color: #4A2233 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important;
+}
+html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]):is(:disabled, [data-sm2-inativo]) { color: #6F5662 !important; }
+html[data-servidor="cotton-candy"] .sm2-especial .sm2-cta-label, html[data-servidor="cotton-candy"] .sm2-especial [data-energy-cost] { color: inherit; text-shadow: inherit; }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__titulo { color: #6B2A47; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-info-hit::before { color: #6B2A47; }
+/* fundos de pedra/lote e papel de carta são arte escura: aqui o miolo é liso */
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__fundo { background: var(--sm2-viewport-bg); }
+html[data-servidor="cotton-candy"] .sm2-moldura-tela::before { background: var(--sm2-viewport-bg); }
+html[data-servidor="cotton-candy"][data-theme] .sm2-topbar { --sm2-topbar-fundo: #FBD9E4; }
+html[data-servidor="cotton-candy"] .sm2-popup-titulo { color: #6B2A47; text-shadow: none; }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal--cristal::after { border-color: #F3B0C7; box-shadow: inset 0 0 calc(var(--sm2-cristal-linha) * 4) rgba(243, 176, 199, .45); }
+html[data-servidor="cotton-candy"] .sm3-files .sm3-mochila-abas button[data-on] { color: #8C2C53; }
+html[data-servidor="cotton-candy"] .sm2-cristal-chama { filter: hue-rotate(160deg) saturate(.55) brightness(1.25); }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color-scheme: light; }
+/* mapa e áreas: o fundo é claro, então rótulo, título e sombras do topo invertem (cores fixas no componente, por isso o !important) */
+html[data-servidor="cotton-candy"] :is([data-map-label], [data-area-lot-label], [data-guilda-predio] > span) { background: rgba(255, 247, 250, .92) !important; border-color: #E79DB8 !important; color: #4A2233 !important; box-shadow: 0 1px 4px rgba(142, 85, 116, .3) !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar-scrim] { background: linear-gradient(to bottom, rgba(255, 240, 245, .85), rgba(255, 240, 245, .4) 60%, rgba(255, 240, 245, 0)) !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar]:has([data-area-topbar-scrim]) :is(h1, h2, p) { color: #6B2A47 !important; text-shadow: 0 0 3px #FFF5F9, 0 0 6px #FFF5F9, 0 0 10px #FFF5F9 !important; }
+html[data-servidor="cotton-candy"] [data-map-vinheta] { display: none; }
+html[data-servidor="cotton-candy"] .sm2-mapa-fundo, html[data-servidor="cotton-candy"] [data-map-page] { --sm2-mapa-sat: 1; }
+html[data-servidor="cotton-candy"] :is([data-corner-ring], [data-area-topbar]:has([data-area-topbar-scrim]) [data-area-back]) { background: rgba(255, 247, 250, .88) !important; border-color: #E79DB8 !important; color: #6B2A47 !important; }
+/* <<< SERVIDOR COTTON CANDY */
+
+/* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */
+html[data-servidor="cotton-candy"] {
+  --sv-soulmon-icones-ui-barrinha-faixa-fundo: url('../assets/servidores/cotton-candy/icones-ui/barrinha-faixa-fundo.webp');
+  --sv-soulmon-icones-ui-barrinha-slot-bronze: url('../assets/servidores/cotton-candy/icones-ui/barrinha-slot-bronze.webp');
+  --sv-soulmon-ui-btn-especial-off: url('../assets/servidores/cotton-candy/btn-especial-off.webp');
+  --sv-soulmon-ui-btn-especial-press: url('../assets/servidores/cotton-candy/btn-especial-press.webp');
+  --sv-soulmon-ui-btn-especial: url('../assets/servidores/cotton-candy/btn-especial.webp');
+  --sv-soulmon-ui-btn-pve-off: url('../assets/servidores/cotton-candy/btn-pve-off.webp');
+  --sv-soulmon-ui-btn-pve-press: url('../assets/servidores/cotton-candy/btn-pve-press.webp');
+  --sv-soulmon-ui-btn-pve: url('../assets/servidores/cotton-candy/btn-pve.webp');
+  --sv-soulmon-ui-btn-pvp-off: url('../assets/servidores/cotton-candy/btn-pvp-off.webp');
+  --sv-soulmon-ui-btn-pvp-press: url('../assets/servidores/cotton-candy/btn-pvp-press.webp');
+  --sv-soulmon-ui-btn-pvp: url('../assets/servidores/cotton-candy/btn-pvp.webp');
+  --sv-soulmon-ui-btn-ranking-off: url('../assets/servidores/cotton-candy/btn-ranking-off.webp');
+  --sv-soulmon-ui-btn-ranking-press: url('../assets/servidores/cotton-candy/btn-ranking-press.webp');
+  --sv-soulmon-ui-btn-ranking: url('../assets/servidores/cotton-candy/btn-ranking.webp');
+  --sv-soulmon-ui-btn-rift-off: url('../assets/servidores/cotton-candy/btn-rift-off.webp');
+  --sv-soulmon-ui-btn-rift-press: url('../assets/servidores/cotton-candy/btn-rift-press.webp');
+  --sv-soulmon-ui-btn-rift-sec-off: url('../assets/servidores/cotton-candy/btn-rift-sec-off.webp');
+  --sv-soulmon-ui-btn-rift-sec-press: url('../assets/servidores/cotton-candy/btn-rift-sec-press.webp');
+  --sv-soulmon-ui-btn-rift-sec: url('../assets/servidores/cotton-candy/btn-rift-sec.webp');
+  --sv-soulmon-ui-btn-rift: url('../assets/servidores/cotton-candy/btn-rift.webp');
+  --sv-soulmon-ui-files-files-aba-ativa: url('../assets/servidores/cotton-candy/files/files-aba-ativa.webp');
+  --sv-soulmon-ui-files-files-aba: url('../assets/servidores/cotton-candy/files/files-aba.webp');
+  --sv-soulmon-ui-files-files-base: url('../assets/servidores/cotton-candy/files/files-base.webp');
+  --sv-soulmon-ui-files-files-disquete-sel: url('../assets/servidores/cotton-candy/files/files-disquete-sel.webp');
+  --sv-soulmon-ui-files-files-disquete: url('../assets/servidores/cotton-candy/files/files-disquete.webp');
+  --sv-soulmon-ui-files-files-lado-d: url('../assets/servidores/cotton-candy/files/files-lado-d.webp');
+  --sv-soulmon-ui-files-files-lado-e: url('../assets/servidores/cotton-candy/files/files-lado-e.webp');
+  --sv-soulmon-ui-files-files-slot-sel: url('../assets/servidores/cotton-candy/files/files-slot-sel.webp');
+  --sv-soulmon-ui-files-files-slot: url('../assets/servidores/cotton-candy/files/files-slot.webp');
+  --sv-soulmon-ui-files-files-topo: url('../assets/servidores/cotton-candy/files/files-topo.webp');
+  --sv-soulmon-ui-hex-moldura-aco-base: url('../assets/servidores/cotton-candy/hex-moldura/aco-base.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-d: url('../assets/servidores/cotton-candy/hex-moldura/aco-lado-d.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-e: url('../assets/servidores/cotton-candy/hex-moldura/aco-lado-e.webp');
+  --sv-soulmon-ui-hex-moldura-aco-topo: url('../assets/servidores/cotton-candy/hex-moldura/aco-topo.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-dir: url('../assets/servidores/cotton-candy/moldura-cristal/placa-titulo-dir.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-esq: url('../assets/servidores/cotton-candy/moldura-cristal/placa-titulo-esq.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-meio: url('../assets/servidores/cotton-candy/moldura-cristal/placa-titulo-meio.webp');
+  --sv-soulmon-ui-moldura-cristal-popup-cristal-1024: url('../assets/servidores/cotton-candy/moldura-cristal/popup-cristal-1024.webp');
+  --sv-soulmon-ui-moldura-card-base: url('../assets/servidores/cotton-candy/moldura/card-base.webp');
+  --sv-soulmon-ui-moldura-card-lado-d: url('../assets/servidores/cotton-candy/moldura/card-lado-d.webp');
+  --sv-soulmon-ui-moldura-card-lado-e: url('../assets/servidores/cotton-candy/moldura/card-lado-e.webp');
+  --sv-soulmon-ui-moldura-card-topo: url('../assets/servidores/cotton-candy/moldura/card-topo.webp');
+  --sv-soulmon-ui-moldura-npc-base: url('../assets/servidores/cotton-candy/moldura/npc-base.webp');
+  --sv-soulmon-ui-moldura-npc-lado-d: url('../assets/servidores/cotton-candy/moldura/npc-lado-d.webp');
+  --sv-soulmon-ui-moldura-npc-lado-e: url('../assets/servidores/cotton-candy/moldura/npc-lado-e.webp');
+  --sv-soulmon-ui-moldura-npc-topo: url('../assets/servidores/cotton-candy/moldura/npc-topo.webp');
+  --sv-soulmon-ui-moldura-painel-base: url('../assets/servidores/cotton-candy/moldura/painel-base.webp');
+  --sv-soulmon-ui-moldura-painel-lado-d: url('../assets/servidores/cotton-candy/moldura/painel-lado-d.webp');
+  --sv-soulmon-ui-moldura-painel-lado-e: url('../assets/servidores/cotton-candy/moldura/painel-lado-e.webp');
+  --sv-soulmon-ui-moldura-painel-topo: url('../assets/servidores/cotton-candy/moldura/painel-topo.webp');
+  --sv-soulmon-ui-ranking-ranking-base: url('../assets/servidores/cotton-candy/ranking/ranking-base.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-d: url('../assets/servidores/cotton-candy/ranking/ranking-lado-d.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-e: url('../assets/servidores/cotton-candy/ranking/ranking-lado-e.webp');
+  --sv-soulmon-ui-ranking-ranking-topo: url('../assets/servidores/cotton-candy/ranking/ranking-topo.webp');
+  --sv-soulmon-ui-sm2-sm2-convite-card: url('../assets/servidores/cotton-candy/sm2/sm2-convite-card.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-disabled: url('../assets/servidores/cotton-candy/sm2/sm2-danger-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-normal: url('../assets/servidores/cotton-candy/sm2/sm2-danger-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-pressed: url('../assets/servidores/cotton-candy/sm2/sm2-danger-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-disabled: url('../assets/servidores/cotton-candy/sm2/sm2-fechar-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-press: url('../assets/servidores/cotton-candy/sm2/sm2-fechar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar: url('../assets/servidores/cotton-candy/sm2/sm2-fechar.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-disabled: url('../assets/servidores/cotton-candy/sm2/sm2-outline-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-normal: url('../assets/servidores/cotton-candy/sm2/sm2-outline-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-pressed: url('../assets/servidores/cotton-candy/sm2/sm2-outline-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-disabled: url('../assets/servidores/cotton-candy/sm2/sm2-primary-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-normal: url('../assets/servidores/cotton-candy/sm2/sm2-primary-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-pressed: url('../assets/servidores/cotton-candy/sm2/sm2-primary-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar-press: url('../assets/servidores/cotton-candy/sm2/sm2-voltar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar: url('../assets/servidores/cotton-candy/sm2/sm2-voltar.webp');
+}
+/* sv:tokens:fim */

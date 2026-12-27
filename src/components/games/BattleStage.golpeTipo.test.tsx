@@ -8,7 +8,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 const som = vi.hoisted(() => ({ playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn() }));
 vi.mock('../../utils/sounds', () => som);
@@ -92,11 +91,11 @@ describe('(5) o especial faz o efeito MAIOR (mesma arte, em escala)', () => {
   });
 
   it('o CSS: `.sm-bs-big` tem animação própria que cresce, e movimento reduzido está no bloco CANÔNICO', () => {
-    const css = readFileSync(join(__dirname, '..', '..', 'index.css'), 'utf-8');
+    const css = readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/BattleStage.css', 'utf8');
     expect(css).toMatch(/\.sm-bs-fly\.sm-bs-big\s*\{\s*animation-name:\s*sm-bs-fly-big;/);
     expect(css).toMatch(/\.sm-bs-pop\.sm-bs-big\s*\{\s*animation-name:\s*sm-bs-pop-big;/);
-    // o bloco canônico de movimento reduzido (o primeiro `@media (prefers-reduced-motion: reduce)` com as regras da cena)
-    const canonico = css.slice(css.indexOf('.sm-bs-lunge, .sm-bs-fly, .sm-bs-cast, .sm-bs-hit'), css.indexOf('.sm2-viewport { animation: none !important; }'));
+    // o bloco único de movimento reduzido do CSS da cena (`styles/lazy/BattleStage.css`)
+    const canonico = /@media \(prefers-reduced-motion: reduce\) \{\r?\n([\s\S]*?)\n\}/.exec(readFileSync('src/styles/lazy/BattleStage.css', 'utf8'))![1];
     expect(canonico).toContain('.sm-bs-fly.sm-bs-big { display: none !important; }');
     expect(canonico).toContain('.sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }');
     // e não há um SEGUNDO bloco de movimento reduzido para o especial maior fora do canônico

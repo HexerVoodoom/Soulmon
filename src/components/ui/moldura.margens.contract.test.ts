@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const CSS = readFileSync('src/index.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const CSS = (readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/Mochila.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 const MARGEM_MIN_U = 1.5;
 const LARGURAS = [360, 375, 412];
 

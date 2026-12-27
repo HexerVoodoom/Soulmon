@@ -40,11 +40,12 @@ function* andar(dir) {
 }
 
 /** Devolve os tokens --sv-* de src/index.css para url(...) (sem mexer nas linhas). */
+const INDEX_CSS = fs.readFileSync(path.join(SRC, 'index.css'), 'utf8');
 function expandirTokens(css) {
+  const mapa = new Map([...INDEX_CSS.slice(INDEX_CSS.indexOf('/* sv:tokens:inicio')).matchAll(/(--sv-[\w-]+):\s*(url\([^)]*\));/g)].map((m) => [m[1], m[2]]));
   const ini = css.indexOf('/* sv:tokens:inicio'), fim = css.indexOf('/* sv:tokens:fim */');
-  if (ini < 0 || fim < 0) return css;
-  const raiz = css.slice(ini, fim).split('html[data-servidor')[0];
-  const mapa = new Map([...raiz.matchAll(/(--sv-[\w-]+):\s*(url\([^)]*\));/g)].map((m) => [m[1], m[2]]));
+  // o CSS de cada tela (`styles/lazy`) usa os mesmos tokens sem declarar o bloco; só o caminho relativo muda
+  if (ini < 0 || fim < 0) return css.replace(/var\((--sv-[\w-]+)\)/g, (x, n) => mapa.get(n)?.replace('./', '../../') ?? x);
   return css.slice(0, ini).replace(/var\((--sv-[\w-]+)\)/g, (x, n) => mapa.get(n) ?? x);
 }
 
@@ -58,7 +59,7 @@ export function inventario() {
   };
   for (const file of andar(SRC)) {
     // skins da Home são variantes por skin; a Rosa entra pelo cottonCandy, as outras não são servidor
-    if (/\.test\.|\.spec\.|[\\/]skins[\\/]home[\\/]/.test(file)) continue;
+    if (/\.test\.|\.spec\.|[\\/]skins[\\/]home[\\/]|[\\/]servidores[\\/]cotton-candy\.css$/.test(file)) continue;
     const ext = path.extname(file);
     if (!['.css', '.ts', '.tsx'].includes(ext)) continue;
     const linhas = expandirTokens(fs.readFileSync(file, 'utf8')).split('\n');

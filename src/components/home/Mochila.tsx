@@ -19,6 +19,7 @@
  * arrastar): o item selecionado — por toque OU por foco — mostra um botão
  * "Usar"/"Use" logo abaixo da grade, com o nome do item no rótulo.
  */
+import '../../styles/lazy/Mochila.css';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Language } from '../../utils/i18n';
 import { SPECIAL_ITEMS } from '../../utils/shop';

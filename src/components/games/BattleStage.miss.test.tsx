@@ -56,7 +56,7 @@ describe('BattleStage — Miss', () => {
     render(<BattleStage {...base} action={action} hit={hit} />);
     expect(document.querySelector('.sm-bs-miss')).toBeNull();
     expect(document.querySelector('.sm-bs-miss-text')).not.toBeNull();
-    const css = readFileSync('src/index.css', 'utf8');
+    const css = readFileSync('src/styles/lazy/BattleStage.css', 'utf8');
     const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced).toMatch(/\.sm-bs-miss\b[^{]*\{[^}]*animation: none/);
     expect(reduced).toMatch(/\.sm-bs-miss-text[^{]*\{[^}]*sm-bs-miss-fade/);
