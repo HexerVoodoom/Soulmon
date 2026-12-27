@@ -64,6 +64,7 @@ import {
 import { registerAndroidBack } from './utils/androidBack';
 import { closeTopBackLayer } from './utils/backStack';
 import { useDestinoDaNotificacao } from './hooks/useDestinoDaNotificacao';
+import { useDesktopNav } from './hooks/useDesktopNav';
 import { useModalDepth } from './utils/modalDepth';
 import { OPEN_FRAME_SHOP_EVENT } from './utils/frameShopNav';
 import { GO_TO_BUILDING_EVENT, requestGoToBuilding } from './utils/blockedAction';
@@ -7826,13 +7827,23 @@ export default function App() {
   // O sinal é consumido no mesmo ciclo: o HUD desmonta fora da Home e reabriria a Mochila ao voltar.
   useEffect(() => { if (backpackSignal) setBackpackSignal(0); }, [backpackSignal]);
   /* Toque numa notificação → a tela dela (`utils/notificationRoute.ts`). */
+  const modalDepth = useModalDepth();
   useDestinoDaNotificacao({
     pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
     view: currentView,
-    modais: useModalDepth(),
+    modais: modalDepth,
     irPara: goTo,
     abrirFolha: setPendingSheet,
     abrirMochila: () => setBackpackSignal(1),
+  });
+  // Desktop: o mapa 3D flutuante pede uma área (ponte `soulmonDesktopNav`; fora do Electron não faz nada).
+  useDesktopNav({
+    pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
+    view: currentView,
+    modais: modalDepth,
+    bondLevel: bondLevelFor(gameState.totalXP ?? 0),
+    irPara: goTo,
+    abrirFolha: setPendingSheet,
   });
 
   const rubContadoDiaRef = useRef<string | null>(null);

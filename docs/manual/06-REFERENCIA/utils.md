@@ -3433,6 +3433,16 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Chamado por:** `src/components/PixelizerCard.tsx`, `src/utils/spriteGen.ts`
 **Régua:** `pixelizer.test.ts`
 
+### `src/utils/desktopNav.ts`
+**Dono de:** a ponta web do pedido "abrir este prédio" que o mapa 3D do desktop faz (27/12/2026, REGISTRO §DESKTOP-MAPA-3D).
+**Exports:**
+- `const MAPA_LOTES: Record<AreaId, string[]>` — os prédios de cada mapa interno do desktop (de `LOT_PINTADO`, sem o Passeio, R-38).
+- `interface DesktopDestino { area; lot? }`
+- `function parseDesktopDestino(value: unknown): DesktopDestino | null` — `area` ou `area/lote` das listas fechadas; qualquer outra coisa vira `null`.
+- `function watchDesktopNav(onDestino): () => void` — puxa o pedido pendente por `window.soulmonDesktopNav.take()` ao montar e a cada aviso `onGoTo`; sem a ponte (web e Android) é no-op.
+**Chamado por:** `src/hooks/useDesktopNav.ts`, `desktop/renderer/src/map/world.ts`
+**Régua:** `src/utils/desktopNav.test.ts`
+
 ### `src/utils/desktopStore.ts`
 **Dono de:** a regra "a versão Steam/desktop não vende nada dentro do app" (compra no app só pela Carteira Steam; o app já é pago).
 **Exports:**

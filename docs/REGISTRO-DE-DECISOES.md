@@ -7832,3 +7832,23 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **O que falsifica:** XP mediano por dia bem acima de 300, ou Bits acumulando sem gasto em quem tem o ramo Sorte cheio.
 - **Forja:** o material extra encurta o tempo até o máximo de 112 para 100 dias (`forge.tempo.test.ts`); segue bem depois do Ultra (59 dias).
 - **Régua:** `utils/talents.efeitos.test.ts` (todo nó, em todo grau, muda o valor final), `talents.test.ts`, `talentLayout.test.ts`, `functions/api/{talents,bond}.parity.test.js`. **Rollback:** reverter o PR; os picks novos são descartados pela árvore antiga e os pontos voltam.
+
+## §DESKTOP-MAPA-3D — No desktop/Steam a casca padrão é o Mapa em 3D flutuante; a interface de antes fica por alternância (27/12/2026, dono)
+
+**Pedido.** "Quero que tenha um toggle pra UI atual mas que a padrão seja o mapa em 3d flutuante no desktop e interativo. [...] Comece pelo mapa principal e depois de aprovado crie os mapas internos."
+
+**Como fica.** O desktop abre o Mapa do app em 3D numa janela transparente (`desktop/renderer/src/map/`); a faixa do pet (e, no modo app, o app na moldura) passa a ser a casca `classic`. A escolha do jogador mora em `desktop-prefs.json` (`resolveUiMode`, `desktop/electron/modePolicy.js`); valor ausente ou corrompido = mapa 3D.
+
+**Escolhas de execução (minhas, reversíveis).**
+- **WebGL2 sem biblioteca.** Perdeu: three.js (dependência nova em dois `package.json`; rever quando os modelos 3D chegarem) e billboard com a arte pintada do mapa (não gira). Não havia skill de 3D instalada na sessão.
+- **A disposição deriva de `MAPA_MUNDO_PINTADO`** (ângulo de cada distrito); vizinhos apertados na pintura são afastados até as plataformas não se tocarem.
+- **Clicar num distrito entra no mapa interno dele; clicar num prédio abre o app completo naquele prédio** (dono, em modal, 27/12/2026), e quem decide se navega é o app (mesmas travas do toque na notificação). O mapa não reimplementa nenhuma regra nem tela.
+- **Sem som e sem texto de cobrança;** respeita "reduzir movimento".
+
+**Compatibilidade.** Contrato novo e aditivo (`soulmonDesktopNav`): app web em cache sem o gancho só não navega (a janela abre na Home); desktop antigo sem a ponte não muda nada no app. Sem campo novo no save.
+
+**Régua:** `desktop/renderer/src/map/world.test.ts`, `desktop/renderer/src/modePolicy.test.ts`, `src/utils/desktopNav.test.ts`, `src/hooks/useDesktopNav.render.test.tsx`. **Rollback:** reverter o PR; `desktop-prefs.json` sobra no aparelho e é ignorado.
+
+**Emenda do mesmo dia (dono): blocos provisórios.** A primeira versão desenhava prédios detalhados em nuvem de pontos. O dono: "A qualidade não foi a esperada, faremos modelos 3D depois então faça apenas blocos grandes para representá-los". A nuvem saiu; a ilha e os sete mapas internos são caixas grandes (`blocks.ts`), com `DISTRITO` e `predio` (`world.ts`) como ponto de troca. O grão médio ficou como padrão (dono). O Passeio não aparece no mapa da Exploração (R-38).
+
+**Gatilho de revisão.** A chegada dos modelos 3D (formato, carregador e peso).
