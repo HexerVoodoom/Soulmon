@@ -32,6 +32,7 @@ export default defineConfig({
       input: {
         index: path.resolve(__dirname, 'renderer', 'index.html'),
         menu: path.resolve(__dirname, 'renderer', 'menu.html'),
+        map: path.resolve(__dirname, 'renderer', 'map.html'),
       },
     },
   },

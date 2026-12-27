@@ -7807,3 +7807,21 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 **Generalizações para 5 e 20 componentes.** Masmorra/Rift: camadas próprias depois dos de 4. Drive: entram no degrau 4. Sorteio de essência do Foco: entram no degrau de 4 (chances por degrau inalteradas). Arena e dificuldade: contam como 4. Elemento por estágio (§232): o teto segue 4, então Primordial e Nulo não saem na evolução. Nulo não recebe pista visual por componente (teto de 260 caracteres).
 
 **Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.
+
+## §DESKTOP-MAPA-3D — No desktop/Steam a casca padrão é o Mapa em 3D flutuante; a interface de antes fica por alternância (27/12/2026, dono)
+
+**Pedido.** "Quero que tenha um toggle pra UI atual mas que a padrão seja o mapa em 3d flutuante no desktop e interativo. [...] Comece pelo mapa principal e depois de aprovado crie os mapas internos."
+
+**Como fica.** O desktop abre o Mapa do app em 3D numa janela transparente (`desktop/renderer/src/map/`); a faixa do pet (e, no modo app, o app na moldura) passa a ser a casca `classic`. A escolha do jogador mora em `desktop-prefs.json` (`resolveUiMode`, `desktop/electron/modePolicy.js`); valor ausente ou corrompido = mapa 3D.
+
+**Escolhas de execução (minhas, reversíveis).**
+- **Geração por código em nuvem de pontos, WebGL2 sem biblioteca.** Perdeu: three.js (dependência nova em dois `package.json` e no lockfile do desktop para desenhar pontos) e billboard com a arte pintada do mapa (não gira). Não havia skill de 3D instalada na sessão.
+- **A disposição deriva de `MAPA_MUNDO_PINTADO`** (ângulo de cada distrito); vizinhos apertados na pintura são afastados até as plataformas não se tocarem.
+- **Clicar num distrito abre o app completo na área**, e quem decide se navega é o app (mesmas travas do toque na notificação). O mapa não reimplementa nenhuma regra nem tela.
+- **Sem som e sem texto de cobrança;** respeita "reduzir movimento".
+
+**Compatibilidade.** Contrato novo e aditivo (`soulmonDesktopNav`): app web em cache sem o gancho só não navega (a janela abre na Home); desktop antigo sem a ponte não muda nada no app. Sem campo novo no save.
+
+**Régua:** `desktop/renderer/src/map/world.test.ts`, `desktop/renderer/src/modePolicy.test.ts`, `src/utils/desktopNav.test.ts`, `src/hooks/useDesktopNav.render.test.tsx`. **Rollback:** reverter o PR; `desktop-prefs.json` sobra no aparelho e é ignorado.
+
+**Gatilho de revisão.** Aprovação do dono sobre o mapa principal (estilo, grão padrão, tamanho da janela) antes dos mapas internos.

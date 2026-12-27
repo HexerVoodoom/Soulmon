@@ -10,6 +10,53 @@ estiver embaixo — **exceto** quando o mouse está sobre o pet.
 > `claude/desktop-pet-window-style-ud89ee`, que nunca foi mergeada lá).
 > As diferenças de adaptação estão em `docs/PLANO-DESKTOP-STEAM.md`.
 
+## 🗺️ Mapa 3D flutuante — a casca PADRÃO (27/12/2026)
+
+Desde 27/12/2026 o desktop abre, por padrão, **o Mapa do Soulmon em 3D**: a
+ilha flutuante do mapa do app (a praça do cristal e os sete distritos) numa
+janela transparente sobre a área de trabalho. A faixa do pet descrita acima
+(e, na variante Steam, o app na moldura) continua existindo: é a **interface
+clássica**, e o jogador alterna quando quiser.
+
+- **É gerado por código, em nuvem de pontos.** Não há modelo 3D nem textura:
+  `renderer/src/map/world.ts` monta a ilha de primitivas amostradas em pontos
+  (`cloud.ts`) e `renderer.ts` desenha com WebGL2 cru, sem biblioteca. O aspecto
+  de pixel vem de desenhar em resolução reduzida (o "grão": 1 fino, 2 padrão,
+  3 bem granulado; botão na barra, gravado no aparelho).
+- **A disposição vem do Mapa do app.** O ângulo de cada distrito sai de
+  `MAPA_MUNDO_PINTADO` (`src/utils/areaLotGeometry.ts`); os nomes, de
+  `areaLabel` (`src/navigation.ts`; a dica `areaHint` fica de fora porque cita o Passeio, R-38). Nada disso é copiado.
+- **Interação:** arrastar gira, a roda aproxima, setas giram pelo teclado,
+  `Tab` percorre os distritos. Clicar num distrito abre o **Soulmon completo já
+  naquela área**; clicar no Soulmon (que passeia em volta do cristal) abre o
+  menu de cuidado, ao lado da ilha. Fora da ilha o clique atravessa para o que
+  estiver atrás (só no Windows, como a faixa).
+- **Barra** (aparece com o ponteiro na janela): mover a janela, grão, manter
+  por cima, abrir o Soulmon completo, **voltar para a interface clássica**,
+  minimizar, fechar.
+- **Alternar a casca:** barra do mapa, bandeja, Configurações do menu
+  (clássica → mapa) e o botão ◆ da moldura (modo app). A escolha fica em
+  `desktop-prefs.json` (pasta `userData`), junto da posição da janela e do
+  "manter por cima". `SOULMON_DESKTOP_UI=classic|map3d` força uma casca
+  (suporte e teste). Sem WebGL2 o app volta sozinho para a clássica.
+- **Abrir a área no app:** o mapa manda o id da área (lista fechada, as sete de
+  `AREAS`); o processo principal guarda o pedido e o app web o busca pela ponte
+  `soulmonDesktopNav` (`auth-preload.js` → `src/utils/desktopNav.ts` →
+  `src/hooks/useDesktopNav.ts`). Quem decide se pode navegar é o app: espera
+  estar pronto e sem modal, não arranca ninguém de uma área de atividade, e
+  área trancada pelo Vínculo abre o Mapa.
+- **Sem som** (toda superfície nova nasce muda, `docs/SOM.md`) e respeita
+  "reduzir movimento" (sem giro automático nem animação dos pontos).
+- **Próximo passo:** os mapas INTERNOS (cada distrito por dentro, com os
+  prédios) ainda não existem em 3D; entram depois de o dono aprovar este.
+
+Verificado em 27/12/2026: Chromium headless (desenho, clique nos sete
+distritos, teclado, barra) e **Electron real sob Xvfb no Linux**, nas duas
+variantes (overlay e modo app): abre no mapa, fixa, move e grava a posição,
+abre a área no app, abre o menu ao lado, alterna para a clássica e volta.
+**Não verificado:** Windows (o clique que atravessa fora da ilha só existe lá),
+GPU real e o app web de produção recebendo a área.
+
 Clicar no pet abre uma **janela separada, ao lado dele** (`menu.html` +
 `menu.css`): cartão flutuante com cantos arredondados e sombra, título flat com
 3 botões (⚙ configurações, `_` minimizar, `✕` fechar o app):
@@ -120,7 +167,9 @@ desktop/
 └── renderer/
     ├── index.html       # janela do overlay (faixa que anda)
     ├── menu.html        # janela de menu
+    ├── map.html         # janela do mapa 3D
     └── src/
+        ├── map/         # MAPA 3D (casca padrão): cloud.ts (pontos) · world.ts (a ilha) · renderer.ts (WebGL2) · map.ts (janela)
         ├── main.ts      # overlay: caminhada, balão de falas, escuta efeitos/updates
         ├── menu.ts      # janela de menu: painéis (ações/tarefas/configurações)
         ├── menu.css     # visual da janela de menu
