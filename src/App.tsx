@@ -6285,13 +6285,13 @@ export default function App() {
     }
 
     const caches = await cachesDoPetNovo(comEscolhas);
-    writeJson(STORAGE_KEYS.SOULMON_PROFILE, { ...comEscolhas, seed: result.seed });
     // A decisão de SE renasce é tomada aqui fora, sobre o estado que a tela
     // viu; o updater só reaplica a mesma função pura sobre o `prev` — nada de
     // escrever variável de fora dentro dele (footgun 6: StrictMode invoca 2×,
     // e `applyRebirth` é idempotente justamente para a 2ª passada ser inócua).
     const now = new Date();
     if (!applyRebirth(gameState, choices, now).applied) return false;
+    writeJson(STORAGE_KEYS.SOULMON_PROFILE, { ...comEscolhas, seed: result.seed });
     setGameState(prev => {
       const { state, applied } = applyRebirth(prev, choices, now);
       if (!applied) return prev;

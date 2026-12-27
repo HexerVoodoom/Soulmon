@@ -68,7 +68,7 @@ export function motivosNoTexto(prompt: string): MotivoTempo[] {
 export const motivoTempoPorSemente = (semente: string): MotivoTempo => (mulberry32(hashString(`${semente}|motivo-tempo`))() < 0.5 ? 'ampulheta' : 'relogio');
 
 /** Corrige artigos depois da troca ("a hourglass" → "an hourglass", "an clockwork" → "a clockwork"). */
-const artigos = (t: string): string => t.replace(/\b([Aa]) (hourglass)/g, '$1n $2').replace(/\b([Aa])n (clockwork|dial)/g, '$1 $2');
+const artigos = (t: string): string => t.replace(/\b([Aa]) (hourglass)/g, '$1n $2').replace(/\b([Aa])n (clockwork|clock|dial)/g, '$1 $2');
 
 /**
  * Deixa o prompt com UM motivo de tempo só. `preferido` (regra 1) vence; senão o que o texto já tem (regra 2); senão a semente (regra 3).
