@@ -64,6 +64,7 @@ import {
 import { registerAndroidBack } from './utils/androidBack';
 import { closeTopBackLayer } from './utils/backStack';
 import { useDestinoDaNotificacao } from './hooks/useDestinoDaNotificacao';
+import { useDesktopNav } from './hooks/useDesktopNav';
 import { useModalDepth } from './utils/modalDepth';
 import { OPEN_FRAME_SHOP_EVENT } from './utils/frameShopNav';
 import { GO_TO_BUILDING_EVENT, requestGoToBuilding } from './utils/blockedAction';
@@ -188,7 +189,7 @@ import { MEAL_KIND_CODE, MEAL_KEYS, markMealDone, openInvite, pickMicroAction, s
 import type { MealInviteKind } from './utils/mealRhythm';
 import { awardBondXP, awardStepXP, bondLevelFor, unclaimedBondRewards, applyBondRewards } from './utils/bond';
 import { levelUpPending, levelUpBaseline, applyLevelUpCelebrated, levelUpToChain } from './utils/levelUp';
-import { sanitizeTalentPicks } from './utils/talents';
+import { talentOf } from './utils/talents';
 import { soulLevel, soulLevelLine, soulCombatant, nextStatFloor } from './utils/soulXP';
 import { ROGUE_PER_FLOOR, type RogueRun } from './utils/rogueDungeonSave';
 import { applyPoopDrain, cleanPoop, pendingPoopEvent, POOP_DRAIN_PERIOD_MS, remainingDrainToday } from './utils/poopDrain';
@@ -223,7 +224,7 @@ import { fitHabitCreates, habitCapPartialText, habitOverRecommended } from './ut
 import { focusCheckTarget, focusTasksFor } from './utils/focusOrigin';
 import type { Ice } from './utils/iceScore';
 import { contaCotaDeHabitos } from './utils/atividadesLista';
-import { applyShopBuy, shopBuyRefusal } from './utils/shopBuy';
+import { applyShopBuy, shopBuyRefusal, shopItemPriced } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
 import { soulmonDisplayName, notificationPetName, ravenName } from './utils/petName';
 import { CuidadoModal } from './components/CuidadoModal';
@@ -306,7 +307,7 @@ import { applyBestiarySeen, applyFloorCleared, applyMilestoneItem, countWeeklyMi
 import type { BosqueArvores } from './utils/bosqueArvores';
 import type { OcupadoAcao } from './components/DungeonBusyModal';
 import type { DungeonReturnSummary } from './utils/dungeonReturnSummary';
-import { spendBits, addFragments, fragmentGain, FRAGMENTS_PER_RUN } from './utils/equipment';
+import { spendBits, addFragments, FRAGMENTS_PER_RUN } from './utils/equipment';
 import type { PreviewItem } from './components/ui/RewardPreview';
 import { snapshotCompletion, undoCompletion, UNDO_WINDOW_MS } from './utils/completionUndo';
 import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/taskUncomplete';
@@ -5041,13 +5042,13 @@ export default function App() {
   // folder and returns whether one dropped. The dungeon no longer drops food.
   const handleDungeonHeartDrop = useCallback((): boolean => {
     // Sortudo (utils/passives.ts) acha coraçãozinho com mais frequência.
-    if (!rollDungeonHeartDrop(heartDropBonus(gameState.petPassive))) return false;
+    if (!rollDungeonHeartDrop(heartDropBonus(gameState.petPassive) + talentOf(gameState, 'heartChance'), talentOf(gameState, 'heartCap'))) return false;
     setGameState(prev => ({
       ...prev,
       foodInventory: { ...prev.foodInventory, [HEART_ITEM_EMOJI]: (prev.foodInventory[HEART_ITEM_EMOJI] ?? 0) + 1 },
     }));
     return true;
-  }, [gameState.petPassive]);
+  }, [gameState.petPassive, gameState.talentPicks, gameState.totalXP]);
 
   /**
    * WP4.7 — o ÚNICO ponto que conta missão semanal.
@@ -5797,12 +5798,12 @@ export default function App() {
     // reconfere sobre o `prev` (utils/shopBuy.ts). Enquanto era só esta, dois
     // cliques no mesmo lote com saldo exatamente igual ao preço passavam os
     // dois — saldo negativo, e o cenário entrando duas vezes na lista de posse.
-    if (shopBuyRefusal(gameState, item)) { playErro(); return false; }
+    if (shopBuyRefusal(gameState, shopItemPriced(gameState, item))) { playErro(); return false; }
     playCompra();
 
     // Missão da Lamela (diária, 12/11/2026, REGISTRO §314): comprar no Mercado (recusa devolve o MESMO `prev`).
     // Lasca e Panora (16/11/2026) são SEMANAIS e contam por tipo: decoração (`furniture`) e cenário (`bg`).
-    setGameState(prev => { const r = applyShopBuy(prev, item); if (r.refused) return prev;
+    setGameState(prev => { const r = applyShopBuy(prev, shopItemPriced(prev, item)); if (r.refused) return prev;
       const comprou = bumpDailyIn(r.state, 'compra');
       if (item.kind === 'furniture') return countWeeklyMission(comprou, 'buy-decor', new Date());
       if (item.kind === 'bg') return countWeeklyMission(comprou, 'buy-backdrop', new Date());
@@ -7826,13 +7827,23 @@ export default function App() {
   // O sinal é consumido no mesmo ciclo: o HUD desmonta fora da Home e reabriria a Mochila ao voltar.
   useEffect(() => { if (backpackSignal) setBackpackSignal(0); }, [backpackSignal]);
   /* Toque numa notificação → a tela dela (`utils/notificationRoute.ts`). */
+  const modalDepth = useModalDepth();
   useDestinoDaNotificacao({
     pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
     view: currentView,
-    modais: useModalDepth(),
+    modais: modalDepth,
     irPara: goTo,
     abrirFolha: setPendingSheet,
     abrirMochila: () => setBackpackSignal(1),
+  });
+  // Desktop: o mapa 3D flutuante pede uma área (ponte `soulmonDesktopNav`; fora do Electron não faz nada).
+  useDesktopNav({
+    pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
+    view: currentView,
+    modais: modalDepth,
+    bondLevel: bondLevelFor(gameState.totalXP ?? 0),
+    irPara: goTo,
+    abrirFolha: setPendingSheet,
   });
 
   const rubContadoDiaRef = useRef<string | null>(null);

@@ -177,13 +177,13 @@ export function heartDropChance(bonusChance: number, nowMs: number): number {
 }
 
 /** Roll for a heart drop (capped per day). Returns true when one dropped. */
-export function rollDungeonHeartDrop(bonusChance = 0): boolean {
+export function rollDungeonHeartDrop(bonusChance = 0, extraCap = 0): boolean {
   const today = new Date().toDateString();
   let rec = { date: today, count: 0 };
   const saved = readJson<{ date?: string; count?: number } | null>(
     STORAGE_KEYS.DUNGEON_HEART_DROPS, null);
   if (saved?.date === today) rec = { date: today, count: Number(saved.count) || 0 };
-  if (rec.count >= HEART_DROP_DAILY_CAP) return false;
+  if (rec.count >= HEART_DROP_DAILY_CAP + extraCap) return false;
   // Buff do clã "Achados" (10/11/2026): ×1,10 na chance (o teto diário acima continua valendo). Único ponto de drop da masmorra.
   if (Math.random() > heartDropChance(bonusChance, Date.now())) return false;
   // Teto diário de cura: se não persistir, o jogador ganha itens acima do teto.
@@ -192,12 +192,12 @@ export function rollDungeonHeartDrop(bonusChance = 0): boolean {
   return true;
 }
 
-/** Corações que a masmorra ainda PODE soltar hoje (teto de `HEART_DROP_DAILY_CAP` por dia, no aparelho como sempre foi). */
-export function dungeonHeartsLeftToday(): number {
+/** Corações que a masmorra ainda PODE soltar hoje (teto de `HEART_DROP_DAILY_CAP` + o talento `sor-tesouro` por dia, no aparelho como sempre foi). */
+export function dungeonHeartsLeftToday(extraCap = 0): number {
   const today = new Date().toDateString();
   const saved = readJson<{ date?: string; count?: number } | null>(STORAGE_KEYS.DUNGEON_HEART_DROPS, null);
   const used = saved?.date === today ? Number(saved.count) || 0 : 0;
-  return Math.max(0, HEART_DROP_DAILY_CAP - used);
+  return Math.max(0, HEART_DROP_DAILY_CAP + extraCap - used);
 }
 
 /** Anota `n` corações soltos (a descida que continua sozinha, `utils/dungeonAway.ts`) no MESMO registro de `rollDungeonHeartDrop`. */

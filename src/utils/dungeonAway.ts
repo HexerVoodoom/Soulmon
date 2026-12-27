@@ -52,6 +52,7 @@ import { applyFloorCleared, applyMilestoneItem, countWeeklyMission } from './dun
 import { HEART_ITEM_EMOJI } from './shop';
 import { playerDayKey } from './playerDay';
 import { heartDropBonus } from './passives';
+import { talentOf } from './talents';
 
 /** O respiro entre o último golpe e o aviso de fim de luta na cena (`END_BEAT_MS` do `useGroupBattle`). */
 export const AWAY_END_BEAT_MS = 900;
@@ -213,7 +214,7 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
   let { layer, slot, hp, en, ms } = away;
   const bits0 = s.gamePoints ?? 0;
   let heartsLeft = Math.max(0, Math.floor(opts.heartsLeft ?? 0));
-  const heartBonus = heartDropBonus(prev.petPassive);
+  const heartBonus = heartDropBonus(prev.petPassive) + talentOf(prev, 'heartChance');
   const waves = new Map<number, DungeonEnemy[]>();
   const waveOf = (l: number): DungeonEnemy[] => {
     let w = waves.get(l);
@@ -331,7 +332,7 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
 export function settleDungeonAwayNow(
   base: GameState, setGameState: (f: (prev: GameState) => GameState) => void, nowMs: number, retire: boolean,
 ): { report: AwayReport; away: DungeonAway | null; hp: number } | null {
-  const heartsLeft = dungeonHeartsLeftToday();
+  const heartsLeft = dungeonHeartsLeftToday(talentOf(base, 'heartCap'));
   try {
     const { next, report } = applyDungeonAway(base, nowMs, { heartsLeft, retire });
     if (!report) return null;

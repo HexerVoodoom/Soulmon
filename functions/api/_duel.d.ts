@@ -4,8 +4,6 @@ import type { Combatant, FightEvent, Special } from './_combate.js';
 export interface DuelSide {
   combatant: Combatant;
   special: Special;
-  /** PR7b: rendimento da torcida (talento `tal-pvp-05`), 1 sem o nó. */
-  cheerScale?: number;
   startEnergy?: number;
   dotResist?: number;
   fx: { /** D-110: caminho da forma (power/harmony/benevolence); ausente = neutro. */ tipo?: 'power' | 'harmony' | 'benevolence' | null; basica: string | null; especial: string | null; familia?: string | null; elBasica?: string | null; elEspecial?: string | null; elVantagem?: string | null; /** §332: família/elementos SEM Coroa/Amuleto/Garra (só com algum equipado); só visual. */ orig?: { familia?: string | null; elBasica?: string | null; elEspecial?: string | null } | null; /** §332: o ataque das Luvas (`HEX_STRIKES`); só visual. */ golpe?: string | null; /** O ataque do HEX Especial; só visual. */ golpeEsp?: string | null };

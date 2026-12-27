@@ -1,49 +1,47 @@
-/**
- * A copy dos talentos e a linha "Agora / No grau máximo" (11/10/2026, "as skills não estão legais"): o efeito em palavras vem ANTES do
- * número, cada nó de combate/fenda tem a linha, os números saem das constantes do dono, e a copy não promete o que o código não faz.
- */
-import { describe, it, expect } from 'vitest';
-import { TALENT_TREE, TALENT_BY_ID, PVE_STEP, ARC_STEP, START_ENERGY_STEP, HEAL_BOOST_STEP, START_SHIELD_STEP } from './talents';
+/** A copy dos talentos e a linha "Agora / No grau máximo": os números saem da tabela que o jogo consome, e a copy não promete nem apressa. */
+import { describe, it, expect, afterEach } from 'vitest';
+import { TALENT_TREE } from './talents';
 import { TALENT_COPY, talentEffectLine } from './talentCopy';
+import { NODE_ART, talentArtNames } from './talentArt';
+import { setTxLanguage } from './i18n';
+
+afterEach(() => setTxLanguage('en-US'));
 
 describe('talentEffectLine', () => {
-  it('todo nó de combate e da fenda tem a linha, nas duas línguas; o Comércio não (o número já está na descrição)', () => {
-    for (const n of TALENT_TREE) {
-      const pt = talentEffectLine(n.id, 1, true), en = talentEffectLine(n.id, 1, false);
-      if (n.path === 'comercio') { expect(pt, n.id).toBeNull(); continue; }
-      expect(pt, n.id).toMatch(/^Agora: .* · No grau máximo: .*\.$/);
-      expect(en, n.id).toMatch(/^Now: .* · At top rank: .*\.$/);
-      expect(pt).not.toMatch(/undefined|NaN/); expect(en).not.toMatch(/undefined|NaN/);
+  it('todo nó tem a linha, em todo grau, nas duas línguas, sem buraco', () => {
+    for (const lang of ['pt-BR', 'en-US'] as const) {
+      setTxLanguage(lang);
+      for (const n of TALENT_TREE) for (let g = 0; g <= n.maxRank; g++) {
+        expect(talentEffectLine(n.id, g), n.id).toMatch(lang === 'pt-BR' ? /^Agora: .+\. No grau máximo: .+\.$/ : /^Now: .+\. At top rank: .+\.$/);
+        expect(talentEffectLine(n.id, g), n.id).not.toMatch(/undefined|NaN|\{[a-z]\}/);
+      }
     }
-    expect(talentEffectLine('tal-xxx', 1, true)).toBeNull();
+    expect(talentEffectLine('tal-pvp-01', 1)).toBeNull();
   });
-  it('grau 0 diz "nada ainda"; os números são os das constantes (grau atual e máximo)', () => {
-    expect(talentEffectLine('tal-pve-02', 0, true)).toBe(`Agora: nada ainda · No grau máximo: +${(PVE_STEP * 4 * 100).toFixed(1).replace('.', ',')}% de defesa.`);
-    expect(talentEffectLine('tal-pve-02', 2, false)).toBe(`Now: +${(PVE_STEP * 2 * 100).toFixed(1)}% defense · At top rank: +${(PVE_STEP * 4 * 100).toFixed(1)}% defense.`);
-    expect(talentEffectLine('tal-pve-06', 3, false)).toBe(`Now: +${(ARC_STEP * 3 * 100).toFixed(1)}% rhythm · At top rank: +${(ARC_STEP * 3 * 100).toFixed(1)}% rhythm.`);
-  });
-  it('traduz o que não é % em unidade de jogo: energia (com os segundos), cura, escudo', () => {
-    expect(talentEffectLine('tal-pvp-04', 3, false)).toContain(`${START_ENERGY_STEP * 3} special energy from the start (≈ 4.5 s less waiting)`);
-    expect(talentEffectLine('tal-pve-03', 1, true)).toContain(`+${(HEAL_BOOST_STEP * 100).toFixed(1).replace('.', ',')}% do HP máximo na cura entre andares`);
-    expect(talentEffectLine('tal-pve-07', 1, false)).toContain(`a shield worth ${Math.round(START_SHIELD_STEP * 100)}% of HP`);
+  it('os números são os da tabela', () => {
+    setTxLanguage('pt-BR');
+    expect(talentEffectLine('com-defesa', 0)).toBe('Agora: nada ainda. No grau máximo: +1% de defesa.');
+    expect(talentEffectLine('com-cura', 1)).toBe('Agora: +0,5% do HP máximo na cura entre camadas. No grau máximo: +1,5% do HP máximo na cura entre camadas.');
+    setTxLanguage('en-US');
+    expect(talentEffectLine('tar-bits', 1)).toBe('Now: +5 Bits on a complete day. At top rank: +15 Bits on a complete day.');
+    expect(talentEffectLine('sor-desconto', 3)).toBe('Now: 6% off Bits prices. At top rank: 6% off Bits prices.');
+    expect(talentEffectLine('sor-essencia', 1)).toBe('Now: 1 bonus essence every 12 foes, up to 34 a day on automatic runs. At top rank: 1 bonus essence every 4 foes, up to 42 a day on automatic runs.');
   });
 });
 
-describe('a descrição diz o efeito ANTES do número e não promete o que o código não faz', () => {
-  it('os nós de ataque/defesa/ritmo abrem pelo efeito ("bate mais forte", "aguenta mais", "mais seguidos")', () => {
-    expect(TALENT_COPY['tal-pvp-01'].descEn).toMatch(/^Your Soulmon hits harder/);
-    expect(TALENT_COPY['tal-pvp-02'].descEn).toMatch(/^Your Soulmon holds up better/);
-    expect(TALENT_COPY['tal-pvp-03'].descEn).toMatch(/^Blows come quicker/);
-    expect(TALENT_COPY['tal-pve-01'].descPt).toMatch(/^O seu Soulmon bate mais forte/);
+describe('a copy', () => {
+  it('todo nó tem nome e descrição nas duas línguas, e nenhum texto sobra', () => {
+    expect(Object.keys(TALENT_COPY).sort()).toEqual(TALENT_TREE.map((n) => n.id).sort());
+    for (const [id, c] of Object.entries(TALENT_COPY)) for (const t of [c.namePt, c.nameEn, c.descPt, c.descEn]) expect(t.length, id).toBeGreaterThan(3);
   });
-  it('Muro da fenda e Arco de luz dizem a verdade sobre onde são defesa/ritmo de verdade (Fenda) e onde entram no bônus único', () => {
-    for (const id of ['tal-pve-02', 'tal-pve-06']) {
-      expect(TALENT_COPY[id].descPt, id).toMatch(/Na Fenda/); expect(TALENT_COPY[id].descPt, id).toMatch(/bônus único da fenda/);
-      expect(TALENT_COPY[id].descEn, id).toMatch(/Endless Rift/); expect(TALENT_COPY[id].descEn, id).toMatch(/single rift bonus/);
+  it('não cobra, não apressa e não fala em dinheiro', () => {
+    for (const c of Object.values(TALENT_COPY)) for (const t of [c.namePt, c.nameEn, c.descPt, c.descEn]) {
+      expect(t).not.toMatch(/última chance|só hoje|corra|acaba em|expira|termina em|limited|hurry|last chance|ends in|expires|R\$|\$|nível|\blevel\b/i);
     }
   });
-  it('três nós de combate da fenda NÃO são mais o mesmo efeito: os canais são ATK, DEF e SPD', () => {
-    const canais = ['tal-pve-01', 'tal-pve-02', 'tal-pve-06'].map((id) => (TALENT_BY_ID.get(id)!.effect as { attr?: string }).attr ?? 'atk');
-    expect(new Set(canais).size).toBe(3);
+  it('cada nó tem a sua arte: existe na pasta e não se repete', () => {
+    const artes = TALENT_TREE.map((n) => NODE_ART[n.id]);
+    expect(new Set(artes).size).toBe(TALENT_TREE.length);
+    for (const a of artes) expect(talentArtNames()).toContain(a);
   });
 });

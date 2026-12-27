@@ -8,6 +8,7 @@
 ## Índice
 - [Visão geral](#visão-geral)
 - [desktop/electron — processo principal](#desktopelectron--processo-principal) — `main.js` · `navigationPolicy.js` · `googleLogin.js` · `modePolicy.js` · `updatePolicy.js` · `preload.js` · `auth-preload.js` · `frame.html` · `offline.html`
+- [desktop/renderer/src/map — mapa 3D](#desktoprenderersrcmap--mapa-3d-flutuante-casca-padrão-27122026) — `blocks.ts` · `world.ts` · `renderer.ts` · `map.ts`
 - [desktop/renderer/src — overlay](#desktoprendererSrc--overlay) — `care.ts` · `cloudSync.ts` · `config.ts` · `state.ts` · `sprites.ts` · `phrases.ts` · `main.ts` · `menu.ts` · `tokens.css`
 - [Testes de paridade como régua](#testes-de-paridade-como-régua)
 
@@ -63,6 +64,8 @@ A separação de responsabilidade é física, não estilística: `desktop/electr
 ### `desktop/electron/modePolicy.js`
 
 **Dono de:** decidir se o processo abre o overlay (padrão) ou o app completo numa janela (modo app, prova de conceito da Steam): `isAppMode(pkg, env)`, ligado por `extraMetadata.appMode` (`dist:steam-app`) ou `SOULMON_DESKTOP_MODE=app`. `electron/offline.html` é o aviso de sem conexão dessa janela.
+
+**Casca da interface (27/12/2026, REGISTRO §DESKTOP-MAPA-3D):** `UI_MODES`/`DEFAULT_UI_MODE` (`'map3d'`), `resolveUiMode(prefs, env)` (preferência gravada ou `SOULMON_DESKTOP_UI=classic|map3d`), `MAP_AREAS`/`MAP_LOTS`/`sanitizeDestino(valor)` (`area` ou `area/predio`, listas fechadas em paridade com `AREAS` de `src/navigation.ts` e `MAPA_LOTES` de `src/utils/desktopNav.ts`) e `restoreMapPosition(salvo, tamanho, areas)` (posição salva só vale se a janela ainda cabe numa tela). `main.js` usa as três em `startUi`/`switchUi`/`createMapWindow` e nos canais `ui-info`/`ui-set`/`open-area`/`nav-take`/`map-pin`/`window-move-by`.
 
 **Régua:** `desktop/renderer/src/modePolicy.test.ts`.
 
@@ -202,6 +205,35 @@ Desde `e2e196b2` (canvas "Fora do app", identidade visual Fase 2): a UI foi refo
 **Avisos do arquivo:** é **cópia DECLARADA** do bloco `--sm2-*` de `src/index.css` (commit `e2e196b2`, "tokens.css = copia declarada do --sm2-*") — o renderer do desktop não carrega o CSS do app principal (outro bundle, outro processo Electron), então os valores hex precisam existir fisicamente aqui também. Isso é o footgun 9 ("regra copiada diverge em silêncio") admitido por escrito no próprio cabeçalho do arquivo, e por isso existe `overlayTokens.parity.test.ts`: lê este arquivo e `index.css` e compara token a token, nos dois temas — quem mudar um valor no app e esquecer aqui quebra o teste, não descobre em produção. O tema **escuro é o canônico** (é o `:root` sem media query); o claro segue `prefers-color-scheme: light` do sistema operacional — a janela de menu acompanha o tema do Windows, a faixa em si é transparente e só pinta o balão de fala e os glifos de efeito. A paleta roxa herdada do DigiApp (`--sm-bg`, `--sm-surface`, `--sm-ink` etc., hardcoded antes deste commit) saiu inteira.
 
 ---
+
+## desktop/renderer/src/map — mapa 3D flutuante (casca padrão, 27/12/2026)
+
+Decisão em `docs/REGISTRO-DE-DECISOES.md` §DESKTOP-MAPA-3D; uso em `desktop/README.md`. Janela `desktop/renderer/map.html`, criada por `createMapWindow` em `main.js`. A ilha principal e os sete mapas internos são blocos provisórios até os modelos 3D.
+
+### `desktop/renderer/src/map/blocks.ts`
+**Dono de:** o bloco provisório e sua malha (puro, sem DOM nem WebGL).
+**Exports:** `STRIDE` (8 floats por vértice: posição, cor, brilho, dono) · `Rgb` · `hex(cor)` · `Block` (caixa com giro e escala da face de cima/baixo: telhado, cristal, rocha) · `meshOf(blocks)` (triângulos com a luz de cada face já na cor).
+**Chamado por:** `world.ts`, `renderer.ts`.
+**Régua:** `desktop/renderer/src/map/world.test.ts`.
+
+### `desktop/renderer/src/map/world.ts`
+**Dono de:** a disposição e os blocos da ilha principal e dos mapas internos. `DISTRITO` e `predio` são o ponto de troca pelos modelos 3D.
+**Exports:** `PLAZA_OWNER` · `Spot` · `World` (`mesh`, `spots`, `extent`, `walk`) · `layoutSpots()` (ângulos de `MAPA_MUNDO_PINTADO`) · `buildWorld()` · `layoutLots(area)` (posições de `LOT_PINTADO`) · `buildDistrict(area)`.
+**Chamado por:** `map.ts`.
+**Régua:** `desktop/renderer/src/map/world.test.ts` (um lugar por área/prédio do app, sem sobreposição, malha válida).
+
+### `desktop/renderer/src/map/renderer.ts`
+**Dono de:** o desenho em WebGL2 puro: os blocos e o Soulmon num quadro texturizado.
+**Exports:** `Camera` · `Projected` · `SpriteDraw` · `FOV` · classe `MapRenderer` com `setMesh(data)`, `resize(grain)`, `setSprite(url)`, `render(cam, time, hover, motion, sprite, probe)` (devolve o alfa sob o ponteiro, usado pelo clique-através) e `project(x, y, z)`.
+**Chamado por:** `map.ts`.
+**Régua:** nenhuma em `node` (precisa de GPU); conferido por execução (`docs/STATUS.md`, 27/12/2026).
+
+### `desktop/renderer/src/map/map.ts`
+**Dono de:** a janela do mapa — câmera, rótulo-botão de cada lugar, entrar e sair de um distrito (`goInto`, `stepDive`; `Esc` volta), a barra, o Soulmon andando e o clique-através fora da ilha.
+**Exports:** nenhum (script de entrada). Tocar num prédio chama `soulmonDesktop.openArea('area/predio')`.
+**Chamado por:** `desktop/renderer/map.html`.
+**Régua:** nenhuma direta em `node` (toca o DOM no topo); as listas fechadas e a posição da janela são testadas em `modePolicy.test.ts`.
+**Avisos do arquivo:** superfície nova nasce muda (R-NOVA); movimento reduzido desliga o giro e a viagem da câmera; sem WebGL2 a casca volta para a clássica.
 
 ## Testes de paridade como régua
 

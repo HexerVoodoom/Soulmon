@@ -868,7 +868,7 @@ das 22h, que chegava em PT para quem tinha escolhido inglês. `resolveLanguage`
      Bits vindos de Créditos podem pagar equipamento/HEX, e é ESTE teto que limita
      a vantagem paga — não o afrouxe; (c) o motor tem espelho no servidor —
      `functions/api/_combate.js`, `_gates.js`, `_talents.js` e `_equipment.js`,
-     cada um com `*.parity.test.js` (o Comércio — `tal-com-01/02/04/06` — só mexe em preço, ganho de moeda e mochila, nunca em % de combate): mudou constante ou fórmula de um lado, mude
+     cada um com `*.parity.test.js` (os ramos `tar-*` e `sor-*` da árvore de 48 pontos, REGISTRO §TALENTOS-48, nunca dão % de combate): mudou constante ou fórmula de um lado, mude
      os dois; (d) equipamento SEM sorteio — nada de `Math.random`/odds/pity
      (um teste lê a fonte); ⚰️ "só Bits GANHOS" saiu em §373 (o Bit de Crédito paga;
      `bitsOrigin.paidLeft` segue escrito, não gateia); (e) torcida só na Arena

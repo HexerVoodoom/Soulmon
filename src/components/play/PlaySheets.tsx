@@ -169,7 +169,7 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
           />
           <DropItem
             label={tx('Coraçãozinho (raro)', 'Little heart (rare)')}
-            value={`${Math.round(HEART_DROP_CHANCE * 100)}%`}
+            value={`${Math.round((HEART_DROP_CHANCE + rift.heartChance) * 100)}%`}
           />
           <DropItem
             label={isPt ? `Glitchtama (raro: a cada marco de ${DUNGEON_MILESTONE_FLOOR} camadas, no máximo 1 por semana)` : `Glitchtama (rare: at each ${DUNGEON_MILESTONE_FLOOR}-layer milestone, at most 1 a week)`}

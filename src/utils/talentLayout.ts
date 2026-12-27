@@ -3,7 +3,7 @@
  * Módulo PURO e fora do chunk de entrada (só o `TalentTree`, `lazy`, o importa). Não decide regra nenhuma:
  * quem abre um nó é `talents.ts` (`requires`/`requiresAny`); aqui só se lê esse grafo para desenhá-lo.
  *
- * Geometria: o centro é o hub; três braços saem a −90° (PvP, para cima), 30° (PvE) e 150° (Comércio). Cada nó tem
+ * Geometria: o centro é o hub; três braços saem a −90° (combate, para cima), 30° (tarefas) e 150° (sorte). Cada nó tem
  * uma profundidade (`r`, ao longo do braço: 120/230/340/450) e um desvio lateral (`lat`, perpendicular ao braço).
  */
 import { TALENT_TREE, type TalentPath } from './talents';
@@ -11,33 +11,34 @@ import { TALENT_TREE, type TalentPath } from './talents';
 export const HUB = 'hub' as const;
 /** Raio de cada fileira (px, no tamanho 1:1). */
 export const RINGS = [120, 230, 340, 450] as const;
-export const ARM_ANGLE: Readonly<Record<TalentPath, number>> = { pvp: -90, pve: 30, comercio: 150 };
+export const ARM_ANGLE: Readonly<Record<TalentPath, number>> = { combate: -90, tarefas: 30, sorte: 150 };
 /** Tamanho do tabuleiro (px, 1:1) e posição do centro nele. */
 export const BOARD = { width: 1180, height: 940, cx: 590, cy: 560 } as const;
 export const NODE_SIZE = 56;
 
 /** Fileira (0..3 → `RINGS`) e desvio lateral de cada nó, relativos ao braço do caminho. */
 const SLOT: Readonly<Record<string, { ring: 0 | 1 | 2 | 3; lat: number }>> = {
-  'tal-pvp-01': { ring: 0, lat: 0 },
-  'tal-pvp-02': { ring: 1, lat: -90 },
-  'tal-pvp-03': { ring: 1, lat: 90 },
-  'tal-pvp-06': { ring: 2, lat: -140 },
-  'tal-pvp-05': { ring: 2, lat: 0 },
-  'tal-pvp-04': { ring: 2, lat: 140 },
-  'tal-pvp-07': { ring: 3, lat: 0 },
-  'tal-pve-01': { ring: 0, lat: 0 },
-  'tal-pve-02': { ring: 1, lat: -90 },
-  'tal-pve-03': { ring: 1, lat: 90 },
-  'tal-pve-06': { ring: 2, lat: -90 },
-  'tal-pve-05': { ring: 2, lat: 40 },
-  'tal-pve-04': { ring: 2, lat: 150 },
-  'tal-pve-07': { ring: 3, lat: -20 },
-  'tal-com-01': { ring: 0, lat: 0 },
-  'tal-com-02': { ring: 1, lat: -90 },
-  'tal-com-03': { ring: 1, lat: 90 },
-  'tal-com-04': { ring: 2, lat: -140 },
-  'tal-com-06': { ring: 2, lat: -40 },
-  'tal-com-05': { ring: 2, lat: 90 },
+  'com-ataque': { ring: 0, lat: 0 },
+  'com-defesa': { ring: 1, lat: -90 },
+  'com-veloc': { ring: 1, lat: 90 },
+  'com-cura': { ring: 2, lat: -140 },
+  'com-resist': { ring: 2, lat: 0 },
+  'com-energia': { ring: 2, lat: 140 },
+  'com-escudo': { ring: 3, lat: -70 },
+  'tar-xp': { ring: 0, lat: 0 },
+  'tar-bits': { ring: 1, lat: -90 },
+  'tar-presente': { ring: 1, lat: 90 },
+  'tar-energia': { ring: 2, lat: -90 },
+  'tar-seiva': { ring: 2, lat: 90 },
+  'tar-honra': { ring: 3, lat: 50 },
+  'tar-dia': { ring: 3, lat: -90 },
+  'sor-desconto': { ring: 0, lat: 0 },
+  'sor-coracao': { ring: 1, lat: 90 },
+  'sor-essencia': { ring: 1, lat: -90 },
+  'sor-chefe': { ring: 2, lat: 40 },
+  'sor-material': { ring: 2, lat: -100 },
+  'sor-teto': { ring: 3, lat: -20 },
+  'sor-tesouro': { ring: 3, lat: 140 },
 };
 
 export interface LayoutNode { readonly id: string; readonly path: TalentPath; readonly x: number; readonly y: number }

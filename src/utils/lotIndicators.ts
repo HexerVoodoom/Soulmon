@@ -16,10 +16,9 @@ export type LotIndicatorId = 'forge' | 'talent';
 type SaveLike = Partial<ForgeGameState> & { totalXP?: number; talentPicks?: unknown };
 
 function forgeView(gs: SaveLike): ForgeGameState {
-  const bond = bondLevelFor(gs.totalXP ?? 0);
   return {
     gamePoints: gs.gamePoints, bitsOrigin: gs.bitsOrigin, equipment: sanitizeEquipment(gs.equipment), forge: gs.forge,
-    buildingQuests: gs.buildingQuests, totalXP: gs.totalXP, talentPicks: sanitizeTalentPicks(gs.talentPicks, bond),
+    buildingQuests: gs.buildingQuests, totalXP: gs.totalXP,
   } as ForgeGameState;
 }
 

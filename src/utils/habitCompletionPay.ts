@@ -20,6 +20,7 @@ import { completeHabit, emptyRhythm, attributeMultiplier, milestoneReached, habi
 import { catalogIfLoaded } from '../data/catalogoCarga';
 import { passosDeHoje } from './tarefaLink';
 import { awardBondXP } from './bond';
+import { talentOf } from './talents';
 import { payMarkIngredient, withFrogXpBonus } from './markKitchen';
 import { playerDayKey } from './playerDay';
 import { registrarDiaComTarefa } from './fundador';
@@ -85,7 +86,7 @@ export function withHabitCompletion(
 
   // D-115: item marcado rende o ingrediente; os demais levam o reforço do prato do sapo.
   const comXP = payMarkIngredient(withFrogXpBonus(prev, awardBondXP(prev, {
-    kind: 'completion', weight: HABIT_WEIGHT, habitTier: habitTier(after.totalDone),
+    kind: 'completion', weight: HABIT_WEIGHT, habitTier: habitTier(after.totalDone), bonus: talentOf(prev, 'taskXp'),
   }, bondDayKey), activityId, now), activityId, now);
 
   const marco = milestoneReached(before.totalDone, after.totalDone);

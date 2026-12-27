@@ -11,9 +11,9 @@ export interface FightSide {
   readonly special: Special | null;
   /** Read only by `groupFight`: 'area' splits the special over every living foe. Default 'single'. */
   readonly area?: 'single' | 'area';
-  /** Tarefa B (`tal-pvp-06`): fraction of the DoT damage this side RECEIVES that never lands (capped by `cleanDotResist`). Default 0. */
+  /** Tarefa B (`com-resist`): fraction of the DoT damage this side RECEIVES that never lands (capped by `cleanDotResist`). Default 0. */
   readonly dotResist?: number;
-  /** Tarefa B (`tal-pve-07`): opening shield of this side, as a fraction of its HP (capped by `cleanStartShield`). Read by `groupFight`. */
+  /** Tarefa B (`com-escudo`): opening shield of this side, as a fraction of its HP (capped by `cleanStartShield`). Read by `groupFight`. */
   readonly startShield?: number;
   /**
    * COMPANHEIRO INVOCADO (PR 2, 16/11/2026): `true` = este lado é evocador COM companheiro neste estágio; o especial dele invoca

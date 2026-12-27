@@ -44,7 +44,7 @@ export interface DungeonPlayerCfg {
   contraTeto?: number;
   ring?: Readonly<Record<RingGrade, number>>;
   dodge?: Readonly<Record<DodgeGrade, number>>;
-  /** `tal-pve-07` (Tarefa B): opening shield, fraction of the player's HP. Absent = 0 (the gates' simulations never set it). */
+  /** `com-escudo` (Tarefa B): opening shield, fraction of the player's HP. Absent = 0 (the gates' simulations never set it). */
   startShield?: number;
   /** §228: elemento do especial para a regra nova. Só a medição passa enquanto `EFEITOS_PVE_LIGADOS` for `false`. */
   efeitoElemento?: string;
@@ -166,7 +166,7 @@ export interface SequenceConfig {
   jeito?: JeitoNaMasmorra;
   /** PR12a: o bônus do jogador (já pelo teto de 5%): número = ATK; três canais = ATK/DEF/SPD. */
   bonus?: number | Partial<AttrBonus>;
-  /** Tarefa B: `tal-pve-07` (opening shield) and `tal-pve-03` (extra heal between floors). The gates never set them. */
+  /** Tarefa B: `com-escudo` (opening shield) and `com-cura` (extra heal between floors). The gates never set them. */
   startShield?: number;
   healBoost?: number;
   /** §228: ver `DungeonPlayerCfg.efeitoElemento`. */

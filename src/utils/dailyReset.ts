@@ -26,9 +26,8 @@ import { protecaoDoDia, type DiaAtipico } from './diaAtipico';
 import { NEUTRAL_FOOD_EMOJI } from '../constants/labels';
 import { playerDayIso } from './playerDay';
 import { ensureSeasonProgress, applySeasonMedal } from './seasons';
-import { awardBondXP, bondLevelFor } from './bond';
-import { sanitizeTalentPicks } from './talents';
-import { missionBitsGain } from './equipment';
+import { awardBondXP } from './bond';
+import { talentOf } from './talents';
 import { playerDayKey } from './playerDay';
 import { hiddenForDayKey, type DayPlan } from './dayPlan';
 import type { PlayerDayAnchor } from './playerDay';
@@ -1017,8 +1016,8 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     goldenBuffAtivo((prev as any).goldenGlitchtamaUsadoEm, now.getTime()),
   );
   const gaugeGain = buffGlitch.ganho + buffGolden.bonus + clanExtra;
-  // PR12b (`tal-com-06`): os Bits do dia completo com o Comércio. Picks inválidos para o Vínculo valem zero.
-  const dayBits = missionBitsGain(BITS_PER_COMPLETE_DAY, sanitizeTalentPicks(prev.talentPicks, bondLevelFor(prev.totalXP ?? 0)));
+  // Os Bits do dia completo + o talento `tar-bits`.
+  const dayBits = BITS_PER_COMPLETE_DAY + talentOf(prev, 'dayBits');
 
   // Ausência: se o app ficou dias sem abrir, não há o que cobrar — as tarefas
   // daqueles dias nem chegaram a ser registradas. Cobrar aqui puniria o retorno,
@@ -1315,7 +1314,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
      como todo `awardBondXP`; `perfectDay` não tem teto, então o ledger só troca
      de dia — e `totalXP` nunca desce (invariante 1). */
   const comVinculo = dayWasPerfect
-    ? awardBondXP(prev as any, { kind: 'perfectDay' }, playerDayKey(now, prev.playerDayTz))
+    ? awardBondXP(prev as any, { kind: 'perfectDay', bonus: talentOf(prev, 'dayXp') }, playerDayKey(now, prev.playerDayTz))
     : prev;
 
   /** Qual perdão agiu (só nomeia; não altera conta). Ordem = ramo que realmente agiu. */
@@ -1378,7 +1377,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
        teto do dia completo é o próprio calendário. */
     gamePoints: (prev.gamePoints ?? 0) + (dayWasPerfect ? dayBits : 0),
     // PR8: o Bit do dia completo é Bit GANHO e soma ao ganho grátis do dia (base do teto de +25% do câmbio).
-    // PR12b: `dayBits` = os 100 de sempre + o Comércio (`tal-com-06`, até +15%): a mesma fonte, sem fonte nova.
+    // PR12b: `dayBits` = os 100 de sempre + o talento (`tar-bits`, até +15): a mesma fonte, sem fonte nova.
     ...(dayWasPerfect ? { bitsOrigin: noteFreeBits(prev, dayBits, playerDayKey(now, prev.playerDayTz)).bitsOrigin } : {}),
     /* WP4.16 — a estação passa a existir para o jogador.
        `seasons.ts` estava escrito, testado e SEM CONSUMIDOR: ninguém chamava

@@ -11,7 +11,7 @@ import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { xpForLevel } from '../utils/bond';
-import { FRAGMENTS_PER_RUN, addFragments, fragmentGain, type EquipmentState } from '../utils/equipment';
+import { FRAGMENTS_PER_RUN, addFragments, type EquipmentState } from '../utils/equipment';
 import { REDO_BITS } from '../utils/forge';
 import { equipArtNames } from '../utils/equipArt';
 import { itemName } from '../utils/equipmentCopy';
@@ -249,15 +249,14 @@ describe('a arte e a fonte dos fragmentos', () => {
       'eq-rastro-t1', 'eq-rastro-t2', 'eq-rastro-t3', 'fragmento', 'slot-carapaca', 'slot-nucleo', 'slot-rastro',
     ]);
   });
-  it('a run completa da Masmorra rende fragmentos (com o Comércio, +25% no máximo) — agora pagam o "refazer"', () => {
-    expect(addFragments({} as { equipment?: EquipmentState }, fragmentGain(FRAGMENTS_PER_RUN, [])).equipment!.fragments).toBe(FRAGMENTS_PER_RUN);
-    expect(fragmentGain(FRAGMENTS_PER_RUN, Array(3).fill('tal-com-02'))).toBeLessThanOrEqual(Math.floor(FRAGMENTS_PER_RUN * 1.25));
+  it('a run completa da Masmorra rende fragmentos — agora pagam o "refazer"', () => {
+    expect(addFragments({} as { equipment?: EquipmentState }, FRAGMENTS_PER_RUN).equipment!.fragments).toBe(FRAGMENTS_PER_RUN);
     const app = readFileSync(`${process.cwd()}/src/App.tsx`, 'utf8');
     const corpo = app.slice(app.indexOf('const handleGlitchtama = useCallback'), app.indexOf("contarMissao('dungeon-runs')"));
     // 11/10/2026 (REGISTRO §36): a conta do marco mudou para `utils/dungeonRewards.ts` (a MESMA da descida que continua sozinha); o App a chama
     expect(corpo).toMatch(/applyMilestoneItem\(/);
     const conta = readFileSync(`${process.cwd()}/src/utils/dungeonRewards.ts`, 'utf8');
     expect(conta).toMatch(/addFragments\(/);
-    expect(conta).toMatch(/fragmentGain\(FRAGMENTS_PER_RUN/);
+    expect(conta).toMatch(/FRAGMENTS_PER_RUN\)/);
   });
 });

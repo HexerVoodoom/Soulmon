@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 import * as require_equipment from './equipment';
 import {
   EQUIP_CATALOG, EQUIP_BY_ID, EQUIP_SLOTS, SLOT_ATTR, TIER_PCT, TIER_BITS, TIER_FRAGMENTS, FRAGMENTS_MAX, EMPTY_EQUIPMENT,
-  sanitizeEquipment, equipAttrBonus, equipScalar, equipPriceDiscount, fragmentGain, discounted, equipBuyRefusal, applyEquipBuy,
-  addFragments, spendBits, equipPrice, COMMERCE_GAIN_CAP, PRICE_STEP,
+  sanitizeEquipment, equipAttrBonus, equipScalar, equipBuyRefusal, applyEquipBuy,
+  addFragments, spendBits, equipPrice,
   type EquipmentState,
 } from './equipment';
 import {
@@ -244,29 +244,6 @@ describe('4. §373: o Bit que veio de Crédito TAMBÉM compra equipamento (o tet
     const s: { equipment?: EquipmentState } = {};
     expect(addFragments(s, NaN)).toBe(s);
     expect(addFragments(s, -3)).toBe(s);
-  });
-});
-
-describe('5. o Comércio: só preço e ganho de moeda, dentro do +25%', () => {
-  it('Etiqueta barateia o Bit; Fragmentos soma ganho; nenhum dos dois toca combate', () => {
-    const tres = ['tal-com-01', 'tal-com-01', 'tal-com-01'];
-    expect(equipPriceDiscount(tres)).toBeCloseTo(3 * PRICE_STEP, 12);
-    expect(equipPrice(EQUIP_BY_ID.get('eq-nucleo-t3')!, 'bits', tres)).toBe(discounted(TIER_BITS[2], 0.12));
-    expect(equipPrice(EQUIP_BY_ID.get('eq-nucleo-t3')!, 'bits', [])).toBe(TIER_BITS[2]);
-    expect(equipPrice(EQUIP_BY_ID.get('eq-nucleo-t3')!, 'fragments', tres)).toBe(TIER_FRAGMENTS[2]); // fragmento não tem desconto
-    expect(fragmentGain(10, ['tal-com-02', 'tal-com-02', 'tal-com-02'])).toBe(11);
-    expect(fragmentGain(100, ['tal-com-02', 'tal-com-02', 'tal-com-02'])).toBe(115);
-    expect(fragmentGain(100, [])).toBe(100);
-    // o ganho do Comércio nunca passa do +25%, nem com um vetor absurdo
-    expect(fragmentGain(1000, Array(40).fill('tal-com-02'))).toBeLessThanOrEqual(1000 * (1 + COMMERCE_GAIN_CAP));
-    expect(equipPriceDiscount(Array(40).fill('tal-com-01'))).toBeLessThanOrEqual(0.6);
-    expect(discounted(1, 0.6)).toBe(1); // nunca de graça
-  });
-  it('o preço com desconto é o que a compra cobra', () => {
-    const picks = ['tal-com-01', 'tal-com-01'];
-    const r = applyEquipBuy({ gamePoints: 5000, talentPicks: picks }, 'eq-carapaca-t2', 'bits');
-    expect(r.ok && r.price).toBe(discounted(TIER_BITS[1], 0.08));
-    expect(r.ok && r.state.gamePoints).toBe(5000 - discounted(TIER_BITS[1], 0.08));
   });
 });
 
