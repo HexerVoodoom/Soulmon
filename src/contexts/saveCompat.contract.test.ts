@@ -182,6 +182,7 @@ const CHAVES_EM_20_10_2026: readonly string[] = [
   'soulmon-foco-workshops',
   'soulmon-foco-workshop-plan',
   'soulmon-foco-vibrate',
+  'soulmon-fundo-hdr',
   'soulmon-caderno',
   'soulmon-npc-fala-vista',
 ];
