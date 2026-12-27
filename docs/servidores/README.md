@@ -10,7 +10,7 @@ Pedido do dono, 13/12/2026. Um **servidor** é uma reskin completa e SÓ visual:
 | O quê | Onde |
 |---|---|
 | Registro único slot → arquivo por servidor | `src/servidores/registro.json` |
-| Leitura em runtime (fallback Soul Flame) | `src/servidores/index.ts` (`assetDoSlot`, `servidorDaSkin`) |
+| Leitura em runtime (fallback Soul Flame) | `src/servidores/index.ts` (`servidorDaSkin`), `src/servidores/arteMapa.ts`; o registro é só de ferramenta e teste, não entra no app |
 | Atributo global | `<html data-servidor="…">`, ligado no `App.tsx` |
 | Inventário + validação + planilha | `node scripts/servidores.mjs` (regera) · `--check` (só confere; roda no teste `src/servidores/servidores.test.ts`) |
 | Planilha para atualizar em massa | `docs/servidores/slots.csv` (abre no Excel/Sheets) |

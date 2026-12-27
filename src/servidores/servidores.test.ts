@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { assetDoSlot, servidorDaSkin } from '.';
+import { readFileSync } from 'node:fs';
+import { servidorDaSkin } from '.';
 
 describe('servidores', () => {
   it('só a skin Rosa vira Cotton Candy', () => {
@@ -9,11 +10,8 @@ describe('servidores', () => {
     expect(servidorDaSkin('win98')).toBe('soul-flame');
   });
 
-  it('slot sem arte no Cotton Candy cai na Soul Flame', () => {
-    expect(assetDoSlot('home.fundo', 'cotton-candy')).toMatch(/skins-home\/rosa\/fundo/);
-    const sf = assetDoSlot('home.btn-mapa', 'soul-flame');
-    expect(sf).toMatch(/home-btn-mapa/);
-    expect(assetDoSlot('nao.existe', 'cotton-candy')).toBeNull();
+  it('o registro (~170 KB, só ferramenta) não entra no bundle do app', () => {
+    for (const f of ['index.ts', 'arteMapa.ts']) expect(readFileSync(`src/servidores/${f}`, 'utf8')).not.toMatch(/import .*registro\.json/);
   });
 
   it('registro bate com o código e todo arquivo existe (scripts/servidores.mjs --check)', () => {
