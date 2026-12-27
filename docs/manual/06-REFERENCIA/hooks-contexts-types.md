@@ -375,6 +375,10 @@ Entradas novas acima: `useRegenAparencia`, `useReviewWatcher`. Já cobertos ante
 **Exports:** `useWindChime(ativo)`, `SINO_MIN_MS`, `SINO_MAX_MS`.
 **Chamado por:** `src/components/PetStageDecor.tsx`
 
+### `src/hooks/useDesktopNav.ts`
+
+`useDesktopNav({ pronto, view, modais, bondLevel, irPara })` (27/12/2026): recebe a área pedida pelo mapa 3D do desktop (`watchDesktopNav`, `src/utils/desktopNav.ts`) e navega com as mesmas travas do destino da notificação: espera o app pronto e sem modal, não tira o jogador de área de atividade, o pedido expira em 2 min; área trancada pelo Vínculo (`areaLockedAt`) abre o Mapa, que explica a trava. Uso: `App.tsx`. Régua: `src/hooks/useDesktopNav.render.test.tsx`.
+
 ### `src/hooks/useDestinoDaNotificacao.ts`
 
 `useDestinoDaNotificacao({ pronto, view, modais, irPara, abrirFolha, abrirMochila })` (29/11/2026): recebe o destino do toque (URL, service worker, evento da página, plugins do APK) e navega quando não há modal; não sai de área de atividade; pedido expira em 2 min. Uso: `App.tsx`.

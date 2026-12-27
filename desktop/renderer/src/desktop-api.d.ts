@@ -22,6 +22,13 @@ interface SoulmonDesktopApi {
   onEffect(cb: (emoji: string, phrase: string) => void): void;
   getAuth(): Promise<SoulmonAuthSession | null>;
   onAuthChanged(cb: (session: { email: string } | null) => void): void;
+  // Mapa 3D (opcionais: preload antigo não tem).
+  uiInfo?(): Promise<{ ui: 'map3d' | 'classic'; appMode: boolean; pinned: boolean }>;
+  setUiMode?(mode: 'map3d' | 'classic'): void;
+  openArea?(area: string): void;
+  setPinned?(on: boolean): void;
+  moveWindowBy?(dx: number, dy: number): void;
+  windowControl?(action: 'minimize' | 'close'): void;
   /** Descarta a sessão no processo principal (410 `account-deleted`). Opcional:
    *  preload antigo não tem. */
   clearAuth?(): void;
