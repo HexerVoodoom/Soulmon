@@ -1,61 +1,52 @@
-// O mapa 3D é gerado por código: estes testes travam que a geração é determinística, que cada
-// distrito do app existe na ilha e que o volume de pontos cabe num PC modesto.
+// Os mapas 3D são blocos gerados por código: estes testes travam que cada distrito e cada prédio do app tem seu lugar, clicável e
+// sem encostar no vizinho.
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '../../../../src/navigation';
-import { STRIDE, KIND } from './cloud';
-import { buildWorld, layoutSpots, areaIndex, CENTER_AREA } from './world';
+import { MAPA_LOTES } from '../../../../src/utils/desktopNav';
+import { STRIDE, meshOf } from './blocks';
+import { buildWorld, buildDistrict, type World } from './world';
 
-describe('mapa 3D: mundo em nuvem de pontos', () => {
-  const world = buildWorld();
-  const n = world.points.length / STRIDE;
+const mapas: Array<[string, World, readonly string[]]> = [
+  ['ilha principal', buildWorld(), AREAS],
+  ...AREAS.map((a): [string, World, readonly string[]] => [a, buildDistrict(a), MAPA_LOTES[a]]),
+];
 
-  it('a mesma semente desenha a mesma ilha, e outra semente, outra', () => {
-    expect(buildWorld().points).toEqual(world.points);
-    expect(buildWorld(7).points).not.toEqual(world.points);
+describe.each(mapas)('mapa 3D: %s', (_nome, w, ids) => {
+  it('tem um lugar por item da lista do app, na mesma ordem, com altura para o rótulo', () => {
+    expect(w.spots.map(s => s.id)).toEqual([...ids]);
+    for (const s of w.spots) expect(s.top, s.id).toBeGreaterThan(0.5);
   });
 
-  it('todo número do buffer é finito (NaN no buffer some com a ilha inteira)', () => {
-    expect(world.points.length % STRIDE).toBe(0);
-    expect(world.points.every(Number.isFinite)).toBe(true);
-  });
-
-  it('cabe no orçamento de pontos', () => {
-    expect(n).toBeGreaterThan(60_000);
-    expect(n).toBeLessThan(400_000);
-  });
-
-  it('as sete áreas do app e a praça do cristal têm pontos próprios', () => {
-    const porArea = new Map<number, number>();
-    for (let i = 0; i < n; i++) porArea.set(world.points[i * STRIDE + 8], (porArea.get(world.points[i * STRIDE + 8]) ?? 0) + 1);
-    for (const id of AREAS) expect(porArea.get(areaIndex(id)) ?? 0, id).toBeGreaterThan(3000);
-    expect(porArea.get(CENTER_AREA) ?? 0).toBeGreaterThan(3000);
-  });
-
-  it('só usa tipos de ponto que o shader conhece, e cores em 0..1', () => {
-    const tipos = new Set<number>(Object.values(KIND));
-    for (let i = 0; i < n; i++) {
-      const o = i * STRIDE;
-      expect(tipos.has(world.points[o + 7])).toBe(true);
-      for (let k = 3; k < 6; k++) { expect(world.points[o + k]).toBeGreaterThanOrEqual(0); expect(world.points[o + k]).toBeLessThanOrEqual(1); }
+  it('nenhum lugar encosta no outro', () => {
+    for (const a of w.spots) for (const b of w.spots) {
+      if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} × ${b.id}`).toBeGreaterThan(a.radius + b.radius);
     }
   });
 
-  it('a disposição segue a pintura do Mapa do app e nenhum distrito encosta no vizinho', () => {
-    const spots = layoutSpots();
-    expect(spots.map(s => s.id)).toEqual([...AREAS]);
-    const by = Object.fromEntries(spots.map(s => [s.id, s]));
-    // No mapa pintado: Mercado à esquerda e em cima, Jogos à direita e em cima, Laboratório embaixo.
-    expect(by.mercado.x).toBeLessThan(0); expect(by.mercado.z).toBeLessThan(0);
-    expect(by.jogos.x).toBeGreaterThan(0); expect(by.jogos.z).toBeLessThan(0);
-    expect(by.laboratorio.z).toBeGreaterThan(0);
-    expect(by.exploracao.x).toBeLessThan(0); expect(by.arena.x).toBeGreaterThan(0);
-    for (const a of spots) for (const b of spots) {
-      if (a === b) continue;
-      expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} × ${b.id}`).toBeGreaterThan(a.radius + b.radius);
+  it('a malha é finita, em triângulos, com cor em 0..1 e blocos próprios para cada lugar (o destaque do ponteiro)', () => {
+    expect(w.mesh.length % (STRIDE * 3)).toBe(0);
+    expect(w.mesh.every(Number.isFinite)).toBe(true);
+    const donos = new Set<number>();
+    for (let i = 0; i < w.mesh.length; i += STRIDE) {
+      donos.add(w.mesh[i + 7]);
+      for (let k = 3; k < 6; k++) { expect(w.mesh[i + k]).toBeGreaterThanOrEqual(0); expect(w.mesh[i + k]).toBeLessThanOrEqual(1); }
     }
+    w.spots.forEach((s, i) => expect(donos.has(i + 1), s.id).toBe(true));
   });
 
-  it('toda construção tem altura (o rótulo e o toque usam o topo)', () => {
-    for (const s of world.spots) expect(s.top, s.id).toBeGreaterThan(0.5);
+  it('cabe no raio que a câmera enquadra', () => {
+    for (const s of w.spots) expect(Math.hypot(s.x, s.z), s.id).toBeLessThan(w.extent + 0.01);
   });
+});
+
+it('a ilha segue a pintura do Mapa do app: Mercado e Jogos em cima, Laboratório embaixo', () => {
+  const by = Object.fromEntries(buildWorld().spots.map(s => [s.id, s]));
+  expect(by.mercado.x).toBeLessThan(0); expect(by.mercado.z).toBeLessThan(0);
+  expect(by.jogos.x).toBeGreaterThan(0); expect(by.jogos.z).toBeLessThan(0);
+  expect(by.laboratorio.z).toBeGreaterThan(0);
+  expect(by.exploracao.x).toBeLessThan(0); expect(by.arena.x).toBeGreaterThan(0);
+});
+
+it('um bloco vira 6 faces de 2 triângulos', () => {
+  expect(meshOf([{ x: 0, y: 0, z: 0, w: 1, h: 1, d: 1, color: [1, 1, 1] }]).length).toBe(6 * 2 * 3 * STRIDE);
 });

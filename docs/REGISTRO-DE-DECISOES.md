@@ -7815,13 +7815,15 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 **Como fica.** O desktop abre o Mapa do app em 3D numa janela transparente (`desktop/renderer/src/map/`); a faixa do pet (e, no modo app, o app na moldura) passa a ser a casca `classic`. A escolha do jogador mora em `desktop-prefs.json` (`resolveUiMode`, `desktop/electron/modePolicy.js`); valor ausente ou corrompido = mapa 3D.
 
 **Escolhas de execução (minhas, reversíveis).**
-- **Geração por código em nuvem de pontos, WebGL2 sem biblioteca.** Perdeu: three.js (dependência nova em dois `package.json` e no lockfile do desktop para desenhar pontos) e billboard com a arte pintada do mapa (não gira). Não havia skill de 3D instalada na sessão.
+- **WebGL2 sem biblioteca.** Perdeu: three.js (dependência nova em dois `package.json`; rever quando os modelos 3D chegarem) e billboard com a arte pintada do mapa (não gira). Não havia skill de 3D instalada na sessão.
 - **A disposição deriva de `MAPA_MUNDO_PINTADO`** (ângulo de cada distrito); vizinhos apertados na pintura são afastados até as plataformas não se tocarem.
-- **Clicar num distrito abre o app completo na área**, e quem decide se navega é o app (mesmas travas do toque na notificação). O mapa não reimplementa nenhuma regra nem tela.
+- **Clicar num distrito entra no mapa interno dele; clicar num prédio abre o app completo naquele prédio** (dono, em modal, 27/12/2026), e quem decide se navega é o app (mesmas travas do toque na notificação). O mapa não reimplementa nenhuma regra nem tela.
 - **Sem som e sem texto de cobrança;** respeita "reduzir movimento".
 
 **Compatibilidade.** Contrato novo e aditivo (`soulmonDesktopNav`): app web em cache sem o gancho só não navega (a janela abre na Home); desktop antigo sem a ponte não muda nada no app. Sem campo novo no save.
 
 **Régua:** `desktop/renderer/src/map/world.test.ts`, `desktop/renderer/src/modePolicy.test.ts`, `src/utils/desktopNav.test.ts`, `src/hooks/useDesktopNav.render.test.tsx`. **Rollback:** reverter o PR; `desktop-prefs.json` sobra no aparelho e é ignorado.
 
-**Gatilho de revisão.** Aprovação do dono sobre o mapa principal (estilo, grão padrão, tamanho da janela) antes dos mapas internos.
+**Emenda do mesmo dia (dono): blocos provisórios.** A primeira versão desenhava prédios detalhados em nuvem de pontos. O dono: "A qualidade não foi a esperada, faremos modelos 3D depois então faça apenas blocos grandes para representá-los". A nuvem saiu; a ilha e os sete mapas internos são caixas grandes (`blocks.ts`), com `DISTRITO` e `predio` (`world.ts`) como ponto de troca. O grão médio ficou como padrão (dono). O Passeio não aparece no mapa da Exploração (R-38).
+
+**Gatilho de revisão.** A chegada dos modelos 3D (formato, carregador e peso).

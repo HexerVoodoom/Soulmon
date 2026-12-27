@@ -27,7 +27,7 @@ const { appOrigin, decideNavigation, decideWindowOpen, isTrustedAuthSender } = r
 const { shouldAutoUpdate } = require('./updatePolicy.js');
 const pkgEmpacotado = require('../package.json');
 // Modo app (PoC Steam): em vez do overlay, abre o app completo numa janela.
-const { isAppMode, resolveUiMode, sanitizeArea, restoreMapPosition } = require('./modePolicy.js');
+const { isAppMode, resolveUiMode, sanitizeDestino, restoreMapPosition } = require('./modePolicy.js');
 const { criarLoginGoogle } = require('./googleLogin.js');
 const APP_MODE = isAppMode(pkgEmpacotado, process.env);
 
@@ -66,7 +66,7 @@ const MAP_SIZE = { width: 560, height: 620 };
 let uiMode = 'map3d';
 /** @type {BrowserWindow | null} */
 let mapWin = null;
-/** Área que o mapa pediu e o app ainda não buscou (`nav-take`). @type {string | null} */
+/** Área (ou `area/predio`) que o mapa pediu e o app ainda não buscou (`nav-take`). @type {string | null} */
 let pendingArea = null;
 /** Adia a gravação da posição do mapa enquanto ele é arrastado. @type {NodeJS.Timeout | undefined} */
 let gravarPosicao;
@@ -514,7 +514,7 @@ ipcMain.on('ui-set', (event, mode) => {
 });
 ipcMain.on('open-area', (event, area) => {
   if (!mapWin || event.sender !== mapWin.webContents) return;
-  const pedida = sanitizeArea(area);
+  const pedida = sanitizeDestino(area);
   if (!pedida) return; // fora da lista: nem abre janela, nem apaga um pedido válido que ainda espera
   pendingArea = pedida;
   const jaAberto = !!fullAppWin;

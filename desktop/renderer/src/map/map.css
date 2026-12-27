@@ -30,8 +30,9 @@ body.inside #areas button { opacity: 0.72; pointer-events: auto; }
   opacity: 0; transition: opacity 0.18s;
 }
 body.inside #bar, #bar:focus-within { opacity: 1; }
-#bar .grip { cursor: move; padding: 4px 8px 4px 4px; font: 700 12px/1 'Rubik', system-ui, sans-serif; letter-spacing: 0.08em; color: #8ff0e4; touch-action: none; }
+#bar .grip { cursor: move; white-space: nowrap; padding: 4px 8px 4px 4px; font: 700 12px/1 'Rubik', system-ui, sans-serif; letter-spacing: 0.08em; color: #8ff0e4; touch-action: none; }
 #bar button { width: 32px; height: 28px; border: 0; background: transparent; color: #e9f5f2; cursor: pointer; display: grid; place-items: center; border-radius: 6px; }
+#bar button[hidden] { display: none; }
 #bar button:hover { color: #5ff3e0; }
 #bar button:focus-visible { outline: 2px solid #5ff3e0; }
 #bar button[aria-pressed='true'] { color: #f2c14e; }

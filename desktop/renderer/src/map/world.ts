@@ -1,34 +1,32 @@
-// O MAPA-MUNDO em 3D — a ilha flutuante do Mapa do app, gerada por código.
+// OS MAPAS em 3D do desktop: a ilha principal e o mapa interno de cada distrito.
 //
-// Não há modelo nem textura: cada distrito é montado de primitivas amostradas
-// em PONTOS (`cloud.ts`). A DISPOSIÇÃO não é inventada aqui: sai das caixas
-// pintadas do Mapa do app (`MAPA_MUNDO_PINTADO`, dono `areaLotGeometry.ts`),
-// então quem conhece o mapa do celular reconhece onde cada coisa fica.
-//
-// Função PURA e determinística (mesma semente = mesma ilha); o teste é
-// `world.test.ts`.
+// Tudo são BLOCOS GRANDES provisórios (`blocks.ts`): marcam posição, tamanho e cor de cada lugar até os modelos 3D definitivos
+// entrarem. O ponto de troca é `DISTRITO` (a construção de cada área na ilha) e `predio` (a de cada prédio no mapa interno).
+// A DISPOSIÇÃO não é inventada aqui: sai das caixas pintadas dos mapas do app (`MAPA_MUNDO_PINTADO` e `LOT_PINTADO`, dono
+// `areaLotGeometry.ts`). Função pura; o teste é `world.test.ts`.
 import { AREAS, type AreaId } from '../../../../src/navigation';
-import { MAPA_MUNDO_PINTADO } from '../../../../src/utils/areaLotGeometry';
-import { Cloud, KIND, hex, mulberry32, type Rgb } from './cloud';
+import { MAPA_MUNDO_PINTADO, LOT_PINTADO } from '../../../../src/utils/areaLotGeometry';
+import { MAPA_LOTES } from '../../../../src/utils/desktopNav';
+import { hex, meshOf, type Block, type Rgb } from './blocks';
 
-/** Índice de área no buffer: 0 = nada, 1..7 = `AREAS` na ordem, 8 = a praça do cristal. */
-export const CENTER_AREA = AREAS.length + 1;
-export function areaIndex(id: AreaId): number { return AREAS.indexOf(id) + 1; }
+/** Dono dos blocos que acendem com o ponteiro no Soulmon (a praça). Os lugares são 1..n, na ordem de `spots`. */
+export const PLAZA_OWNER = 99;
 
-export interface Spot {
-  id: AreaId;
+export interface Spot<Id extends string = string> {
+  id: Id;
   x: number; y: number; z: number;
-  /** Raio do tampo da plataforma. */
   radius: number;
-  /** Altura do ponto mais alto da construção (para o rótulo e o toque). */
+  /** Altura da construção (rótulo e toque). */
   top: number;
 }
 
-export interface World {
-  points: Float32Array;
-  spots: Spot[];
-  /** Raio que contém a ilha inteira (enquadramento da câmera). */
+export interface World<Id extends string = string> {
+  mesh: Float32Array;
+  spots: Spot<Id>[];
+  /** Raio que contém o mapa inteiro (enquadramento da câmera). */
   extent: number;
+  /** O círculo por onde o Soulmon anda. */
+  walk: { x: number; z: number; r: number };
 }
 
 /** O cristal central pintado no mapa do app, em % da imagem (centro da caixa `CRISTAL` do `MapPage`). */
@@ -40,7 +38,7 @@ const PLAZA_R = 1.55;
 const RING = 3.75;
 
 /** Onde cada distrito fica no mundo: o ÂNGULO vem da pintura; o raio é regular, para as pontes não se cruzarem. */
-export function layoutSpots(): Spot[] {
+export function layoutSpots(): Spot<AreaId>[] {
   const alturas: Record<AreaId, number> = { mercado: 0.35, jogos: 0.5, exploracao: 0.15, arena: 0.1, forja: -0.25, hall: -0.1, laboratorio: -0.45 };
   const raios: Record<AreaId, number> = { mercado: 1.25, jogos: 1.15, exploracao: 1.15, arena: 1.2, forja: 1.25, hall: 1.25, laboratorio: 1.3 };
   const angs = AREAS.map(id => {
@@ -63,307 +61,161 @@ export function layoutSpots(): Spot[] {
 }
 
 // ------------------------------------------------------------------ paleta
-// Motivos Soulmon (turquesa escuro, cristal da alma, cobre) — permitidos em
-// prédios e mapas (`docs/REGRA-IDENTIDADE-SOULMON.md`).
 const P = {
-  stone: hex('#2f6a66'), stoneLight: hex('#3f8a83'), stoneDark: hex('#16383a'), rock: hex('#1d4447'), abyss: hex('#0a1c20'),
-  copper: hex('#c9843f'), copperDark: hex('#8a5426'), gold: hex('#f2c14e'),
-  crystal: hex('#5ff3e0'), crystalDeep: hex('#1fb8c9'), water: hex('#7ff5ff'),
-  grass: hex('#4fae4a'), grassDark: hex('#2c7a3a'), wood: hex('#7a4a26'), woodLight: hex('#a8703c'),
-  red: hex('#d8423c'), white: hex('#f3ead8'), purple: hex('#8a4fd0'), pink: hex('#e8589a'),
-  lava: hex('#ff8a2a'), lavaHot: hex('#ffd24a'), soot: hex('#2a2a30'), smoke: hex('#9aa7a8'),
-  ice: hex('#bfe9f5'), blue: hex('#3f7fd6'), cream: hex('#efe2c4'), sand: hex('#c9a66b'),
-  portal: hex('#58f5b0'), moss: hex('#3f9a54'), flask: hex('#b46bff'), flaskGreen: hex('#8dff5a'),
+  stone: hex('#3f8a83'), stoneDark: hex('#24565a'), rock: hex('#1d4447'), copper: hex('#c9843f'), crystal: hex('#5ff3e0'),
+  grass: hex('#4fae4a'), grassDark: hex('#2c7a3a'), wood: hex('#8a5a30'), red: hex('#d8423c'), white: hex('#f3ead8'),
+  pink: hex('#e8589a'), lava: hex('#ff8a2a'), soot: hex('#3a3a44'), blue: hex('#3f7fd6'), cream: hex('#efe2c4'), sand: hex('#d9b878'),
+  moss: hex('#3f9a54'), portal: hex('#58f5b0'),
 };
 
-function mix(a: Rgb, b: Rgb, t: number): Rgb {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
-// -------------------------------------------------------------- plataforma
-
-function platform(c: Cloud, x: number, y: number, z: number, r: number, top: (t: number, ang: number) => Rgb, depth: number): void {
-  c.at(x, y, z);
-  c.disc(0, 0, 0, r, (t, a) => (t > 0.9 ? P.copperDark : top(t, a)));
-  // Beirada de pedra em blocos + um friso de cobre.
-  c.shell(0, 0, -0.32, 0, r, r, (t, a) => (t > 0.82 ? P.copper : (Math.floor(a * 7) + Math.floor(t * 3)) % 2 ? P.stone : P.stoneDark));
-  c.at(x, y - 0.32, z);
-  c.underside(0, 0, 0, r, depth, P.rock, P.abyss);
-  // Cristais pendurados na rocha.
-  const n = 2 + Math.floor(c.rng() * 3);
-  for (let i = 0; i < n; i++) {
-    const a = c.rng() * 6.28, rr = r * (0.2 + c.rng() * 0.45);
-    c.crystal(Math.cos(a) * rr, -depth * (0.45 + c.rng() * 0.3), Math.sin(a) * rr, 0.07 + c.rng() * 0.05, 0.1, 0.32 + c.rng() * 0.25, P.crystalDeep);
-  }
-}
-
-/** Ponte de pedra em arco leve, do raio `r0` da praça até a borda do distrito. */
-function bridge(c: Cloud, s: Spot): void {
-  const ang = Math.atan2(s.z, s.x);
-  const dist = Math.hypot(s.x, s.z);
-  const a = PLAZA_R - 0.05, b = dist - s.radius + 0.05;
-  const w = 0.34, step = c.spacing;
-  c.at(0, 0, 0, -ang);
-  for (let d = a; d <= b; d += step) {
-    const t = (d - a) / (b - a);
-    const y = s.y * t + Math.sin(t * Math.PI) * 0.16;
-    for (let u = -w; u <= w; u += step) {
-      const edge = Math.abs(u) > w - step * 1.5;
-      c.point(d, y + (edge ? 0.07 : 0), u, edge ? P.copperDark : (Math.floor(d * 5) % 2 ? P.stoneLight : P.stone), { normal: [0, 1, 0] });
-      if (edge) c.point(d, y - 0.08, u, P.stoneDark, { normal: [0, 0, Math.sign(u)] });
-    }
-    // Laje de baixo, para a ponte não ser uma folha de papel vista de lado.
-    for (let u = -w; u <= w; u += step * 2) c.point(d, y - 0.14, u, P.rock, { normal: [0, -1, 0] });
-  }
-  // Um par de cristais-lanterna no meio.
-  for (const u of [-w, w]) {
-    const d = (a + b) / 2;
-    c.at(0, 0, 0, -ang);
-    c.crystal(d, s.y * 0.5 + 0.42, u, 0.05, 0.14, 0.1, P.crystal);
-    c.shell(d, u, s.y * 0.5 + 0.1, s.y * 0.5 + 0.32, 0.035, 0.035, P.copper);
-  }
-}
-
-/** Cachoeira: pontos de água caindo da borda (o shader anima a queda). */
-function waterfall(c: Cloud, x: number, y: number, z: number, width: number, height: number, ang: number): void {
-  c.at(x, y, z, -ang);
-  const n = Math.round((width * height) / (c.spacing * c.spacing) * 0.5);
-  for (let i = 0; i < n; i++) {
-    const t = c.rng();
-    c.point(0.02 + c.rng() * 0.05, -t * height, (c.rng() - 0.5) * width, mix(P.water, P.crystalDeep, t * 0.6), { kind: KIND.water, phase: t, size: c.spacing * 1.2 });
-  }
-}
-
-// ------------------------------------------------------------- os distritos
-// Cada um devolve a altura do topo. Coordenadas locais: +x aponta para FORA da ilha.
-
-function mercado(c: Cloud): number {
-  // Barraca: balcão de madeira, toldo listrado, roda de cobre e caixotes.
-  c.box(0, 0.22, 0, 1.0, 0.44, 0.7, (f, u, v) => (v > 0.85 ? P.woodLight : P.wood));
-  for (const [px, pz] of [[-0.48, -0.33], [0.48, -0.33], [-0.48, 0.33], [0.48, 0.33]] as const) c.shell(px, pz, 0.44, 0.95, 0.035, 0.035, P.copper);
-  // Toldo em duas águas, listras vermelho/creme.
-  const s = c.spacing;
-  for (let u = -0.6; u <= 0.6; u += s) for (let v = 0; v <= 0.5; v += s) {
-    const col = Math.floor((u + 0.6) / 0.15) % 2 ? P.red : P.white;
-    c.point(u, 1.18 - v * 0.45, -v, col, { normal: [0, 0.8, -0.6] });
-    c.point(u, 1.18 - v * 0.45, v, col, { normal: [0, 0.8, 0.6] });
-  }
-  // Roda de cobre na lateral.
-  for (let a = 0; a < 6.28; a += s / 0.26) {
-    c.point(Math.cos(a) * 0.26, 0.6 + Math.sin(a) * 0.26, 0.39, P.copper, { normal: [0, 0, 1] });
-    c.point(Math.cos(a) * 0.2, 0.6 + Math.sin(a) * 0.2, 0.39, P.copperDark, { normal: [0, 0, 1] });
-  }
-  for (let k = 0; k < 4; k++) for (let r = 0; r < 0.2; r += s) c.point(Math.cos(k * 0.785) * r, 0.6 + Math.sin(k * 0.785) * r, 0.39, P.copper), c.point(-Math.cos(k * 0.785) * r, 0.6 - Math.sin(k * 0.785) * r, 0.39, P.copper);
-  c.box(-0.75, 0.11, 0.35, 0.22, 0.22, 0.22, P.woodLight);
-  c.box(-0.78, 0.09, 0.05, 0.18, 0.18, 0.18, P.wood);
-  c.sphere(-0.75, 0.3, 0.35, 0.08, P.flask, { kind: KIND.glow });
-  c.sphere(0.2, 0.52, -0.2, 0.07, P.flaskGreen, { kind: KIND.glow });
-  c.sphere(-0.15, 0.52, -0.2, 0.07, P.lavaHot, { kind: KIND.glow });
-  c.crystal(0, 1.32, 0, 0.07, 0.2, 0.08, P.crystal);
-  return 1.5;
-}
-
-function jogos(c: Cloud): number {
-  // O cogumelo gigante com escorregador.
-  c.shell(0, 0, 0, 0.85, 0.3, 0.22, (t, a) => (Math.floor(a * 3) % 2 ? P.cream : P.white));
-  c.sphere(0, 0.8, 0, 0.78, (nx, ny, nz) => {
-    const spot = Math.sin(nx * 9) * Math.sin(nz * 9 + 1) * Math.sin(ny * 7 + 2);
-    return spot > 0.45 ? P.white : mix(P.pink, P.red, 0.5 - ny * 0.5);
-  }, { from: -0.05, squash: 0.62 });
-  c.disc(0, 0.78, 0, 0.74, P.cream, { normal: [0, -1, 0] });
-  // Porta acesa.
-  c.box(0.3, 0.2, 0, 0.04, 0.34, 0.2, P.lavaHot, { kind: KIND.glow });
-  // Escorregador verde.
-  const s = c.spacing;
-  for (let t = 0; t <= 1; t += s / 0.9) for (let u = -0.11; u <= 0.11; u += s) {
-    c.point(-0.3 - t * 0.55, 0.62 * (1 - t) * (1 - t) + 0.04, 0.45 + u + t * 0.2, Math.abs(u) > 0.08 ? P.grassDark : P.grass, { normal: [-0.5, 0.8, 0] });
-  }
-  // Cogumelinhos.
-  for (const [mx, mz, r] of [[0.75, 0.45, 0.16], [0.6, -0.6, 0.13], [-0.7, -0.4, 0.18]] as const) {
-    c.shell(mx, mz, 0, 0.2, 0.045, 0.035, P.cream);
-    c.sphere(mx, 0.2, mz, r, P.pink, { from: 0, squash: 0.7 });
-  }
-  // Bandeirinhas.
-  for (let t = 0; t <= 1; t += 0.1) c.point(-0.8 + t * 0.9, 0.95 - Math.sin(t * Math.PI) * 0.12, -0.75, [P.gold, P.pink, P.crystal][Math.round(t * 10) % 3], { size: c.spacing * 2 });
-  return 1.45;
-}
-
-function arena(c: Cloud): number {
-  // Coliseu: anel de arquibancada com ameias, areia com alvo, estandartes.
-  c.shell(0, 0, 0, 0.5, 0.95, 0.88, (t, a) => {
-    if (t > 0.86) return Math.floor(a * 9) % 2 ? P.stoneLight : P.stoneDark;
-    return Math.abs(Math.sin(a * 4.5)) < 0.22 && t < 0.6 ? P.abyss : mix(P.stoneDark, P.stone, t);
-  });
-  c.shell(0, 0, 0.5, 0.12, 0.88, 0.55, (t) => (Math.floor(t * 4) % 2 ? P.stone : P.stoneLight));
-  c.disc(0, 0.1, 0, 0.56, (t) => (t < 0.18 ? P.red : t < 0.36 ? P.sand : t < 0.5 ? P.red : P.sand));
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const bx = Math.cos(a) * 0.96, bz = Math.sin(a) * 0.96;
-    c.box(bx, 0.28, bz, 0.05, 0.36, 0.14, P.red);
-    c.crystal(Math.cos(a + 0.52) * 0.93, 0.62, Math.sin(a + 0.52) * 0.93, 0.07, 0.3, 0.08, P.crystal);
-  }
-  // Chifres do portão.
-  c.arch(0.95, 0, 0, 0.26, 0.05, P.copper);
-  return 1.0;
-}
-
-function forja(c: Cloud): number {
-  // Oficina de lava: casa de pedra escura, boca de fornalha, chaminés fumando, canal de lava.
-  c.box(0, 0.32, 0, 0.95, 0.64, 0.8, (f, u, v) => (v > 0.88 ? P.copperDark : (Math.floor(u * 6) + Math.floor(v * 5)) % 2 ? P.soot : P.stoneDark));
-  // Telhado em degraus.
-  c.box(0, 0.7, 0, 0.75, 0.12, 0.6, P.stoneDark);
-  c.box(0, 0.82, 0, 0.5, 0.12, 0.4, P.soot);
-  // Boca da fornalha (virada para fora).
-  c.sphere(0.48, 0.26, 0, 0.2, (nx, ny) => mix(P.lava, P.lavaHot, Math.max(0, ny)), { kind: KIND.glow, from: -1, squash: 1 });
-  c.arch(0.49, 0.06, 0, 0.24, 0.045, P.copper);
-  // Chaminés.
-  for (const [cx, cz, h] of [[-0.25, -0.2, 1.35], [0.18, 0.22, 1.15]] as const) {
-    c.shell(cx, cz, 0.8, h, 0.11, 0.085, (t) => (t > 0.85 ? P.copper : P.soot));
-    c.disc(cx, h, cz, 0.07, P.lava, { kind: KIND.glow });
-    for (let i = 0; i < 46; i++) c.point(cx + (c.rng() - 0.5) * 0.1, h + 0.05, cz + (c.rng() - 0.5) * 0.1, P.smoke, { kind: KIND.smoke, size: c.spacing * (1.4 + c.rng()) });
-  }
-  // Canal de lava no chão.
-  const s = c.spacing;
-  for (let d = 0.5; d <= 1.2; d += s) for (let u = -0.07; u <= 0.07; u += s) c.point(d, 0.02, u + Math.sin(d * 6) * 0.06, mix(P.lava, P.lavaHot, c.rng()), { kind: KIND.glow });
-  // Bigorna.
-  c.box(0.1, 0.1, 0.7, 0.24, 0.1, 0.12, P.soot);
-  c.box(0.1, 0.2, 0.7, 0.34, 0.08, 0.14, P.smoke);
-  return 1.6;
-}
-
-function laboratorio(c: Cloud): number {
-  // A árvore-laboratório: tronco torcido, copa em três massas, frascos pendurados.
-  c.shell(0, 0, 0, 1.0, 0.34, 0.16, (t, a) => (Math.sin(a * 5 + t * 6) > 0.3 ? P.woodLight : P.wood));
-  // Raízes.
-  for (let k = 0; k < 5; k++) {
-    const a = k * 1.256 + 0.3;
-    for (let t = 0; t <= 1; t += 0.06) c.point(Math.cos(a) * (0.3 + t * 0.4), 0.22 * (1 - t) * (1 - t) + 0.03, Math.sin(a) * (0.3 + t * 0.4), P.wood, { size: c.spacing * (2.4 - t), normal: [0, 1, 0] });
-  }
-  for (const [x, y, z, r] of [[0, 1.3, 0, 0.62], [-0.45, 1.08, 0.2, 0.42], [0.42, 1.12, -0.18, 0.44], [0.1, 1.05, 0.48, 0.36]] as const) {
-    c.sphere(x, y, z, r, (nx, ny) => mix(P.grassDark, P.grass, 0.5 + ny * 0.5), { squash: 0.8 });
-  }
-  // Porta e janelinha acesas.
-  c.box(0.33, 0.2, 0, 0.04, 0.3, 0.18, P.crystal, { kind: KIND.glow });
-  c.sphere(0.2, 0.62, 0.16, 0.06, P.lavaHot, { kind: KIND.glow });
-  // Frascos pendurados na copa.
-  for (const [x, z, col] of [[-0.55, 0.3, P.flask], [0.6, -0.1, P.flaskGreen], [0.15, 0.62, P.flask], [-0.2, -0.5, P.flaskGreen]] as const) {
-    for (let y = 0.62; y < 0.9; y += c.spacing) c.point(x, y, z, P.copperDark);
-    c.sphere(x, 0.55, z, 0.09, col, { kind: KIND.glow });
-  }
-  // Cano de cobre em volta do tronco.
-  for (let t = 0; t <= 1; t += 0.012) c.point(Math.cos(t * 9) * (0.36 - t * 0.14), 0.05 + t * 0.85, Math.sin(t * 9) * (0.36 - t * 0.14), P.copper, { size: c.spacing * 1.6 });
-  return 1.95;
-}
-
-function hall(c: Cloud): number {
-  // A Cidadela: palácio creme de cúpulas azuis e pontas douradas, portão aceso.
-  c.box(0, 0.3, 0, 0.9, 0.6, 0.7, (f, u, v) => (v > 0.88 ? P.gold : Math.abs(u - 0.5) < 0.04 || Math.abs(u - 0.2) < 0.03 || Math.abs(u - 0.8) < 0.03 ? P.ice : P.cream));
-  c.box(0.46, 0.2, 0, 0.04, 0.36, 0.22, P.lavaHot, { kind: KIND.glow });
-  const torre = (x: number, z: number, r: number, h: number) => {
-    c.shell(x, z, 0, h, r, r * 0.92, (t) => (t > 0.9 ? P.gold : Math.abs(t - 0.6) < 0.06 ? P.ice : P.cream));
-    c.sphere(x, h, z, r * 1.12, (nx, ny) => mix(P.blue, P.ice, Math.max(0, ny) * 0.6), { from: 0, squash: 1.1 });
-    c.crystal(x, h + r * 1.3, z, r * 0.22, r * 0.9, 0.04, P.gold, { sides: 4 });
-  };
-  torre(0, 0, 0.3, 0.95);
-  torre(-0.5, -0.38, 0.17, 0.7);
-  torre(0.5, -0.38, 0.17, 0.7);
-  torre(-0.5, 0.38, 0.17, 0.7);
-  torre(0.5, 0.38, 0.17, 0.7);
-  // Espelho-d'água na frente.
-  c.disc(0.95, 0.02, 0, 0.22, P.water, { kind: KIND.glow });
-  c.shell(0.95, 0, 0, 0.06, 0.24, 0.24, P.cream);
-  return 1.6;
-}
-
-function portal(c: Cloud): number {
-  // Exploração: arco de pedra com musgo e o véu do portal girando dentro.
-  const s = c.spacing;
-  c.arch(0, 0, 0, 0.62, 0.13, P.stone);
-  // Musgo por cima do arco.
-  for (let i = 0; i < 260; i++) {
-    const a = 0.25 + c.rng() * 2.6;
-    c.point(Math.cos(a) * 0.76, Math.sin(a) * 0.76 + 0.02, (c.rng() - 0.5) * 0.3, c.rng() > 0.5 ? P.moss : P.grassDark, { normal: [0, 1, 0] });
-  }
-  // O véu: espiral de pontos que o shader gira em torno do eixo Z local.
-  for (let i = 0; i < 620; i++) {
-    const r = Math.sqrt(c.rng()) * 0.5;
-    const a = r * 9 + c.rng() * 6.28;
-    c.point(Math.cos(a) * r, 0.32 + Math.sin(a) * r * 0.95, (c.rng() - 0.5) * 0.04, mix(P.portal, P.crystalDeep, r * 1.6), { kind: KIND.swirl, phase: r, size: s * 1.5 });
-  }
-  // Degraus e rochas com cristal.
-  for (let k = 0; k < 4; k++) c.box(0, 0.03 + k * 0.0, 0.2 + k * 0.14, 0.7 - k * 0.1, 0.06, 0.12, k % 2 ? P.stoneLight : P.stone);
-  for (const [x, z] of [[-0.8, 0.3], [0.78, -0.3], [-0.6, -0.6]] as const) {
-    c.sphere(x, 0.08, z, 0.17, (nx, ny) => (ny > 0.5 ? P.moss : P.rock), { from: -0.3, squash: 0.8 });
-    c.crystal(x, 0.3, z, 0.05, 0.22, 0.06, P.crystal);
-  }
-  return 1.0;
-}
-
-const BUILD: Record<AreaId, (c: Cloud) => number> = { mercado, jogos, arena, exploracao: portal, forja, laboratorio, hall };
-
-const TAMPO: Record<AreaId, (t: number, ang: number) => Rgb> = {
-  mercado: (t, a) => ((Math.floor(Math.cos(a) * t * 7) + Math.floor(Math.sin(a) * t * 7)) % 2 ? P.stone : P.stoneLight),
-  jogos: (t, a) => (Math.sin(a * 5) * Math.sin(t * 9) > 0.4 ? P.pink : t > 0.7 ? P.grassDark : P.grass),
-  arena: (t) => (t > 0.8 ? P.stoneDark : P.stone),
-  exploracao: (t, a) => (Math.sin(a * 3 + t * 5) > 0.2 ? P.moss : P.grassDark),
-  forja: (t, a) => ((Math.floor(a * 5) + Math.floor(t * 4)) % 2 ? P.soot : P.stoneDark),
-  laboratorio: (t, a) => (Math.sin(a * 4 + t * 7) > 0.5 ? P.grass : P.grassDark),
-  hall: (t, a) => ((Math.floor(a * 6) + Math.floor(t * 5)) % 2 ? P.cream : P.ice),
+/** Cor do tampo, da parede e do telhado de cada distrito — as mesmas na ilha e no mapa interno. */
+const COR: Record<AreaId, { chao: Rgb; parede: Rgb; telhado: Rgb }> = {
+  mercado: { chao: P.stone, parede: P.wood, telhado: P.red },
+  jogos: { chao: P.grass, parede: P.white, telhado: P.pink },
+  arena: { chao: P.sand, parede: P.stone, telhado: P.red },
+  exploracao: { chao: P.moss, parede: P.stoneDark, telhado: P.portal },
+  forja: { chao: P.soot, parede: P.stoneDark, telhado: P.lava },
+  laboratorio: { chao: P.grass, parede: P.wood, telhado: P.grassDark },
+  hall: { chao: P.cream, parede: P.white, telhado: P.blue },
 };
 
-/** Monta a ilha inteira. `spacing` menor = mais pontos (mais fino); maior = mais granulado. */
-export function buildWorld(seed = 20261227, spacing = 0.05): World {
-  const c = new Cloud(mulberry32(seed), spacing);
+/** Uma ilha: tampo, friso de cobre e a rocha que afina para baixo. */
+function ilha(x: number, y: number, z: number, w: number, d: number, yaw: number, chao: Rgb, owner: number, fundo: number): Block[] {
+  return [
+    { x, y: y - 0.16, z, w, h: 0.16, d, yaw, color: chao, owner },
+    { x, y: y - 0.4, z, w: w * 1.04, h: 0.24, d: d * 1.04, yaw, color: P.copper, owner },
+    { x, y: y - 0.4 - fundo, z, w, h: fundo, d, yaw, bottom: 0.25, color: P.rock, owner },
+  ];
+}
+
+/** Cristal: duas pontas unidas pela cintura. */
+function cristal(x: number, y: number, z: number, w: number, h: number, owner = 0): Block[] {
+  return [
+    { x, y, z, w, h: h * 0.35, d: w, yaw: 0.78, bottom: 0, color: P.crystal, glow: true, owner },
+    { x, y: y + h * 0.35, z, w, h: h * 0.65, d: w, yaw: 0.78, top: 0, color: P.crystal, glow: true, owner },
+  ];
+}
+
+type Local = Omit<Block, 'yaw' | 'owner'>;
+/** A construção de cada distrito na ilha principal, em blocos locais (+x aponta para fora da ilha). */
+const DISTRITO: Record<AreaId, Local[]> = {
+  mercado: [
+    { x: 0, y: 0, z: 0, w: 1.0, h: 0.7, d: 1.2, color: P.wood },
+    { x: 0, y: 0.7, z: 0, w: 1.35, h: 0.5, d: 1.5, top: 0.35, color: P.red },
+  ],
+  jogos: [
+    { x: 0, y: 0, z: 0, w: 0.6, h: 0.65, d: 0.6, color: P.white },
+    { x: 0, y: 0.65, z: 0, w: 1.45, h: 0.6, d: 1.45, top: 0.5, color: P.pink },
+  ],
+  arena: [
+    { x: 0, y: 0, z: 0, w: 1.6, h: 0.6, d: 1.6, color: P.stone },
+    { x: 0, y: 0.6, z: 0, w: 1.1, h: 0.04, d: 1.1, color: P.sand },
+    { x: 0, y: 0.64, z: 0, w: 0.4, h: 0.04, d: 0.4, color: P.red },
+  ],
+  exploracao: [
+    { x: 0, y: 0, z: -0.55, w: 0.4, h: 1.0, d: 0.4, color: P.stoneDark },
+    { x: 0, y: 0, z: 0.55, w: 0.4, h: 1.0, d: 0.4, color: P.stoneDark },
+    { x: 0, y: 1.0, z: 0, w: 0.45, h: 0.32, d: 1.55, color: P.moss },
+    { x: 0, y: 0, z: 0, w: 0.12, h: 1.0, d: 0.7, color: P.portal, glow: true },
+  ],
+  forja: [
+    { x: 0, y: 0, z: 0, w: 1.2, h: 0.8, d: 1.2, color: P.stoneDark },
+    { x: -0.3, y: 0.8, z: -0.3, w: 0.35, h: 0.7, d: 0.35, color: P.soot },
+    { x: 0.6, y: 0, z: 0, w: 0.12, h: 0.5, d: 0.5, color: P.lava, glow: true },
+  ],
+  laboratorio: [
+    { x: 0, y: 0, z: 0, w: 0.5, h: 0.8, d: 0.5, color: P.wood },
+    { x: 0, y: 0.8, z: 0, w: 1.4, h: 0.9, d: 1.4, top: 0.6, color: P.grassDark },
+  ],
+  hall: [
+    { x: 0, y: 0, z: 0, w: 1.3, h: 0.7, d: 1.3, color: P.cream },
+    { x: 0, y: 0.7, z: 0, w: 0.75, h: 0.4, d: 0.75, color: P.white },
+    { x: 0, y: 1.1, z: 0, w: 0.85, h: 0.6, d: 0.85, top: 0, color: P.blue },
+  ],
+};
+
+const topo = (bs: readonly { y: number; h: number }[]) => Math.max(...bs.map(b => b.y + b.h));
+
+/** A ilha principal: a praça do cristal e os sete distritos. */
+export function buildWorld(): World<AreaId> {
   const spots = layoutSpots();
+  const blocks: Block[] = [
+    ...ilha(0, 0, 0, PLAZA_R * 1.7, PLAZA_R * 1.7, 0, P.stone, PLAZA_OWNER, 2.4),
+    { x: 0, y: 0, z: 0, w: 0.7, h: 0.3, d: 0.7, color: P.copper, owner: PLAZA_OWNER },
+    ...cristal(0, 0.3, 0, 0.75, 1.7, PLAZA_OWNER),
+  ];
+  spots.forEach((s, i) => {
+    const owner = i + 1;
+    const ang = Math.atan2(s.z, s.x), yaw = -ang;
+    const dist = Math.hypot(s.x, s.z);
+    blocks.push(...ilha(s.x, s.y, s.z, s.radius * 1.65, s.radius * 1.65, yaw, COR[s.id].chao, owner, 1.3));
+    // Ponte: uma laje da praça até a borda do distrito.
+    const a = PLAZA_R * 0.7, b = dist - s.radius * 0.8, m = (a + b) / 2;
+    blocks.push({ x: Math.cos(ang) * m, y: Math.min(0, s.y) - 0.2, z: Math.sin(ang) * m, w: b - a, h: 0.16 + Math.abs(s.y) * 0.5, d: 0.55, yaw, color: P.stoneDark });
+    for (const l of DISTRITO[s.id]) {
+      blocks.push({ ...l, x: s.x + l.x * Math.cos(yaw) + l.z * Math.sin(yaw), y: s.y + l.y, z: s.z - l.x * Math.sin(yaw) + l.z * Math.cos(yaw), yaw, owner });
+    }
+    s.top = topo(DISTRITO[s.id]);
+  });
+  return { mesh: meshOf(blocks), spots, extent: RING + 1.4, walk: { x: 0, z: 0, r: 0.95 } };
+}
 
-  // ---- a praça do cristal ------------------------------------------------
-  c.area = CENTER_AREA;
-  platform(c, 0, 0, 0, PLAZA_R, (t, a) => {
-    if (Math.abs(t - 0.62) < 0.035 || Math.abs(t - 0.3) < 0.025) return P.crystalDeep;
-    return (Math.floor(a * 6) + Math.floor(t * 6)) % 2 ? P.stone : P.stoneLight;
-  }, 3.4);
-  c.at(0, 0, 0);
-  // Anéis de runa acesos no piso.
-  for (const rr of [0.47, 0.96]) for (let a = 0; a < 6.283; a += c.spacing / rr) c.point(Math.cos(a) * rr, 0.015, Math.sin(a) * rr, P.crystal, { kind: KIND.glow, size: c.spacing * 1.1 });
-  // O cristal da alma, no pedestal.
-  c.cylinder(0, 0, 0, 0.16, 0.34, P.stoneDark, P.copperDark);
-  c.cylinder(0, 0, 0.16, 0.28, 0.22, P.copper, P.copperDark);
-  c.crystal(0, 1.05, 0, 0.3, 0.85, 0.7, P.crystal);
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + 0.26;
-    c.shell(Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0, 0.3, 0.07, 0.06, P.stoneDark);
-    c.crystal(Math.cos(a) * 1.25, 0.46, Math.sin(a) * 1.25, 0.06, 0.2, 0.1, P.crystal);
-  }
-  // O cristal grande pendurado embaixo da ilha.
-  c.crystal(0, -3.3, 0, 0.36, 0.5, 1.1, P.crystalDeep);
+// ------------------------------------------------------- os mapas internos
 
-  // ---- os sete distritos ---------------------------------------------------
-  for (const s of spots) {
-    c.area = areaIndex(s.id);
-    platform(c, s.x, s.y, s.z, s.radius, TAMPO[s.id], 1.5 + c.rng() * 0.9);
-    bridge(c, s);
-    // A construção olha para FORA da ilha (+x local = radial).
-    c.at(s.x, s.y, s.z, -Math.atan2(s.z, s.x));
-    s.top = BUILD[s.id](c);
-  }
+/** Um prédio provisório: corpo e telhado, na cor do distrito. A altura alterna para vizinhos não virarem um muro. */
+function predio(area: AreaId, i: number, s: Spot, owner: number): Block[] {
+  const { parede, telhado } = COR[area];
+  const w = s.radius * 1.35, h = 0.8 + (i % 3) * 0.28;
+  return [
+    { x: s.x, y: 0, z: s.z, w: w * 1.2, h: 0.1, d: w * 1.2, color: P.copper, owner },
+    { x: s.x, y: 0.1, z: s.z, w, h, d: w, color: parede, owner },
+    { x: s.x, y: 0.1 + h, z: s.z, w: w * 1.15, h: 0.55, d: w * 1.15, top: 0.3, color: telhado, owner },
+  ];
+}
 
-  // ---- água, rochas soltas -------------------------------------------------
-  c.area = 0;
-  for (const s of spots) {
-    if (s.id !== 'exploracao' && s.id !== 'laboratorio' && s.id !== 'hall') continue;
-    const ang = Math.atan2(s.z, s.x) + 0.9;
-    waterfall(c, s.x + Math.cos(ang) * s.radius, s.y - 0.05, s.z + Math.sin(ang) * s.radius, 0.3, 2.2, ang);
-  }
-  waterfall(c, PLAZA_R * Math.cos(2.2), -0.05, PLAZA_R * Math.sin(2.2), 0.36, 3.0, 2.2);
-  waterfall(c, PLAZA_R * Math.cos(5.3), -0.05, PLAZA_R * Math.sin(5.3), 0.3, 2.6, 5.3);
-  for (let i = 0; i < 14; i++) {
-    const a = c.rng() * 6.283, d = 2.2 + c.rng() * 4.2, y = -2.6 + c.rng() * 4.4;
-    c.at(Math.cos(a) * d, y, Math.sin(a) * d);
-    const r = 0.08 + c.rng() * 0.14;
-    const ph = c.rng();
-    c.sphere(0, 0, 0, r, (nx, ny) => (ny > 0.55 ? P.moss : P.rock), { kind: KIND.drift, phase: ph, squash: 0.75 });
-    if (c.rng() > 0.5) c.crystal(0, r * 0.9, 0, r * 0.3, r * 1.2, 0.02, P.crystal, { kind: KIND.drift, phase: ph });
-  }
+/** Unidades do mundo por 1% da largura da arte do mapa. */
+const ESCALA = 0.05;
 
-  return { points: c.toFloat32(), spots, extent: RING + 1.4 };
+/** Onde cada prédio fica no mapa interno: o centro da caixa pintada, com vizinhos apertados afastados até não se tocarem. */
+export function layoutLots(area: AreaId): Spot[] {
+  const spots = MAPA_LOTES[area].map((id): Spot => {
+    const b = LOT_PINTADO[`${area}:${id}`];
+    return {
+      id, y: 0, top: 0,
+      x: ((b[0] + b[2]) / 2 - 50) * ESCALA,
+      // A arte é um retrato comprido (9:20); a ilha é mais quadrada.
+      z: ((b[1] + b[3]) / 2) * ESCALA * ASPECTO * 0.6,
+      radius: Math.min(1.15, Math.max(0.8, ((b[2] - b[0]) * ESCALA) / 2)),
+    };
+  });
+  for (let passo = 0; passo < 200; passo++) {
+    for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+      const a = spots[i], b = spots[j];
+      const dx = b.x - a.x, dz = b.z - a.z, dist = Math.hypot(dx, dz) || 1e-6;
+      const falta = a.radius + b.radius + 0.35 - dist;
+      if (falta <= 0) continue;
+      a.x -= (dx / dist) * falta / 2; a.z -= (dz / dist) * falta / 2;
+      b.x += (dx / dist) * falta / 2; b.z += (dz / dist) * falta / 2;
+    }
+  }
+  return spots;
+}
+
+/** O mapa interno de um distrito: uma ilha só, com um bloco por prédio e uma faixa livre na frente para o Soulmon. */
+export function buildDistrict(area: AreaId): World {
+  const spots = layoutLots(area);
+  const lado = (f: (s: Spot) => number) => [Math.min(...spots.map(s => f(s) - s.radius)), Math.max(...spots.map(s => f(s) + s.radius))];
+  const [x0, x1] = lado(s => s.x), [z0, z1] = lado(s => s.z);
+  const FRENTE = 1.1, MARGEM = 0.3;
+  const w = x1 - x0 + MARGEM * 2, d = z1 - z0 + FRENTE + MARGEM * 2;
+  const cx = (x0 + x1) / 2, cz = (z0 + z1 + FRENTE) / 2;
+  for (const s of spots) { s.x -= cx; s.z -= cz; }
+  const blocks = ilha(0, 0, 0, w, d, 0, COR[area].chao, 0, 1.8);
+  for (const sx of [-1, 1]) blocks.push(...cristal(sx * (w / 2 - 0.3), 0, d / 2 - 0.3, 0.3, 0.8));
+  spots.forEach((s, i) => {
+    const bs = predio(area, i, s, i + 1);
+    s.top = topo(bs);
+    blocks.push(...bs);
+  });
+  return { mesh: meshOf(blocks), spots, extent: Math.hypot(w, d) / 2, walk: { x: 0, z: d / 2 - FRENTE / 2 - 0.1, r: 0.35 } };
 }
