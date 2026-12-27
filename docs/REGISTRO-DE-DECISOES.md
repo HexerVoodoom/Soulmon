@@ -7818,4 +7818,16 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 
 **Alternativa que perdeu:** comparar toda cor da paleta a 40 graus: 8% dos sorteios cediam e poucos ícones dominavam os tabuleiros.
 
-**Riscos aceitos:** conferido em pranchas de 24 tabuleiros, não no jogo; só a Aventura usa o sorteio (PvP e Boss têm os 6 fixos). **Gatilho de revisão:** o dono ver par parecido na tela ou um ícone sumir.
+**Riscos aceitos:** conferido em pranchas de 24 tabuleiros, não no jogo; só a Aventura usa o sorteio. PvP, Boss e Calabouço ficam com os 6 fixos por decisão do dono (27/12/2026), mesmo com pares de cor próxima (água e eletricidade no PvP; fogo e terra em todos). **Gatilho de revisão:** o dono ver par parecido na tela ou um ícone sumir.
+
+## §FUNDO-DIA-NOITE — Os cenários têm arte de dia e de noite, pelo relógio do aparelho (27/12/2026, dono em modal)
+- **Decisão:** a arte de dia vale das 6h às 18h e a de noite das 18h às 6h, em toda tela que mostra o cenário. A troca é só automática. A loja mostra sempre o original. O céu sem cenário mantém as faixas próprias.
+- **Alternativas que perderam:** opção no menu para escolher dia ou noite; a virada às 5h e 17h, que saiu das faixas do céu e deixava a arte de noite no ar com dia claro.
+- **Onde:** `utils/fundoHorario.ts`; artes em `assets/backgrounds/horario/`. Nada no save. **Régua:** `utils/fundoHorario.test.ts`. **Rollback:** reverter o código; os originais seguem no repo.
+- **Gatilho de revisão:** jogador pedindo para fixar um dos dois, ou reclamação de que comprou um cenário e vê outro.
+
+## §FUNDO-CRT — Filtro de tela anos 90 no fundo da Home (27/12/2026, dono)
+- **Decisão:** interruptor em Configurações, desligado por padrão, só do aparelho. Linhas de varredura, máscara de cor e cantos escuros, só na arte do cenário; o Soulmon e a interface ficam limpos.
+- **Alternativa que perdeu:** o filtro HDR (contraste e saturação), feito primeiro; o dono queria o visual de tela dos anos 90.
+- **Onde:** `utils/fundoCrt.ts`, chave `FUNDO_CRT`. **Régua:** `utils/fundoCrt.test.ts`. **Rollback:** reverter o código; a chave que sobrar é ignorada.
+- **Gatilho de revisão:** queda de quadros em aparelho fraco, ou pedido para o filtro cobrir o Soulmon.

@@ -802,8 +802,8 @@ hoje + concluídas de hoje (a tarefa concluída fica riscada na lista até a vir
   (`borraAnteriorRef`), nunca no dreno; **vida cheia ao usar 💗** — `falar('steady')`
   (§4.2b). `wake` nunca comenta a noite de quem lê — `src/utils/petVoice.test.ts`
   exige.
-- **O "Z" do sono** troca de folha pelo cenário: `isDarkBackground(equippedBackground)`
-  (`utils/backgrounds.ts`) escolhe `ANIM_ART.sleepZLight` sobre cenário escuro e
+- **O "Z" do sono** troca de folha pelo cenário: `cenaEscura(cenarioId, turno)`
+  (`utils/fundoHorario.ts`) escolhe `ANIM_ART.sleepZLight` sobre cenário escuro e
   `ANIM_ART.sleepZ` nos demais (R2-4 da `squad-arte`, 21/09/2026).
 - **Dono**: `src/components/CompanionHUD.tsx` · **Régua**:
   `CompanionHUD.render.test.tsx`, `CompanionHUD.cta.test.tsx`,
