@@ -162,5 +162,9 @@ export function applyHomeSkinEquip<T extends HomeSkinState & Partial<Conquistas>
   if (!ativas) return prev;
   if (id !== null && (!HOME_SKINS_LIBERADAS.has(id) || !homeSkinsDoJogador(prev).has(id))) return prev;
   const novo = id === null ? null : sanitizeEquippedHomeSkin(id);
-  return (prev.equippedHomeSkin ?? null) === novo ? prev : { ...prev, equippedHomeSkin: novo };
+  if ((prev.equippedHomeSkin ?? null) === novo) return prev;
+  const next: T & { equippedBackground?: string | null } = { ...prev, equippedHomeSkin: novo };
+  // Cotton Candy traz o Cherry Grove junto (dono, 14/12/2026); depois o jogador troca à vontade.
+  if (novo === 'rosa') next.equippedBackground = 'bg-cerejeira-bosque-de-cerejeiras';
+  return next;
 }

@@ -4,6 +4,9 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 
+// Fora da janela do presente de Natal (19 a 25/12), que acrescenta `natal-moldura` ao save.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 10, 15) });
+
 const adminState = vi.hoisted(() => ({ admin: false }));
 vi.mock('./_admin.js', async (importOriginal) => {
   const orig = /** @type {any} */ (await importOriginal());

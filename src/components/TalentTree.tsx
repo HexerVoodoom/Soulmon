@@ -9,7 +9,7 @@
  * Teclado: Tab entra no tabuleiro (um nó com tabindex 0), setas andam entre vizinhos, Enter/Espaço selecionam.
  * Copy (`copy.semFomo`): sem cobrança, sem contagem que apressa. "Vínculo N", nunca "nível".
  */
-import { sm2Button } from './form/FormKit';
+import { sm2Cancelar, sm2Button } from './form/FormKit';
 import { useEffect, useRef, useState, useId } from 'react';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { isDemoMode, demoRefusalText } from '../utils/demoMode';
@@ -487,7 +487,7 @@ function TalentModal(p: ModalProps) {
         {/* §316c (13/11/2026, dono): modal branco e pequeno NÃO usa o CTA do site (pesado demais) — o par padrão do app, empilhado (D-87, `.sm2-acoes`). */}
         <div className="sm2-acoes">
           <button type="button" style={sm2Button('primary', !p.pickable || p.qtd <= 0)} data-talent-confirm disabled={!p.pickable || p.qtd <= 0} onClick={p.onConfirm}>{tx('Confirmar', 'Confirm')}</button>
-          <button type="button" style={sm2Button('quiet')} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
+          <button type="button" style={sm2Cancelar()} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </div>
     </div>

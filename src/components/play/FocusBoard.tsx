@@ -4,9 +4,7 @@ import { CtaButton } from '../ui/CtaButton';
  * O servidor guarda a jornada; aqui se escolhe ritmo, cenário e chaves, se começa e se volta à jornada em andamento.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useBackLayer } from '../../utils/backStack';
-import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { Icon } from '../ui/Icon';
 import { checkBoxStyle, CheckMark } from '../pixel/RitualPanel';
 import { sheetCard, sheetCardTitle } from '../nav/sheetKit';
@@ -28,6 +26,8 @@ import { cancelFocusAlarm, scheduleFocusAlarm } from '../../utils/focusNotify';
 import { FocusTaskPicker } from './FocusTaskPicker';
 import { FocusSummary, type FocusSummaryData } from './FocusSummary';
 import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
+import { FocoRitmo } from './FocoRitmo';
+import { loadRitmoPref } from '../../utils/focoRitmoPref';
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
 import { tx } from '../../utils/i18n';
@@ -49,7 +49,7 @@ const loadDraft = (): SessionDraft => { const s = normalizeSession(readJson<unkn
 const saveDraft = (d: SessionDraft) => { writeJson(STORAGE_KEYS.FOCO_PLAN_DRAFT, { ...d, id: 'draft', day: '', status: 'ready' }, { silent: true }); };
 const loadPrefs = (): { mode: JourneyMode; env: FocusEnvironmentId } => {
   const r = readJson<{ mode?: unknown; env?: unknown } | null>(STORAGE_KEYS.FOCO_JOURNEY_PREFS, null);
-  return { mode: r?.mode === 'p50' ? 'p50' : 'p25', env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
+  return { mode: loadRitmoPref(), env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
 };
 
 export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle, creditedKeys = [], marks = {}, onMark }: {
@@ -252,15 +252,13 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
         {rest && !active ? <>
           <p className="sm2-num" data-focus-rest-line style={{ ...sm2Text, margin: 0 }}>{tx('O Soulmon está descansando', 'Your Soulmon is resting')} · {formatClock(restLeftMs(rest, nowMs))}</p>
           {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{session.taskName}</p>}
-          <button type="button" data-focus-return-rest onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Voltar ao descanso', 'Back to the break')}</button>
+          <CtaButton data-focus-return-rest onClick={() => setShowJourney(true)}>{tx('Voltar ao descanso', 'Back to the break')}</CtaButton>
         </> : active ? <>
           <p className="sm2-num" style={{ ...sm2Text, margin: 0 }}>{tx('O Soulmon está em jornada', 'Your Soulmon is on a journey')} · {formatClock(left)}</p>
           {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{session.taskName}</p>}
-          <button type="button" data-focus-return onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Voltar à jornada', 'Back to the journey')}</button>
+          <CtaButton data-focus-return onClick={() => setShowJourney(true)}>{tx('Voltar à jornada', 'Back to the journey')}</CtaButton>
         </> : <>
-          <div role="radiogroup" aria-label={tx('Ritmo', 'Rhythm')} style={{ display: 'flex', gap: 8 }}>
-            {(['p25', 'p50'] as JourneyMode[]).map(m => <button key={m} type="button" role="radio" aria-checked={prefs.mode === m} data-focus-mode={m} onClick={() => setPref({ mode: m })} style={{ ...sm2Button(prefs.mode === m ? 'primary' : 'outline'), flex: 1, minHeight: 44 }}>{m === 'p25' ? '25 / 5' : '50 / 10'}</button>)}
-          </div>
+          <FocoRitmo mode={prefs.mode} onChange={m => setPref({ mode: m })} />
           <button type="button" data-focus-env-open aria-haspopup="dialog" aria-label={`${tx('Cenário da jornada', 'Journey scene')}: ${isPt ? env.pt : env.en}`} onClick={() => setEnvOpen(true)} style={{ ...sm2Button('outline'), minHeight: 48, justifyContent: 'flex-start', gap: 8 }}>
             <Icon name={env.icon} size={20} tone="primary" />
             <span data-focus-env={env.id} style={{ ...sm2Text, flex: 1, textAlign: 'left' }}>{isPt ? env.pt : env.en}</span>
@@ -299,7 +297,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
 
       {summary && <FocusSummary language={language} data={summary} onClose={() => setSummary(null)} />}
       {pickOpen && <FocusTaskPicker language={language} tasks={tasks} initialId={session?.taskId} busy={busy} onClose={() => setPickOpen(false)} onPick={begin} onCreate={onCreateTask} />}
-      {envOpen && <EnvModal isPt={isPt} current={prefs.env} onPick={id => { setPref({ env: id }); setEnvOpen(false); }} onClose={() => setEnvOpen(false)} />}
+      {envOpen && <EnvModal language={language} current={prefs.env} onPick={id => { setPref({ env: id }); setEnvOpen(false); }} onClose={() => setEnvOpen(false)} />}
 
       {showJourney && !active && rest && <RestRoom language={language} rest={rest} petSprite={petSprite} cycles={session?.cycles ?? 1} now={nowMs} busy={busy} error={restNote} onNext={nextCycle} onFinish={finishMission} onClose={() => setShowJourney(false)} />}
       {showJourney && active && <JourneyScreen language={language} active={active} delta={delta} petSprite={petSprite} lastItems={lastItems} tetoDia={tetoDia} collected={session?.collected ?? []} focusTaskId={session?.taskId} tasks={tasks} onToggleTask={onCompleteTask} onToggleStep={onToggleStep}
@@ -309,12 +307,11 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
 }
 
 /** Modal do cenário da jornada: lista os cenários; escolher fecha e grava. Todos estão liberados hoje; se algum vier a travar, entra em `locked`. */
-function EnvModal({ isPt, current, onPick, onClose, locked = [] }: { isPt: boolean; current: FocusEnvironmentId; onPick: (id: FocusEnvironmentId) => void; onClose: () => void; locked?: readonly FocusEnvironmentId[] }) {
-  useBackLayer(true, onClose);
-  return createPortal(
-    <div data-focus-env-backdrop onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div role="dialog" aria-modal="true" aria-label={tx('Escolher o cenário', 'Choose the scene')} data-focus-env-modal onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', borderRadius: '14px 14px 0 0', padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', display: 'grid', gap: 8 }}>
-        <h3 style={{ ...sheetCardTitle, margin: 0 }}>{tx('Para onde o Soulmon vai?', 'Where will Soulmon go?')}</h3>
+function EnvModal({ language, current, onPick, onClose, locked = [] }: { language: Language; current: FocusEnvironmentId; onPick: (id: FocusEnvironmentId) => void; onClose: () => void; locked?: readonly FocusEnvironmentId[] }) {
+  const isPt = language === 'pt-BR';
+  return (
+    <ModalSheet open moldura="dono" fundoVazio sobreTelas title={tx('Cenário', 'Scene')} onClose={onClose} language={language}>
+      <div data-focus-env-modal className="sm2-nova-corpo">
         <div role="radiogroup" aria-label={tx('Cenários', 'Scenes')} style={{ display: 'grid', gap: 6 }}>
           {FOCUS_ENVIRONMENTS.map(e => {
             const isLocked = locked.includes(e.id);
@@ -327,9 +324,7 @@ function EnvModal({ isPt, current, onPick, onClose, locked = [] }: { isPt: boole
             </button>;
           })}
         </div>
-        <button type="button" data-focus-env-close onClick={onClose} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{tx('Fechar', 'Close')}</button>
       </div>
-    </div>,
-    document.body,
+    </ModalSheet>
   );
 }

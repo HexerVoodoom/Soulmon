@@ -44,7 +44,7 @@ describe('D-22: save no BB pós-reset, pago, sem arte e sem bbTries', () => {
     const doPool = vi.fn(async () => '/assets/bb-pool.png');
     renderHook(() => useBBExclusivo({
       ativo: true, state: SAVE, marcador, noCristalSemArte, podeAvisar: true, isPt: true,
-      adotar, doPool, desistir: vi.fn(), escolheuGenerico: vi.fn(),
+      adotar, doPool, escolheuGenerico: vi.fn(),
     }));
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
 

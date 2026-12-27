@@ -241,6 +241,41 @@
           } catch (e) {}
         })();
       </script>
+      <script>
+        // BOOT PRESO (23/12/2026): se o arquivo principal não carrega (ex.: abriu durante um deploy e veio HTML no lugar do JS,
+        // que o navegador guarda por 1 ano), nada do bundle roda e a splash ficava para sempre. Rebaixa os arquivos ignorando
+        // o cache e recarrega, até 3 vezes; depois mostra um botão. O bundle avisa que rodou em `main.tsx` (`__soulmonBoot`).
+        (function () {
+          var CHAVE = 'soulmon-boot-retry', preso = false;
+          function renovar() {
+            var nos = document.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"]');
+            return Promise.all([].map.call(nos, function (n) {
+              return fetch(n.src || n.href, { cache: 'reload' }).catch(function () {});
+            }));
+          }
+          function recarregar() { renovar().then(function () { location.reload(); }); }
+          window.addEventListener('error', function (e) {
+            var el = e.target;
+            if (preso || window.__soulmonBoot || !el || el.tagName !== 'SCRIPT') return;
+            preso = true;
+            var n = 3;
+            try {
+              n = Number(sessionStorage.getItem(CHAVE)) || 0;
+              sessionStorage.setItem(CHAVE, String(n + 1));
+            } catch (err) { n = 3; }
+            if (n < 3) { setTimeout(recarregar, 2000 + n * 4000); return; }
+            try { sessionStorage.removeItem(CHAVE); } catch (err) {}
+            var pt = (navigator.language || '').toLowerCase().indexOf('pt') === 0;
+            var b = document.createElement('button');
+            b.id = 'boot-retry';
+            b.type = 'button';
+            b.textContent = pt ? 'Não carregou. Tentar de novo' : 'Could not load. Try again';
+            b.setAttribute('style', 'position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:9999;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:600 16px system-ui,sans-serif');
+            b.onclick = function () { b.disabled = true; recarregar(); };
+            document.body.appendChild(b);
+          }, true);
+        })();
+      </script>
       <script type="module" src="/src/main.tsx"></script>
       <script>
         if ('serviceWorker' in navigator) {

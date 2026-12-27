@@ -13,7 +13,7 @@ describe('a feira de verdade no cliente: prateleiras novas', () => {
     expect((r.state as any).buildingQuests.materials.ore).toBe(1);
   });
   it('material no teto: recusa com cap ANTES de debitar (nada cobrado, nada entregue)', () => {
-    const cheio = { ...base, buildingQuests: { day: '', visited: [], claimed: [], materials: { ore: MATERIAL_CAP } } };
+    const cheio = { ...base, buildingQuests: { day: '', visited: [], claimed: [], materials: { ore: MATERIAL_CAP, pebble: MATERIAL_CAP } } };
     const r = applyFeiraLojaBuy(cheio as any, offer({ id: 'material:ore', type: 'material', kind: 'material', price: 9 }));
     expect(r.refused).toBe('cap');
     expect(r.state).toBe(cheio);

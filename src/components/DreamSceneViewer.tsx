@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useBackLayer } from '../utils/backStack';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { dreamSceneArt } from '../utils/dreamScene';
 import { hashDayKey } from '../utils/nightmares';
 import { tx } from '../utils/i18n';
@@ -9,13 +10,10 @@ import { tx } from '../utils/i18n';
  */
 export function DreamSceneViewer({ dreamId, label, onClose }: { dreamId: string; label: string; onClose: () => void }) {
   const art = dreamSceneArt(hashDayKey(`dream-view|${dreamId}`), dreamId);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useBackLayer(true, onClose);
+  const ref = useDialogA11y<HTMLDivElement>(true, onClose);
   return (
-    <div data-dream-viewer role="dialog" aria-modal="true" aria-label={label}
+    <div ref={ref} data-dream-viewer role="dialog" aria-modal="true" aria-label={label}
       style={{ position: 'fixed', inset: 0, zIndex: 210, backgroundColor: '#0b1620', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}>
       {art && <img data-dream-viewer-art src={art} alt={label} draggable={false} style={{ display: 'block', height: '100%', width: 'auto', maxWidth: 'none', minWidth: '100%', objectFit: 'cover' }} />}
       <button type="button" data-dream-viewer-close aria-label={tx('Fechar', 'Close')} onClick={onClose}

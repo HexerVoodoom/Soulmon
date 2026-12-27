@@ -86,7 +86,7 @@ describe('8.3 — correção: entrar no prédio paga (uma vez por dia do jogador
   it('prédio sem peça paga só o material (Biblioteca); o Caderno (não listado desde 12/11/2026) também paga na entrada', () => {
     const b = applyBuildingEntry(base(BOND2), '2026-11-01', 'laboratorio.biblioteca');
     expect(owned(b)).toEqual([]);
-    expect(stockOf(b.buildingQuests, 'page')).toBe(1);
+    expect(stockOf(b.buildingQuests, 'cipher')).toBe(1);
     const c = applyBuildingEntry(base(BOND2), '2026-11-01', 'forja.caderno');
     expect(stockOf(c.buildingQuests, 'ink')).toBe(1); // sem prédio listado: todos pagam na entrada
   });

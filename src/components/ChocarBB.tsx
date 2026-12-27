@@ -7,6 +7,7 @@ import { sizeNotice } from '../utils/spriteScale';
 import { sm2Button, sm2Hint } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /**
  * O CHOCAR DO BB em tela cheia (Início BB, dono 17/11/2026; `utils/inicioBB.ts`).
@@ -37,6 +38,7 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
   const [revelado, setRevelado] = useState(false);
   const [arte, setArte] = useState<'carregando' | 'ok' | 'falhou'>('carregando');
   const luz = useLuzDeChocar(() => setRevelado(true));
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onDone, { closeOnEscape: false });
 
   useEffect(() => {
     let vivo = true;
@@ -67,7 +69,7 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
       : tx('Continue tocando.', 'Keep tapping.');
 
   return (
-    <div data-chocar-bb role="dialog" aria-modal="true" aria-label={tx('Chocar o seu Soulmon', 'Hatch your Soulmon')}
+    <div data-chocar-bb ref={dialogRef} role="dialog" aria-modal="true" aria-label={tx('Chocar o seu Soulmon', 'Hatch your Soulmon')}
       style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'var(--sm2-viewport-bg, #071414)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '16px', overflow: 'hidden' }}>
       <style>{OVO_CSS}</style>
       {!revelado && (

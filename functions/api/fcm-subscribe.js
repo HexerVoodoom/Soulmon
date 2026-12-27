@@ -15,7 +15,7 @@
 // um dono só; o que é deste canal (o formato do token) fica aqui.
 
 import { isBetaClosed } from './_betaAccess.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { VALID_ID } from './_entitlements.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import {
@@ -39,8 +39,8 @@ const json = (corpo, status) => new Response(JSON.stringify(corpo), {
 // alvo de entrega do cron três vezes por dia. Sem teto, um laço com tokens
 // aleatórios compra armazenamento e tráfego de saída pagos por nós — o mesmo
 // raciocínio do `subscribe.js`. Ver `_rateLimit.js` para o que este teto não é.
-function costGate(request) {
-  const gate = takeToken('fcm-subscribe', clientKey(request), LIMITE_INSCRICAO);
+async function costGate(request, env) {
+  const gate = await takeTokenShared(env, 'fcm-subscribe', clientKey(request), LIMITE_INSCRICAO);
   if (gate.ok) return null;
   console.warn('[fcm-subscribe] rate limited', { retryAfter: gate.retryAfter });
   return tooManyRequests(gate.retryAfter, CORS);
@@ -59,7 +59,7 @@ async function corpoDe(request) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const limited = costGate(request);
+  const limited = await costGate(request, env);
   if (limited) return limited;
 
   const body = await corpoDe(request);
@@ -103,7 +103,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  const limited = costGate(request);
+  const limited = await costGate(request, env);
   if (limited) return limited;
 
   const body = await corpoDe(request);

@@ -1101,7 +1101,7 @@ nunca inimigo).
 | **Fenômeno da Feira** | 12 sprites 384² alfa (`arena/fair-fenomeno-<tipo>-<estado>.png`, tipo `nevoa`/`mare`/`estatica`/`enxame` × `aberto`/`ferido`/`dissipado`) e 4 FX (`fx/fx-fair-*.png`), em motivo 0,5× nos cantos; o SVG de lajes de `FeiraVisor` segue como fallback | `FAIR_ART` e `fairFenomenoId` (`utils/fairArt.ts`) |
 | **NPC e lote da Feira** | `npc-arena-feira` (Fanfare, criatura-sanfona) e `lote-arena-feira` (tenda-cúpula, 300²) reais | `LOT_NPC_ART['arena:feira']` (`npcs/index.ts`) e `ARENA_LOT_ART.feira` (`areas/index.ts`) |
 | **Concha da Maré** | `assets/decor/trophy-concha-mare.png` (92×100); ⚰️ o SVG placeholder saiu | `DECOR_ART['trophy-concha-mare']`, espaço `trophy` |
-| **Criaturas do Bosque** | nossas linhas (`DUNGEON_LINE_SPRITES`, por hash do id opaco), 128 px a sua e 64 px as dos outros (`OWN_RENDER`/`OTHER_RENDER`) | — (não há arte nova a gerar) |
+| **Criaturas do Bosque** | o sprite público do membro ou um inicial (`STARTER_SPRITES`, por hash do id opaco; nunca arte de boss), 128 px a sua e 64 px as dos outros (`OWN_RENDER`/`OTHER_RENDER`) | — (não há arte nova a gerar) |
 
 **CSS**: classes `sm2-guild*`, `sm2-grove*` e `sm2-fair*` no fim do `src/index.css`
 (única folha empacotada, footgun 1). Dois keyframes novos — `sm2-grove-bob` (a
@@ -1201,7 +1201,7 @@ antes.
 
 ### 8.2-A O corvinho e suas 11 formas (29/09/2026)
 
-Criatura do administrador: o **corvinho de lanterna e cartola**, feito do mascote PRÓPRIO `src/assets/soulmon/mascot-raven.png` (512², RGBA) por **recolor programático** (`scripts/gen-corvo-forms.py`, determinístico, PIL puro; conferência `scripts/check-corvo-forms.py`, limiar de luminância 3,0 entre formas) — nenhuma IA de terceiros. Arquivos em `src/assets/soulmon/corvo/`: `corvo-<forma>.png` (512) e `-256.png`, as **11 formas** da escada (rookie · champion/ultimate/mega × power/harmony/benevolence · ultra). rookie = o mascote byte a byte; ultra = preto-e-branco (gama, contorno quase preto, chama branca); silhueta e alfa idênticos em todas. **Paleta por caminho (matiz corpo/chama):** Poder = brasa (6/32), Harmonia = musgo (112/78), Benevolência = cobalto/céu (211/192); saturação sobe com o estágio (champion ×0,65 · ultimate ×1,0 · mega ×1,2) e o brilho é resolvido por forma para a progressão champion < ultimate < mega. O widget usa `drawable-nodpi/sprite_corvo_<forma>.png` (256²). Notas completas: [`reviews/admin-corvo/arte-notas.md`](../reviews/admin-corvo/arte-notas.md). Regra de uso: [02 §60](02-REGRAS-DE-NEGOCIO.md#administrador-gm). Tokens: `--sm-attr-power-ink`/`-harmony-ink`/`-benevolence-ink` (§2.6) e `ATTR_COLOR` (`#22A900`/`#009ED8`/`#E69600`) — ids renomeados em 29/09/2026.
+Criatura do administrador: o **corvinho de lanterna e cartola**. Arquivos em `src/assets/soulmon/corvo/`: `corvo-<forma>.png` (512) e `-256.png`, as **11 formas** da escada (rookie · champion/ultimate/mega × power/harmony/benevolence · ultra). **Linha oficial (17/12/2026):** rookie = mascote `mascot-raven.png` byte a byte; champion (cartola + acessórios), ultimate (asas abertas) e mega (garras e chaves) = arte entregue pelo dono, **a mesma nos 3 galhos**, recortada por `scripts/recortar-corvo.mjs`; ultra = P&B anterior, mantido. Rookie e ultra olham para a esquerda, os demais para a direita (`corvoFacesLeft`). O widget usa `drawable-nodpi/sprite_corvo_<forma>.png` (256²). Notas: [`reviews/admin-corvo/arte-notas.md`](../reviews/admin-corvo/arte-notas.md). Regra de uso: [02 §60](02-REGRAS-DE-NEGOCIO.md#administrador-gm). Tokens: `--sm-attr-power-ink`/`-harmony-ink`/`-benevolence-ink` (§2.6) e `ATTR_COLOR` (`#22A900`/`#009ED8`/`#E69600`).
 
 ### 8.3 O que NUNCA entra
 
@@ -1877,7 +1877,7 @@ Cores literais fora de token: `#FBF1D2` (ranking), `#FFFFFF` (`--sm2-btn-arte-in
 | Home B | `sm3-blink`, `sm3-sobe`, `sm3-balao-in`, `sm3-tudo-in`, `sm3-tudo-out` |
 | Oráculo, Vitra, Redil, sonho | `sm2-ora-cocoon`, `sm2-ora-spin`, `sm2-vit-glow`, `redil-hop/-bounce/-caught/-pop-in`, `dream-flash`, `dream-fade-out`, `nm-glitch-shift`, `sm-m3-extra` |
 | Decoração | `sm-decor-luz-pulso`, `-brilho-pulso`, `-fogo-quadros`, `-brasa-pulso`, `-chama-quadros`, `-flutua`, `-areia-cai`, `-pisca-alterna` |
-| Combate | `sm-bs-lunge/-fly/-pop/-flash/-fly-big/-fly-persp/-pop-big/-cast/-hit/-miss/-miss-text/-miss-fade/-sheet/-circle/-bounce/-glow/-pulse/-nudge/-cutdim/-cutname`, `sm-cheer-jump`, `sm-cheer-bubble`, `sm-torcida-burst`, `sm2-celebrate-spark`, `sm-duel-dmg`, `sm-alvo-aliado-pulso`, `sm-summon-flash/-lunge/-recoil/-shot` |
+| Combate | `sm-bs-lunge/-fly/-pop/-flash/-fly-big/-fly-persp/-pop-big/-cast/-hit/-miss/-miss-text/-miss-fade/-sheet/-circle/-bounce/-glow/-pulse/-nudge/-cutdim/-slam/-slam-foe`, `sm-cheer-jump`, `sm-cheer-bubble`, `sm-torcida-burst`, `sm2-celebrate-spark`, `sm-duel-dmg`, `sm-alvo-aliado-pulso`, `sm-summon-flash/-lunge/-recoil/-shot` |
 | Forja, level up, resultado | `sm-forge-sweep/-spark/-pulse/-seal`, `sm-lvup-num/-banner/-pet/-burst/-hint/-glow`, `sm-result-banner/-hop/-spark/-fromchest` |
 | Guilda | `sm2-cristal-pulso`, `sm2-casa-glow`, `sm2-grove-bob/-walk/-flip/-pulse/-glow`, `sm2-fair-drift` |
 

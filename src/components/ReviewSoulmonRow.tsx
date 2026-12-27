@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionRow, ModalSheet, sm2Button, sm2Text } from './form/FormKit';
+import { ActionRow, ModalSheet, sm2Cancelar, sm2Button, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { ReviewMotivo, ReviewReport } from '../utils/reviewSoulmon';
 import type { ReviewRequestError } from '../hooks/useReviewWatcher';
@@ -82,7 +82,7 @@ export function ReviewSoulmonRow({ language, review }: { language: Language; rev
         onClose={() => setEscolhendo(false)}
         language={language}
         sobreTelas
-        footer={<button type="button" onClick={() => setEscolhendo(false)} style={{ ...sm2Button('outline'), width: '100%' }}>{t.cancel}</button>}
+        footer={<button type="button" onClick={() => setEscolhendo(false)} style={{ ...sm2Cancelar(), width: '100%' }}>{t.cancel}</button>}
       >
         <div className="sm2-nova-corpo" style={{ display: 'grid', gap: 12 }}>
           {(['estilo', 'recorte'] as const).map(m => (

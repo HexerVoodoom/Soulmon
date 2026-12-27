@@ -14,8 +14,9 @@ describe('conquistas depois do reset geral', () => {
     const jogou = { ...veterano(), totalPerfectDays: 40, dungeonRunsCompleted: 12, defeatedElements: ['fire'],
       trophies: [{ season: 'a', place: 1 }, { season: 'b', place: 2 }], habitRhythms: { h: { totalDone: 70 } }, conquistaContagem: { evolucoes: 9, megas: 9, elementos: [] } };
     const z = aplicarResetGeral(jogou, undefined, DEPOIS) as any;
-    expect(unlockedAchievements(z)).toEqual([]);
+    // As 13 novas (20/12/2026) leem contadores vitalícios que o reset preserva: os 2 torneios seguem valendo.
+    expect(unlockedAchievements(z)).toEqual(['tournament-regular']);
     expect(sanitizeConquistaBase(z.conquistaBase)).toEqual(z.conquistaBase);
-    expect(unlockedAchievements({ ...z, totalPerfectDays: 41, habitRhythms: { h: { totalDone: 77 } } })).toEqual(['perfect-day', 'habit-7']);
+    expect(unlockedAchievements({ ...z, totalPerfectDays: 41, habitRhythms: { h: { totalDone: 77 } } })).toEqual(['perfect-day', 'habit-7', 'tournament-regular']);
   });
 });

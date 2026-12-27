@@ -198,3 +198,23 @@ export const FORMAS_PACOTE_A_DATA: ReadonlyArray<readonly [string, ReadonlyArray
   ['266-colosso_blindado', ['champion', 'ultimate', 'mega']],
   ['267-corte_feerica', ['champion', 'ultimate', 'mega']],
 ];
+
+/** Os 16 promovidos (§ELEM-16, dono, 26/12/2026): champion, ultimate e mega, mesmo processo (`scripts/evolucoes16-fila.mjs`). Entram no FIM do roster (o `#N` não muda). */
+export const FORMAS_ELEMENTOS16_DATA: typeof FORMAS_PACOTE_A_DATA = [
+  ['193-chama_demoniaca', ['champion', 'ultimate', 'mega']],
+  ['194-paradoxo', ['champion', 'ultimate', 'mega']],
+  ['195-big_bang', ['champion', 'ultimate', 'mega']],
+  ['196-sinfonia', ['champion', 'ultimate', 'mega']],
+  ['197-furacao', ['champion', 'ultimate', 'mega']],
+  ['198-selva', ['champion', 'ultimate', 'mega']],
+  ['199-abominacao', ['champion', 'ultimate', 'mega']],
+  ['200-eclipse', ['champion', 'ultimate', 'mega']],
+  ['201-reencarnacao', ['champion', 'ultimate', 'mega']],
+  ['202-sobrecarga', ['champion', 'ultimate', 'mega']],
+  ['203-ascensao', ['champion', 'ultimate', 'mega']],
+  ['204-nucleo', ['champion', 'ultimate', 'mega']],
+  ['208-avatar_de_guerra', ['champion', 'ultimate', 'mega']],
+  ['209-primordial', ['champion', 'ultimate', 'mega']],
+  ['210-ciclo', ['champion', 'ultimate', 'mega']],
+  ['211-nulo', ['champion', 'ultimate', 'mega']],
+];

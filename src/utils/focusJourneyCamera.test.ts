@@ -4,9 +4,9 @@ import { JOURNEY_CLOCK_MARGIN, JOURNEY_TOP_PAD, journeyCamera, petTopPx } from '
 const SCREENS = [{ w: 390, h: 844, clock: 190 }, { w: 360, h: 640, clock: 170 }, { w: 412, h: 915, clock: 200 }, { w: 768, h: 1024, clock: 190 }];
 
 describe('câmera da jornada', () => {
-  for (const s of SCREENS) {
-    it(`o Soulmon fica sempre abaixo do card do relógio em toda a trilha (${s.w}x${s.h})`, () => {
-      const blocks = 6;
+  /* 3, 6, 10 e 15 = os baús dos ritmos 15/5, 25/5, 50/10 e 90/20. */
+  for (const s of SCREENS) for (const blocks of [3, 6, 10, 15]) {
+    it(`o Soulmon fica sempre abaixo do card do relógio em toda a trilha (${s.w}x${s.h}, ${blocks} blocos)`, () => {
       for (let y = 0; y <= blocks + 1e-9; y += 0.05) {
         const cam = journeyCamera({ petY: y, blocks, screenW: s.w, screenH: s.h, clockBottom: s.clock });
         expect(petTopPx(cam, y, blocks)).toBeGreaterThanOrEqual(s.clock + JOURNEY_CLOCK_MARGIN - 0.5);

@@ -285,7 +285,7 @@ export function enemyPhase(state: M3Combat, board: Board, boardRng: Rng, rules: 
     moves.push({ a: m.a, b: m.b, swapped: r.swapped, steps: r.steps, board: r.board, reshuffled: r.reshuffled });
     s = applyEnemySteps(s, r.steps);
     b = r.board;
-    if (!grantsExtraTurn(r.steps)) break;
+    if (rules.noExtra || !grantsExtraTurn(r.steps)) break;
   }
   return { state: s, board: b, moves };
 }
@@ -312,7 +312,7 @@ export function playTurn(state: M3Combat, steps: readonly Step[], board: Board, 
   if (state.outcome !== 'playing') return { state, board, extra: false, enemyMoves: [] };
   let s = applyPlayerSteps(state, steps, opts.mult);
   if (s.outcome !== 'playing') return { state: { ...s, turns: s.turns + 1 }, board, extra: false, enemyMoves: [] };
-  if (!opts.noExtra && grantsExtraTurn(steps)) return { state: s, board, extra: true, enemyMoves: [] };
+  if (!(opts.noExtra || opts.rules?.noExtra) && grantsExtraTurn(steps)) return { state: s, board, extra: true, enemyMoves: [] };
   s = { ...s, turns: s.turns + 1 };
   const ph = enemyPhase(s, board, boardRng, opts.rules);
   s = ph.state;

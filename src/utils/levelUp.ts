@@ -18,6 +18,21 @@ import { BOND_MAX_LEVEL, bondLevelFor, bondRewardFor, type BondReward } from './
 import { gatesOpenedBetween, type GateFeature } from './gates';
 import { talentPointsFor } from './talents';
 import { setEnergy, type EnergyClock, type HungerRecord } from './hunger';
+import { temResetGeral } from '../../functions/api/_resetGeral.js';
+
+/** Marca (em `grants`) de que a cura abaixo já rodou neste save. */
+export const CURA_CELEBRADO_GRANT = 'bondup_reset_2026_12';
+
+/**
+ * O reset geral zerou o `totalXP` e deixou o `lastCelebratedLevel` antigo: nenhuma subida abaixo dele celebrava
+ * (bug do dono, 22/12/2026). Uma vez por save: marca acima do nível de agora volta a 1, e o display "1 → agora" sai
+ * com a restauração que faltou. UMA vez porque XP também cai ao desmarcar tarefa, e aí a marca tem de ficar.
+ */
+export function curarCelebradoAposReset<T extends { totalXP?: number; lastCelebratedLevel?: number; grants?: Record<string, true> }>(s: T): T {
+  if (!temResetGeral(s) || s.grants?.[CURA_CELEBRADO_GRANT]) return s;
+  const preso = (s.lastCelebratedLevel ?? 0) > levelUpBaseline(s.totalXP);
+  return { ...s, grants: { ...s.grants, [CURA_CELEBRADO_GRANT]: true as const }, ...(preso ? { lastCelebratedLevel: 1 } : {}) };
+}
 
 export interface LevelUpEvent {
   /** O último nível celebrado (o que a pessoa já viu). */

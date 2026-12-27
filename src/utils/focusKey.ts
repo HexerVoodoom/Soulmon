@@ -3,6 +3,7 @@
  * A chave mora no SAVE (`focusKeyDay`, o dia do jogador em que foi ganha) e vale naquele dia do jogador — sem acumular nem gastar.
  * Puro: sem React, sem storage, `now` por parâmetro. Campo novo = leitura tolerante (`sanitizeFocusKeyDay`).
  */
+import { isFocoMode } from './focoModos';
 import { anchorOffsetMs, deviceOffsetMs, playerDayIso, type PlayerDayAnchor } from './playerDay';
 
 export interface FocusKeyState { focusKeyDay?: string; playerDayTz?: PlayerDayAnchor }
@@ -89,13 +90,13 @@ export function hasFocusKeyOrLegacy(state: FocusKeyState, nowMs: number, session
 
 /**
  * O que `hasFocusKeyOrLegacy` lê da sessão guardada (`status` + `day`), com o MESMO portão de validade de `normalizeSession`
- * (`focoSessao.ts`: id/name/day string, status ready|completed, modo p25|p50) — sem importar a Oficina (~7 KB) para o chunk de entrada.
+ * (`focoSessao.ts`: id/name/day string, status ready|completed, modo p15|p25|p50|p90) — sem importar a Oficina (~7 KB) para o chunk de entrada.
  * `focusKey.legacyStamp.test.ts` prova a equivalência com `normalizeSession`.
  */
 export function focusSessionStamp(raw: unknown): { status: 'ready' | 'completed'; day: string } | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== 'string' || typeof r.name !== 'string' || typeof r.day !== 'string' || (r.status !== 'ready' && r.status !== 'completed')) return null;
-  if (r.mode !== 'p25' && r.mode !== 'p50') return null;
+  if (!isFocoMode(r.mode)) return null;
   return { status: r.status, day: r.day.slice(0, 10) };
 }

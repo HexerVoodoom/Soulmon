@@ -40,7 +40,8 @@ describe('camadas', () => {
   it('a arte só entra no tema escuro, com fundo em cover e moldura dentro das safe areas', () => {
     expect(regra('[data-theme="dark"] .sm2-home-bg::after')).toMatch(/home-fundo\.webp'\) center \/ cover no-repeat/);
     expect(regra('.sm2-home-moldura')).toContain('display: none');
-    const m = regra('[data-theme="dark"] .sm2-home-moldura');
+    const m = regra('[data-home-skin] .sm2-home-moldura'); // a Padrão não leva moldura (dono, 17/12/2026)
+    expect(css).not.toContain('[data-theme="dark"] .sm2-home-moldura {');
     expect(m).toContain('env(safe-area-inset-top');
     expect(m).toContain('env(safe-area-inset-bottom');
   });
@@ -120,5 +121,12 @@ describe('variante A (dono, 30/11/2026): sem molduras laterais, margens do mocku
     expect(css).toContain('home-medalhao.webp');
     expect(css).toContain('home-placa.svg');
     expect(app).toMatch(/<MissionsLink/);
+  });
+});
+
+describe('Padrão (dono, 17/12/2026)', () => {
+  it('retrato 20% maior e cage de topo seco, só sem skin', () => {
+    expect(css).toMatch(/\[data-theme="dark"\]:not\(\[data-home-skin\]\) \.sm2-hud-brand \[data-hud-leading\] \{[^}]*scale: 1\.2;/);
+    expect(css).toContain('[data-theme="dark"]:not([data-home-skin]) .sm3-cena { --sm3-cena-fade-topo: 0px; }');
   });
 });

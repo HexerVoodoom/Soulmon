@@ -23,6 +23,7 @@
 import { kvOrThrow } from './_kv.js';
 import { decodePng, encodePng } from './_png.js';
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError, medirBuracosInternos, HOLE_REJECT_FRACTION } from './_chroma.js';
+import { poderEmVerde } from './_poderVerde.js';
 import { escolherChaveDeMatiz, coresDoTexto, distanciaMinimaDaChave, GREEN_KEEP_DISTANCE } from './_chromaHue.js';
 import { notificarEquipe } from './_reviewTeam.js';
 export { notificarEquipe };
@@ -295,7 +296,7 @@ export function chaveDaRegeneracao(report, basePrompt, promptOriginal) {
   const corpo = corpoDoPrompt(basePrompt);
   const usada = chromaKeyOfPrompt(promptOriginal ?? basePrompt);
   if (report.motivo === 'recorte') return escolherChaveDeMatiz(corpo, [usada]).key;
-  if (promptOriginal && distanciaMinimaDaChave(usada, coresDoTexto(corpoDoPrompt(promptOriginal))) >= GREEN_KEEP_DISTANCE) return usada;
+  if (promptOriginal && !(usada === 'green' && /swamp-green/.test(corpo)) && distanciaMinimaDaChave(usada, coresDoTexto(corpoDoPrompt(promptOriginal))) >= GREEN_KEEP_DISTANCE) return usada;
   return escolherChaveDeMatiz(corpo).key;
 }
 
@@ -690,7 +691,8 @@ export async function regenerateReport(env, reportId, deps = {}) {
   await saveReport(env, report, now);
   try {
     // Fundo: reutiliza o da geracao original (troca so no motivo "recorte" ou se a chave antiga colide com a paleta); ver `chaveDaRegeneracao`.
-    const prompt = aplicarChroma(basePrompt, chaveDaRegeneracao(report, basePrompt, typeof registro?.prompt === 'string' && registro.prompt ? registro.prompt : null));
+    const atual = poderEmVerde(basePrompt); // texto gravado antes de 22/12/2026 pede vermelho no Poder
+    const prompt = aplicarChroma(atual, chaveDaRegeneracao(report, atual, typeof registro?.prompt === 'string' && registro.prompt ? registro.prompt : null));
     report.chroma = chromaKeyOfPrompt(prompt);
     // Referencia: a forma anterior equipada mandada no pedido (so o token; o host e o nosso); sem ela, a gravada na geracao. Nunca o
     // proprio sprite reclamado (o provedor copiaria o defeito).

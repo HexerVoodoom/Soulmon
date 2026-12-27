@@ -30,6 +30,6 @@ describe('balão "prédio desbloqueado"', () => {
   it('item leve e NÃO sticky: um modal pronto o substitui, e ele só aparece sem modal pendente', () => {
     expect(pickPresentation({ unlockToast: true })).toBe('unlockToast');
     expect(pickPresentation({ unlockToast: true, checkIn: true }, 'unlockToast')).toBe('checkIn');
-    expect(pickPresentation({ unlockToast: true, dream: true })).toBe('dream');
+    expect(pickPresentation({ unlockToast: true, nightmare: true })).toBe('nightmare');
   });
 });

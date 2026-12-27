@@ -277,7 +277,7 @@
 
 ### `functions/api/app-config.js`
 **Rota:** `/api/app-config` · **Metodos:** `OPTIONS`, `GET`.
-**Dono de:** versao minima e recomendada do app nativo (`{minVersionCode, recommendedVersionCode}`, versionCode da Play), lida pelo modal de atualizacao (`AppUpdateGate`). Padrao min=0 (ninguem forcado) e recomendada=31.
+**Dono de:** versao minima e recomendada do app nativo (`{minVersionCode, recommendedVersionCode}`, versionCode da Play), lida pelo modal de atualizacao (`AppUpdateGate`). Padrao min=0 (ninguem forcado) e recomendada=39.
 **Auth:** nenhuma — publica, `Cache-Control: public, max-age=300`.
 **Grava/le:** nada — so `env.APP_MIN_VERSION_CODE` / `env.APP_RECOMMENDED_VERSION_CODE` (var do Worker vence a constante de `_appVersion.js`; invalida = padrao). Mudar = var no painel ou deploy, sem APK.
 **Erros:** nenhum caminho de erro (sempre 200).
@@ -289,7 +289,7 @@
 
 ### `functions/api/_appVersion.js`
 
-Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minVersionCode, recommendedVersionCode}`; constantes `DEFAULT_MIN_VERSION_CODE=0` e `DEFAULT_RECOMMENDED_VERSION_CODE=31`, sobrescritas pelas vars `APP_MIN_VERSION_CODE`/`APP_RECOMMENDED_VERSION_CODE` quando inteiras >= 0.
+Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minVersionCode, recommendedVersionCode}`; constantes `DEFAULT_MIN_VERSION_CODE=0` e `DEFAULT_RECOMMENDED_VERSION_CODE=39`, sobrescritas pelas vars `APP_MIN_VERSION_CODE`/`APP_RECOMMENDED_VERSION_CODE` quando inteiras >= 0.
 
 ### `functions/api/_resetGeral.js`
 
@@ -1108,6 +1108,12 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `HOLE_REJECT_FRACTION` (const) — 0,015; poeira de furos pequenos acima disso reprova o recorte.
 - `medirBuracosInternos(pngBytes)` (function) — mede furos internos pequenos (≤0,2% da silhueta cada) de um sprite RGBA recortado; devolve `{opaque, holes, holeFraction, components, reprovado}`. Determinístico.
 
+### `functions/api/_poderVerde.js` (22/12/2026)
+
+Acento do Poder no prompt de sprite: verde pantanoso só em detalhe mínimo (REGISTRO §PODER-VERDE). `PODER_ACENTO` e `PODER_DETALHE` (const) — o texto. `poderEmVerde(prompt)` (function) — atualiza prompt gravado antigo (vermelho) e troca o fundo verde por magenta/azul; idempotente.
+
+**Chamado por:** `src/utils/oracle/motor.ts`, `generate-sprite.js`, `_spriteReview.js`. **Régua:** `functions/api/_poderVerde.test.js`.
+
 ### `functions/api/_chromaHue.js` (10/11/2026, PR #752)
 **Dono de:** a escolha do fundo chroma por distância de matiz — `escolherChaveDeMatiz` (cores do texto PT/EN -> chave verde/magenta/azul de maior distância mínima, a 1ª cor citada pesa mais), `coresDoTexto`, `hueDist`, `semChaveSegura`, `COLOR_HUES`, `KEY_HUE`; `_chroma.js` ganhou `chromaKeyPngChecked`, `avaliarRiscoRecorte` e `medirBuracosInternos`.
 **Chamado por:** `src/utils/elementoCombinado.ts` (`escolherChroma`), `src/utils/oracle/motor.ts` (`chromaFor`), `_spriteReview.js` (`escolherChroma`, medição de buracos antes do Claude, `EVAL_VERSION`). **Régua:** `functions/api/_chromaHue.test.js`, `_chroma.checked.test.js`, `review-soulmon.buracos.test.js`.
@@ -1117,6 +1123,12 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 - `SAFE_DISTANCE` (const) — 60°; a partir daqui a chave já é segura.
 - `GREEN_KEEP_DISTANCE` (const) — 45°; a partir daqui o verde padrão é mantido.
 - `distanciaMinimaDaChave(key, cores)` (function) — distância mínima em graus da chave às cores não-acento do texto (180 se não há cor).
+
+**Bônus de assinante para o vitalício gravado (22/12/2026):** `_entitlements.js` › `isBetaLifetime` (pedido `beta-lifetime` vivo, conta não excluída) conta como membro em `isMemberActive`: pacote mensal, frasco do mês e Natal premium, um por período mesmo para quem também assina.
+
+### `functions/api/_contaFull.js` (22/12/2026)
+
+`requireFullAccount(env, request, saveId)`: fonte única de "conta full" (`ent.tier` gravado, admin ou vitalício do beta por allowlist). Só o 402 consulta o token; falha de leitura segue 503. Usado por `generate-sprite`, `free-rookie` e `entitlements` (`bb-generic`, `rebirth-reset`). Portão novo de conta full usa esta função, nunca só `ent.tier`.
 
 ### `functions/api/_betaFull.js` (18/10/2026, PR #397)
 **Dono de:** o beta-full — e-mail da allowlist `BETA_EMAILS` entra como se já tivesse o plano pago, sem comprar. **Exports:** `verifiedBetaFull(env, request, saveId?)` → `{ betaFull }` (ID token Firebase verificado em `verifyIdToken`, com `email_verified === true`; e-mail na allowlist `BETA_EMAILS`; com `saveId`, o token tem de ser do dono daquele save; fail-closed em qualquer falha) · `betaFullPublicView(view)` (devolve `tier: 'paid'`, `provider` `'beta'` se vazio e `betaFull: true`) · `logBetaFull(route)` (log `beta_full_session` sem PII). **Derivado na leitura:** nunca gravado em `ent:<saveId>`; tirar o e-mail da lista revoga na leitura seguinte e uma compra real soma por cima sem conflito.
@@ -1189,7 +1201,7 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 **Chamado por:** `functions/api/guild.js`. **Régua:** `functions/api/_claPraca.test.js`, `_claPlantio.test.js`, `_claMisterio.test.js`.
 **Delta 08/12/2026 (D-53):** `plantar(env, g, save, hoje, escolha)` planta a espécie ESCOLHIDA no modal da Lilia (`claPlantar` aceita `species` no corpo; inválida/ausente = a da estação). A estação do ciclo segue a de `hoje` (uma planta por estação); nível/tier vêm das completas da espécie escolhida. A vista mostra sempre `species` da planta.
 
-**Delta 08/12/2026 (D-53, follow-up):** `vistaDoPlantio` calcula `upgrade` ("Melhorar") pela espécie PLANTADA (sem planta, a da estação) e devolve `offer`: por espécie, `{ upgrade, bits }` (`arvoreDe` + `frutoDe` no ano da estação), para o modal da Lilia.
+**Delta 08/12/2026 (D-53, follow-up):** `vistaDoPlantio` calcula `upgrade` ("Melhorar") pela espécie PLANTADA (sem planta, a da estação) e devolve `offer`: por espécie, `{ upgrade, level }` (`arvoreDe` no ano da estação), para o modal da Lilia. Desde 14/12/2026 (§FRUTO-ALIMENTO) a colheita não dá Bits (`frutoDe` manda `bits: 0` só para o cliente antigo).
 **Delta 08/12/2026 (D-52):** `_claPlantio.js` ganha `estagioDe(c)` (o estágio 0..4 da vista, agora num lugar só) e `avisarCrescimento(env, g, planta, stage)`, chamado em `estado()`: quando a planta sobe para os estágios 1..4, a **Lilia** manda UMA carta (`kind: 'guild-grove'`, `npc: 'lilia'`, `mid` `grove:<gid>:<season>:<stage>`, sem prêmio) a TODOS os membros pelo `enqueueMail`. Chave `claPlantioAviso:<gid>` = último `<season>:<stage>` avisado (escritor único: `avisarCrescimento`); copy por estágio (brotou / ganhou galhos / quase pronta / amadureceu); a marca é gravada DEPOIS do envio e qualquer erro do aviso é engolido com `console.warn` (não derruba regar/proteger/vista). `_mensageiro.js` aceita o `kind` `guild-grove` e o NPC `lilia` (a carta pode ter NPC quando `kind` é `global` ou `guild-grove`).
 
 **Exports adicionais (cobertura 09/12/2026):**
@@ -1371,6 +1383,7 @@ Frasco de Alma (30/11/2026): preço (60 Créditos) e presente único (3, `ent.fl
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `FLASK_PRICE` (const) — 60. `FLASK_GIFT` (const) — 3 frascos de presente.
+- `claimFrascos(env, saveId, agora?, betaFull?)` (20/12/2026, rota `claim-frascos`) — frascos por Pontos de Conquista e o mensal do assinante: `{ok, novos, entregues}` em marcas de `grants`; repetível. `mesUtc`, `chaveFrascoPontos`, `chaveFrascoMes`, `FRASCO_PREFIXO`. `manterMarcasDeFrasco(gravado, novo)` é chamado pelo `save.js`; `frascosDaContaExcluida(ent)` pelo `account.js`.
 - `claimFlaskGift(env, saveId, opId)` (function) — concede o presente uma vez por conta (outro `opId` depois é `already`); `{ ok, reason?, qty? }`.
 
 ### `functions/api/_recoveryShop.js`
@@ -1389,6 +1402,8 @@ Espelho de `sanitizeEssences` (`src/utils/essences.ts`) para o campo `essences` 
 ### `functions/api/_conquistas.js`
 **3 níveis (30/11/2026):** também exporta `sanitizeConquistasNiveisPagas` (`id@2`/`id@3`, lista fechada), `sanitizeConquistaBase` (foto do reset geral) e `sanitizeConquistaContagem` (`{evolucoes, megas, elementos}`); o app importa os três daqui. A foto grava `campeoes` (1º lugares) no lugar de `trofeus`/`elementos`.
 Espelho de `sanitizeConquistasPagas` (`src/utils/achievements.ts`) para o campo `conquistasPagas` do save (30/10/2026, prêmio em Bits das conquistas pago uma vez): lista fechada de ids de `ACHIEVEMENT_IDS`, sem repetir; sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Os Pontos de Conquista não são gravados (derivados). Régua: `conquistas.parity.test.js`.
+
+**20/12/2026:** passa a ser a FONTE de `ACHIEVEMENT_POINTS`, `CONQUISTAS_EXTRAS` (13 ids novos), `PONTOS_POR_FRASCO` (100), `pontosPagos(save)` e `sanitizeConquistasExtrasPagas`.
 
 ### `functions/api/_elementDex.js`
 Espelho de `sanitizeDefeatedElements` (`src/utils/elementDex.ts`) para o campo `defeatedElements` do save (dex de elementos, 27/10/2026): só a forma — strings `[a-z_]{2,24}`, sem repetir, teto 261 (01/11/2026: + 50 curados + neutro na Biblioteca); sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Régua: `elementDex.parity.test.js`, `save.elementDex.test.js`.

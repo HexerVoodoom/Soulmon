@@ -109,7 +109,8 @@ export function spriteBatch(input: SpriteTriggerInput): SpriteBatch | null {
 
   const faltam = pointsToEvolve(input.evolutionStage, input.evolutionPoints ?? 0, input.unlockedEvolutions);
 
-  if (faltam <= 0) {
+  // No cristal a evolução já foi decidida: o BB evolui por XP, com a barra em 0, e a arte precisa partir mesmo assim.
+  if (faltam <= 0 || input.crystalFormId) {
     if (input.crystalFormId !== undefined) {
       if (!input.crystalFormId) return currentFormRecovery(input);
       const ids = generatable(input, [input.crystalFormId]);

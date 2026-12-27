@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // MISSÃO POR PRÉDIO + MATERIAIS (decisão do dono, 07/10/2026): "todo prédio,
-// exceto os de Mercado, dá 1 missão por dia", e a missão paga 1 MATERIAL PRÓPRIO
-// daquele prédio (ex.: Masmorra → Minério). Os materiais serão gastos depois no
+// exceto os de Mercado, dá 1 missão por dia", e a missão paga 1 MATERIAL do
+// SUB-MAPA daquele prédio (20/12/2026; antes era 1 material por prédio). Os materiais serão gastos depois no
 // aprimoramento de equipamentos (outro módulo); aqui só nascem a missão, o
 // material e o inventário.
 //
@@ -21,10 +21,10 @@
 //   day       dia do JOGADOR (`playerDayKey`) a que `visited`/`claimed` pertencem
 //   visited   prédios em que a pessoa entrou hoje (a missão fica "pronta")
 //   claimed   prédios cuja missão já foi paga hoje (idempotência do resgate)
-//   materials estoque por material, 0..MATERIAL_CAP
+//   materials estoque por gaveta (`MATERIAL_SLOTS`), 0..MATERIAL_CAP cada
 // Dia novo zera `visited`/`claimed` NA LEITURA (`forDay`), o estoque passa intacto.
 //
-// Estoque no teto (`MATERIAL_CAP` = 99): o resgate continua valendo (a missão
+// Estoque no teto (`materialCapOf`): o resgate continua valendo (a missão
 // conta como paga), o material excedente simplesmente não entra. Nunca uma
 // recusa que faça a pessoa sentir que perdeu o dia.
 //
@@ -42,28 +42,47 @@
 import { BUILDING_GATES, buildingGateFor, currentBuildingId, type BuildingId } from './gates';
 import type { QuestMark } from './questMarks';
 
-export type MaterialId =
-  | 'spark' | 'moss' | 'prism'
-  | 'pebble' | 'ore' | 'ink' | 'gear'
-  | 'fang' | 'laurel' | 'ribbon'
-  | 'essence' | 'down' | 'cipher'
-  | 'page' | 'keepsake' | 'crest';
+/**
+ * OS 6 MATERIAIS (dono, 20/12/2026): um por sub-mapa; antes eram 16, um por prédio. O Mercado não dá. O id é só chave de save: nome,
+ * frase e ícone moram em `materialCopy.ts`.
+ */
+export type MaterialId = 'spark' | 'ink' | 'ore' | 'fang' | 'cipher' | 'crest';
 
-/** Teto de estoque por material. */
+/**
+ * As 16 GAVETAS do save (`buildingQuests.materials`), as mesmas de sempre. O save NÃO muda de forma: o estoque de um material é a SOMA das
+ * gavetas do sub-mapa (`stockOf`). Por isso a fusão não tem passo de migração para repetir ou perder, e o app antigo, que ainda lê e grava
+ * as 16, convive com o novo no mesmo save. A 1ª gaveta de cada lista é a do material que ficou.
+ */
+export const MATERIAL_SLOTS = {
+  spark: ['spark', 'prism'],
+  ink: ['ink', 'moss', 'gear'],
+  ore: ['ore', 'pebble'],
+  fang: ['fang', 'laurel'],
+  cipher: ['cipher', 'essence', 'down', 'page', 'keepsake'],
+  crest: ['crest', 'ribbon'],
+} as const satisfies Record<MaterialId, readonly string[]>;
+export type MaterialSlot = typeof MATERIAL_SLOTS[MaterialId][number];
+export type MaterialStock = Partial<Record<MaterialSlot, number>>;
+
+export const MATERIAL_IDS = Object.keys(MATERIAL_SLOTS) as MaterialId[];
+export const SLOT_IDS: readonly MaterialSlot[] = MATERIAL_IDS.flatMap(id => [...MATERIAL_SLOTS[id]]);
+const BY_SLOT = new Map<string, MaterialId>(MATERIAL_IDS.flatMap(id => MATERIAL_SLOTS[id].map(s => [s, id] as const)));
+/** Id atual de um id gravado ou vindo do servidor (`moss` vira `ink`). Desconhecido: `undefined`. */
+export const currentMaterialId = (id: unknown): MaterialId | undefined => (typeof id === 'string' ? BY_SLOT.get(id) : undefined);
+
+/** Teto de cada GAVETA do save (o servidor e o app antigo cortam aqui). O teto do material é `materialCapOf`. */
 export const MATERIAL_CAP = 99;
+/** Teto do material: todas as gavetas cheias, para caber a soma de qualquer save válido. */
+export const materialCapOf = (id: MaterialId): number => MATERIAL_CAP * MATERIAL_SLOTS[id].length;
 /** Material pago por missão resgatada. */
 export const MATERIAL_PER_QUEST = 1;
 
-/** O prédio dono de cada material: o único que o paga. Nomes e ícones moram em `buildingQuestsCopy.ts` (só a folha lazy os lê). */
+/** O sub-mapa de cada material: todo prédio dele que dá missão paga este material. */
+const AREA_MATERIAL: Readonly<Record<string, MaterialId>> = { jogos: 'spark', forja: 'ink', exploracao: 'ore', arena: 'fang', laboratorio: 'cipher', hall: 'crest' };
+/** O prédio para onde o "Ir lá" do material leva. */
 export const MATERIAL_BUILDING: Readonly<Record<MaterialId, BuildingId>> = {
-  spark: 'jogos.salao', moss: 'forja.refugio', prism: 'jogos.mente',
-  pebble: 'exploracao.passeio', ore: 'exploracao.fenda', ink: 'forja.caderno', gear: 'forja.oficina',
-  fang: 'arena.duelo', laurel: 'arena.torneio', ribbon: 'hall.feira',
-  essence: 'laboratorio.evolucao', down: 'laboratorio.pet', cipher: 'laboratorio.stats',
-  page: 'laboratorio.biblioteca', keepsake: 'laboratorio.amigos', crest: 'hall.guilda',
+  spark: 'jogos.salao', ink: 'forja.caderno', ore: 'exploracao.fenda', fang: 'arena.duelo', cipher: 'laboratorio.stats', crest: 'hall.guilda',
 };
-
-export const MATERIAL_IDS = Object.keys(MATERIAL_BUILDING) as MaterialId[];
 
 /** Os prédios que dão missão: todos menos `mercado.*` e o Perfil do Soulmon (beta-2: é uma LEITURA da ficha — sem missão, sem material, sem peça do Soulsmith) e a Guerra de Clãs (a guerra rende na casa do clã, não em material) e o Grove (D-50: o bosque rende no clã, não em material). */
 export const QUEST_BUILDINGS: readonly BuildingId[] = (Object.keys(BUILDING_GATES) as BuildingId[]).filter(id => !id.startsWith('mercado.') && id !== 'forja.ferreiro' && id !== 'forja.hexsmith' && id !== 'laboratorio.perfil' && id !== 'arena.guerra' && id !== 'hall.grove' && id !== 'exploracao.dungeon');
@@ -88,9 +107,9 @@ export function settleRetiredListed(s: BuildingQuestState | undefined, day: stri
   return claimBuildingQuest(s, day, RETIRED_LISTED_BUILDING, bondLevel).state;
 }
 
-const BY_BUILDING = new Map(MATERIAL_IDS.map(id => [MATERIAL_BUILDING[id], id] as const));
-
-export function materialOf(building: BuildingId): MaterialId | undefined { return BY_BUILDING.get(building); }
+export function materialOf(building: BuildingId): MaterialId | undefined { return isQuestBuilding(building) ? AREA_MATERIAL[building.split('.')[0]] : undefined; }
+/** Os prédios que pagam o material, na ordem do Mapa. */
+export const buildingsOfMaterial = (id: MaterialId): BuildingId[] => QUEST_BUILDINGS.filter(b => materialOf(b) === id);
 export function isQuestBuilding(id: unknown): id is BuildingId {
   return typeof id === 'string' && (QUEST_BUILDINGS as readonly string[]).includes(id);
 }
@@ -99,7 +118,7 @@ export interface BuildingQuestState {
   day: string;
   visited: BuildingId[];
   claimed: BuildingId[];
-  materials: Partial<Record<MaterialId, number>>;
+  materials: MaterialStock;
 }
 
 export type BuildingQuestStatus = 'locked' | 'available' | 'ready' | 'claimed';
@@ -153,10 +172,8 @@ export function claimBuildingQuest(s: BuildingQuestState | undefined, day: strin
   const mat = materialOf(id);
   if (!mat) return { state: s, paid: null };
   const cur = forDay(s, day);
-  const had = cur.materials[mat] ?? 0;
-  const next = Math.min(MATERIAL_CAP, had + MATERIAL_PER_QUEST);
   return {
-    state: { ...cur, claimed: [...cur.claimed, id], materials: { ...cur.materials, [mat]: next } },
+    state: { ...cur, claimed: [...cur.claimed, id], materials: addMaterial(cur.materials, mat, MATERIAL_PER_QUEST) },
     paid: mat,
   };
 }
@@ -172,14 +189,38 @@ export function buildingMarks(s: BuildingQuestState | undefined, day: string, bo
   return out;
 }
 
-/** Quantidade em estoque (0 se nunca houve). */
-export function stockOf(s: BuildingQuestState | undefined, id: MaterialId): number {
-  return s?.materials?.[id] ?? 0;
+/** Quantidade em estoque: a soma das gavetas do sub-mapa (0 se nunca houve). */
+export function stockOf(s: { materials?: MaterialStock } | undefined, id: MaterialId): number {
+  return MATERIAL_SLOTS[id].reduce((n, slot) => n + (s?.materials?.[slot] ?? 0), 0);
+}
+
+/** Soma `n` do material: enche a gaveta dele e transborda para as irmãs; passou do teto do material, o excedente não entra. */
+export function addMaterial(m: MaterialStock | undefined, id: MaterialId, n: number): MaterialStock {
+  const out = { ...m };
+  let falta = Math.max(0, Math.floor(n));
+  for (const slot of MATERIAL_SLOTS[id]) {
+    const entra = Math.min(falta, MATERIAL_CAP - (out[slot] ?? 0));
+    if (entra > 0) { out[slot] = (out[slot] ?? 0) + entra; falta -= entra; }
+  }
+  return out;
+}
+
+/** Gasta `n` do material, esvaziando primeiro as gavetas antigas. Nunca negativo: quem chama já conferiu `stockOf`. */
+export function spendMaterial(m: MaterialStock | undefined, id: MaterialId, n: number): MaterialStock {
+  const out = { ...m };
+  let falta = Math.max(0, Math.floor(n));
+  for (const slot of [...MATERIAL_SLOTS[id]].reverse()) {
+    const sai = Math.min(falta, out[slot] ?? 0);
+    falta -= sai;
+    const fica = (out[slot] ?? 0) - sai;
+    if (fica > 0) out[slot] = fica; else delete out[slot];
+  }
+  return out;
 }
 
 /**
- * Higienização do load (também do que vem da nuvem): lista fechada de materiais,
- * estoque inteiro em 0..MATERIAL_CAP, ids de prédio só da lista de prédios com
+ * Higienização do load (também do que vem da nuvem): as 16 gavetas,
+ * estoque inteiro em 0..MATERIAL_CAP por gaveta, ids de prédio só da lista de prédios com
  * missão, sem repetição. Sem `day` string => `undefined`.
  */
 export function sanitizeBuildingQuests(raw: unknown): BuildingQuestState | undefined {
@@ -193,8 +234,8 @@ export function sanitizeBuildingQuests(raw: unknown): BuildingQuestState | undef
     return out;
   };
   const m = r.materials && typeof r.materials === 'object' && !Array.isArray(r.materials) ? r.materials as Record<string, unknown> : {};
-  const materials: Partial<Record<MaterialId, number>> = {};
-  for (const id of MATERIAL_IDS) {
+  const materials: MaterialStock = {};
+  for (const id of SLOT_IDS) {
     const v = Object.prototype.hasOwnProperty.call(m, id) ? m[id] : undefined;
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) materials[id] = Math.min(MATERIAL_CAP, Math.floor(v));
   }

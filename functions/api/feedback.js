@@ -29,7 +29,7 @@
 // (amortecedores, ver `_rateLimit.js`). Sem o binding (dev/teste) só valem os amortecedores.
 // ---------------------------------------------------------------------------
 
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { METRICS_KEY_HEADER, secretEquals, serverDay } from './metrics.js';
 import { bearerToken, verifyIdToken } from './_auth.js';
@@ -219,7 +219,7 @@ async function receive({ request, env }, fetchImpl) {
 
 async function read({ request, env }) {
   if (!env?.METRICS_ADMIN_KEY) return json({ error: 'not-found' }, 404);
-  const gate = takeToken('feedback-read', clientKey(request), READ_RATE);
+  const gate = await takeTokenShared(env, 'feedback-read', clientKey(request), READ_RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
   if (!secretEquals(request.headers.get(METRICS_KEY_HEADER) ?? '', env.METRICS_ADMIN_KEY)) return json({ error: 'unauthorized' }, 401);
   if (!kv(env)) return json({ error: 'unavailable' }, 503);

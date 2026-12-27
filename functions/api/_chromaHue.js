@@ -96,6 +96,8 @@ function indiceDaCorMaisProxima(key, cores) {
  * @returns {{ key: 'green'|'magenta'|'blue', ranking: { key: 'green'|'magenta'|'blue', score: number }[], cores: { word: string, hue: number, index: number, accent: boolean }[] }}
  */
 export function escolherChaveDeMatiz(texto, excluir = []) {
+  // Detalhe verde pantanoso do Poder: é acento (não pesa na distância), mas o fundo verde o comeria.
+  if (/swamp-green/i.test(texto)) excluir = [...excluir, 'green'];
   const cores = coresDoTexto(texto);
   const ranking = KEY_ORDER.filter(k => !excluir.includes(k)).map((key, ordem) => ({ key, score: distanciaMinimaDaChave(key, cores), ultima: indiceDaCorMaisProxima(key, cores), ordem }))
     .sort((a, b) => b.score - a.score || b.ultima - a.ultima || a.ordem - b.ordem).map(({ key, score }) => ({ key, score }));

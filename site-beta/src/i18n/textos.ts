@@ -2,13 +2,17 @@
 // Microcopy da v3: docs/site-beta/DESIGN-GUIDE.md §4 (título até 6 palavras + 1 frase por seção).
 export const CONTATO = 'soulmon.revisor@gmail.com';
 export const TERMOS = 'https://soulmon.mateus-sprnd.workers.dev/termos.html';
+import { META, NOVAS, type Lang } from './langs';
+import { mesclar } from './mesclar';
+import { NOVAS_JSON } from './novas';
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
-export type Lang = 'pt' | 'en';
+export type { Lang } from './langs';
 
 const pt = {
   html: 'pt-BR', idioma: 'pt-BR', home: `${B}/pt/`, priv: `${B}/pt/privacidade/`, ramo: `${B}/pt/`, outraRamo: `${B}/en/`, outraHome: `${B}/`, outraPriv: `${B}/en/privacy/`, outraNome: 'English', outraCod: 'en',
   vb: { h2: 'Sorteie um Soulmon selvagem', tx: 'Ele vai com você pelo site e evolui enquanto você rola.', sortear: 'Sortear', outro: 'Sortear outro', evoluiu: 'evoluiu para', tocar: 'Falar com seu Soulmon', falas: ['Um passo por vez. Hoje conta.', 'Você já começou. Continue.', 'Constância vence intensidade.', 'Feito é melhor que perfeito.', 'Descansar também faz parte do caminho.', 'Cada tarefa cumprida me fortalece.', 'Não precisa ser muito. Precisa ser hoje.', 'Eu evoluo quando você aparece.', 'Dia difícil? Faça o mínimo, e já vale.', 'Estamos crescendo juntos.'] },
   titulo: 'Soulmon: Evolua sua vida', desc: 'Jogo de criaturas para Android. Conclua tarefas do seu dia e veja seu Soulmon ganhar novas formas. Entre no beta.',
+  ogAlt: 'Soulmon: criaturas em ilhas flutuantes cobertas de folhas e cristais turquesa',
   pular: 'Pular para o conteúdo', logoAlt: 'Soulmon', logoTopo: 'Soulmon, voltar ao topo',
   h1: 'Agora você tem mais motivação para evoluir na vida real.', cta: 'Entrar no beta', ctaEspera: 'Entrar na fila',
   hero: {
@@ -139,6 +143,7 @@ const en: typeof pt = {
   html: 'en', idioma: 'en', home: `${B}/`, priv: `${B}/en/privacy/`, ramo: `${B}/en/`, outraRamo: `${B}/pt/`, outraHome: `${B}/pt/`, outraPriv: `${B}/pt/privacidade/`, outraNome: 'Português', outraCod: 'pt-BR',
   vb: { h2: 'Draw a wild Soulmon', tx: 'It comes along as you scroll and evolves on the way.', sortear: 'Draw', outro: 'Draw another', evoluiu: 'evolved into', tocar: 'Talk to your Soulmon', falas: ['One step at a time. Today counts.', 'You already started. Keep going.', 'Consistency beats intensity.', 'Done is better than perfect.', 'Rest is part of the path too.', 'Every task you finish makes me stronger.', 'It does not have to be a lot. It has to be today.', 'I grow when you show up.', 'Rough day? Do the minimum. It still counts.', 'We are growing together.'] },
   titulo: 'Soulmon: Evolve your life', desc: 'A creature game for Android. Finish tasks from your day and watch your Soulmon take on new forms. Join the beta.',
+  ogAlt: 'Soulmon: creatures on floating islands covered in leaves and turquoise crystals',
   pular: 'Skip to content', logoAlt: 'Soulmon', logoTopo: 'Soulmon, back to top',
   h1: 'Now you have more motivation to grow in real life.', cta: 'Join the beta', ctaEspera: 'Join the line',
   hero: {
@@ -265,4 +270,7 @@ const en: typeof pt = {
   rodape: { priv: 'Privacy', termos: 'App terms', contato: 'Contact', nota: 'Soulmon, early access for Android.', copy: '© 2026 Soulmon' },
 };
 
-export const TEXTOS = { pt, en };
+// D-143: linguas novas = ingles com a traducao por cima (src/i18n/novas/<slug>.json, chave "t"); so a navegacao vem do META.
+const navegacao = (l: Lang) => ({ html: META[l].html, idioma: META[l].html, home: META[l].home, priv: META[l].priv, ramo: META[l].home, outraRamo: en.ramo, outraHome: en.home, outraPriv: en.priv, outraNome: en.outraNome, outraCod: en.outraCod });
+const novas = Object.fromEntries(NOVAS.map((l) => [l, { ...mesclar(en, NOVAS_JSON[l].t), ...navegacao(l) }])) as Record<(typeof NOVAS)[number], typeof en>;
+export const TEXTOS: Record<Lang, typeof en> = { pt, en, ...novas };

@@ -27,7 +27,7 @@ import { requestSprite, SpriteGenError, sinalComTeto } from '../utils/spriteGen'
 import { runSpriteBatch } from '../utils/spriteRunner';
 import { contaComoFalhaDoCristal, cristalPodeTentar } from '../utils/evolutionCrystal';
 import {
-  autoTuneDue, canManualRetry, displaySprite, recordFailure, recordSprite, tuneVisor,
+  autoTuneDue, canManualRetry, imagemCarrega, displaySprite, recordFailure, recordSprite, tuneVisor,
   emptySpriteLibrary, type SpriteEntry, type SpriteLibrary,
 } from '../utils/spriteLibrary';
 import { baseFormOfKey } from '../utils/formasAlternativas';
@@ -343,8 +343,13 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     const pendente = autoTuneDue(library, dayKey);
     if (!pendente) return;
     return whenIdle(() => {
-      updateLibrary(prev => (autoTuneDue(prev, dayKey) ? tuneVisor(prev, pendente, { auto: true }) : prev));
-      setTunedAnnouncement(true);
+      // Imagem nova que não abre NÃO é adotada sozinha: a oferta segue aberta e o jogador decide (ou vê o erro com "tentar de novo").
+      const nova = library.sprites[pendente]?.url;
+      void (nova ? imagemCarrega(nova) : Promise.resolve(true)).then(ok => {
+        if (!ok) return;
+        updateLibrary(prev => (autoTuneDue(prev, dayKey) ? tuneVisor(prev, pendente, { auto: true }) : prev));
+        setTunedAnnouncement(true);
+      });
     });
   }, [busy, library, dayKey, updateLibrary]);
 

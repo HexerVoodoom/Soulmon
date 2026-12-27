@@ -37,6 +37,7 @@ import { BackCircleButton } from '../ui/BackCircleButton';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useMiraFlash } from './useMiraFlash';
+import { useBackLayer } from '../../utils/backStack';
 import { SummonLayer, type StageSummon } from './SummonLayer';
 import { Icon } from '../ui/Icon';
 import { spriteUrlFacesLeft } from '../../utils/sprites';
@@ -47,14 +48,15 @@ import { PixelIcon } from '../ui/PixelIcon';
 import { PixelMeter } from '../pixel/PixelKit';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import {
-  fxFrame, impactMs, totalMs, introMs, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
+  especialAcertou, specialLabel as nomeDoMeuEspecial, fxElementId, fxFrame, impactMs, totalMs, introMs, SPECIAL_BANNER_MS, SPECIAL_INTRO_MS, prefersReducedMotion, SPECIAL_LABEL, STATUS_FX, MAX_STATUS_CHIPS, STATUS_LOOP_CROP, STATUS_LOOP_FRAME_PX, statusLoopCropSide, statusLoopId, statusAriaLabel, statusPolarity,
   type StageActionKind, type StageStatus, type StatusPolarity, type StrikeForm,
 } from '../../utils/combatFx';
 import { useCombatV3Art } from './useCombatV3Art';
 import { type RingGrade, type RingSpec } from '../../utils/energia';
 import { SpecialRing, DodgeButtons } from './PveMechanics';
-import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair } from '../../utils/combatArt';
-import { playAttack, playAttackRanged, playCharge, playDefend, playSpecial } from '../../utils/sounds';
+import { combatSceneBg, combatDomainSceneBg, combatShield, combatGlowPair, combatGlowColor, combatEspecialCores } from '../../utils/combatArt';
+import { playAttack, playAttackRanged, playCharge, playDefend, playImpactoEspecial, playSpecial } from '../../utils/sounds';
+import { prepararSonsInterface } from '../../utils/sonsInterfaceCarga';
 import { projectileScaleRange } from '../../utils/combate/projetilEscala';
 import { prepararSfxCombate } from '../../utils/sfxCombateCarga';
 import type { ImpactoMelee } from '../../utils/combate/golpeImpacto';
@@ -302,8 +304,11 @@ export interface StageRect { left: number; top: number; width: number; height: n
  * Onde fica a caixa de HP/especial (as barras + o ícone do elemento) de um lutador — a MESMA conta que o `FighterBars`
  * desenha (pura; é a régua de que os marcadores de efeito nunca entram por baixo dela).
  */
-export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon: boolean, barsH: number, fieldW: number): StageRect & { blockWidth: number } {
-  const width = Math.round(Math.max(124, Math.min(200, spot.size * 0.95)));
+export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon: boolean, barsH: number, fieldW: number, minWidth = 0): StageRect & { blockWidth: number } {
+  const base = Math.round(Math.max(124, Math.min(200, spot.size * 0.95)));
+  // `minWidth` = o que o nome + HP pedem (1v1): a caixa alarga para não cortar o nome, até caber no campo.
+  const teto = fieldW > 0 ? fieldW - (hasElementIcon ? STAGE_EL_ICON_W : 0) - 4 : minWidth;
+  const width = Math.max(base, Math.min(minWidth, teto));
   const iconOnLeft = tone === 'cyan';
   const total = width + (hasElementIcon ? STAGE_EL_ICON_W : 0);
   const blockLeft = Math.round(spot.x - width / 2);
@@ -312,8 +317,17 @@ export function stageBarsRect(spot: Spot, tone: 'cyan' | 'gold', hasElementIcon:
   return { left, top: Math.round(spot.y - spot.size * SPRITE_TOP - barsH - BARS_LIFT), width: total, height: barsH, blockWidth: width };
 }
 
-function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt }: {
-  fighter: StageFighter; spot: Spot; tone: 'cyan' | 'gold'; numeric: boolean; barsH: number; fieldW: number; isPt: boolean;
+/**
+ * Largura que a caixa precisa para o nome inteiro (12px) ao lado do ícone de estágio e do HP.
+ * shortcut: estimativa por caractere (7px; CJK 12px), sem medir o DOM; trocar por medição se uma fonte mais larga cortar.
+ */
+export function plateTextWidth(name: string, hp = ''): number {
+  const px = [...name].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 12 : 7), 0);
+  return px + 20 + (hp ? 6 + hp.length * 7 : 0) + 14; // ícone 16 + gap 4; padding + borda 14
+}
+
+function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt, minWidth }: {
+  fighter: StageFighter; spot: Spot; tone: 'cyan' | 'gold'; numeric: boolean; barsH: number; fieldW: number; isPt: boolean; minWidth?: number;
 }) {
   const pending = energyPendingOf(fighter);
   const energy = fighter.energy;
@@ -322,7 +336,7 @@ function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt }: {
   // pelado (sem caixa) e com a MESMA altura do bloco. Elemento sem arte = nada (o bloco não muda).
   const iconSrc = elementIcon(fighter.element);
   const iconOnLeft = tone === 'cyan';
-  const { left, top, width: total, blockWidth: width } = stageBarsRect(spot, tone, !!iconSrc, barsH, fieldW);
+  const { left, top, width: total, blockWidth: width } = stageBarsRect(spot, tone, !!iconSrc, barsH, fieldW, minWidth);
   return (
     <div
       data-stage-bars-row
@@ -397,10 +411,10 @@ function Platform({ spot, half }: { spot: Spot; half: number }) {
   );
 }
 
-function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey, charged }: {
+function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey, missMs, charged }: {
   f: StageFighter; spot: Spot; flip: boolean; role?: 'me' | 'foe'; zIndex: number;
   lunge: { key: number; dx: number; dy: number; dur: number; delay: number } | null;
-  hitKey: number; hitDelay: number; missKey: number; charged: boolean;
+  hitKey: number; hitDelay: number; missKey: number; missMs: number; charged: boolean;
 }) {
   // O palco fixa os lados (eu à esquerda olhando à direita; inimigo à direita olhando à esquerda). Arte de perfil ESQUERDO
   // (`spriteUrlFacesLeft`) inverte o espelho — senão o bicho luta de costas. Os efeitos (`--flip`, idle) seguem o mesmo valor.
@@ -422,7 +436,7 @@ function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey
         <div
           key={missKey ? `m${missKey}` : 'm-'}
           className={missKey ? 'sm-bs-miss' : undefined}
-          style={missKey ? ({ ['--bs-miss-dx' as string]: role === 'foe' ? '28px' : '-28px' } as CSSProperties) : undefined}
+          style={missKey ? ({ ['--bs-miss-dur' as string]: `${missMs}ms` } as CSSProperties) : undefined}
         >
           <div
             key={hitKey ? `h${hitKey}` : 'h-'}
@@ -512,7 +526,11 @@ const Z_CONFIRM = 12;
  * some), nunca a pausa. O véu não captura toque (`pointerEvents: none`): a torcida segue valendo por baixo.
  * A frase para o leitor de tela mora em `SpecialAnnounce` (região viva), não aqui (esta parte é `aria-hidden`).
  */
-function SpecialCutscene({ label }: { label: string }) {
+export function SpecialCutscene({ label, foe, element }: { label: string; foe: boolean; element: string }) {
+  // N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena.
+  const nome = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere', padding: '4px .16em' }}>{label}</span>;
+  const glitch = fxElementId(element) === 'neutro'; // o neutro é a exceção (dono, 22/12/2026): preto e branco com glitch
+  const cores = combatEspecialCores(glitch ? 'neutro' : element); // as cores do ÍCONE do elemento do ATAQUE (externas e internas)
   return (
     <>
       <div
@@ -521,26 +539,30 @@ function SpecialCutscene({ label }: { label: string }) {
         className="sm-bs-cutdim"
         style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: 'rgba(0,0,0,.72)', ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms` } as CSSProperties}
       />
+      {/* A faixa (dono, 21 e 22/12/2026): o especial dos dois lados; o do inimigo entra pela direita com contorno vermelho (`sm-bs-slam-foe`). Desenho e movimento em `index.css` (FAIXA ÉPICA); nenhum enfeite é texto. */}
       <div
         aria-hidden="true"
         data-stage-special
-        className="sm-bs-cutname"
-        style={{
-          position: 'absolute', left: '50%', top: '34%', width: 'min(92vw, 380px)', transform: 'translate(-50%, -50%)', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none',
-          fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: label.length > 14 ? 'clamp(24px, 8vw, 40px)' : 'clamp(30px, 11vw, 56px)', lineHeight: 1.1, letterSpacing: '.08em', textAlign: 'center',
-          color: 'var(--sm2-gold-ink)', textShadow: '0 3px 0 var(--sm2-bg), 0 0 18px var(--sm2-gold-fill)',
-          ['--bs-dur' as string]: `${SPECIAL_INTRO_MS}ms`,
-        } as CSSProperties}
+        className={foe ? 'sm-bs-slam sm-bs-slam-foe' : 'sm-bs-slam'}
+        style={{ position: 'absolute', left: 0, right: 0, top: '34%', zIndex: Z_CUTSCENE_NAME, pointerEvents: 'none', ['--bs-dur' as string]: `${SPECIAL_BANNER_MS}ms`, ...(cores ? { ['--bs-glow' as string]: cores.fora, ['--bs-glow2' as string]: cores.fora2, ['--bs-core' as string]: cores.dentro, ['--bs-core2' as string]: cores.dentro2 } : null) } as CSSProperties}
       >
-        {/* N1 (PR1b): o nome próprio da skill pode ser longo — quebra em até 2 linhas e só então trunca; nunca quebra a cena. */}
-        <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere' }}>{label}</span>
+        <div className="sm-bs-slam-fx sm-bs-rays">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
+        <div className="sm-bs-stage">
+          <div className="sm-bs-streak">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <i key={i} />)}</div>
+          <div className="sm-bs-slam-text" style={{ fontSize: label.length > 12 || label.split(' ').some(p => p.length > 9) ? 'clamp(28px, 10vw, 44px)' : 'clamp(36px, 12.8vw, 56px)' }}>{nome}</div>
+          {glitch && <div className="sm-bs-slam-fx sm-bs-glitch" data-stage-glitch>{[0, 1, 2, 3, 4, 5].map(i => <i key={i} />)}</div>}
+        </div>
+        <div className="sm-bs-slam-fx sm-bs-burst" />
+        <div className="sm-bs-slam-fx sm-bs-sparks">
+          {[[-150, -62], [-92, -80], [-20, -70], [70, -86], [140, -58], [-130, 66], [-46, 84], [40, 72], [118, 80], [168, 30]].map(([x, y], i) => <i key={i} style={{ ['--x' as string]: `${x}px`, ['--y' as string]: `${y}px` } as CSSProperties} />)}
+        </div>
       </div>
     </>
   );
 }
 
 /** A frase do especial para o leitor de tela: região viva, sempre montada (só o texto muda), EN primeiro e PT-BR. */
-function SpecialAnnounce({ label, isPt }: { label: string | null; isPt: boolean }) {
+export function SpecialAnnounce({ label, isPt }: { label: string | null; isPt: boolean }) {
   return (
     <p role="status" aria-live="polite" data-stage-announce className="sm2-sr-only" style={{ margin: 0 }}>
       {label ? (isPt ? `Especial: ${label}` : `Special attack: ${label}`) : ''}
@@ -903,8 +925,12 @@ export interface BattleStageProps {
   /** Glifo do botão do canto: `close` (X, padrão) ou `map` (o ícone ilustrado do mapa, sem círculo — Masmorra, 14/10/2026). */
   closeIcon?: 'close' | 'map';
   onClose: () => void;
+  /** Sem o botão redondo do canto: a tela que envolve desenha a própria saída (simulação). */
+  hideClose?: boolean;
   /** Sair perde progresso? Então o X pede confirmação antes. */
   exitConfirm?: { title: string; stay: string; leave: string; /** Uma terceira saída (Masmorra: "Retirar da masmorra"), em largura cheia abaixo das duas. */ alt?: { label: string; onClick: () => void } };
+  /** O voltar do sistema fica na luta: abre/fecha a confirmação de saída (sem `exitConfirm`, é engolido). */
+  holdSystemBack?: boolean;
   /** A cena pausa a luta enquanto a confirmação está aberta. */
   onPauseChange?: (paused: boolean) => void;
   /** A barra de CHEER (no pé da cena, ao lado do mascote). */
@@ -913,7 +939,7 @@ export interface BattleStageProps {
   hit?: StageHit | StageHit[] | null;
   /** Um selo ao lado do título (ex.: a carga do especial) — sem texto na tela. */
   badge?: ReactNode;
-  /** AVANÇO RÁPIDO (Masmorra, REGISTRO §36): a cena entra no modo de movimento reduzido (flash no alvo, sem investida/projétil) para a arte acompanhar o relógio acelerado. */
+  /** AVANÇO RÁPIDO (Masmorra, REGISTRO §36): o golpe vira flash no alvo (sem investida/projétil) para a arte acompanhar o relógio acelerado; esquiva e status continuam animados. */
   fast?: boolean;
   /** Uma etiqueta de ESTADO (não explicativa) no pé da cena, ex.: "Conferindo…". */
   status?: string;
@@ -977,34 +1003,40 @@ function BossPoolBar({ boss, layout }: { boss: NonNullable<BattleStageProps['bos
 /** O texto do selo: o nome do pet quando ele conjura; o do inimigo (por regra do elemento) quando é ele. */
 function bannerLabel(
   action: StageAction, foes: ReadonlyArray<{ name: string; element?: string }>,
-  specialLabel: string | undefined, foeLabel: BattleStageProps['foeSpecialLabel'],
+  specialLabel: string | undefined, foeLabel: BattleStageProps['foeSpecialLabel'], isPt: boolean,
 ): string {
   if (action.actor === 'foe' && foeLabel) {
     const f = foes[Math.min(action.foe, foes.length - 1)];
     if (f) return foeLabel(f, Math.max(0, Math.min(action.foe, foes.length - 1)));
   }
-  return specialLabel ?? SPECIAL_LABEL.en;
+  // sem rótulo da tela: o especial do JOGADOR leva o nome da skill dele; o de um inimigo, o selo genérico
+  return specialLabel ?? (action.actor === 'foe' ? SPECIAL_LABEL[isPt ? 'pt' : 'en'] : nomeDoMeuEspecial(isPt));
 }
 
 /** A cena inteira. Envolva-a numa `TorcidaLayer style={BATTLE_LAYER_STYLE} mascot`. */
 export function BattleStage({
-  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, closeIcon = 'close', onClose, exitConfirm, onPauseChange, hud, status,
+  scene, sceneElement, sceneDomain, sceneVariant = 0, me, foes, target = 0, onPickFoe, picked = null, action, hit, badge, title, closeLabel, hideClose = false, closeIcon = 'close', onClose, exitConfirm, holdSystemBack = false, onPauseChange, hud, status,
   charging = false, fast = false, ring, onRingGrade, dodge, onDodge, petDodge, mechLabels, specialLabel, foeSpecialLabel, isPt = false, boss, summon, children,
 }: BattleStageProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const { w, h } = useBox(fieldRef);
   const layout = stageLayout(w, h, foes.length, !!boss);
   const reducedRef = useRef(prefersReducedMotion());
-  const reduced = reducedRef.current || fast;
+  /** Só a preferência do sistema: esquiva e efeitos de status continuam animando no avanço rápido. */
+  const still = reducedRef.current;
+  /** O ESPECIAL não acelera (dono, 22/12/2026): no avanço rápido ele mantém projétil, investida, tremor e clarão. */
+  const reduced = still || (fast && action?.kind !== 'special');
+  const missMs = fast ? 300 : 460;
   const [miraFlash, flashMira] = useMiraFlash();
   const [confirmingRaw, setConfirming] = useState(false);
   // Sem `exitConfirm` (a luta acabou com a confirmação aberta) o diálogo some: a pausa tem que sumir junto.
   const confirming = confirmingRaw && !!exitConfirm;
 
   // Os 7 efeitos de combate são um chunk à parte (orçamento de bytes): puxa já na montagem, antes do 1º golpe.
-  useEffect(() => { void prepararSfxCombate(); }, []);
+  useEffect(() => { void prepararSfxCombate(); void prepararSonsInterface(['playSpecial', 'playVictory', 'playDefeat']); void document.fonts?.load?.("italic 900 32px Kanit"); }, []); // a fonte da faixa já pronta no 1º especial
   useEffect(() => { if (!exitConfirm) setConfirming(false); }, [exitConfirm]);
   useEffect(() => { onPauseChange?.(confirming); }, [confirming, onPauseChange]);
+  useBackLayer(holdSystemBack, () => { if (exitConfirm) setConfirming(c => !c); });
 
   const tryClose = () => {
     if (exitConfirm) setConfirming(true);
@@ -1013,7 +1045,7 @@ export function BattleStage({
 
   const actor = action?.actor;
   const foeSpotOf = (i: number) => layout.foes[Math.min(i, layout.foes.length - 1)] ?? layout.foes[0];
-  const meLunge = petDodge && !reduced
+  const meLunge = petDodge && !still
     ? { key: 100000 + petDodge.id, dx: petDodge.dir * Math.round(layout.me.size * 0.45), dy: 0, dur: 800, delay: 0 }
     : action && actor === 'me' && !action.selfOnly && strikeFormOf(action) === 'melee' && !reduced
       ? (() => {
@@ -1035,19 +1067,21 @@ export function BattleStage({
   };
 
   const hits = hit ? (Array.isArray(hit) ? hit : [hit]) : [];
-  const missOn = (side: 'me' | number) => (reduced ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
-  /** Os sons do combate (PR18; D-86..D-90, 19/10/2026). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à
-      distância) — e, se foi BLOQUEADO, o que soa é a DEFESA. O especial CARREGA (energia subindo) e SOLTA (estouro) quando
-      o golpe sai; se o golpe do especial é bloqueado, a defesa soa na batida. A carga já tocou quando o jogador mirou o
-      anel (`charging`), então a cena do especial dele não repete; a do inimigo (e o especial automático) carrega na hora.
+  const missOn = (side: 'me' | number) => (still ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
+  /** Os sons do combate (PR18; D-86..D-90). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à distância) — e, se
+      foi BLOQUEADO, o que soa é a DEFESA. O especial é ANUNCIADO na entrada da faixa (`playSpecial`); no impacto, o baque
+      ou a defesa. A carga toca só enquanto o jogador mira o anel (`charging`).
       Só toca a partir de uma luta que o jogador abriu (D11); o gate de mudo e a R-EX moram em `sounds.ts`/`audioBus.ts`. */
   const actionRef = useRef(action);
   actionRef.current = action;
   const actionId = action?.id;
-  const cargaJaTocouRef = useRef(false);
+  const mecanicaRef = useRef(false);
+  mecanicaRef.current = !!ring; // a esquiva acaba no instante do impacto: não segura o tremor do especial do inimigo
+  /** Conta os impactos de especial já desenhados; a paridade alterna a classe para a animação recomeçar. */
+  const [impacto, setImpacto] = useState(0);
+  const tremor = impacto > 0 ? (impacto % 2 ? 'a' : 'b') : null;
   useEffect(() => {
     if (!charging) return;
-    cargaJaTocouRef.current = true;
     playCharge();
   }, [charging]);
   useEffect(() => {
@@ -1059,11 +1093,14 @@ export function BattleStage({
     const ids: number[] = [];
     const agendar = (fn: () => void, ms: number) => { ids.push(window.setTimeout(fn, Math.max(0, ms))); };
     if (special) {
-      const jaCarregou = a.actor === 'me' && cargaJaTocouRef.current;
-      cargaJaTocouRef.current = false;
-      if (!jaCarregou) agendar(() => playCharge(), 0);
-      agendar(() => playSpecial(), SPECIAL_INTRO_MS - 300);
+      agendar(() => playSpecial(), 0); // o ANÚNCIO, junto com a entrada da faixa (dono, 22/12/2026)
       if (bloqueado) agendar(() => playDefend(), impacto);
+      // O IMPACTO (dono, 21/12/2026): baque + tremor curto + clarão único no instante em que o especial ACERTA. O tremor e o
+      // clarão só existem sem movimento reduzido e fora da mecânica do anel (o alvo dela não sai do lugar).
+      else if (especialAcertou(a)) agendar(() => {
+        playImpactoEspecial();
+        if (!reduced && !mecanicaRef.current) setImpacto(n => n + 1);
+      }, impacto);
     } else if (bloqueado) {
       agendar(() => playDefend(), impacto);
     } else if (!a.miss) {
@@ -1075,9 +1112,11 @@ export function BattleStage({
   const cutActor = action?.kind === 'special' ? action.actor : null;
   const meBody = bodyCenter(layout.me);
   /** As caixas de HP/especial desenhadas agora (as dos inimigos de pé e a do pet): os marcadores de efeito desviam de todas. */
+  // Só no 1v1: com 2+ inimigos, alargar empilharia as caixas vizinhas.
+  const nameW = (f: StageFighter) => (foes.length === 1 ? plateTextWidth(f.name, `${Math.max(0, Math.round(f.maxHp))}/${f.maxHp}`) : 0);
   const barsRects: StageRect[] = [
-    ...(boss ? [] : foes.flatMap((f, i) => (layout.foes[i] && !f.down ? [stageBarsRect(layout.foes[i], 'gold', !!elementIcon(f.element), layout.barsH, w)] : []))),
-    stageBarsRect(layout.me, 'cyan', !!elementIcon(me.element), layout.barsH, w),
+    ...(boss ? [] : foes.flatMap((f, i) => (layout.foes[i] && !f.down ? [stageBarsRect(layout.foes[i], 'gold', !!elementIcon(f.element), layout.barsH, w, nameW(f))] : []))),
+    stageBarsRect(layout.me, 'cyan', !!elementIcon(me.element), layout.barsH, w, nameW(me)),
   ];
   const domainScene = combatDomainSceneBg(sceneDomain, sceneVariant);
   const elementScene = domainScene ?? combatSceneBg(sceneElement);
@@ -1093,7 +1132,7 @@ export function BattleStage({
     >
       {/* O cenário do elemento: arte PINTADA 360×640, ampliada COM suavização (dono, 18/10/2026); só os sprites seguem pixelados. */}
       {elementScene && (
-        <div aria-hidden="true" data-stage-scene={domainScene ? `dominio:${sceneDomain}` : sceneElement ?? ''} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: elementScene, imageRendering: 'auto' }} />
+        <div aria-hidden="true" className={tremor ? `sm-bs-shake-bg-${tremor}` : undefined} data-stage-scene={domainScene ? `dominio:${sceneDomain}` : sceneElement ?? ''} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: elementScene, imageRendering: 'auto' }} />
       )}
       {/* O véu: escurece o topo e o pé para o HUD e as barras lerem sobre a arte. */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,0) 20%, rgba(0,0,0,0) 76%, rgba(0,0,0,.45))' }} />
@@ -1107,14 +1146,14 @@ export function BattleStage({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 }}>
-          <BackCircleButton
+          {!hideClose && <BackCircleButton
             onClick={tryClose}
             label={closeLabel}
             icon={closeIcon === 'map' ? 'map' : 'arrow_back'}
             overScene
             data-stage-close=""
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, justifyContent: 'flex-end', textAlign: 'right' }}>
+          />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, marginLeft: 'auto', justifyContent: 'flex-end', textAlign: 'right' }}>
             <p style={{ ...sm2Text, margin: 0, fontWeight: 500, color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{title}</p>
             {badge}
           </div>
@@ -1125,6 +1164,7 @@ export function BattleStage({
       <div
         ref={fieldRef}
         data-stage-field
+        className={tremor ? `sm-bs-shake-${tremor}` : undefined}
         style={{
           position: 'absolute', left: 0, right: 0,
           top: 'calc(env(safe-area-inset-top, 0px) + 48px)',
@@ -1143,10 +1183,10 @@ export function BattleStage({
           if (!s) return null;
           const ht = hitOn(i);
           return (
-            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} missKey={missOn(i)} charged={(f.energy ?? 0) >= 0.999} />
+            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} missKey={missOn(i)} missMs={missMs} charged={(f.energy ?? 0) >= 0.999} />
           );
         })}
-        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} missKey={missOn('me')} charged={charging || (me.energy ?? 0) >= 0.999} />
+        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} missKey={missOn('me')} missMs={missMs} charged={charging || (me.energy ?? 0) >= 0.999} />
 
         {!!summon?.length && <SummonLayer summons={summon} me={layout.me} foes={layout.foes} reduced={reduced} />}
 
@@ -1154,18 +1194,18 @@ export function BattleStage({
         {foes.map((f, i) => {
           const s = layout.foes[i];
           if (!s || f.down || boss) return null;
-          return <FighterBars key={`p${f.key}`} fighter={f} spot={s} tone="gold" numeric={i === target} barsH={layout.barsH} fieldW={w} isPt={isPt} />;
+          return <FighterBars key={`p${f.key}`} fighter={f} spot={s} tone="gold" numeric={i === target} barsH={layout.barsH} fieldW={w} isPt={isPt} minWidth={nameW(f)} />;
         })}
-        <FighterBars fighter={me} spot={layout.me} tone="cyan" numeric barsH={layout.barsH} fieldW={w} isPt={isPt} />
+        <FighterBars fighter={me} spot={layout.me} tone="cyan" numeric barsH={layout.barsH} fieldW={w} isPt={isPt} minWidth={nameW(me)} />
         {boss && <BossPoolBar boss={boss} layout={layout} />}
 
         {/* PR11: os efeitos de status de cada lutador (vazio = nenhuma camada); alvo derrubado não carrega nada. */}
         {foes.map((f, i) => {
           const s = layout.foes[i];
           if (!s || f.down || !f.status?.length) return null;
-          return <StatusLayer key={`st${f.key}`} status={f.status} spot={s} side="foe" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={reduced} />;
+          return <StatusLayer key={`st${f.key}`} status={f.status} spot={s} side="foe" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={still} />;
         })}
-        {!me.down && !!me.status?.length && <StatusLayer key="st-me" status={me.status} spot={layout.me} side="me" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={reduced} />}
+        {!me.down && !!me.status?.length && <StatusLayer key="st-me" status={me.status} spot={layout.me} side="me" avoid={barsRects} fieldW={w} fieldH={h} isPt={isPt} reduced={still} />}
 
         {/* ALVO POR TOQUE: o botão invisível sobre cada inimigo vivo + o marcador do escolhido (anel dourado). */}
         {onPickFoe && foes.length > 1 && !boss && foes.map((f, i) => {
@@ -1233,21 +1273,23 @@ export function BattleStage({
               className={ht.miss ? 'sm-bs-miss-text' : 'sm-duel-dmg'}
               data-stage-dmg
               style={{
-                position: 'absolute', left: c.x, top: c.y - spot.size * 0.5, transform: 'translateX(-50%)', zIndex: 5, pointerEvents: 'none',
+                position: 'absolute', left: c.x, top: c.y - spot.size * (ht.miss ? 0.2 : 0.5), transform: 'translateX(-50%)', zIndex: ht.miss ? 6 : 5, pointerEvents: 'none',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, whiteSpace: 'nowrap',
                 fontFamily: 'Silkscreen, monospace', color: 'var(--sm2-ink)',
                 textShadow: '0 1px 0 rgba(0,0,0,.7), 0 0 4px rgba(0,0,0,.6)',
               }}
             >
-              {ht.tag && <span data-stage-tag style={{ fontSize: 13, color: 'var(--sm2-gold-ink)' }}>{ht.tag}</span>}
+              {ht.tag && <span data-stage-tag style={{ fontSize: ht.miss ? 30 : 13, fontWeight: ht.miss ? 700 : undefined, textTransform: ht.miss ? 'uppercase' : undefined, color: ht.miss ? 'var(--sm2-viewport-ink)' : 'var(--sm2-gold-ink)', WebkitTextStroke: ht.miss ? '4px rgba(0,0,0,.85)' : undefined, paintOrder: 'stroke fill' }}>{ht.tag}</span>}
               {ht.value > 0 && <span style={{ fontSize: ht.big ? 26 : 20 }}>−{ht.value}</span>}
             </span>
           );
         })}
       </div>
 
-      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel)} />}
-      <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel) : null} />
+      {/* O clarão do impacto: um só por especial (nunca mais de 1 a cada ~1,5 s), por cima da cena e sem pegar toque (pointer-events: none). */}
+      {impacto > 0 && <div key={impacto} aria-hidden="true" data-stage-impact-flash className="sm-bs-impact-flash" style={{ position: 'absolute', inset: 0, zIndex: Z_CUTSCENE_VEIL, pointerEvents: 'none', backgroundColor: `color-mix(in srgb, ${combatGlowPair(action?.element)[1] ?? '#ebfffa'} 25%, #fff)` }} />}
+      {action?.kind === 'special' && <SpecialCutscene key={`sp${action.id}`} foe={action.actor === 'foe'} element={action.element} label={bannerLabel(action, foes, specialLabel, foeSpecialLabel, isPt)} />}
+      <SpecialAnnounce isPt={isPt} label={action?.kind === 'special' ? bannerLabel(action, foes, specialLabel, foeSpecialLabel, isPt) : null} />
 
       {/* O HUD do pé da cena (já sem a barra de CHEER: o ícone da torcida mora no canto, na `TorcidaLayer`, e o que ele já encheu aparece na barra de ENERGIA). */}
       {hud && (

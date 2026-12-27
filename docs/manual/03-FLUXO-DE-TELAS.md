@@ -598,7 +598,7 @@ O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 ```ts
 PRESENTATION_ORDER = ['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats',
   'elementoNovo', 'bbDemora', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding',
-  'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'vescaSurvey',
+  'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'pocaoCoach', 'vescaSurvey',
   'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
 
@@ -1795,7 +1795,9 @@ o `CLAUDE.md` já registra que ele **não** está em `utils/dungeon.ts`).
 - **Dono**: `src/components/DayGoalsModal.tsx` + `src/utils/dayPlan.ts` · **Régua**: `DayGoalsModal.render.test.tsx`,
   `dayPlan.test.ts`, `DailyRituals.dayPlan.render.test.tsx`, `dailyReset.dayPlan.test.ts`, `functions/api/dayPlan.parity.test.js`.
 
-### 4.18 `MorningDream`
+### 4.18 `MorningDream` — ⚰️ removido em 20/12/2026
+
+O modal "Bom dia! Você ganhou uma cena de sonho" (e o intersticial `dream`) acabou: o sonho é UM só, sempre em tela cheia. O item que ele entregava (a cena na coleção e a decoração gêmea, com o "Equipar") é achado e mostrado dentro da `DreamScene` (§ "Sonho em tela cheia"). O que segue vale para a COLETA, que ficou igual:
 
 - **Chega por**: a fila · **Aparece quando**: `{interstitial === 'dream' && morningDream && (…)}`.
   As guardas do efeito, transcritas:
@@ -1809,13 +1811,10 @@ o `CLAUDE.md` já registra que ele **não** está em `utils/dungeon.ts`).
   if (readLocal(STORAGE_KEYS.MORNING_DREAM_SHOWN) === key) return;
   ```
 
-- **Modo silencioso**: o modal só abre entre 4h e 12h (`DREAM_MODAL_HOURS`).
-  Fora dessa janela, ou com o pesadelo (ou sonho bom) no slot do dia, `dreamMode`
-  manda coletar o sonho em silêncio no dex (`rest.dreams`), sem modal.
-- **Sai para**: `onClose={() => setMorningDream(null)}`.
-- **Estados**: `dream === null` → um bom-dia neutro. **Nenhuma variante julga a
-  noite** — sem score, sem duração, sem nota.
-- **Dono**: `src/components/MorningDream.tsx`. `não percorrida`.
+- **Coleta**: a guarda `readLocal(MORNING_DREAM_SHOWN)` virou `dreamOfNight(rest, key)` (o `lastDream` vai no save: uma coleta por noite, também entre aparelhos). `dreamMode` (`DREAM_SCENE_HOURS` 4h–12h) manda coletar; com o pesadelo/sonho bom no slot a coleta é silenciosa.
+- **Sonho avulso** (noite sem convite do Pesadelo, 4h–12h): `standaloneDreamPending` pede o aviso + a cena; sem Honra. A marca `MORNING_DREAM_SHOWN` agora quer dizer "a cena foi vista".
+- **Estados**: **nenhuma variante julga a noite** — sem score, sem duração, sem nota.
+- **Dono**: `src/utils/nightmareWake.ts` (`dreamMode`, `standaloneDreamPending`) e o efeito da manhã no `App`.
 
 ### 4.19-A `EvoRecapModal` — a barra da evolução enchendo (29/10/2026, REGISTRO §190)
 
@@ -2405,7 +2404,7 @@ Cada prédio do Mapa abre num Vínculo mínimo (`BUILDING_GATES` em `src/utils/g
 
 ## Delta de 11/10/2026 (2): masmorra que continua sozinha e Elemental Fusion
 
-- **Masmorra (luta):** título único "Camada N · luta k de 6"; **Pausar** à esquerda e **avanço rápido 1×/2×/3×** no canto inferior direito; o especial é automático (sem anel nem esquiva); drop de item abre o modalzinho (ícone, nome, quantidade) sem pausar a luta. O × pergunta "Sair da tela? Ele continua descendo sozinho…" com **Ficar / Sair / Retirar da masmorra**.
+- **Masmorra (luta):** título único "Camada N · luta k de 6"; **Pausar** à esquerda e **avanço rápido 1×/2×/3×** no canto inferior direito; o especial é automático (sem anel nem esquiva); drop de item abre o modalzinho (ícone, nome, quantidade) sem pausar a luta. O × pergunta "Sair da tela? Ele continua descendo sozinho…" com **Ficar / Sair / Retirar da masmorra**. Desde 22/12/2026 o especial (dos dois lados) não acelera: roda em tempo real, com projétil e tremor, e o nome do inimigo entra pela direita com contorno vermelho.
 - **Voltar à masmorra:** se a descida seguiu fora da tela, abre o cartão "Enquanto você esteve fora, a descida seguiu" (**Ver a descida** / **Retirar da masmorra**) ou, se ela terminou sozinha, a tela de fim com a nota.
 - **Home com o Soulmon na masmorra:** o pet some e a plaquinha "Estou na masmorra, volto logo" fica no lugar; tocar abre o aviso com **Ir à Fenda** (leva à tela da descida, em Exploração) e, menor, **Trazer de volta** (pede confirmação e só então retira). Evoluir, renascer, missão da guilda, Duelo, Torneio e Passeio abrem o mesmo aviso.
 - **Salão de Jogos:** terceiro card, **Elemental Fusion** (recorde, "até 8 Bits"); a tela do jogo tem movimentos, pontos e Bits, o tabuleiro 7×7, **Dica** e, no fim, o resultado com **De novo / Sair**.
@@ -2497,7 +2496,7 @@ Cobertura só no nível de existência de superfície e de ponto de entrada (reg
 
 ### Delta de 12/11/2026 — Mochila › Materiais
 
-O tooltip de cada material tem 2 linhas: **Encontrado em** (lugares) e **Usar em** (Soulsmith/Restaurante). As Essências saíram da aba (a lista fica em Laboratório › Arquivo, `EssencesSection`). REGISTRO §308.
+O tooltip de cada material tem 2 linhas: **Encontrado em** (lugares) e **Usar em** (Soulsmith/Restaurante). As Essências saíram da aba (a lista fica em Laboratório › Arquivo, `EssencesSection`). REGISTRO §308. Desde 20/12/2026 são 6 materiais e o detalhe abre com a frase de lore (`materialCopy.ts`, `data-material-lore`; §ECONOMIA-FRASCOS).
 
 ### Delta de 12/11/2026 — Missões do dia com NPC
 
@@ -2575,9 +2574,9 @@ Cobertura só no nível do que a pessoa vê e do ponto de entrada, por leitura d
 
 **Sonho em tela cheia (S47/S48; REGISTRO D-07; PRs #1530, #1582, #1585, #1683)**
 - **Chega por**: o efeito do pesadelo no `App` (mesmo portão `nightmareGateOpen`, primeiro acordar do dia, na Home). Em vez do ciclo "1 sonho bom a cada 6 pesadelos" (⚰️ como regra de sorteio; `hasPendingGoodDream` ainda drena saves antigos), a noite é decidida UMA vez por semente: `recordedOutcome`/`recordOutcome` gravam, `sleepOutcome(outcomeSeed(...), goalFraction(...))` decide (quanto mais da meta de ontem cumprida, maior a chance de sonho; limitada entre `DREAM_MIN` e `DREAM_MAX`). Resultado `'dream'` = `setDreamSceneNow(true)`; `'nightmare'` = o pesadelo de sempre (`NightmareBattleHost`).
-- **Aparece quando**: `interstitial === 'nightmare' && !goodDreamNow` e `dreamSceneNow`; é a MESMA vaga do pesadelo (um contrato, um `skip` na falha).
+- **Aparece quando**: `interstitial === 'nightmare' && !goodDreamNow` e `dreamSceneNow`; é a MESMA vaga do pesadelo (um contrato, um `skip` na falha). **Desde 20/12/2026 a entrada tem DOIS passos:** primeiro o aviso `DreamInvite` ("Seu Soulmon está sonhando" · "Entrar no sonho" / "Agora não"), depois a `DreamScene` (`dreamEntered`). "Agora não", Esc e o voltar do Android chamam `deferDream`: nada é gasto (o item já está creditado na coleta, a Honra e a marca de cena vista só saem ao terminar), o sonho some desta abertura do app e volta na próxima abertura do mesmo dia (o mesmo ponto do pesadelo). O sonho avulso (noite sem convite do Pesadelo) usa o mesmo caminho, sem Honra.
 - **O que se vê/faz**: `DreamScene` (tela cheia, `zIndex` 210): o cenário panorâmico (`dreamSceneArt(seed, dream?.id)`, escolhido pela semente da noite via `dreamSceneSeed`) desliza enquanto o Soulmon anda; ele para junto do item do sonho da noite (`dreamOfNight`); título fixo "Um bom sonho", cartão com o nome e `+N de Honra` (`GOOD_DREAM_HONOR`), botão **Pegar**. Pegar = flash branco só na saída e fade até a Home; `onClaim` (`claimGoodDreamNow`) paga a Honra uma vez (idempotente: noite já lutada não paga). O × e o Esc fazem o mesmo caminho. Música = a de dormir (`entrarNaSuperficie('dormir')`). Movimento reduzido: sem deslize e sem flash, fade curto.
-- ⚠️ Não confundir com `MorningDream` (§4.18, o bom-dia entre 4 h e 12 h que só coleta o sonho no dex): segue existindo e não foi tocado por este lote.
+- O item achado = o que o antigo modal entregava: a cena do sonho (com "Nova na sua coleção" se for inédita) e a decoração gêmea (`dreamTwin`, já creditada) com o "Equipar" na tela de recompensa.
 - **Dono**: `src/components/DreamScene.tsx`, `utils/sleepOutcome.ts`, `utils/dreamScene.ts`. **Régua**: `DreamScene.render.test.tsx`. Spec: `docs/design/SONHOS-TELA-CHEIA.md`.
 
 **Modal "Hoje" (`DayGoalsModal`, §4.17a) — o que mudou (REGISTRO §474; PRs #1573, #1606, #1627, D-39, D-40)**

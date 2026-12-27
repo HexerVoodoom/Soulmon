@@ -29,11 +29,11 @@ function marcaNpcFalou(speakerKey: string): void {
  * (a zona do NPC é `pointer-events: none` — toque ali fecha pelo backdrop).
  */
 /** A fala é dita UMA vez por texto: trocar `line` (idioma, outro lote) recomeça limpo — `done`/`skip` do texto antigo não valem para o novo. */
-export function NpcSpeech(p: { name: string; line: string; /** `area:lote` — sem ele a fala sempre digita (uso fora das folhas). */ speakerKey?: string }) {
+export function NpcSpeech(p: { name: string; line: string; /** `area:lote` — sem ele a fala sempre digita (uso fora das folhas). */ speakerKey?: string; /** Dois bustos na zona (Restaurante): o balão tem largura própria, senão os chefs o empurram para fora da tela. */ estreito?: boolean }) {
   return <NpcSpeechInner key={`${p.name}|${p.line}`} {...p} />;
 }
 
-function NpcSpeechInner({ name, line, speakerKey }: { name: string; line: string; speakerKey?: string }) {
+function NpcSpeechInner({ name, line, speakerKey, estreito }: { name: string; line: string; speakerKey?: string; estreito?: boolean }) {
   const [done, setDone] = useState(false);
   // Lido UMA vez, na montagem: marcar "visto" não pode encurtar a fala que está sendo dita agora.
   const [skip, setSkip] = useState(() => npcJaFalou(speakerKey));
@@ -43,7 +43,7 @@ function NpcSpeechInner({ name, line, speakerKey }: { name: string; line: string
       data-area-sheet-npc-line
       onClick={done ? undefined : e => { e.stopPropagation(); setSkip(true); }}
       style={{
-        flex: 1, minWidth: 0, position: 'relative', zIndex: 1,
+        flex: estreito ? '0 0 44%' : 1, minWidth: 0, position: 'relative', zIndex: 1,
         margin: '0 0 8px',
         padding: '10px 12px',
         background: 'var(--sm2-balao-fundo, rgba(15,42,41,.96))',

@@ -45,11 +45,11 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  2a. `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): também só por toque (o "Ajustar" do toast do check);
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
  *  2d. `evoStats` — o modalzinho "quanto subiu cada atributo" depois da cerimônia de evolução (05/11/2026): aviso de gesto, fora do teto, antes de `evolveTask`;
+ *  2e'. `habitLevelUp` — a tela cheia de um hábito que ACABOU de subir de nível (23/12/2026): nasce do gesto de aceitar `catalogLevelInvite` e só depois de o nível subir; aviso de gesto, fora do teto, entra no lugar do convite que acabou de fechar;
  *  2e. `elementoNovo` — o modalzinho transparente "Elemento novo" (15/11/2026, dono; sem brilho; vários liberados = UM modal em carrossel): aviso de gesto, fora do teto, logo depois de `evoStats`;
  *  2f. `bbDemora` — o aviso "está demorando" do bebê exclusivo (01/12/2026): só na Home, sem cerimônia; nunca por cima de outra folha;
  *  ── INÍCIO DE DIA (D-64, REGISTRO §111), depois de acordar o Soulmon ──
- *  3. `nightmare` — o pesadelo da manhã (jogável) logo depois do despertar; NUNCA junto do sonho;
- *  4. `dream` — o sonho da manhã, no lugar do pesadelo quando não há luta;
+ *  3. `nightmare` — o pesadelo da manhã (jogável) OU o sonho em tela cheia (aviso "entrar no sonho" + cena; dono, 20/12/2026) logo depois do despertar: o MESMO slot, nunca os dois;
  *  5. `dailyReport` — o resumo de ontem COM o humor (tarefas + corações + humor numa tela; depois a aventura, quando houver);
  *  5b. `evoRecap` — a barra da evolução enchendo (REGISTRO §190): 2ª página do resumo, MESMA vaga do teto; só com progresso;
  *  6. `areaIntro` — o NPC do prédio do Mapa, SÓ na primeira visita à área (tela cheia, sequência de falas);
@@ -60,6 +60,8 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  ── DEPOIS, se sobrar vaga no teto de 3 (senão, próxima abertura) ──
  *  9. `levelUp` (celebração), 10. `evolveTask` ("crie mais atividades" depois de evoluir), 11. `groveMilestone`;
  *  ── FORA do início de dia ──
+ * 11a'. `formaCoach` — a Vesca ensina a trocar de forma (`components/coach/VescaCoach`), UMA vez, quando há outra forma no mesmo nível (26/12/2026): depois do início de dia e das celebrações, sem gastar o teto; o Soulmon dormindo o segura;
+ * 11a''. `pocaoCoach` — a Vesca ensina a usar a primeira poção elemental (mesmo componente e mesma classe do `formaCoach`);
  * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez (só beta; 01/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
  * 11c. `diaAtipico` — "Foi um dia atípico?" (SPEC-v5 §4.2): à noite, desde 2 h antes da janela de sono, sem nada marcado e com uso na semana; "Agora não" adia sem gastar;
  * 12. `catalogLevelInvite`, 13. (o antigo `restSetup` virou passo do onboarding), convite: só numa abertura sem nada do início de dia;
@@ -81,9 +83,9 @@ export const PRESENTATION_ORDER = [
   'feiraEvento',
   'evoStats',
   'elementoNovo',
+  'habitLevelUp',
   'bbDemora',
   'nightmare',
-  'dream',
   'dailyReport',
   'evoRecap',
   'areaIntro',
@@ -97,6 +99,8 @@ export const PRESENTATION_ORDER = [
   'evolveTask',
   'groveMilestone',
   'messenger',
+  'formaCoach',
+  'pocaoCoach',
   'vescaSurvey',
   'diaAtipico',
   'catalogLevelInvite',
@@ -116,13 +120,16 @@ export type PresentationReady = Partial<Record<PresentationId, boolean>>;
 /** Itens que NÃO seguram a tela: o ocioso e o balão de desbloqueio (qualquer modal pronto os substitui). */
 const NON_STICKY: ReadonlySet<PresentationId> = new Set<PresentationId>([PRESENTATION_IDLE, 'unlockToast', 'noticeToast']);
 
+/** Nada bloqueante na tela: ocioso ou só um balãozinho. */
+export const telaLivre = (id: PresentationId): boolean => NON_STICKY.has(id);
+
 const NO_FAILED: ReadonlySet<PresentationId> = new Set();
 
 /** O TETO de modais do início de dia (R2, REGISTRO §111): início de dia + celebrações, contados por TELA. */
 export const START_OF_DAY_MODAL_CAP = 3;
 
 /** O início de dia propriamente dito: entram depois de acordar, antes de qualquer celebração, e NUNCA são adiados pelo teto. */
-export const DAY_START_IDS: readonly PresentationId[] = ['nightmare', 'dream', 'dailyReport', 'evoRecap', 'dayGoals', 'checkIn'];
+export const DAY_START_IDS: readonly PresentationId[] = ['nightmare', 'dailyReport', 'evoRecap', 'dayGoals', 'checkIn'];
 
 /** Celebrações: vêm DEPOIS do início de dia, e só se sobrar vaga no teto; senão, próxima abertura. */
 export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTask', 'groveMilestone', 'messenger'];
@@ -131,7 +138,7 @@ export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTas
 export const INVITE_IDS: readonly PresentationId[] = ['catalogLevelInvite'];
 
 /** Quem o Soulmon dormindo (`holdDayStart`) segura: início de dia, celebrações e convites. O que nasce de GESTO (triagem, intro de prédio, mapa) e o onboarding não. */
-const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'groveColheita', 'vescaSurvey']);
+const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'weekendInvite', 'groveColheita', 'vescaSurvey', 'formaCoach', 'pocaoCoach']);
 
 /** Contexto da fila (opcional: sem ele, a regra é a de sempre — sem teto, sem espera). */
 export interface PresentationContext {
@@ -154,9 +161,8 @@ export function presentationRank(id: PresentationId): number {
   return PRESENTATION_ORDER.indexOf(id);
 }
 
-/** A TELA que o id ocupa na contagem do teto: sonho e pesadelo são UMA tela; "Hoje" (`dayGoals`/`checkIn`) é UMA tela. */
+/** A TELA que o id ocupa na contagem do teto: sonho e pesadelo são UMA tela (o mesmo id); "Hoje" (`dayGoals`/`checkIn`) é UMA tela. */
 export function presentationSlotOf(id: PresentationId): string {
-  if (id === 'nightmare' || id === 'dream') return 'sono';
   if (id === 'evoRecap') return 'dailyReport'; // a barra da evolução é a 2ª página do resumo: não gasta vaga no teto
   if (id === 'dayGoals' || id === 'checkIn') return 'hoje';
   return id;
@@ -190,9 +196,6 @@ function eligible(id: PresentationId, ready: PresentationReady, failed: Readonly
   if (ctx.holdDayStart && HELD_WHILE_ASLEEP.has(id)) return false;
   // quem já foi mostrado NESTA abertura não é re-adiado (o atual não é expulso por uma regra que nasce depois dele)
   const already = shown.has(id);
-  // pesadelo OU sonho, nunca os dois no mesmo despertar (o pesadelo vem primeiro na ordem)
-  if (id === 'dream' && !already && (ready.nightmare === true && !failed.has('nightmare') || shown.has('nightmare'))) return false;
-  if (id === 'nightmare' && !already && shown.has('dream')) return false;
   // "Hoje" é UM modal: o compromisso sozinho só entra quando não há o "Hoje" completo pedindo ou já visto
   if (id === 'checkIn' && !already && (ready.dayGoals === true && !failed.has('dayGoals') || shown.has('dayGoals'))) return false;
   // celebração: só se sobrar vaga no teto de 3

@@ -158,7 +158,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
     const r = await cloudHexForge(saveId, gs, id);
     setForjando(false);
     if (!r.ok) {
-      setAviso(tx(r.kind === 'offline' ? HEX_UI.forgeOffline : r.kind === 'saldo' ? HEX_UI.forgeNoFunds : HEX_UI.forgeFailed, isPt));
+      setAviso(tx(r.kind === 'offline' ? HEX_UI.forgeOffline : r.kind === 'saldo' ? HEX_UI.forgeNoFunds : r.kind === 'auth' ? HEX_UI.forgeAuth : HEX_UI.forgeFailed, isPt));
       return;
     }
     setGameState((prev) => applyServerHexForge(prev, id, !r.already));

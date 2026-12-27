@@ -12,6 +12,7 @@ import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useHexOverrides } from '../hooks/useHexOverrides';
 import { hexFamily, hexIdentity } from '../utils/hexsmith';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { BattleStage, BATTLE_LAYER_STYLE } from './games/BattleStage';
 import { TorcidaLayer } from './games/TorcidaKit';
 import { useBattleSpeed, BattleSpeedButton } from './games/BattleSpeed';
@@ -52,6 +53,8 @@ export interface RogueFightProps {
   floor: number;
   /** Chamado UMA vez, depois de "Continuar" (ou de sair da luta = derrota). */
   onResult: (won: boolean, foeName: string, hpLeft: number) => void;
+  /** A luta foi vencida, antes do "Continuar": fechar o app daqui em diante não é derrota. */
+  onWon?: () => void;
   /** Bestiário (31/10/2026): a chave do inimigo desta luta. */
   onEnemySeen?: (enemyKey: string) => void;
 }
@@ -61,7 +64,7 @@ import { HEART_ITEM_EMOJI } from '../utils/shop';
 import { canOfferRevive, consumeOne, heartsOwned, reviveSeed, reviveStart } from '../utils/dungeonRevive';
 import { tx } from '../utils/i18n';
 
-export function RogueFight({ language, run, step, combatant, skills, petElement, evolutionStage = 'rookie', demoCharacterId, floor, onResult, onEnemySeen }: RogueFightProps) {
+export function RogueFight({ language, run, step, combatant, skills, petElement, evolutionStage = 'rookie', demoCharacterId, floor, onResult, onWon, onEnemySeen }: RogueFightProps) {
   const isPt = language === 'pt-BR';
   const lang = isPt ? 'pt' : 'en';
   const setup = useMemo(() => rogueFightSetup(run, step, combatant), [run, step, combatant]);
@@ -138,8 +141,11 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
   });
 
   const won = end?.winner === 'player';
+  useEffect(() => { if (won) onWon?.(); }, [won]); // eslint-disable-line react-hooks/exhaustive-deps
   const pronto = battle.stateKey === fightKey;
   const oferta = !!end && !won && !declined && !!ctx && canOfferRevive(inv);
+  // Foco no "Usar", Tab preso nos 2 botões; Esc não decide.
+  const reviveDialogRef = useDialogA11y<HTMLDivElement>(oferta, () => {}, { closeOnEscape: false });
   const aceitar = () => {
     if (!oferta || !ctx) return;
     ctx.setGameState(prev => ({ ...prev, foodInventory: consumeOne(prev.foodInventory, HEART_ITEM_EMOJI) }));
@@ -187,10 +193,11 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
           stay: tx('Continuar lutando', 'Keep fighting'),
           leave: tx('Sair', 'Leave'),
         }}
+        holdSystemBack
         onPauseChange={setPaused}
       >
         {oferta && (
-          <div role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
+          <div ref={reviveDialogRef} role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
             <div style={{ background: 'var(--sm2-surface, #14221f)', color: 'var(--sm2-ink, #fff)', borderRadius: 12, padding: 16, maxWidth: 320, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
               <p style={{ margin: 0 }}>{tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}</p>

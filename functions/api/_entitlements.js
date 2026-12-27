@@ -1,4 +1,5 @@
 import { kv, kvOrThrow } from './_kv.js';
+import { BETA_MEMBER_UNTIL } from './_betaFull.js';
 import { readTombstone } from './_accountTombstone.js';
 import { MEMBER_SKUS, SUB_PLANS, SUB_ENTITLED_STATES, sha256Hex } from './_billing.js';
 // Entitlements — FONTE DA VERDADE de tudo que envolve dinheiro real.
@@ -411,6 +412,7 @@ export function publicView(ent) {
     // Só quando há alguma: contas sem moldura mantêm o formato de sempre.
     ...(Array.isArray(ent.frames) && ent.frames.length ? { frames: [...ent.frames] } : {}),
     ...(ent.sub ? subView(ent) : {}),
+    ...(isBetaLifetime(ent) ? { subActive: true, memberActive: true, subUntil: BETA_MEMBER_UNTIL } : {}),
   };
 }
 
@@ -438,9 +440,14 @@ function bestSub(ent, now = Date.now()) {
   return [...subChains(ent)].sort((a, b) => live(b) - live(a) || (Number(b.until) || 0) - (Number(a.until) || 0))[0] ?? null;
 }
 
+/** Vitalício GRAVADO do beta (`garantirVitalicio`): assinante para os bônus (dono, 22/12/2026). Conta excluída não volta a ter. */
+export function isBetaLifetime(ent) {
+  return !ent?.accountDeletedAt && !!ent?.orderDetails?.some((o) => o?.productId === 'beta-lifetime' && !o.voided);
+}
+
 /** MEMBRO: algum plano `soulmon_member_*` vigente. É o que abre a vitrine; `until` vem da Google. Pura. */
 export function isMemberActive(ent, now = Date.now()) {
-  return subChains(ent).some(s => MEMBER_SKUS.includes(s.product) && Number(s.until) > now);
+  return isBetaLifetime(ent) || subChains(ent).some(s => MEMBER_SKUS.includes(s.product) && Number(s.until) > now);
 }
 
 /** Estados em que a Google VAI cobrar de novo (renovação ligada). CANCELADA com período pago não conta: não renova. */

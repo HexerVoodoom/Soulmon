@@ -7,7 +7,7 @@ const base = { mode: 'p25' as const, env: 'cavern' as const, items: [], key: fal
 
 describe('descanso por timestamp', () => {
   it('dura 5 min no 25/5 e 10 min no 50/10, contados do FIM do foco, não de quando a tela abriu', () => {
-    expect(REST_MIN).toEqual({ p25: 5, p50: 10 });
+    expect(REST_MIN).toEqual({ p15: 5, p25: 5, p50: 10, p90: 20 });
     const r = restFromFocusEnd(T0 + 1000, 0, T0 + 3 * 60_000, base); // o app só abriu 3 min depois do fim
     expect(r.startedAt).toBe(T0 + 1000);
     expect(restLeftMs(r, T0 + 3 * 60_000)).toBe(5 * 60_000 - (3 * 60_000 - 1000));

@@ -90,7 +90,8 @@ export const TIER_CUTS = Object.freeze({
 export const MAX_SCORE_BY_GAME = Object.freeze({
   'endless-rift': 999, 'rogue-dungeon': 33,
   dino: 100_000, 'dino-1': 100_000, 'dino-2': 100_000,
-  ppt: 200, match3: 100_000, 'match3-pvp': 10_000, eco: 100, 'soul-barrage': 50_000, 'soul-barrage-2': 50_000,
+  // S-03 (dono): Elemental Fusion vale prêmio mensal; 2700 cobre o maior placar já gravado (2687, escala antiga), PvP 700 (máx. real ~620+).
+  ppt: 200, match3: 2700, 'match3-pvp': 700, eco: 100, 'soul-barrage': 50_000, 'soul-barrage-2': 50_000,
 });
 /**
  * TETO DOS SIMULADOS (REGISTRO §473, adendo de 18/11/2026, dono): no Elemental Fusion nenhum jogador simulado aparece

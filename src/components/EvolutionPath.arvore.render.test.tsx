@@ -92,6 +92,32 @@ describe('árvore do Centro de Evolução', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Trocar' }));
     expect(chamadas).toEqual(['troca:champion-power:agua']);
   });
+  it('confirmar troca: título no cabeçalho, atual e nova pelo nome completo; Cancelar (só texto sublinhado), X e Esc voltam à lista', () => {
+    const chamadas: string[] = [];
+    renderWithCss(<EvolutionPath {...props} currentStageId="champion-harmony" formasAlt={{ 'champion-harmony': ['fogo', 'agua'], 'champion-power': ['fogo', 'agua'] }}
+      formaAltEquipada={{ 'champion-harmony': 'agua' }} onSwitchForm={(id, el) => chamadas.push(`${id}:${el}`)} />);
+    fireEvent.click(botao('champion-power'));
+    const abrir = () => {
+      fireEvent.click(within(screen.getByTestId('sm-forma-alt-fogo')).getByRole('button', { name: 'Trocar forma' }));
+      return screen.getByRole('dialog', { name: 'Trocar forma' });
+    };
+    const nomeDe = (id: string) => stages.find(s => s.stage === 'champion' && s.branch === id)!.name;
+    const d = abrir();
+    expect(within(d).getByRole('heading', { name: 'Trocar forma' })).toBeTruthy();
+    expect(within(d).getByTestId('sm-troca-atual').textContent).toBe(`${nomeDe('harmonia')} Água`);
+    expect(within(d).getByTestId('sm-troca-nova').textContent).toBe(`${nomeDe('poder')} Fogo`);
+    expect(d.textContent).toContain(`Trocar para ${nomeDe('poder')} Fogo?`);
+    const cancelar = within(d).getByRole('button', { name: 'Cancelar' });
+    expect(cancelar.style.textDecoration).toBe('underline');
+    expect(cancelar.style.borderStyle).not.toBe('solid');
+    fireEvent.click(cancelar);
+    fireEvent.click(within(abrir()).getByRole('button', { name: 'Fechar' }));
+    abrir();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Trocar forma' })).toBeNull();
+    expect(screen.getByTestId('sm-formas-alt')).toBeTruthy();
+    expect(chamadas).toEqual([]);
+  });
   it('forma liberada de nível ACIMA do atual: só leitura, sem degenerar nem botões', () => {
     renderWithCss(<EvolutionPath {...props} currentStageId="champion-harmony" />);
     fireEvent.click(botao('ultimate-harmony'));

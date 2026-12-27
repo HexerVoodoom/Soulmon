@@ -9,6 +9,8 @@ import { newCombat } from './match3Combat';
 import { mulberry32 } from './combate/rng';
 import { mixedElementsForSeed } from './match3Pvp';
 import { rosterEntryOfKey } from './enemyRoster';
+import { isEssenceElement } from './elementDex';
+import { essenceDropsOfFoe, essenceOnePerDefeated } from './essences';
 
 const art = () => ({ sprite: 's.png' });
 const opp = (id: string, level = 10) => ({ id, petName: `P${id}`, stage: 'rookie', duel: { level } });
@@ -38,6 +40,31 @@ describe('match3Escolha — Aventura', () => {
         expect(mk().enemies.map(e => e.roster)).toEqual(comb.enemies.map(e => e.roster));
       }
     }
+  });
+
+  it('elemento sem essência no catálogo não é oferecido, e a lista tem sempre 3 distintos', () => {
+    const pool = adventureElementPool();
+    expect(pool.filter(e => !isEssenceElement(e))).toEqual([]);
+    expect(pool).toEqual(expect.arrayContaining(['eclipse', 'nulo', 'furacao', 'big_bang', 'primordial']));
+    expect(pool).toHaveLength(289);
+    for (let s = 0; s < 2000; s++) {
+      const els = adventureChoices(s).map(c => c.element);
+      expect(new Set(els).size).toBe(M3_CHOICES);
+      expect(els.every(isEssenceElement)).toBe(true);
+    }
+  });
+
+  it('a essência ganha é a do elemento desafiado, em todo estágio (os curados de 3+ componentes pagavam a do par)', () => {
+    const errados = new Set<string>();
+    for (const element of adventureElementPool()) {
+      for (const level of [1, 7, 14, 30]) {
+        const caidos = newCombat(mulberry32(7), [], undefined, level, undefined, { elements: mixedElementsForSeed(7), element }).enemies.map(e => ({ ...e, hp: 0 }));
+        const drops = essenceOnePerDefeated(caidos, e => { const r = rosterEntryOfKey(e.roster); return essenceDropsOfFoe(r, r?.stage); });
+        expect(drops).toHaveLength(4);
+        for (const d of drops) if (d.id !== element) errados.add(`${element} -> ${d.id}`);
+      }
+    }
+    expect([...errados]).toEqual([]);
   });
 });
 

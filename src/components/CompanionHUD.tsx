@@ -25,7 +25,7 @@ import { ANIM_ART } from '../utils/animArt';
 import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
-import { sm2Button } from './form/FormKit';
+import { sm2Cancelar, sm2Button } from './form/FormKit';
 import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
@@ -45,7 +45,7 @@ import { CareSystem, CareEvent } from './CareSystem';
 // por gesto — montada na primeira abertura, ver `mochilaMontada`.
 const ChatBox = lazy(() => import('./ChatBox').then(m => ({ default: m.ChatBox })));
 import { Language, tx } from '../utils/i18n';
-import { playShower, playVisorTune, playPresence } from '../utils/sounds';
+import { playShower, playVisorTune, playPresence, playCarinho } from '../utils/sounds';
 import { getStageLevel } from '../types/progression';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readFlag, writeFlag } from '../utils/safeStorage';
@@ -105,7 +105,7 @@ const RING_PX = 0;
 /* Beta-2 (3.3): a arte nasce de baixo de um degradê em cima (o topo da composição
    desce `CENA_DESCE` e deixaria uma quina) e some em degradê ANTES do chão
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
-const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
+const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 var(--sm3-cena-fade-topo, 16px), #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
 const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844
@@ -197,6 +197,8 @@ interface CompanionHUDProps {
   emCristal?: 'gerando' | 'falhou' | 'pronto' | null;
   /** Falhou: tenta desenhar de novo (ausente = o teto não deixa). */
   onCristalRetry?: () => void;
+  /** Cristal da poção: desistir da espera sem gastar a poção. */
+  onCristalCancelar?: () => void;
   /** Falhou: segue a evolução com a arte de reserva — o cristal nunca prende. */
   onCristalSeguir?: () => void;
   /** Pose do sprite (Configurações → "Virar Soulmon" / "Voar"). Sem ela: chão, sem espelho. */
@@ -369,6 +371,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   chocando,
   emCristal = null,
   onCristalRetry,
+  onCristalCancelar,
   onCristalSeguir,
   spritePose,
   healthPoints,
@@ -1166,10 +1169,12 @@ export const CompanionHUD = memo(function CompanionHUD({
   // Rub-to-heal ("carinho"): rub the pet (drag over it) to make little hearts
   // pop out; every ~2s of active rubbing restores half a heart (via onPet).
   // The 100ms ticker only exists while the pointer is down (battery-friendly).
+  const ronronouRef = useRef(false);
   const rubIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startRub = (e: React.PointerEvent) => {
     rubPressedRef.current = true;
     rubMovedRef.current = false;
+    ronronouRef.current = false;
     rubLastMoveRef.current = Date.now();
     rubAccumRef.current = 0;
     try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* noop */ }
@@ -1208,6 +1213,7 @@ export const CompanionHUD = memo(function CompanionHUD({
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (e.repeat || teclaRubRef.current) return;
     setIsRubbing(true);
+    playCarinho();
     spawnRubHearts();
     teclaRubRef.current = setTimeout(() => {
       teclaRubRef.current = null;
@@ -1249,6 +1255,7 @@ export const CompanionHUD = memo(function CompanionHUD({
       const active = rubPressedRef.current && now - rubLastMoveRef.current < 180;
       setIsRubbing(active);
       if (!active) return;
+      if (!ronronouRef.current) { ronronouRef.current = true; playCarinho(); }
       // Every ~500ms emit a small BURST of hearts drifting out from the center.
       rubHeartTickRef.current += 1;
       if (rubHeartTickRef.current % 5 === 0) spawnRubHearts();
@@ -2118,6 +2125,11 @@ export const CompanionHUD = memo(function CompanionHUD({
               {tx('Evoluir assim', 'Evolve anyway')}
             </button>
           </div>
+        )}
+        {onCristalCancelar && (
+          <button type="button" data-cristal-cancelar onClick={onCristalCancelar} style={{ ...sm2Cancelar(false, 'sm'), position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: 'var(--sm2-viewport-ink)', textShadow: '0 0 3px var(--sm2-viewport-bg), 0 0 3px var(--sm2-viewport-bg), 0 1px 6px var(--sm2-viewport-bg)' }}>
+            {tx('Cancelar', 'Cancel')}
+          </button>
         )}
         {canEvolve && !isSleeping && (
           /* B3 (02/10/2026): CENTRALIZADO no ALTO da área do pet, com

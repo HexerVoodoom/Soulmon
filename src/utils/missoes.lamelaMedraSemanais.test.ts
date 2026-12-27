@@ -22,7 +22,7 @@ describe('Lamela e Medra: semanais do Mercado', () => {
   });
   it('o "Ir" leva à lojinha certa', () => {
     expect(weeklyTarget('buy-item')).toBe('mercado.itens');
-    expect(weeklyTarget('claim-achievement')).toBe('mercado.conquistas');
+    expect(weeklyTarget('claim-achievement')).toBe('missions:achievements');
   });
   it('contam e fecham no alvo; entram no sorteio sem duplicar', () => {
     let s = countWeeklyMission({ weeklyMissions: undefined, playerDayTz: undefined }, 'buy-item', now);

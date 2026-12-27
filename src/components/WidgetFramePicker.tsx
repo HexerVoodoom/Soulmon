@@ -67,6 +67,12 @@ export function WidgetFramePicker({ language, data, shopOnly = false }: { langua
             }} />
           )}
           <img src={url} alt="" width={90} height={60} style={{ position: 'absolute', inset: 0, objectFit: 'contain' }} />
+          <span data-widget-frame-clock aria-hidden="true" style={{
+            position: 'absolute', top: `${WIDGET_FRAME_LCD.top * 100}%`, right: `${(1 - WIDGET_FRAME_LCD.left - WIDGET_FRAME_LCD.width) * 100 + 2}%`,
+            font: '600 8px/1.2 sans-serif', color: '#E9F5F2', textShadow: '0 0 2px #000, 0 0 2px #000',
+          }}>
+            {new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+          </span>
         </span>
       )
       : <span aria-hidden="true" style={{ flex: 'none', width: 90, height: 60, boxSizing: 'border-box', borderRadius: 6, border: '1px dashed var(--sm2-line)' }} />;

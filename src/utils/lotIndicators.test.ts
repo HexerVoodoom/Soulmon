@@ -16,9 +16,9 @@ describe('lotIndicators', () => {
   });
   it('Soulsmith acende só com peça possuída E materiais; sem material apaga', () => {
     expect(forgeReadySlots({ ...base, buildingQuests: bq({}) } as never).size).toBe(0);
-    const pronto = forgeReadySlots({ ...base, buildingQuests: bq({ ore: 3 }) } as never);
+    const pronto = forgeReadySlots({ ...base, buildingQuests: bq({ ore: 4 }) } as never);
     expect([...pronto]).toEqual(['nucleo']);
-    expect(lotIndicators({ ...base, buildingQuests: bq({ ore: 3 }) } as never)['forja.ferreiro']).toBe('forge');
+    expect(lotIndicators({ ...base, buildingQuests: bq({ ore: 4 }) } as never)['forja.ferreiro']).toBe('forge');
   });
   it('peça não possuída nunca acende', () => {
     expect(forgeReadySlots({ totalXP: xpForLevel(6), buildingQuests: bq({ ore: 9 }) } as never).size).toBe(0);

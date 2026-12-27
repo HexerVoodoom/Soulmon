@@ -25,9 +25,10 @@ import { ULTIMATES_2COMP_DATA } from './enemyRosterUltimates';
 import { COMBINADOS_LOTE1_DATA } from './elementosLote1.data';
 import { COMBINADOS_LOTE2_DATA } from './elementosLote2.data';
 import { escolherCelula } from './dificuldadeEstagio';
-import { FORMAS_PACOTE_A_DATA } from './formasPacoteA.data';
+import { FORMAS_PACOTE_A_DATA, FORMAS_ELEMENTOS16_DATA } from './formasPacoteA.data';
 import { LEGADO_DATA } from './enemyRosterLegado.data';
 import type { BranchType } from '../types/attributes';
+import { ravenName } from './petName';
 
 export type EnemyStage = 'rookie' | 'champion' | 'ultimate' | 'mega';
 export const ENEMY_STAGES: readonly EnemyStage[] = ['rookie', 'champion', 'ultimate', 'mega'];
@@ -134,7 +135,7 @@ function build(): RosterEntry[] {
 export const RAVEN_ID = 'corvo';
 export const RAVEN_ENTRY: RosterEntry = {
   key: chaveBestiario(RAVEN_ID, 'rookie'), id: RAVEN_ID, stage: 'rookie', kind: 'mascote', element: 'neutro', elements: ['neutro'],
-  name: 'Corvinho', basico: { pt: 'Bicada de Lanterna', en: 'Lantern Peck' }, especial: { pt: 'Fagulha Turquesa', en: 'Turquoise Ember' },
+  get name() { return ravenName('Corvinho'); }, basico: { pt: 'Bicada de Lanterna', en: 'Lantern Peck' }, especial: { pt: 'Fagulha Turquesa', en: 'Turquoise Ember' },
   artFile: 'corvo-neutro',
 };
 /** Chance por SORTEIO de inimigo de o corvo aparecer no lugar do sorteado: 1/1000 (dono). */
@@ -254,11 +255,11 @@ const SUFIXOS_RESERVA: Readonly<Record<'champion' | 'ultimate' | 'mega', readonl
  * em `combinados-formas/`, API alpha). Mesmo molde das formas 212-261: kind `forma`, FORA do sorteio comum, só saem com o elemento pedido; golpes e
  * componentes do rookie. Entram no FIM de tudo (o `#N` do Bestiário não muda). Nome único: `nomeDaForma` e, se já tomado, um sufixo de reserva.
  */
-function buildFormasPacoteA(rookies: readonly RosterEntry[], jaTomados: ReadonlySet<string>): RosterEntry[] {
+function buildFormasPacoteA(rookies: readonly RosterEntry[], jaTomados: ReadonlySet<string>, data = FORMAS_PACOTE_A_DATA): RosterEntry[] {
   const porArte = new Map(rookies.filter(r => r.kind === 'combinado').map(r => [r.artFile, r] as const));
   const usados = new Set(jaTomados);
   const out: RosterEntry[] = [];
-  for (const [artFile, estagios] of FORMAS_PACOTE_A_DATA) {
+  for (const [artFile, estagios] of data) {
     const r = porArte.get(artFile);
     if (!r) throw new Error(`pacote A: rookie ${artFile} não existe`);
     for (const stage of estagios) {
@@ -362,7 +363,8 @@ function comElementoDoDono(e: RosterEntry): RosterEntry {
 const ROOKIES_COMBINADOS = build();
 const ANTES_DO_PACOTE_A = [...ROOKIES_COMBINADOS, RAVEN_ENTRY, ...buildRamos(), ...buildParalelos(), ...buildFormasCombinados(), ...buildDuo(), ...buildElencoOraculo(), ...buildUltimates2Comp()];
 const ROOKIES_LOTE5 = buildLote5();
-export const ENEMY_ROSTER: readonly RosterEntry[] = [...ANTES_DO_PACOTE_A, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DO_PACOTE_A.map(e => e.name))), ...buildLegado(), ...ROOKIES_LOTE5, ...buildFormasLote5(ROOKIES_LOTE5)].map(comElementoDoDono);
+const ANTES_DOS_16: readonly RosterEntry[] = [...ANTES_DO_PACOTE_A, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DO_PACOTE_A.map(e => e.name))), ...buildLegado(), ...ROOKIES_LOTE5, ...buildFormasLote5(ROOKIES_LOTE5)];
+export const ENEMY_ROSTER: readonly RosterEntry[] = [...ANTES_DOS_16, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DOS_16.map(e => e.name)), FORMAS_ELEMENTOS16_DATA)].map(comElementoDoDono);
 export const ENEMY_ROSTER_KEYS: ReadonlySet<string> = new Set(ENEMY_ROSTER.map(e => e.key));
 const BY_KEY: ReadonlyMap<string, RosterEntry> = new Map(ENEMY_ROSTER.map(e => [e.key, e]));
 export const rosterEntryOfKey = (key: string | undefined | null): RosterEntry | undefined => (key ? BY_KEY.get(key) : undefined);

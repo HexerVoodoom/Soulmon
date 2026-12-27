@@ -58,6 +58,8 @@ export interface BoardRules {
   wildChance?: number;
   /** 12 · Gravidade invertida: as peças sobem e as novas entram por BAIXO. */
   invertGravity?: boolean;
+  /** 5 · Sem segundo turno: criar especial NÃO dá jogada extra a NINGUÉM (jogador e boss; dono, 23/12/2026). Só a vez (`playTurn`/`enemyPhase`) lê; o tabuleiro ignora. */
+  noExtra?: boolean;
 }
 export type Board = (Tile | null)[][];
 export interface Pos { r: number; c: number }

@@ -1,33 +1,26 @@
 // Textos e ícones da missão por prédio — SÓ a folha lazy (`BuildingQuestList`) importa daqui, para não pesar a entrada.
 // A regra, o estado e a tabela prédio→material moram em `buildingQuests.ts`.
 
+import { txEn } from './i18n';
 import { hashString } from './oracle/base';
 
-import { MATERIAL_BUILDING, type MaterialId } from './buildingQuests';
+import { MATERIAL_BUILDING, MATERIAL_IDS, type MaterialId } from './buildingQuests';
+import { MATERIAL_COPY, type MaterialCopy } from './materialCopy';
 import type { BuildingId } from './gates';
 import { tx } from './i18n';
 
-export interface MaterialDef {
+export interface MaterialDef extends MaterialCopy {
   id: MaterialId;
-  /** O prédio dono: o único que paga este material. */
+  /** O prédio do "Ir lá". */
   building: BuildingId;
-  nameEn: string;
-  namePt: string;
-  /** Emoji pelado (ícone nunca dentro de box). Nenhum coincide com 🪙/🎖️/💎. */
-  icon: string;
 }
 
-const NOMES: Record<MaterialId, [string, string, string]> = {
-  spark: ['Spark', 'Faísca', '✨'], moss: ['Moss', 'Musgo', '🌿'], prism: ['Prism', 'Prisma', '🔷'],
-  pebble: ['Pebble', 'Seixo', '🗿'], ore: ['Ore', 'Minério', '⛏️'], ink: ['Ink', 'Tinta', '🖋️'], gear: ['Gear', 'Engrenagem', '⚙️'],
-  fang: ['Fang', 'Presa', '🦷'], laurel: ['Laurel', 'Louro', '🍃'], ribbon: ['Ribbon', 'Fita', '🎀'],
-  essence: ['Essence', 'Essência', '🧬'], down: ['Down', 'Penugem', '☁️'], cipher: ['Cipher', 'Cifra', '🔣'],
-  page: ['Page', 'Página', '📜'], keepsake: ['Keepsake', 'Lembrança', '🎁'], crest: ['Crest', 'Brasão', '🛡️'],
-};
-
-/** 1 material por prédio fora do Mercado. A ordem é a do Mapa. */
-export const MATERIALS: readonly MaterialDef[] = (Object.keys(MATERIAL_BUILDING) as MaterialId[]).map(id => ({
-  id, building: MATERIAL_BUILDING[id], nameEn: NOMES[id][0], namePt: NOMES[id][1], icon: NOMES[id][2],
+/** Os 6 materiais, um por sub-mapa. Nome, frase e ícone: `materialCopy.ts`. */
+export const MATERIALS: readonly MaterialDef[] = MATERIAL_IDS.map(id => ({
+  id, building: MATERIAL_BUILDING[id], ...MATERIAL_COPY[id],
+  // Getters: o idioma pode trocar com o app aberto.
+  get nameEn() { return txEn(MATERIAL_COPY[id].nameEn); },
+  get loreEn() { return txEn(MATERIAL_COPY[id].loreEn); },
 }));
 
 /** Três redações por prédio: só TEXTO, o gatilho é o mesmo (entrar). EN primeiro. */

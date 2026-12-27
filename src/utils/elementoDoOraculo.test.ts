@@ -39,7 +39,7 @@ describe('elementoDoOraculo', () => {
     expect(petElementOf({ soulmonMeta: { dominantElement: 'industrial' } })).toBe('industrial');
     expect(petElementOf({ soulmonMeta: { dominantElement: 'fogo' } })).toBe('fogo');
     expect(petElementOf({ demoCharacterId: 'industrial', soulmonMeta: { dominantElement: 'planta' } })).toBe('terra');
-    expect(petElementOf({ soulmonMeta: { dominantElement: 'planta', creature: 'corvo' } })).toBe('neutro');
+    expect(petElementOf({ soulmonMeta: { dominantElement: 'planta', creature: 'corvo' } })).toBe('sonho_sombrio'); // Dark Dream (dono, 20/12/2026)
   });
 });
 

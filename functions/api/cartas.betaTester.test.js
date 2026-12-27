@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { onRequest as saveRoute } from './save.js';
 import { onRequest as community } from './community.js';
 import { claimMail, deleteMail, readMail, sanitizeMail } from './_mensageiro.js';
@@ -7,6 +7,9 @@ import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, CORTE_DA_CONTA } from './_betaTes
 import { publicView, readEntitlement } from './_entitlements.js';
 import { BETA_AVATAR_FRAME_ID } from '../../src/utils/betaTester';
 import { BETA_WIDGET_FRAME_ID } from '../../src/utils/widgetFrames';
+
+// Fora da janela do presente de Natal (19 a 25/12), que acrescenta `natal-moldura` ao save.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 10, 15) });
 
 // Carta de pré-lançamento (dono, 29/11/2026): skin de widget e moldura de beta tester para toda conta com login usada
 // antes de 01/12 00:00 BRT. Janela, elegibilidade e posse são decididas SÓ no servidor.

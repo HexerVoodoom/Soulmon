@@ -14,7 +14,7 @@ import { BackArrow } from '../ui/BackArrow';
 import { MiniGlass } from '../ui/MiniGlass';
 import { BitsAmount } from '../ui/BitsAmount';
 import { DecorFitTag, ShopItemSheet } from './ShopItemSheet';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import type { ShopItem } from '../../utils/shop';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { DECOR_ART } from '../../utils/decorArt';
@@ -200,6 +200,8 @@ export interface ShopOwnership {
   missionProgress: Record<string, number>;
   /** Conquistas já RESGATADAS (REGISTRO §56). Ausente = save não migrado: a liberação é automática. */
   missionClaimed?: readonly string[];
+  /** As conquistas com nível (`achievementProgress`), para a aba Conquistas do Mercado. */
+  achievementProgress?: import('../AchievementLevelList').AchievementProgressMap;
   /** Molduras de avatar que a pessoa tem (`GameState.ownedFrames`) — só a aba Molduras do Mercado lê. */
   ownedFrames?: readonly string[];
   /** A vitrine do trimestre da assinatura está aberta? (`utils/subscription.ts`.)
@@ -527,7 +529,7 @@ export function PurchaseConfirmSheet({ open, language, question, balance, cost, 
           <button type="button" data-purchase-ok onClick={onConfirm} style={{ ...sm2Button('primary') }}>
             {tx('Confirmar', 'Confirm')}
           </button>
-          <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>
+          <button type="button" data-purchase-cancel onClick={onCancel} style={sm2Cancelar()}>
             {tx('Cancelar', 'Cancel')}
           </button>
         </div>

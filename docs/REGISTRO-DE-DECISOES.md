@@ -428,7 +428,7 @@ dado existir):
 | **Travessias: portão de idade segue a caixa 18+, fora da ficha da loja na v1, frase de segurança nos Termos §8, nome "Crossings" só no app** (30/09/2026) | 🧭 dono, modal (MIS-13..MIS-16), parecer `reviews/2026-09-30-missoes/04-menores-e-marca.md` | Data de nascimento no onboarding; Travessias nos screenshots; trocar o nome EN | `consent.ts` › `TERMS_VERSION` 2026-09-30; `public/termos.html` §8 | ✅ |
 | **Travessias: o "Fiz" vale UMA VEZ POR DIA e a Travessia continua ativa; a região abre uma só vez (1/noite); repetir não rende nada novo no mapa. "Deixar pra lá" vira "Recuar" (mesma função pura, sem custo); a tela mostra só a Travessia em uso e as 21 ficam num modal** (02/10/2026, F2/F3/F5) | 🧭 dono, navegação de 02/10 (F5: "uma travessia pode ser feita todo dia"). O relógio é o dia do jogador (`playerDayIso`, o mesmo do resto do app) guardado em `CrossingsState.doneDay`; um "Fiz" por dia no total (trocar de Travessia no mesmo dia NÃO libera outro). Não é farmável: o único ganho do "Fiz" é abrir a região (finito, 8 regiões, teto `REGIONS_OPENED_PER_DAY` = 1/noite) — o resto do ato é só do jogador. **Nenhum valor de economia mudou** (Travessia continua sem Bits/XP/Emblema, contrato `travessias.contract.test.ts`), então não há teto de economia a aplicar | **Ciclo mais longo (semanal / uma vez por Travessia, o desenho de 30/09):** punha a pessoa em "já fiz, acabou" e escondia a graça do hábito diário; a restrição por Travessia também deixava o "Fiz" ser dado várias vezes no mesmo dia trocando de carta | `travessias.test.ts` (uma vez por dia, virada de dia, trocar não libera, recuar não apaga); `PasseioSheet.render.test.tsx`; falsifica: se a pessoa passar a marcar sem fazer, ou se a repetição virar obrigação (queixa de culpa), voltar ao ciclo longo. Conflito aberto com R-31 ("a oferta não anuncia o que rende"): o card agora diz, em palavras, o que muda no mapa — a pedido do dono (F2); pendente de confirmação do dono | ✅ implementado em 02/10/2026 (`utils/travessias.ts` › `markDone`, `PasseioSheet`) |
 | **Anfitriões: Tessela, a enigmista (Ateliê) e Boio, o soprador de bolhas (Refúgio); jogos novos seguem MUDOS; Refúgio travado mudo (C-10); Dino e PPT perdem o `playTaskComplete` (C-11)** (30/09/2026) | 🧭 dono, modal de 30/09. Nomes da loremaster (ofício sem promessa de efeito / sem insinuar tratamento); som: proposta da squad-som `docs/som/PROPOSTA-SOM-MINIJOGOS-2026-09-30.md` (24 de 26 eventos recusados; vencer minijogo não é concluir tarefa pela R-CAT) | Sábia/Musgo; abrir a categoria `arcade` agora; renomear o Tico e guia sonoro na respiração (não aprovados agora) | `areaNpcVoice.ts`, `cortes.contract.test.ts` (C-10, C-11), `DinoGame.tsx`, `RPSGame.tsx` | ✅ |
-| **O sonho da manhã DÁ a decoração gêmea da cena; "Equipar" aparece sempre nesse caso e equipa na hora; idempotente** (01/10/2026, economia/decoração) | 🧭 dono, navegação de 01/10 (F2): leu "Esparramado no sofá" como "ganhei um sofá". Seis pares cena→decoração (`DREAM_DECOR_TWIN`); o item entra em `ownedFurniture` no mesmo updater que guarda o sonho; sonhar de novo não duplica | **"Só equipar se já tiver"** — a primeira versão do F2 (o sonho não dava item; o botão só aparecia para quem já tinha comprado a peça), escolhida por cautela de economia e revertida pelo dono | `utils/dreamDecorTwin.ts` › `dreamTwin`/`grantDreamTwin`; `MorningDream.tsx`; `dreamDecorTwin.test.ts`, `MorningDream.render.test.tsx` | ✅ **Gatilho de revisão:** os seis gêmeos virarem atalho dominante de decoração (o sofá custa 100 Bits na loja) ou o catálogo de pares crescer sem decisão |
+| **O sonho da manhã DÁ a decoração gêmea da cena; "Equipar" aparece sempre nesse caso e equipa na hora; idempotente** (01/10/2026, economia/decoração) | 🧭 dono, navegação de 01/10 (F2): leu "Esparramado no sofá" como "ganhei um sofá". Seis pares cena→decoração (`DREAM_DECOR_TWIN`); o item entra em `ownedFurniture` no mesmo updater que guarda o sonho; sonhar de novo não duplica | **"Só equipar se já tiver"** — a primeira versão do F2 (o sonho não dava item; o botão só aparecia para quem já tinha comprado a peça), escolhida por cautela de economia e revertida pelo dono | `utils/dreamDecorTwin.ts` › `dreamTwin`/`grantDreamTwin`; `DreamScene.tsx` (desde 20/12/2026, §SONHO-UNICO; antes `MorningDream.tsx`); `dreamDecorTwin.test.ts`, `DreamScene.render.test.tsx` | ✅ **Gatilho de revisão:** os seis gêmeos virarem atalho dominante de decoração (o sofá custa 100 Bits na loja) ou o catálogo de pares crescer sem decisão |
 
 ### 5.7 Presença fora do app
 
@@ -7665,3 +7665,145 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Decisão:** no Pedra-papel-tesoura sai o visor com "VS"; a escolha de cada lado fica sobre as plataformas do fundo; as três jogadas são brasões em triângulo com setas (quem vence → quem perde) que são os botões. Brasão = arte v6 (`BrasaoAtributo`, `src/assets/soulmon/rps/`).
 - **Visual:** brasões v6 aprovados pelo dono.
 - **Rollback:** reverter o PR (nenhum save muda).
+
+## §GEN-SEM-TETO — Geração sem teto por conta, Cherry Grove grátis (14/12/2026, dono)
+- **Geração:** saem 6/dia, 15 vitalício, 1 por forma e o 1/mês do "Gerar de novo" (substitui §34/§34b nesses pontos). Os contadores continuam gravando. Ficam: tetos globais (800/mês, 100/dia), por ip-hash, tentativas do bebê (só em falha), `_freeGen`.
+- **Recurso:** forma já desenhada volta do cache; o `regenerate` do cliente não redesenha; redesenho custa 50 Diamantes.
+- **Risco aceito:** `forma@<elemento>` aceita qualquer texto, então cliente adulterado de conta paga pode gastar até o teto global do dia.
+- **Cosméticos:** Cherry Grove vira grátis e entra junto ao equipar a Cotton Candy; Fiação com Musgo passa da parede para o canto esquerdo (save migra na carga); nível da Cotton Candy rosa com contorno preto.
+- **Rollback:** reverter o PR.
+
+## §POCAO-CRISTAL — Poção de elemento passa pelo cristal (14/12/2026, dono)
+- **Decisão:** confirmar a poção põe o Soulmon no cristal na Home; a cerimônia só toca com a forma desenhada. `pocaoEmCurso` persiste e retoma no boot; a poção só sai no commit; Cancelar devolve.
+- **Dono (modal):** o cristal da poção fecha os mesmos prédios do cristal da evolução; falha no desenho (inclusive offline) não desfaz o cristal, que insiste a cada 10 min (`registrarFalhaCristal`). Só recusa definitiva (conta não paga, teto, desenho desligado) avisa e devolve. Evoluir e 2ª poção seguem bloqueados.
+- **Rollback:** reverter o PR (o campo novo é ignorado).
+
+## §FRUTO-ALIMENTO — Fruto do Grove vira alimento (14/12/2026, dono; revoga o G-01 do §96 para o fruto)
+- **Decisão:** o fruto vai para a Mochila (cereja = harmonia, figo-da-índia = poder, abóbora = benevolência, pinhão = 1 de cada). Comer conta como refeição (fome, teto por hora) e devolve 1/2/3 de energia conforme o tier, até o teto do estágio. A colheita dá o fruto e, na 1ª vez, a decoração; sem Bits.
+- **Como:** chave `fruit:<especie>:t<1..3>` em `foodInventory` (`FRUIT_FOOD`, `constants/labels.ts`). `frutoDe` manda `bits: 0` para o cliente antigo não descartar a colheita. Recibo já aplicado não paga de novo.
+- **Alternativa que perdeu:** fruto = Bits + decoração, sem substituir comida (§96, G-01).
+- **O que falsifica:** quem tem árvore madura concluir menos tarefas reais.
+- **Rollback:** reverter o PR (frutos já na Mochila ficam sem efeito).
+
+## §CORVO-DARKDREAM — Corvo de cartola vira Dark Dream com projétil mágico; caixa de presente de Natal pela metade (20/12/2026, dono; revoga o "corvinho neutro" de 20/10/2026 só para o elemento do jogador)
+- **Decisão:** o corvo da conta do dono (arte intacta) deixa de ser neutro: elemento `sonho_sombrio` (fada + sombra) e golpe de projétil mágico (`magic`: à distância + splash) no básico E no especial. A caixa de presente (`furn-natal-caixa`) fica com metade do tamanho (`slotParaItem`), base no chão.
+- **Como:** `petElementOf` e `petElementDeSave` devolvem `CORVO_ELEMENT`; o golpe vem de `CORVO_STRIKES` aplicado como padrão dos Hex (`useHexOverrides` no cliente, `duelSide` no servidor, que publica `golpe`/`golpeEsp`); item Hex equipado pelo jogador vence. `DuelScreen` passou a aplicar as Luvas também no básico do próprio lado. Nenhum dado de conta é gravado. O corvo inimigo do roster (1/1000) segue neutro.
+- **Efeito colateral aceito:** cosméticos exclusivos de elemento passam a ser os de Dark Dream para o corvo (antes: nenhum à venda).
+- **Rollback:** reverter o PR.
+## §RITMO-LAPIS — Ritmo do foco: 4 faixas prontas escolhidas no lápis (20/12/2026, dono)
+- **Decisão:** a tela de iniciar a jornada (FocusBoard) e o plano da Oficina mostram o ritmo atual ("25/5" = foco/descanso, padrão) com um lápis; o lápis abre 4 faixas: **15/5, 25/5, 50/10, 90/20**. A escolha fica salva só no aparelho (`FOCO_JOURNEY_PREFS`, `utils/focoRitmoPref.ts`) e volta igual; os dois lugares leem a mesma preferência. Sem minuto livre.
+- **Baús (servidor e cliente em paridade, `JOURNEY_MODES`):** 15/5 = 3, 25/5 = 6 (igual a antes), 50/10 = 10 (igual a antes), 90/20 = 15. Nenhuma faixa paga mais baú por minuto que a 25/5 (0,24/min): 0,20 · 0,24 · 0,20 · 0,17. Tetos diários (28 itens, 24 essências), 4 focos recompensados + 3 extras e o teto de 8 essências por jornada não mudaram. Descanso: 5, 5, 10 e 20 min. O relógio é o do servidor para os 4 modos; o app antigo (só 25/5 e 50/10) segue igual.
+- **Alternativa que perdeu:** campo numérico livre (1 minuto renderia 6 baús = farm).
+- **Em aberto, para o dono (números):** o prêmio de CONCLUSÃO (chave do Calabouço no 1º foco do dia + itens do 2º ao 7º foco) é por sessão, não por minuto; com 15/5 chega em 15 min em vez de 25 (os 7 focos pagos cabem em 105 min em vez de 175). Os tetos diários seguem valendo.
+- **O que falsifica:** muita gente usar só 15/5 e bater o teto diário bem mais cedo que antes, ou a chave do Calabouço virar atalho.
+- **Rollback:** reverter o PR (ritmo salvo com p15/p90 cai para 25/5 em app que não conhece o id).
+
+## §ECONOMIA-FRASCOS — Conquistas com nível à vista, Frascos por pontos e por assinatura, 16 materiais viram 6 (20/12/2026, dono)
+- **Pedido:** mais formas de ganhar Frasco de Alma; conquistas que paguem mais Bits, com nível visível e cobrindo mais partes do jogo; menos materiais.
+- **Frascos (dono):** 1 a cada **100 Pontos de Conquista**, retroativo; **1 extra por mês** para assinante ativo (mês UTC do servidor; mês sem pedir não acumula). Assinante = `isMemberActive` (qualquer `soulmon_member_*` vigente) ou beta tester vitalício; conta paga única **não** conta.
+- **Quem decide:** `claim-frascos` (`_flaskShop.js`) lê o save gravado, soma os pontos do que já foi PAGO e grava o concedido em `ent.frascos`. A entrega é uma marca por frasco em `grants` (`frasco_pts_<n>`, `frasco_mes_<AAAA-MM>`), escrita junto com o item. Repetir é seguro; o `save.js` repõe marca que sumir do save novo; o reset geral não mexe nas listas de pagos; conta excluída leva o concedido como gasto. Limite honesto: os pontos vêm do save, que o cliente escreve; o teto vitalício é o total de pontos que existe: **2.060 pontos, 20 frascos** (eram 1.250 antes das novas).
+- **Bits das conquistas (dono):** 3x a tabela anterior no nível 1 (nível 2 = 2x, nível 3 = 3x dele). Só para o que abrir depois; nada é pago de novo.
+- **13 conquistas novas**, 3 níveis cada, todas sobre contadores que o save já tinha (tabela em `docs/manual/02-REGRAS-DE-NEGOCIO.md`, §57-A). Pagas em `conquistasExtrasPagas`, campo próprio: app e servidor antigos apagam id desconhecido das listas velhas, e no mesmo campo elas pagariam de novo a cada ida e volta. Quem já cumpriu recebe os Bits delas uma vez.
+- **Materiais (dono):** um por sub-mapa, as **Matérias da Malha**: Laughcap (Games), Memory Copper (The Forge), Riftglass (Exploration), Titanbone (Arena), Formdew (Laboratory), Bondroot (Citadel). Nome, lore e arte numa tabela só (`src/utils/materialCopy.ts`). Os ids do save seguem `spark, ink, ore, fang, cipher, crest`.
+- **Fusão sem perda:** o save guarda as 16 gavetas de sempre (teto 99 cada); a leitura soma as do mesmo sub-mapa e o gasto esvazia primeiro as antigas. Sem passo de migração: app antigo e novo leem e escrevem a mesma conta.
+- **Rebalanço por conta:** os custos do Soulsmith ganharam um fator por material (`MATERIAL_COST_FACTOR`) e cada peça fecha o nível 15 em ±15% do tempo de antes em 3 perfis de uso (`materiais.equilibrio.test.ts`; tabela em `BALANCO-SOULSMITH.md`). Feira: preço do material de 15 para 6 Bits (`PRECO_MATERIAL`), porque o material rende mais por dia.
+- **Alternativas que perderam:** migrar o save para 6 chaves (app antigo apagaria ou duplicaria estoque); contador de frascos só no cliente (reinstalar daria de novo).
+- **O que falsifica:** assinante reclamar do mês em UTC; estoque de um material encalhado no teto enquanto outro falta; nível 3 das duas conquistas de recorde fechado em dias (os alvos de Soul Barrage e Obstacle Run são estimativa, pedem playtest).
+- **Rollback:** reverter o PR. Os campos novos são ignorados; o estoque segue nas 16 gavetas; as marcas `frasco_*` seguem em `grants`.
+## §SONHO-UNICO — Sonho é um só, sempre em tela cheia, com aviso antes (20/12/2026, dono)
+- **Como era:** dois sonhos. (1) Tela cheia (`DreamScene`, S47/S48): na noite sorteada `dream`, o Soulmon anda, acha a coisa brilhante (o sonho da coleção) e leva a Honra. (2) Modal "Bom dia! Você ganhou uma cena de sonho" (`MorningDream`, intersticial `dream`): em noite sem convite do Pesadelo, entre 4h e 12h, mostrava a cena da coleção e a decoração gêmea com "Equipar". A mesma noite podia render os dois.
+- **Decisão:** um caminho só: aviso "Seu Soulmon está sonhando" (`DreamInvite`, "Entrar no sonho" / "Agora não") → tela cheia → na cena o Soulmon acha a coisa brilhante, que é o item do antigo modal (cena da coleção + decoração gêmea + "Equipar") → fecha e volta à Home. O modal separado e o intersticial `dream` foram apagados; o sonho usa o slot `nightmare` (um contrato, nunca junto do pesadelo).
+- **Mantido igual:** a Honra continua só na noite sorteada `dream` (mesmo valor e chance, `GOOD_DREAM_HONOR`); o sonho avulso (noite sem convite) entra pela mesma tela cheia sem Honra, como o modal antigo não pagava. O item (sonho + decoração + XP de Vínculo + missão `dream-new`) continua creditado na coleta, uma vez por noite.
+- **Crédito único:** a guarda da coleta deixou de ser a marca local `MORNING_DREAM_SHOWN` e virou `dreamOfNight(rest, key)` (o `lastDream` está no save, vale entre aparelhos). A marca local passou a significar "cena do sonho avulso vista", gravada ao terminar a cena. Fechar o app no aviso ou no meio da cena não perde nem duplica o item; a Honra segue idempotente por `markFought`.
+- **"Agora não":** `deferDream` não consome nada; o sonho volta na próxima abertura do app no mesmo dia (mesmo ponto onde o pesadelo já voltava). Não há atalho novo na interface.
+- **Legado:** `GoodDream` (sonho bom do ciclo antigo) segue só para drenar saves antigos. Save com sonho pendente do formato antigo (sorteio `dream` sem Honra colhida, ou marca local de hoje) continua válido.
+- **Alternativa que perdeu:** manter o modal só para quem não teve sorteio (continuaria havendo dois tipos de sonho).
+- **O que falsifica:** gente que fecha o aviso e não volta a entrar (medir "Agora não" × entrada); queixa de que o item "sumiu" por já estar na coleção antes de entrar.
+- **Rollback:** reverter o PR (o item não muda de lugar no save).
+- **Régua:** `DreamInvite.render.test.tsx`, `DreamScene.render.test.tsx`, `nightmareWake.test.ts` (`dreamMode`, `standaloneDreamPending`), `presentationQueue.test.ts`.
+
+## §SONHO-OBJETO — Cada sonho deixa um OBJETO; só o lendário, na 1ª vez, dá decoração (20/12/2026, dono; substitui o "gêmeo da loja" de 01/10/2026)
+- **Decisão:** os 31 sonhos ganham um objeto simbólico próprio (`utils/dreamItems.ts` › `DREAM_ITEMS`; arte do ChatGPT em `assets/soulmon/dream-items/<dream-id>.png`, `DREAM_ITEM_ART`; sem PNG, o emoji do sonho). O aviso (`DreamInvite`), o item no chão, o cartão e o Arquivo mostram o objeto + nome; a paisagem (`DREAM_ART`) fica só como cena. A decoração equipável vem SÓ na PRIMEIRA vez de cada um dos 9 sonhos LENDÁRIOS (o objeto vira mobília em `ownedFurniture`, `DREAM_DECOR`, nunca à venda); repetir dá só o objeto; comum e raro nunca dão decoração. "Primeira vez" = o sonho ainda não estava em `rest.dreams` (sem campo novo no save).
+- **Removido:** `DREAM_DECOR_TWIN` (sofá, fogueira, livros, janela, lanterna, pedra). Quem já tem essas peças as mantém: a posse é do save. **Alternativa descartada:** 3% de chance por dia (aprovada e logo substituída pelo dono).
+- **Onde:** `utils/dreamItems.ts`, `utils/dreamDecorTwin.ts`, `utils/shop.ts` › `DREAM_DECOR_ITEMS`, `App.tsx` (updater do sonho), `DreamInvite.tsx`, `DreamScene.tsx`, `DreamDex.tsx`; testes `dreamItems.test.ts`.
+
+## §RIFT-CHAMPION — Champion não perde para rookie no Rift e avança todo dia (22/12/2026, dono)
+- **Pedido:** "Mesmo no nível champion estou perdendo para rookies"; champion razoavelmente avançado, contra inimigos champion e sem poções, deve progredir pelo menos 1 nível de elemento por run.
+- **Causa:** o estágio mostrado do inimigo é só arte (vem do nº de elementos do conjunto, §445); a força é o espelho do Lv do JOGADOR × o andar efetivo, que subia +16% de força e +14% de HP por CAMADA além da zona de conforto. No Lv 7 a zona acaba no andar 24 e os rookies vão até o 40. Como o Lv 13 chega no 6º dia completo de champion e o estágio dura ~27, o jogador passava ~3 semanas parado perto do andar 103.
+- **Decisão:** do champion em diante, cada camada além da zona soma 1/`RIFT_LAYERS_PER_FLOOR` = 1/25 de andar de força (era 1 inteiro), em rampa contínua: cerca de +0,6% por camada. `dungeonFoe` passa a aceitar andar fracionário; Bits, arte e sementes seguem o andar inteiro. Rookie, zona de conforto, cura, mini-boss e prêmios intactos.
+- **"Nível de elemento" (confirmado pelo dono):** um ANDAR do elemento ("Fogo 1" → "Fogo 2", §470), não o conjunto de 2.
+- **Medido (60 jogadores, 2 runs/dia, 5 de energia por run, sem bônus nem poção):** Lv 7 limpa andar rookie 41,9% → 100%; Lv 13 contra champion 0,93 → 3,13 andares/run; na última semana do estágio 0,01 → 1,33. Rookie idêntico.
+- **Emenda ao §445:** "ninguém a abranda para o jogador passar" deixa de valer do champion em diante; a parede continua, mais funda e gradual.
+- **Economia:** tetos diários (75 Bits de exploração, 2 corações) e marcos únicos iguais; o jogador que ficava parado passa a bater o teto de Bits da categoria. Andar 250 (ranking mensal) fica ao alcance do ultimate no começo do estágio.
+- **Alternativas que perderam:** (1) degrau de 1 andar inteiro a cada 25 camadas (dono: "dilua esse 1 em 25, para que ganhe muito pouco de força progressivamente"); (2) estender a zona de conforto até o fim dos inimigos do próprio estágio (Lv 13 → 420): 100% das runs iam até acabar a energia, sem risco.
+- **O que falsifica:** champion real com 0 andar em runs seguidas de HP cheio, ou champion chegando aos inimigos ultimate (andar 421).
+- **Régua:** `riftBalanco.sim.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §PODER-VERDE — O prompt do Poder pede verde pantanoso só em detalhezinho (22/12/2026, dono)
+
+- **Decisão:** no mesmo formato de Harmonia (azul) e Benevolência (amarelo), o Poder troca o acento vermelho por verde pantanoso, só em detalhes mínimos (runas finas, pequenas marcas); nunca cor do corpo nem aura grande ("É só em detalhezinho mesmo").
+- **Consequência:** prompt de Poder e Ultra deixa de usar fundo chroma verde (vira magenta ou azul). Texto antigo gravado é atualizado no servidor (`functions/api/_poderVerde.js`). Sprites já desenhados não mudam.
+
+## §BONDUP-RESET — O display de Vínculo volta a sair depois do reset geral (22/12/2026, bug do dono)
+- **Causa:** o reset geral (01/12) zerou `totalXP` e manteve `lastCelebratedLevel`; nenhum nível abaixo da marca antiga celebrava.
+- **Correção:** `curarCelebradoAposReset` (`utils/levelUp.ts`) na porta única do load, uma vez por save (`grants`): marca acima do nível de agora volta a 1, e sai um display "1 → agora" com uma restauração de energia e HP da masmorra.
+- **Rollback:** reverter o PR; o campo extra em `grants` é inerte.
+
+## §WIDGET-39 — Versão recomendada sobe para 39: liga o pop-up do widget (22/12/2026, dono)
+
+Versão 39 aprovada na Play e testada pelo dono ("pode avançar"). `DEFAULT_RECOMMENDED_VERSION_CODE` 31 → 39: o app Android abaixo da 39 vê as novidades do widget (#1844). A mínima não muda (var do Worker).
+
+## §GROVE-FRUTO-POR-ARVORE — 1 fruto de cada árvore, toda segunda (23/12/2026, dono em modal)
+- **Causa:** o servidor só deixava colher a planta CORRENTE; a madura de outra estação saía de cena (`planta: null`), então o dono via árvore grande sem fruto e a Lilia não avisava.
+- **Decisão:** toda espécie que o clã já completou (`claArvores.completas`, sem TTL) dá 1 fruto por pessoa por semana ISO, para sempre; até 4 por semana. Tier = regra de nível da árvore (`arvoreDe` no último ano completado). Plantar a seguinte não tira nada.
+- **Como:** `colher(env, g, save, hoje, especie)`; `claColher` aceita `species` (a árvore tocada; ausente = a primeira disponível, a corrente primeiro). Registro da pessoa ganha `colheitas{espécie:[semanas]}` e `recibos{espécie}`; recibo `<gid>|<semana>|<espécie>` (determinístico, o app credita 1x por recibo). `last`/`harvest` seguem gravados (espelho). Quem colheu na semana pela regra antiga migra na leitura (`last` -> a espécie dele) e não ganha de novo a mesma. A vista ganha `trees: [{species, tier, canHarvest}]` (aditivo); `mine.canHarvest` = qualquer uma. Cliente: frutos em cada árvore (`GroveVisor.frutos[]`), toque colhe a dela, a Lilia (13d) avisa enquanto houver qualquer fruto por colher (1x/dia).
+- **Compat.:** app antigo contra servidor novo colhe a primeira disponível; app novo contra servidor antigo (sem `trees`) cai na planta corrente madura.
+- **Entre clãs:** selo por pessoa `claColheitaS:<save>:<semana>:<espécie>` (TTL 28 dias), escrito ANTES do registro do clã (se a 2ª escrita falhar, repetir devolve o mesmo recibo). Trocar de clã não rende outro fruto da mesma espécie; as não colhidas seguem colhíveis. A vista (`trees`, `mine.canHarvest`) lê o selo. Quem colheu antes do deploy (sem selo) só fica travado no mesmo clã.
+- **Rollback:** reverter o PR; campos novos do registro ficam inertes.
+
+## §RIFT-NITIDO — Cenários de combate dos 97 fundidos: originais nítidos, mesma arte (23/12/2026, dono)
+
+O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) viraram `.webp` 720×1280 q83. 93 vêm dos originais de alta (mesma cena: correlação ≥ 0,994 contra o PNG atual, nenhum caso em que outro id case melhor) e 4 (`fantasma`, `furia`, `morto_vivo`, `sangue`) são a versão refeita no ChatGPT que o dono aprovou ("Originais + os 4 novos"). A arte atual não tinha corte nem escurecimento em relação aos originais (brilho médio 1,03×); cor média (`combatArtElementoMedias*`) segue valendo. NÃO é a arte "darker dusk" do §319 (que descreve outra regeração, fora da main) nem `masmorra-cenarios-v2`. Fonte: `E:/Soulmon-assets/rift-cenarios-2026-12-23/`. **Rollback:** reverter o PR.
+
+## §M3-BOSS-REGRAS — Regras do Boss do Combina 3: "Cruz" sai do sorteio e "Sem segundo turno" vale para os dois (23/12/2026, dono em modal)
+- **Contexto:** QA do Combina 3 (PR #1869): ~3 mil partidas, nenhuma especial ativou sem motivo pela regra. Sobraram regras que o jogador não entendia.
+- **Decisões do dono:** (1) "Cruz" (regra 4) sai do sorteio: desde 09/11/2026 a cruz 3+3 vale em TODA partida e a flag `cross` não mudava mais nada. (2) "Sem segundo turno" (regra 5) vale para os DOIS lados: nem o jogador nem o boss ganham jogada extra ao criar especial. (3) Especial gasta por cascata e pelo inimigo fica como está. (4) PvP: adversário de elemento Luz segue "Light"/"Luz". (5) NENHUM texto de ajuda novo ou alterado (dono: "Não é pra add texto não"); a frase da regra "Sem segundo turno" ficou como estava, continua verdadeira para os dois lados.
+- **Como:** `BOSS_RETIRED = ['cross']` filtra o sorteio (`drawBossRules`); o id e o texto continuam em `BOSS_RULES` (nada que o cite quebra) e o par exclusivo cruz×sem-segundo-turno saiu. `BoardRules.noExtra` (ligada por `bossBoardRules`) faz `enemyPhase` parar na 1ª troca do boss; `playTurn` e `passTurn` herdam pela mesma flag.
+- **Sorteio:** é por SEMENTE da partida (`isBossMatch`/`drawBossRules`), 100% no aparelho, sem servidor nem ranking (boss não vale ranking/Bits). Partida em andamento guarda as regras no estado e não muda. Efeito colateral aceito: a MESMA semente num app antigo e num novo sorteia regras diferentes (o embaralho do pool encolheu); só importa se duas pontas reproduzirem a semente, e hoje nenhuma reproduz.
+- **D-140 (12/12/2026), registrado aqui por ter ficado só no manual:** rodada extra do jogador sem teto; o inimigo joga no máximo `M3C_MAX_STREAK` (3) seguidas.
+- **Regras do Boss (12, 3 sorteadas por semente; 3% das partidas; vence = 1 Fragmento; sem ranking/Bits):** 1 mesmo elemento em sequência (+25%/repetição, até +100%); 2 inverso (repetir = x0,5); 3 sequência de diferentes (+20% por elemento novo); 4 cruz (APOSENTADA, fora do sorteio); 5 sem segundo turno (ninguém ganha jogada extra); 6 especiais vizinhos (explodem juntos, linha+coluna+3x3); 7 quartzo da alma (4% de coringa 3x3); 8 cascata crescente (+25% por passo); 9 maré elemental (x2 num elemento, muda a cada 3 turnos); 10 pedras corrompidas (3/turno); 11 relógio curto (15 s; estourou = perde a vez); 12 gravidade invertida. Exclusivo: 1 x 2.
+- **Rollback:** reverter o PR.
+
+## §FRUTO-FORTE — Fruto do Grove enche comida e energia (24/12/2026, dono)
+- **Decisão:** todo fruto enche a fome (3/3) e a energia (100%), em qualquer nível da árvore. Emenda o §FRUTO-ALIMENTO (que dava meia fome e +1/2/3 de energia).
+- **Por quê:** "as frutas estão dando muito pouco benefícios".
+- **Mantido:** atributos, teto de comidas por hora, 1 fruto por espécie por semana.
+- **Consequência:** o nível da árvore deixa de mudar o que o fruto dá.
+- **Rollback:** reverter o PR (não toca no save).
+
+## §METAMORFOSE — Lagarta vira pupa, pupa vira besouro/borboleta/mariposa (26/12/2026, dono em modal)
+- **Decisão:** criatura larval (lagarta, mandruvá, larva, centopeia) nasce no Rookie; em CADA um dos 3 ramos tem 90% de virar pupa no Champion (casulo, planta ou objeto que sirva de casulo) e a pupa tem 90% de virar besouro, borboleta, mariposa ou misto (dragão-besouro) no Perfeito. Nos 10%, outro corpo qualquer, sem pupa nem adulto (pode continuar larval). Besouro/borboleta/mariposa só vêm de pupa; pupa só de larval. Mega e Ultra seguem o sorteio normal.
+- **Evidência:** 8 respostas do dono em modal de 26/12/2026. Verme, minhoca, abelha, libélula e louva-a-deus ficam fora da regra; centopeia entra ("visualmente parece muito").
+- **Alcance:** só criatura NOVA do jogador. O save guarda os prompts prontos, então quem já existe não muda. Inimigos, NPCs, bots e Zefi intactos.
+- **Texto livre:** pedir borboleta/besouro/mariposa (Renascimento, criatura favorita, descrição) faz nascer a lagarta; o Perfeito é da linha pedida.
+- **Só o bicho principal conta:** num híbrido, o segundo bicho larval (lobo-centopeia) não dispara a regra; no texto do jogador a larva só perde quando o texto a junta a outro bicho citado antes (hífen, "com", "e"; em português também o espaço). Em inglês o bicho colado antes é qualificador ("dragon caterpillar" é lagarta). Pedir casulo ou adulto vale em qualquer posição.
+- **Frase de tela do casulo:** "Quieto por fora, mudando por dentro. A mesma alma, guardada na casca." no lugar de "Maior e mais selvagem…".
+- **Onde:** `utils/oracle/metamorfose.ts` (termos, corpos, chance; RNG próprio), `motor.ts`, `soulProfile/pipeline.ts`. As famílias `beetle` e `butterfly` saíram de `familias.ts` e viraram `caterpillar`. Inspiração do bestiário de fase diferente da forma sai do prompt.
+- **Alternativas que perderam:** um sorteio só para a criatura inteira; besouro/borboleta nascendo no Rookie quando o jogador pede direto; converter quem já existe.
+- **O que falsifica:** sprites reais de champion-pupa saindo como lagarta (a arte anterior vai de referência) ou lagarta dominando os nascimentos.
+- **Régua:** `oracle/metamorfose.test.ts`. **Rollback:** reverter o PR; nada muda no save.
+
+## §PESADELO-ESPECIAL-DIRETO — No Pesadelo o especial do Soulmon é sempre dano direto (26/12/2026, dono em modal)
+- **Decisão:** o especial do Soulmon do jogador no Pesadelo causa dano direto, mesmo que a ficha diga cura, escudo, buff, DoT ou debuff, sem o efeito de elemento. O nome continua o da ficha. O inimigo já era assim.
+- **Onde:** `dungeonFight.nightmareFight` (só o Pesadelo passa por ela). Masmorra, Arena, Match-3 e a ficha não mudam. Companheiro invocado segue a regra do especial direto (inclusive para quem tem ficha de cura, que antes não invocava).
+- **Régua:** `utils/nightmares.pesadelo.test.ts`. **Rollback:** reverter o PR.
+
+## §ELEM-16 — Os 16 elementos do roster 193-204 e 208-211 viram elementos completos (26/12/2026, dono em modal; emenda ao §232 e ao §237)
+
+**Pedido.** "Quero que implemente os 16 elementos completamente, inclusive essência, e leve-os para o match 3 e todos outros lugares como os demais elementos."
+
+**Como fica.** Os 16 entram em `ELEMENTOS_CURADOS` por `CURADOS_PROMOVIDOS_DATA` (caminho dos 3 promovidos do §237), com a receita completa de `docs/ELEMENTO-POR-SPRITE.md`. Catálogo de essência 273 para 289; Biblioteca e `ELEMENT_DEX_MAX` 274 para 290; `ESSENCE_MAX_KEYS` 306; `HEX_MAX_OWNED` acompanha. Nulo (20 componentes) exige 50 essências de Nulo e 1 poção de cada um dos 20 base; preço no teto (3+ bases). A Aventura do Combina 3 volta ao pool completo.
+
+**Generalizações para 5 e 20 componentes.** Masmorra/Rift: camadas próprias depois dos de 4. Drive: entram no degrau 4. Sorteio de essência do Foco: entram no degrau de 4 (chances por degrau inalteradas). Arena e dificuldade: contam como 4. Elemento por estágio (§232): o teto segue 4, então Primordial e Nulo não saem na evolução. Nulo não recebe pista visual por componente (teto de 260 caracteres).
+
+**Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.

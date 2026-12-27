@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { PetPage } from './PetPage';
-import { ACHIEVEMENT_IDS, ACHIEVEMENT_HOW, achievementShortName, type AchievementId } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_HOW, achievementProgress, type AchievementId } from '../utils/achievements';
 import type { CreatureStage } from '../utils/oracle';
 
 const rookie: CreatureStage = {
@@ -88,7 +88,6 @@ describe('grade de emblemas (I12)', () => {
     montar(['habit-7'], 'pt-BR');
     const celula = document.querySelector<HTMLElement>('[data-emblem-cell="habit-7"]')!;
     expect(celula.textContent).toBe('Broto');
-    expect(achievementShortName('habit-7', false)).toBe('Sprout');
     const como = document.querySelector('[data-emblem-how]')!;
     expect(como.textContent).toBe('');
     fireEvent.click(celula);
@@ -96,6 +95,17 @@ describe('grade de emblemas (I12)', () => {
     expect(como.textContent).toContain(ACHIEVEMENT_HOW['habit-7'].pt);
     fireEvent.click(celula);
     expect(como.textContent).toBe('');
+  });
+
+  it('com progresso: nível em romano, barra até o próximo e o que o próximo nível paga', () => {
+    const progresso = { ...achievementProgress({ totalPerfectDays: 0, perfectDays: 0, habitRhythms: {}, unlockedEvolutions: [], evolutionStage: 'rookie', dungeonRunsCompleted: 0, trophies: [], totalXP: 0, ownedBackgrounds: [], bossShards: 7 } as never) };
+    renderWithCss(<PetPage stages={[rookie]} achievements={['boss-shards']} achievementLevels={{ 'boss-shards': 1 }} achievementProgress={progresso} unlockedEvolutions={['rookie']} currentStageId="rookie" language="en-US" />);
+    const celula = document.querySelector<HTMLElement>('[data-emblem-cell="boss-shards"]')!;
+    expect(celula.querySelector('[data-emblem-level]')!.textContent).toMatch(/ I$/);
+    fireEvent.click(celula);
+    expect(document.querySelector('[data-emblem-how] [role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('7');
+    expect(document.querySelector('[data-emblem-meta]')!.textContent).toBe('7 / 30 Bosses');
+    expect(document.querySelector('[data-emblem-premio]')!.textContent).toMatch(/II:.*150 Bits.*20/);
   });
 
   it('sem conquista aberta a grade ainda mostra os 9 apagados e a contagem 0', () => {

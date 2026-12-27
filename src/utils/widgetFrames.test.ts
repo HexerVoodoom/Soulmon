@@ -81,8 +81,7 @@ describe('liberação na evolução', () => {
     expect(grantFrameOnEvolution(evolved({ unlockedEvolutions: ['rookie'] }))).toBeUndefined();
     expect(grantFrameOnEvolution({ demoCharacterId: 'meteoro', unlockedEvolutions: ['rookie'] })).toBeUndefined();
   });
-  it('sem elemento (corvinho neutro / desconhecido): nada', () => {
-    expect(grantFrameOnEvolution(evolved({ soulmonMeta: { creature: 'corvo' } }))).toBeUndefined();
+  it('sem elemento (desconhecido): nada', () => {
     expect(grantFrameOnEvolution(evolved({ soulmonMeta: null }))).toBeUndefined();
   });
 });

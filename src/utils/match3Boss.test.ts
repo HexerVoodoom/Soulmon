@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { M3_COLS, M3_ROWS, findRuns, resolveBoard, trySwap, validMoves, type Board, type Step } from './match3';
-import { M3C_PLAYER_HP, newCombat, playTurn } from './match3Combat';
+import { M3C_PLAYER_HP, enemyPhase, newCombat, playTurn } from './match3Combat';
 import { mulberry32 } from './combate/rng';
 import {
-  BOSS_CLOCK_MS, BOSS_RULES, bossBoardRules, bossTurn, clockTick, drawBossRules, isBossMatch, newBossCombat, newBossTrack, passTurn, petrify, tideKind,
+  BOSS_CLOCK_MS, BOSS_RETIRED, BOSS_RULES, bossBoardRules, bossTurn, clockTick, drawBossRules, isBossMatch, newBossCombat, newBossTrack, passTurn, petrify, tideKind,
 } from './match3Boss';
 
 /** Tabuleiro sem nenhuma linha: k = (c + 2r) % 6. */
@@ -28,10 +28,11 @@ describe('BOSS: sorteio pela semente', () => {
       expect(r).toHaveLength(3);
       expect(new Set(r).size).toBe(3);
       expect(r.includes('same-element') && r.includes('inverse')).toBe(false);
-      expect(r.includes('cross') && r.includes('no-extra')).toBe(false);
+      expect(r).not.toContain('cross'); // fora do sorteio desde 23/12/2026
       r.forEach(x => vistos.add(x));
     }
-    expect(vistos.size).toBe(BOSS_RULES.length);
+    expect(vistos.size).toBe(BOSS_RULES.length - BOSS_RETIRED.length);
+    expect(BOSS_RULES.some(r => r.id === 'cross')).toBe(true); // o id segue resolvendo para quem o citar
     expect(drawBossRules(77)).toEqual(drawBossRules(77));
   });
   it('todo texto de regra existe em PT e EN', () => {
@@ -110,6 +111,14 @@ describe('BOSS: regras de tabuleiro', () => {
     const c = newCombat(mulberry32(3));
     expect(playTurn(c, [step([0, 0, 0, 0], 1, true)], base(), mulberry32(1)).extra).toBe(true);
     expect(playTurn(c, [step([0, 0, 0, 0], 1, true)], base(), mulberry32(1), 1, { noExtra: true }).extra).toBe(false);
+  });
+  it('5 · vale para os dois lados: o boss também não joga de novo ao criar especial', { timeout: 120000 }, () => {
+    const rules = bossBoardRules(['no-extra']);
+    expect(rules.noExtra).toBe(true);
+    for (let s = 1; s <= 25; s++) {
+      const b = Array.from({ length: M3_ROWS }, (_, r) => Array.from({ length: M3_COLS }, () => ({ k: Math.floor(mulberry32(s * 31 + r)() * 6) })));
+      expect(enemyPhase(newCombat(mulberry32(3)), b, mulberry32(s), rules).moves.length).toBeLessThanOrEqual(1);
+    }
   });
   it('6 · especiais vizinhos explodem juntos sem troca', () => {
     const b = base();

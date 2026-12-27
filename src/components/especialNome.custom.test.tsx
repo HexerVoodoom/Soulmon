@@ -21,7 +21,7 @@ vi.mock('./games/BattleStage', async (orig) => {
   const m = await orig<typeof import('./games/BattleStage')>();
   return { ...m, BattleStage: (p: Parameters<typeof m.BattleStage>[0]) => { cenas.push({ specialLabel: p.specialLabel, foe: p.foeSpecialLabel?.(p.foes[0]) }); return m.BattleStage(p); } };
 });
-vi.mock('../utils/sounds', () => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playFeed: vi.fn(), playTaskComplete: vi.fn() }));
+vi.mock('../utils/sounds', () => ({ isMuted: () => false, playAttack: vi.fn(), playAttackRanged: vi.fn(), playSpecial: vi.fn(), playImpactoEspecial: vi.fn(), playAvisoPesadelo: vi.fn(), playVictory: vi.fn(), playDefend: vi.fn(), playCharge: vi.fn(), playDefeat: vi.fn(), playFeed: vi.fn(), playTaskComplete: vi.fn() }));
 afterEach(() => { cleanup(); cenas.length = 0; });
 
 const NOME = { pt: 'Zelo de Fogo', en: 'Fire Zeal' };

@@ -9,6 +9,7 @@
 import { currentBuildingId } from './_gates.js';
 
 export const MATERIAL_CAP = 99;
+/** As 16 GAVETAS do save. Desde 20/12/2026 sao so 6 materiais (soma das gavetas do sub-mapa, `MATERIAL_SLOTS` no app); o formato nao mudou, para o app antigo conviver. */
 export const MATERIAL_IDS = [
   'spark', 'moss', 'prism', 'pebble', 'ore', 'ink', 'gear', 'fang',
   'laurel', 'ribbon', 'essence', 'down', 'cipher', 'page', 'keepsake', 'crest',

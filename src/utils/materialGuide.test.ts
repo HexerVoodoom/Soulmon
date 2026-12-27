@@ -7,7 +7,7 @@ import { FOCUS_ENVIRONMENTS } from './focusExpedition';
 import { EXTRA_MATERIALS, guideOfMaterial, guideOfExtra, usesOfMaterial, usePlacesOfMaterial, expeditionsOf } from './materialGuide';
 
 describe('guia dos materiais: onde conseguir e para que serve (derivado do código)', () => {
-  it('os 16 materiais têm nome/ícone e prédio dono', () => {
+  it('os 6 materiais têm nome/ícone e prédio dono', () => {
     expect(MATERIALS.map(m => m.id).sort()).toEqual([...MATERIAL_IDS].sort());
     for (const id of MATERIAL_IDS) expect(MATERIAL_BUILDING[id]).toBeTruthy();
   });
@@ -23,9 +23,7 @@ describe('guia dos materiais: onde conseguir e para que serve (derivado do códi
     }
     // principal x apoio respeita a ordem de `mats`
     expect(usesOfMaterial('ore', true).join(' ')).toMatch(/principal para aprimorar Núcleo de cobre\./);
-    expect(usesOfMaterial('ore', true).join(' ')).toMatch(/apoio .* Núcleo polido\./);
-    expect(usesOfMaterial('gear', true).join(' ')).toMatch(/principal para aprimorar Rastro polido\./);
-    expect(usesOfMaterial('gear', true).join(' ')).toMatch(/apoio .* Núcleo de cobre e Rastro ornado\./);
+    expect(usesOfMaterial('ore', true).join(' ')).toMatch(/apoio .* Núcleo polido/);
   });
   it('o Restaurante entra nos usos dos materiais que ele consome (e só deles)', () => {
     const usados = new Set(DISHES.flatMap(d => (d.extra.type === 'material' ? [d.extra.id] : [])));
@@ -41,9 +39,9 @@ describe('guia dos materiais: onde conseguir e para que serve (derivado do códi
     }
     expect(FOCUS_ENVIRONMENTS.length).toBeGreaterThan(0);
   });
-  it('MATERIAIS SEM USO HOJE (auditoria, 10/11/2026): lista fechada — se um ganhar uso, esta linha muda', () => {
+  it('nenhum material fica sem uso (20/12/2026: eram 6 dos 16)', () => {
     const semUso = MATERIAL_IDS.filter(id => usesOfMaterial(id, true).length === 0).sort();
-    expect(semUso).toEqual(['cipher', 'essence', 'ink', 'keepsake', 'page', 'prism']);
+    expect(semUso).toEqual([]);
   });
   it('os 4 recursos extras (sem Essências: ficam só no Arquivo) têm fonte e uso reais', () => {
     expect(EXTRA_MATERIALS.map(x => x.id)).toEqual(['soulsmith-fragment', 'boss-shard', 'mark-frog', 'mark-cricket']);
@@ -61,6 +59,6 @@ describe('guia dos materiais: onde conseguir e para que serve (derivado do códi
       for (const u of usePlacesOfMaterial(id, true)) expect(['Soulsmith', 'Restaurante']).toContain(u);
       expect(guideOfMaterial(id, true, 'X').uses).toEqual(usePlacesOfMaterial(id, true));
     }
-    expect(guideOfMaterial('cipher', true, 'X').uses).toEqual([]);
+    expect(guideOfMaterial('cipher', true, 'X').uses).toEqual(['Soulsmith', 'Restaurante']);
   });
 });

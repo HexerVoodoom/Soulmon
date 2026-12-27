@@ -6,9 +6,9 @@ import {
 } from './focusExpedition';
 
 describe('recompensas da expedição Pomodoro', () => {
-  it('oferece seis cenários, cada um com quatro materiais únicos', () => {
+  it('oferece seis cenários, cada um com dois materiais únicos', () => {
     expect(FOCUS_ENVIRONMENTS).toHaveLength(6);
-    for (const scene of FOCUS_ENVIRONMENTS) expect(new Set(scene.materials).size).toBe(4);
+    for (const scene of FOCUS_ENVIRONMENTS) expect(new Set(scene.materials).size).toBe(2);
   });
 
   it('garante um item por foco e aumenta a chance de extra após ciclos foco+pausa até o teto', () => {
@@ -22,15 +22,16 @@ describe('recompensas da expedição Pomodoro', () => {
     expect(lucky.extra).toBeTruthy();
   });
 
-  it('comida compete como a quinta opção de peso igual e escolhe aleatoriamente uma das comidas', () => {
+  it('comida segue com 1/5 da chance e escolhe aleatoriamente uma das comidas', () => {
     const food = rollFocusLoot('forest', 0, () => 0.999);
     expect(food.primary.kind).toBe('food');
-    expect(FOCUS_ENVIRONMENTS.map(environment => environment.materials.length)).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(rollFocusLoot('forest', 0, () => 0.79).primary.kind).toBe('material');
+    expect(FOCUS_ENVIRONMENTS.map(environment => environment.materials.length)).toEqual([2, 2, 2, 2, 2, 2]);
   });
 
   it('grava uma única recompensa por evento e aplica o teto diário combinado de materiais e comidas', () => {
     const state: FocusLootState = { foodInventory: {}, buildingQuests: { day: '2026-10-09', visited: [], claimed: [], materials: {} } };
-    const drop: FocusLootRoll = { primary: { kind: 'material', id: 'moss', icon: '🌿', namePt: 'Musgo', nameEn: 'Moss' }, extra: { kind: 'food', id: '🍎', icon: '🍎', namePt: 'Apple', nameEn: 'Apple' }, chancePercent: 5 };
+    const drop: FocusLootRoll = { primary: { kind: 'material', id: 'cipher', icon: '💧', namePt: 'Gota de forma', nameEn: 'Formdew' }, extra: { kind: 'food', id: '🍎', icon: '🍎', namePt: 'Apple', nameEn: 'Apple' }, chancePercent: 5 };
     let current: FocusLootState = state;
     for (let i = 0; i < FOCUS_LOOT_DAILY_CAP / 2; i++) {
       const granted = applyFocusLoot(current, { day: '2026-10-09', environment: 'forest', sessionId: 's1', eventId: `event-${i}` }, drop);
@@ -38,7 +39,7 @@ describe('recompensas da expedição Pomodoro', () => {
       current = granted.state;
     }
     expect(current.focusLoot?.items).toBe(8);
-    expect(current.buildingQuests?.materials.moss).toBe(4);
+    expect(current.buildingQuests?.materials.cipher).toBe(4);
     expect(current.foodInventory['🍎']).toBe(4);
     const atCap = applyFocusLoot(current, { day: '2026-10-09', environment: 'forest', sessionId: 's1', eventId: 'event-cap' }, drop);
     expect(atCap.accepted).toBe(false);
@@ -47,8 +48,8 @@ describe('recompensas da expedição Pomodoro', () => {
 
   it('sanea ledger inválido e não perde recompensa se um material já estiver no limite do estoque', () => {
     expect(sanitizeFocusLoot({ day: 'Wed Oct 07 2026', items: 2, claims: [] })).toBeUndefined();
-    const full = { foodInventory: {}, buildingQuests: { day: '2026-10-09', visited: [], claimed: [], materials: { moss: 99 } } };
-    const drop: FocusLootRoll = { primary: { kind: 'material', id: 'moss', icon: '🌿', namePt: 'Musgo', nameEn: 'Moss' }, chancePercent: 5 };
+    const full = { foodInventory: {}, buildingQuests: { day: '2026-10-09', visited: [], claimed: [], materials: { cipher: 99, essence: 99, down: 99, page: 99, keepsake: 99 } } };
+    const drop: FocusLootRoll = { primary: { kind: 'material', id: 'cipher', icon: '💧', namePt: 'Gota de forma', nameEn: 'Formdew' }, chancePercent: 5 };
     const granted = applyFocusLoot(full, { day: '2026-10-09', environment: 'forest', sessionId: 's', eventId: 'at-cap' }, drop);
     expect(granted.items[0].kind).toBe('food');
     expect(granted.state.foodInventory[granted.items[0].id]).toBe(1);

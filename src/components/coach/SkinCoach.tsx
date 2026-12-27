@@ -33,6 +33,8 @@ export function SkinCoach({ language, onFim }: { language: Language; onFim: () =
     const t = window.setInterval(() => {
       const el = document.querySelector(sel);
       if (!el) return;
+      // Configurações são acordeões fechados: abre o do alvo, senão o botão fica `hidden` e inalcançável.
+      el.closest('[data-group-open="false"]')?.querySelector<HTMLElement>('[data-group-toggle]')?.click();
       el.scrollIntoView?.({ block: 'nearest', inline: 'center' });
       window.clearInterval(t);
     }, 150);

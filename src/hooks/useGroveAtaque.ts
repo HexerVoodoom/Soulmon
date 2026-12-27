@@ -10,6 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { PlayerDayAnchor } from '../utils/playerDay';
+import { arvoresColhiveis } from '../utils/groveColhiveis';
 import { isGuildSheetOpen, readGroveLocal } from '../utils/groveLocal';
 
 /** Só a leitura pura da vista: planta de pé, ainda não madura e atacada hoje. Exportada para teste. */
@@ -27,9 +28,9 @@ export const bosqueCuidavel = (v: { planted: boolean; mature: boolean; canDraw: 
  *  "Cuidar"). Sem isso o jogador chegaria ao Bosque sem poder defender. Exportada para teste. */
 export const bosqueDefendivel = (e: { atacado: boolean; cuidavel: boolean }, metaCumprida: boolean): boolean => e.atacado && e.cuidavel && metaCumprida;
 
-/** Há fruto para EU colher agora (D-137): árvore madura e `canHarvest` (some para quem já colheu na semana). Exportada para teste. */
-export const bosqueColhivel = (v: { planted: boolean; mature: boolean; canHarvest: boolean } | null | undefined): boolean =>
-  !!v && v.planted && v.mature && v.canHarvest;
+/** Há fruto para EU colher agora (D-137; 23/12/2026: 1 fruto de CADA árvore completada do clã, a corrente ou de estação passada): qualquer
+ *  árvore de `trees` com `canHarvest` (some árvore a árvore para quem já colheu na semana). Servidor antigo: a planta corrente madura. Exportada para teste. */
+export const bosqueColhivel = (v: Parameters<typeof arvoresColhiveis>[0]): boolean => arvoresColhiveis(v).length > 0;
 
 export interface GroveEstado { atacado: boolean; cuidavel: boolean; colhivel: boolean }
 const NADA: GroveEstado = { atacado: false, cuidavel: false, colhivel: false };
@@ -53,12 +54,12 @@ export function useGroveEstado({ saveId, playerDayTz, enabled = true, reler }: {
       try {
         const { getPlantio } = await import('../utils/claApi');
         const v = await getPlantio(saveId, tz.current);
-        if (!vivo) return;
+        if (!vivo) { ultima.current = 0; return; } // consulta descartada (a Home trocou de view no meio): não conta como feita
         const atacado = bosqueSobAtaque(v);
         const cuidavel = bosqueCuidavel(v);
         const colhivel = bosqueColhivel(v);
         setEstado(prev => (prev.atacado === atacado && prev.cuidavel === cuidavel && prev.colhivel === colhivel ? prev : { atacado, cuidavel, colhivel }));
-      } catch { /* sem rede / sem login / sem roda: sem balão */ }
+      } catch { ultima.current = 0; /* sem rede / sem login / sem roda: sem balão; a próxima volta tenta de novo */ }
     };
     void olhar();
     document.addEventListener('visibilitychange', olhar);

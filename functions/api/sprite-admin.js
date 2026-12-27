@@ -16,13 +16,13 @@ import { METRICS_KEY_HEADER, secretEquals } from './metrics.js';
 import { VALID_ID, readEntitlement, writeEntitlement, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
 import { VALID_FORM_ID, AI_LIMITS } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function onRequestPostBruto({ request, env }) {
   if (!env?.METRICS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
-  const gate = takeToken('sprite-admin', clientKey(request), { limit: 20, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'sprite-admin', clientKey(request), { limit: 20, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!secretEquals(request.headers.get(METRICS_KEY_HEADER) ?? '', env.METRICS_ADMIN_KEY)) return json({ error: 'Unauthorized' }, 401);
   if (new URL(request.url).searchParams.get('action') !== 'release-form') return json({ error: 'Unknown action' }, 400);

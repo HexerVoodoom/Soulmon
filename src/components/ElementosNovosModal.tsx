@@ -7,6 +7,7 @@ import { useBackLayer } from '../utils/backStack';
 import { ELEMENTO_NOVO_COPY as C, ELEMENTO_NEUTRO_ID, componentesDoElemento, paginaDeTotal, passoDoToque, todasVistas } from '../utils/elementoNovoModal';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /** "Água", "Água e Terra", "Água, Terra e Fogo": a lista dita em voz alta pelo nome acessível da carta. */
 const listar = (nomes: string[], isPt: boolean): string => {
@@ -31,6 +32,7 @@ export function ElementosNovosModal({ language, elementIds, onClose }: { languag
   const downX = useRef<number | null>(null);
   const mudou = useRef(false);
   useBackLayer(true, onClose);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   useEffect(() => { ok.current?.focus(); }, []);
   if (n === 0) return null;
   const go = (d: number) => {
@@ -55,10 +57,9 @@ export function ElementosNovosModal({ language, elementIds, onClose }: { languag
       role="dialog" aria-modal="true" aria-label={descr}
       aria-roledescription={n > 1 ? 'carousel' : undefined}
       data-elemento-novo data-brilho="false" data-elemento-novo-total={n} data-elemento-carta-total={n}
-      className="sm2-elem-new"
+      className="sm2-elem-new" ref={dialogRef}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-        else if (n > 1 && e.key === 'ArrowRight') go(1);
+        if (n > 1 && e.key === 'ArrowRight') go(1);
         else if (n > 1 && e.key === 'ArrowLeft') go(-1);
       }}
       onPointerDown={(e) => { downX.current = e.clientX; }}

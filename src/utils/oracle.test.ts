@@ -222,7 +222,8 @@ describe('generateOracle', () => {
       // ver composeSpritePrompt).
       expect(s.imagePrompt.startsWith('Generate this RPG creature inspired by')).toBe(true);
       expect(s.imagePromptFallback.startsWith('Generate this original RPG creature.')).toBe(true);
-      expect(s.imagePrompt).toContain('Tamagotchi-style v-pet sprite, 16x16 pixel art, isolated subject, on a solid flat pure #00FF00 chroma-green background (uniform, no gradient, no shadow), the creature itself contains no green and no green fringe');
+      // fundo verde por padrão; magenta/azul quando há verde na criatura (inclusive o detalhe do Poder)
+      expect(s.imagePrompt).toMatch(/Tamagotchi-style v-pet sprite, 16x16 pixel art, isolated subject, on a solid flat pure #(00FF00 chroma-green|FF00FF chroma-magenta|0000FF chroma-blue) background \(uniform, no gradient, no shadow\), the creature itself contains no /);
       // Duas variantes por forma: a 1ª tentativa CITA as referências de gênero
       // (decisão do dono: puxa resultado melhor) e o fallback não cita ninguém.
       // Se o provedor recusar a primeira, generate-sprite.js refaz com a
@@ -241,10 +242,11 @@ describe('generateOracle', () => {
       expect(s.imagePromptFallback).toContain(SPRITE_FACING_PROMPT);
       expect(s.imagePromptFallback).toContain('Do not copy any existing franchise character');
       // Fora as referências, os dois prompts pedem exatamente a mesma criatura.
-      expect(s.imagePromptFallback).toContain(`no green fringe: ${s.imagePrompt.split('no green fringe: ')[1]}`.trim());
+      const corpo = (p: string) => p.split(/no (?:green|magenta|blue) fringe: /)[1];
+      expect(corpo(s.imagePromptFallback)).toBe(corpo(s.imagePrompt));
       // §48: fundo VERDE chroma (a API não gera alfa; o servidor faz o chroma-key). Sem pedido de transparência.
-      expect(s.imagePrompt).toContain('#00FF00 chroma-green background');
-      expect(s.imagePromptFallback).toContain('#00FF00 chroma-green background');
+      expect(s.imagePrompt).toMatch(/#(00FF00 chroma-green|FF00FF chroma-magenta|0000FF chroma-blue) background/);
+      expect(s.imagePromptFallback).toMatch(/#(00FF00 chroma-green|FF00FF chroma-magenta|0000FF chroma-blue) background/);
       expect(s.imagePrompt).not.toMatch(/transparent|checkerboard/i);
       expect(s.imagePrompt).toContain('isolated subject');
       expect(s.imagePrompt).toContain('no outlines');
@@ -252,7 +254,7 @@ describe('generateOracle', () => {
       // M14 (25/10/2026): veto de matiz única LIGADO (monocromático proibido, decisão do dono).
       expect(s.imagePrompt).toContain('Do not tint the whole creature in a single hue');
       // Bloco conceito no slot do subject: espécie curta + classe (+ adjetivo)
-      const conceptMatch = s.imagePrompt.match(/no green fringe: (.+?)\. /);
+      const conceptMatch = s.imagePrompt.match(/no (?:green|magenta|blue) fringe: (.+?)\. /);
       expect(conceptMatch).not.toBeNull();
       expect(conceptMatch![1].length).toBeGreaterThan(5);
     }
@@ -261,7 +263,7 @@ describe('generateOracle', () => {
   it('conceito é curto (espécie + classe definitiva) e constante entre estágios', () => {
     const r = generateOracle(INPUT, 42);
     // Mesmo conceito em todos os estágios (identidade da espécie)
-    const concepts = r.creature.stages.map(s => s.imagePrompt.match(/no green fringe: (.+?)\. /)![1]);
+    const concepts = r.creature.stages.map(s => s.imagePrompt.match(/no (?:green|magenta|blue) fringe: (.+?)\. /)![1]);
     expect(new Set(concepts).size).toBe(1);
     const concept = concepts[0];
     // Curto de propósito: espécie + classe (+ adjetivo do elemento secundário)
@@ -310,14 +312,14 @@ describe('generateOracle', () => {
 
   it('acento de cor marca o tipo: rookie=dominante, cada linha o seu, ultra=todos', () => {
     const r = generateOracle(INPUT, 42);
-    const accent: Record<string, string> = { poder: 'red', harmonia: 'cyan', benevolencia: 'soft rose-pink' };
+    const accent: Record<string, string> = { poder: 'only tiny murky swamp-green', harmonia: 'cyan', benevolencia: 'soft rose-pink' };
     const rookie = r.creature.stages.find(s => s.stage === 'rookie')!;
     expect(rookie.imagePrompt).toContain(`with ${accent[r.dominantAlignment]}`);
     for (const s of r.creature.stages.filter(x => x.branch)) {
       expect(s.imagePrompt).toContain(`with ${accent[s.branch!]}`);
     }
     const ultra = r.creature.stages.find(s => s.stage === 'ultra')!;
-    expect(ultra.imagePrompt).toMatch(/with red, cyan and soft rose-pink( with small gold trim)? accents/);
+    expect(ultra.imagePrompt).toMatch(/with only tiny murky swamp-green, cyan and soft rose-pink( with small gold trim)? accents/);
     // Conceito exibe a equivalência (Poder/Harmonia/Benevolência)
     expect(r.creature.concept.pt).toMatch(/atributo (Poder|Harmonia|Benevolência)/);
   });
@@ -365,7 +367,7 @@ describe('generateOracle', () => {
     expect(r.alignmentScores).toEqual(base.alignmentScores);
     // A criatura reflete os ajustes (rookie: acento do tipo Poder = red)
     const prompt = r.creature.stages[0].imagePrompt;
-    expect(prompt).toContain('with red accents');
+    expect(prompt).toContain('with only tiny murky swamp-green accents');
     expect(prompt).toMatch(/steel gray|brass and copper|chrome and signal-orange/); // paleta industrial (pool)
     expect(r.creature.concept.pt).toContain('Akasha');
   });
@@ -423,7 +425,7 @@ describe('generateOracle', () => {
     expect([r.creature.fusion.a.en, r.creature.fusion.b.en]).toContain('wolf');
     // A descrição do pet SUBSTITUI o conceito (no slot do subject) em TODOS
     for (const s of r.creature.stages) {
-      const concept = s.imagePrompt.match(/no green fringe: (.+?)\. /)![1];
+      const concept = s.imagePrompt.match(/no (?:green|magenta|blue) fringe: (.+?)\. /)![1];
       expect(concept).toBe('um lobo de gelo protetor, calmo, com olhos azuis'.slice(0, 200));
     }
     // A bio também vira a descrição literal do dono (não a narrativa gerada)

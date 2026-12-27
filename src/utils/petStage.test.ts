@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GROUND_Y, DECOR_SLOTS, SLOT_ORDER, decorRenderBox, DECOR_RENDER_SCALE, decorFitsSetting, slotBoxStyle, applyDecorEquip, type SlotId,
+  GROUND_Y, DECOR_SLOTS, SLOT_ORDER, decorRenderBox, DECOR_RENDER_SCALE, decorFitsSetting, slotBoxStyle, slotParaItem, applyDecorEquip, type SlotId,
 } from './petStage';
 import { PET_BACKGROUNDS } from './backgrounds';
 import { ALL_SHOP_ITEMS, isGuildReward, isConquistaReward } from './shop';
@@ -242,5 +242,18 @@ describe('equipar e desequipar', () => {
 
   it('desequipar um espaço já vazio não quebra', () => {
     expect(applyDecorEquip({}, null, 'wall')).toEqual({});
+  });
+});
+
+describe('caixa de presente de Natal (dono, 20/12/2026)', () => {
+  it('tem metade do tamanho da peça comum e segue apoiada no chão, nos três espaços', () => {
+    for (const id of ['floor-left', 'floor-right', 'rug'] as SlotId[]) {
+      const comum = decorRenderBox(slotParaItem({ slotsPermitidos: 'chao' }, id));
+      const slot = slotParaItem({ id: 'furn-natal-caixa', slotsPermitidos: 'chao' }, id);
+      const caixa = decorRenderBox(slot);
+      expect(Math.abs(caixa.w - comum.w / 2)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(caixa.h - comum.h / 2)).toBeLessThanOrEqual(0.5);
+      expect(slotBoxStyle(slot).marginTop).toBe(-caixa.h);
+    }
   });
 });

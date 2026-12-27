@@ -131,6 +131,7 @@ export const ORDEM_DA_ESCADA: CategoriaSom[] = [
 export const CATEGORIA_DO_SOM: Record<string, CategoriaSom> = {
   playEvolve: 'marco',
   playPresence: 'presenca',
+  playCarinho: 'presenca',
   playDegenerate: 'degeneracao',
   playVisorTune: 'sintonia',
   playFeed: 'cuidado',
@@ -157,6 +158,46 @@ export const CATEGORIA_DO_SOM: Record<string, CategoriaSom> = {
   playCoinLand: 'arcade',
   // 18/11/2026 (pedido do dono, sino de vento da decoração): ambiente discreto → `arcade`, o degrau de baixo.
   playWindChime: 'arcade',
+  // 21/12/2026 (pedido do dono, ouvidos no trailer): baque do especial que acerta e aviso do Pesadelo — EVENTOS de combate → `arcade` (R-CAT).
+  playImpactoEspecial: 'arcade',
+  playAvisoPesadelo: 'arcade',
+  // 22/12/2026 (pedido do dono, `sonsInterface.ts`): compra ok é a Transação; os toques de botão repetem muito → `arcade`.
+  playCompra: 'transacao',
+  playErro: 'arcade',
+  playBotaoPrincipal: 'arcade',
+  playBotaoCancelar: 'arcade',
+  // 23/12/2026 (dono: "Tudo A", `sonsAssets.ts` grupo de minijogo): os eventos de Match 3, Mente, Dino e Pedra-papel-tesoura — minijogo que repete → `arcade` (R-CAT).
+  playM3Selecionar: 'arcade',
+  playM3Trocar: 'arcade',
+  playM3TrocaInvalida: 'arcade',
+  playM3Comb3: 'arcade',
+  playM3Comb4: 'arcade',
+  playM3Comb5: 'arcade',
+  playM3CascataX2: 'arcade',
+  playM3CascataX3: 'arcade',
+  playM3CascataX4: 'arcade',
+  playM3CascataX5: 'arcade',
+  playM3GemasCaindo: 'arcade',
+  playM3EspecialCriada: 'arcade',
+  playM3EspecialExplode: 'arcade',
+  playM3Embaralhar: 'arcade',
+  playM3Dica: 'arcade',
+  playM3TurnoExtra: 'arcade',
+  playMenteMarcar: 'arcade',
+  playMenteDesmarcar: 'arcade',
+  playMenteErrada: 'arcade',
+  playMenteResolvido: 'arcade',
+  playMenteEco1: 'arcade',
+  playMenteEco2: 'arcade',
+  playMenteEco3: 'arcade',
+  playMenteEco4: 'arcade',
+  playMenteBolha: 'arcade',
+  playDinoPulo: 'arcade',
+  playDinoBatida: 'arcade',
+  playPptEscolha: 'arcade',
+  playPptVitoria: 'arcade',
+  playPptDerrota: 'arcade',
+  playTempoAcabando: 'arcade',
 };
 
 /**
@@ -180,6 +221,7 @@ export const OFFSET_MAX_DB = 20;
  */
 export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playPresence: 18.053,
+  playCarinho: 0, // só o fallback procedural; o asset já sai no alvo
   playTaskComplete: -0.538,
   playFeed: 6.39,
   playShower: 10.433,
@@ -199,9 +241,6 @@ export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playDefend: -5.765,
   playAttackRanged: -12.816,
   playCharge: -13.5,
-  playSpecial: -8.656,
-  playVictory: -9.975,
-  playDefeat: -13.378,
   // 11/10/2026: -16,0 (alvo de `marco`) - (-17,893 LUFS-M do recorte a ganho 0,12), medido em Chromium
   // (OfflineAudioContext + K-weighting BS.1770, o MESMO arnês que reproduz playTaskComplete -22,00). Pico -11,5 dBFS.
   // Falta o gate humano de escuta (S8).
@@ -212,6 +251,48 @@ export const OFFSET_POR_SOM_DB: Record<string, number> = {
   playCoinRoll: 10.91,
   playCoinLand: 6.49,
   playWindChime: 1.9,
+  playImpactoEspecial: 10.914,
+  playAvisoPesadelo: 9.206,
+  // 22/12/2026: `alvo − LUFS-M` dos buffers de `sonsInterface.ts` (os aprovados em prévia), medido em Node por `sonsInterface.loudness.test.ts`.
+  playCompra: -2.650,
+  playErro: -0.193,
+  playBotaoPrincipal: -1.096,
+  playBotaoCancelar: 6.282,
+  playSpecial: -6.226,
+  playVictory: -2.820,
+  playDefeat: -5.407,
+  // 23/12/2026: os 31 sons de minijogo são ARQUIVOS já mestrados no alvo `arcade` (−25 LUFS-M, medido na origem; o Opus mexeu ≤ 0,1 dB) e tocam a ganho 1; o offset só valeria para o tique de reserva.
+  playM3Selecionar: 0,
+  playM3Trocar: 0,
+  playM3TrocaInvalida: 0,
+  playM3Comb3: 0,
+  playM3Comb4: 0,
+  playM3Comb5: 0,
+  playM3CascataX2: 0,
+  playM3CascataX3: 0,
+  playM3CascataX4: 0,
+  playM3CascataX5: 0,
+  playM3GemasCaindo: 0,
+  playM3EspecialCriada: 0,
+  playM3EspecialExplode: 0,
+  playM3Embaralhar: 0,
+  playM3Dica: 0,
+  playM3TurnoExtra: 0,
+  playMenteMarcar: 0,
+  playMenteDesmarcar: 0,
+  playMenteErrada: 0,
+  playMenteResolvido: 0,
+  playMenteEco1: 0,
+  playMenteEco2: 0,
+  playMenteEco3: 0,
+  playMenteEco4: 0,
+  playMenteBolha: 0,
+  playDinoPulo: 0,
+  playDinoBatida: 0,
+  playPptEscolha: 0,
+  playPptVitoria: 0,
+  playPptDerrota: 0,
+  playTempoAcabando: 0,
 };
 
 /** dB → linear. A conversão mora aqui porque o alvo mora aqui. */

@@ -37,7 +37,7 @@ import { soulmonIntroLines } from '../utils/soulmonIntro';
 import { sizeNotice, sizeSeedOf } from '../utils/spriteScale';
 import { getPassive, rollPetPassive } from '../utils/passives';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
-import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
+import { ModalSheet, sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
 import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from '../utils/restSetup';
 import type { RestWindow } from '../utils/restWindow';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -67,9 +67,11 @@ import { fetchBetaFull, fetchEntitlement } from '../utils/entitlements';
 import { isEmbedMode } from '../utils/embedMode';
 import { checarContaExcluidaNoLogin, restaurarContaNoLogin, emailToSaveId } from '../utils/cloudSave';
 import { usarIndicacao } from '../utils/community';
+import { isBetaClosedNow } from '../utils/betaClosed';
+import { parseInstalledBuild } from '../utils/appUpdate';
 import { formatBirthDate, maskBirthDate, parseBirthDate } from '../utils/birthDate';
 import {
-  isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
+  isAuthConfigured, getCurrentEmail, entrarComGoogle, codigoErroAuth, detalheErroAuth, type AuthErro,
 } from '../utils/auth';
 import { resolveLanguage, setTxLanguage, type Language, tx } from '../utils/i18n';
 import { trocarIdiomaExtra } from '../utils/i18nLoader';
@@ -372,8 +374,35 @@ export function gateLoginOutcome(erro?: AuthErro): number {
     case 'sem-resposta': return 3;
     case 'rede': return 4;
     case 'dominio-nao-autorizado': case 'provedor-desligado': case 'popup-bloqueado': return 5;
+    case 'google-config': return 8;
+    case 'google-12500': return 9;
+    case 'google-sem-conta': return 10;
+    case 'google-servicos': return 11;
+    case 'google-cm': return 15;
+    case 'google-sem-token': case 'plugin-ausente': case 'google-credencial': return 12;
+    case 'restauracao': return 13;
+    case 'beta-fechado': return 14;
     default: return 6;
   }
+}
+
+/** versionCode do APK (`App.getInfo().build`); 0 na web ou se não der para ler. Só o número entra no evento. */
+let buildCache: number | null = null;
+async function versionCodeNativo(): Promise<number> {
+  if (buildCache !== null) return buildCache;
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    if (Capacitor.isNativePlatform()) {
+      const { App } = await import('@capacitor/app');
+      buildCache = Math.min(9999, parseInstalledBuild((await App.getInfo()).build) ?? 0);
+      return buildCache;
+    }
+  } catch { /* princípio 5: telemetria nunca derruba o login */ }
+  return 0;
+}
+/** `gate_login_vc`: o mesmo `outcome` do `gate_login`, contado por versionCode. Nunca lança. */
+function trackGate(outcome: number): void {
+  void versionCodeNativo().then(build => track('gate_login_vc', { outcome, build }));
 }
 
 interface SavedProfile extends OracleInput { seed: number }
@@ -948,7 +977,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           if (rest === 'restaurada') { window.location.reload(); return; }
           if (rest === 'indeterminado' || rest === 'storage') {
             try { sessionStorage.removeItem('soulmon-restore-na-montagem'); } catch { /* idem */ }
-            setAuthErro('rede');
+            setAuthErro(isBetaClosedNow() ? 'beta-fechado' : 'restauracao');
+            trackGate(isBetaClosedNow() ? 14 : 13);
             setAuthEmail('');
             return;
           }
@@ -1380,6 +1410,16 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       // Serve para os dois casos, porque daqui não se sabe qual é.
       'sem-resposta': 'A janela do Google não respondeu. Se ela ainda estiver aberta, termine por lá; se não, pode tentar de novo.',
       'desconhecido': 'Não deu para entrar agora. Tente de novo em instantes.',
+      'google-config': 'O Google não reconheceu este app. Já estamos de olho; mande o código abaixo para o suporte.',
+      'google-12500': 'O Google não conseguiu concluir a entrada. Tente de novo; se repetir, mande o código abaixo para o suporte.',
+      'google-sem-conta': 'Não achamos uma conta Google neste aparelho. Adicione uma em Configurações > Contas e tente de novo.',
+      'google-servicos': 'Os Serviços do Google Play estão ausentes ou desatualizados. Atualize-os na Play Store e tente de novo.',
+      'google-credencial': 'O Soulmon não aceitou a conta do Google. Mande o código abaixo para o suporte.',
+      'google-cm': 'Este aparelho não conseguiu entrar com Google. Atualize os Serviços do Google Play e tente de novo; se repetir, mande o código abaixo para o suporte.',
+      'google-sem-token': 'O Google não devolveu a confirmação da conta. Tente de novo.',
+      'plugin-ausente': 'Esta versão do app não consegue entrar com Google. Atualize o app na Play Store.',
+      'restauracao': 'Você entrou, mas não deu para ler o seu save agora. Toque de novo em instantes.',
+      'beta-fechado': 'O teste está fechado e este e-mail ainda não foi convidado.',
     };
     const en: Record<AuthErro, string> = {
       'email-invalido': 'Enter a valid email.',
@@ -1395,6 +1435,16 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       'provedor-desligado': 'That way of signing in is unavailable right now.',
       'sem-resposta': 'The Google window didn’t respond. If it’s still open, finish there; if not, you can try again.',
       'desconhecido': "Couldn't sign in right now. Please try again shortly.",
+      'google-config': "Google didn't recognize this app. Send the code below to support.",
+      'google-12500': "Google couldn't finish signing you in. Try again; if it repeats, send the code below to support.",
+      'google-sem-conta': 'No Google account found on this device. Add one in Settings > Accounts and try again.',
+      'google-servicos': 'Google Play Services is missing or out of date. Update it in the Play Store and try again.',
+      'google-credencial': "Soulmon didn't accept the Google account. Send the code below to support.",
+      'google-cm': "This device couldn't sign in with Google. Update Google Play Services and try again; if it repeats, send the code below to support.",
+      'google-sem-token': "Google didn't return the account confirmation. Please try again.",
+      'plugin-ausente': "This app version can't sign in with Google. Update the app in the Play Store.",
+      'restauracao': "You're signed in, but we couldn't read your save right now. Tap again in a moment.",
+      'beta-fechado': 'The test is closed and this email has not been invited yet.',
     };
     return isPt ? pt[authErro] : en[authErro];
   })();
@@ -1446,7 +1496,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       // o storage recusou a adoção, a pessoa fica no portão com "tente de novo". Seguir para termos+onboarding tratava "não consegui
       // ler" como "não existe save" e abria o caminho de criar conta nova por cima de uma conta existente.
       if (rest === 'indeterminado' || rest === 'storage') {
-        setAuthErro('rede');
+        setAuthErro(isBetaClosedNow() ? 'beta-fechado' : 'restauracao');
+        trackGate(isBetaClosedNow() ? 14 : 13);
         setAuthEmail('');
         setStep(IDENTITY_STEP);
         return;
@@ -1565,7 +1616,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   const aoEntrarComGoogle = async () => {
     if (authOcupado) return;
-    track('gate_login', { outcome: 0 });
+    trackGate(0);
     setAuthOcupado(true);
     setAuthErro(null);
     // Rede de segurança: ver `GOOGLE_SEM_RESPOSTA_MS`. Ela LIBERA a tela sem
@@ -1575,7 +1626,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     redeGoogleRef.current = window.setTimeout(() => {
       redeGoogleRef.current = null;
       setAuthOcupado(false);
-      track('gate_login', { outcome: 3 });
+      trackGate(3);
       setAuthErro('sem-resposta');
     }, GOOGLE_SEM_RESPOSTA_MS);
 
@@ -1586,10 +1637,14 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       redeGoogleRef.current = null;
     }
     setAuthOcupado(false);
-    if (r.ok) { track('gate_login', { outcome: 1 }); await aposAutenticar(r.email); return; }
-    track('gate_login', { outcome: gateLoginOutcome(r.erro) });
+    if (r.ok) { trackGate(1); await aposAutenticar(r.email); return; }
+    trackGate(gateLoginOutcome(r.erro));
     setAuthErro(r.erro ?? 'desconhecido');
   };
+
+  const [brindeAberto, setBrindeAberto] = useState(false);
+  const brindeVisto = useRef(false);
+  const fecharBrinde = () => { brindeVisto.current = true; setBrindeAberto(false); void finish(); };
 
   const finish = async () => {
     if (!canFinish) return;
@@ -1615,6 +1670,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         vagaEmVoo.current,
         new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
       ]));
+      // Dono, 14/12/2026: quem é dos 100 é avisado antes de entrar; o OK do pop-up retoma o `finish`.
+      if (temVaga && !brindeVisto.current) { setBrindeAberto(true); setSubmitting(false); return; }
       if (temVaga) {
         // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra e retoma em outra abertura.
         try {
@@ -1639,14 +1696,12 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         }
       }
       let receptaculo: { elemento: string } | undefined;
-      if (!temVaga && receptaculoAceito.current) {
+      // Dono, 14/12/2026: TODO grátis (com ou sem brinde, loja ou desktop) nasce do elemento das respostas, e o rookie pronto é o do mesmo bebê.
+      if (inicioBBLigado()) {
         // Leitura falhou: o elemento do inicial, o mesmo que o BB do pool usaria antes do D-27.
         const elemento = await lerOraculo(dadosDaLeitura(testAnswers)).then(x => x.r.dominantElement, () => elementoDoInicial(demoCharacterId));
         receptaculo = { elemento };
       }
-      // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
-      // seguinte retomar um portao que esta pessoa ja atravessou.
-      clearGateDraft();
       await onComplete({
         rookieExclusivo,
         receptaculo,
@@ -1665,8 +1720,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         // 01/10/2026: as 20 do teste deixam de ser descartadas no grátis.
         soulTestAnswers: testAnswers,
       });
-    } else if (result) {
+      // Só DEPOIS do nascimento gravado: app fechado no meio retoma daqui.
       clearGateDraft();
+    } else if (result) {
       await onComplete({
         mode: 'oracle',
         userName: nickname.trim(),
@@ -1686,6 +1742,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         soulTestAnswers: testAnswers,
         petPassive: introPassive,
       });
+      clearGateDraft();
     }
     // Nota: o caminho feliz normalmente recarrega a página (troca de saveId
     // pro derivado do e-mail) — não há necessidade de setSubmitting(false) aqui.
@@ -1747,8 +1804,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   /** Recusou o Soul Link sem vaga do brinde (D-27): o Mysterious Summon explica o receptáculo antes de seguir. */
   const [receptaculoAberto, setReceptaculoAberto] = useState(false);
-  /** Passou pelo diálogo: só então o save sai receptáculo (a demo do guia e o desktop não). */
-  const receptaculoAceito = useRef(false);
   const recusarSoulLink = () => { if (vaga) escolherGratis(); else { setCompraAberta(false); setReceptaculoAberto(true); } };
 
   /** A demo CONFIRMADA ("Sim"): a Ambra fala de novo e, ao fim dela, o app entra na demo (`finish`). */
@@ -1996,6 +2051,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             {authErro && (
               <p role="alert" style={{ ...alertStyle, marginBottom: 12 }}>
                 {textoErroAuth}
+                {/* Código curto para o jogador repetir ao suporte; só categoria. `detalheErroAuth` é o começo do texto cru do plugin e só aparece quando nada casou. */}
+                <span data-auth-codigo style={{ display: 'block', marginTop: 6, opacity: 0.75 }}>
+                  {tx('Código', 'Code')}: {codigoErroAuth(authErro)}{authErro === 'desconhecido' && detalheErroAuth() ? ` · ${detalheErroAuth()}` : ''}
+                </span>
               </p>
             )}
             <button
@@ -2024,7 +2083,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 type="button"
                 data-demo-button
                 style={{ ...sm2Button('outline'), width: '100%' }}
-                onClick={() => { track('gate_login', { outcome: 7 }); setStep(DEMO_LOCAL_PICK); }}
+                onClick={() => { trackGate(7); setStep(DEMO_LOCAL_PICK); }}
                 aria-label={tx('DEMO — experimentar sem conta', 'DEMO — try it without an account')}
               >
                 DEMO
@@ -2154,8 +2213,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                     tx('Não tem problema, vamos te dar um summon selvagem que funcionará como receptáculo até que você opte por usar o equipamento.', "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment."),
                     tx('Esse summon selvagem será do mesmo elemento que o Oráculo previu para você. Quando você quiser usar o Soul Link, o seu summon verdadeiro nascerá com o progresso salvo.', 'This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.'),
                   ].map(text => ({ speaker: tx('Summon misterioso', 'Mysterious Summon'), art: LOT_NPC_ART['laboratorio:perfil'], text }) satisfies NpcSequenceLine)}
-                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
-                  onFinish={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}
+                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
+                  onFinish={() => { setReceptaculoAberto(false); escolherGratis(); }}
                 />
               )}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
@@ -2189,6 +2248,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </button>
           </StepShell>
         )}
+
+        <ModalSheet open={brindeAberto} npcArt={FUNCTION_NPC_ART.onboarding} placement="center" titulo="inline" language={lang} title={tx('Parabéns!', 'Congratulations!')} maxWidth={420} onClose={fecharBrinde}
+          footer={<div className="sm2-acoes"><button type="button" data-brinde-ok style={sm2Button('primary')} onClick={fecharBrinde}>{tx('Continuar', 'Continue')}</button></div>}>
+          <p data-brinde style={{ ...sm2Text, margin: 0 }}>
+            {tx('Parabéns, você ganhou uma geração exclusiva de graça por acessar o jogo nos seus primeiros dias!', 'Congratulations, you earned a free exclusive generation for joining the game in its first days!')}
+          </p>
+        </ModalSheet>
 
         {step === CHOICE_STEP && !inicioBBLigado() && (
           <>

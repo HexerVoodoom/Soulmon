@@ -5,6 +5,7 @@ import { render } from '../../test/renderTx';
 import { GuildSheet } from './GuildSheet';
 import { WAR_PTS } from '../../../functions/api/_guerraPts.js';
 import { playerDayKey } from '../../utils/playerDay';
+import { cloudSave } from '../../utils/cloudSave';
 
 const vista = (casa: unknown) => ({
   id: 'g1', name: 'Roda', weekKey: '2026-W41', code: 'ABCD2345', isHost: true, size: 2, full: false,
@@ -57,6 +58,23 @@ describe('a Casa da guilda no Salão', () => {
     fireEvent.click(container.querySelector('[data-casa-doar="50"]')!);
     await waitFor(() => expect(onSpend).toHaveBeenCalledWith(50));
     expect(calls.find(c => c.action === 'guildDonate')!.body.bits).toBe(50);
+  });
+
+  it('R2-04: local 500, gravado 0: o save sobe antes e doar 100 funciona', async () => {
+    mockServer(casaVista());
+    const servidor = globalThis.fetch;
+    let gravado = 0;
+    globalThis.fetch = vi.fn(async (url: string, init?: any) => {
+      if (url.startsWith('/api/save')) { gravado = JSON.parse(init.body).state.gamePoints; return new Response('{}', { status: 200 }); }
+      if (url.includes('guildDonate') && gravado < JSON.parse(init.body).bits) return new Response(JSON.stringify({ error: 'not enough bits' }), { status: 409 });
+      return servidor(url, init);
+    }) as never;
+    const onSpend = vi.fn();
+    const sincronizar = () => cloudSave(base.saveId, { gamePoints: 500 });
+    const { container } = render(<GuildSheet {...base} casa={{ bits: 500, ownedFurniture: [], equippedDecor: {}, donatedItem: null, onSpend, onSlot: vi.fn(), sincronizar }} />);
+    await waitFor(() => expect(container.querySelector('[data-casa-doar="100"]')).not.toBeNull());
+    fireEvent.click(container.querySelector('[data-casa-doar="100"]')!);
+    await waitFor(() => expect(onSpend).toHaveBeenCalledWith(100));
   });
 
   it('sem Bits, sem botão; no teto do dia, a frase "é o bastante"', async () => {

@@ -8,9 +8,10 @@ import { isFocusEnvironmentId, type FocusEnvironmentId } from './focusExpedition
 import type { JourneyItem, JourneyMode } from './focusJourney';
 import { readJson, removeLocal, writeJson } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
+import { isFocoMode } from './focoModos';
 
-/** Minutos de descanso por ritmo (25/5 e 50/10). */
-export const REST_MIN: Record<JourneyMode, number> = { p25: 5, p50: 10 };
+/** Minutos de descanso por ritmo (15/5, 25/5, 50/10 e 90/20). */
+export const REST_MIN: Record<JourneyMode, number> = { p15: 5, p25: 5, p50: 10, p90: 20 };
 /** Descanso esquecido há mais que isto é descartado (a sessão já não é desta hora). */
 export const REST_STALE_MS = 12 * 60 * 60_000;
 
@@ -35,7 +36,7 @@ const isItem = (x: unknown): x is JourneyItem => {
 export function normalizeRest(raw: unknown, now: number): RestState | null {
   const o = raw as Partial<RestState> | null;
   if (!o || typeof o.startedAt !== 'number' || !Number.isFinite(o.startedAt)) return null;
-  if (o.mode !== 'p25' && o.mode !== 'p50') return null;
+  if (!isFocoMode(o.mode)) return null;
   if (!isFocusEnvironmentId(o.env)) return null;
   if (now - o.startedAt > REST_STALE_MS) return null;
   return { startedAt: Math.min(o.startedAt, now), mode: o.mode, env: o.env as FocusEnvironmentId, items: Array.isArray(o.items) ? o.items.filter(isItem).slice(0, 50) : [], key: o.key === true };

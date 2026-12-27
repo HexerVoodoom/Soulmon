@@ -109,7 +109,7 @@ const EXCECOES: Record<string, [number, string]> = {
   'components/mente/RevisaoGame.tsx': [2, 'Editar/Apagar por linha e resposta Lembrei/Ainda não'],
   'components/mente/ZipGame.tsx': [1, JOGO],
   'components/mercado/EssenceBuySheet.tsx': [1, STEPPER],
-  'components/mercado/MercadoSheets.tsx': [2, 'cartão de conquista: texto + ajuda, prêmio + texto (não é par de ação)'],
+  'components/mercado/MercadoSheets.tsx': [1, 'cartão de conquista: texto + ajuda (não é par de ação)'],
   'components/play/JourneyScreen.tsx': [1, ICONES],
   'components/play/MinigameModeGate.tsx': [1, SEGMENTO],
   'components/play/OficinaPrioridades.tsx': [1, 'Focus Workshop: linha da lista (checkbox + tarefa)'],

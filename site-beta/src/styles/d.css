@@ -119,3 +119,7 @@
 
 /* Celular: o seletor de idioma passava da borda; fechado mostra só "PT"/"EN". */
 @media (max-width: 479px) { .idioma-sel { width: 4rem; flex: none; } }
+/* Hero da home: subtítulo, PLAY NOW! e micro-linha. */
+.hero-sub { max-width: 34rem; margin: 14px auto 0; font-size: clamp(1rem, 2.4vw, 1.2rem); line-height: 1.5; text-shadow: 0 2px 14px rgba(0,0,0,.65); }
+.hero-cta { margin: 20px 0 10px; }
+.hero-micro { margin: 0; font-size: .9rem; opacity: .92; text-shadow: 0 2px 10px rgba(0,0,0,.7); }

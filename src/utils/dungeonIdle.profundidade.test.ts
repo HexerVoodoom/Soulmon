@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   DUNGEON_ENERGY_PER_LAYER, DUNGEON_MAX_LAYER, DUNGEON_MILESTONE_FLOOR, DUNGEON_DEPTH_MARKS,
-  comfortLayers, effectiveFloor, startLayerFor, isMilestoneLayer, canPayLayer, layersAffordable,
+  RIFT_LAYERS_PER_FLOOR, comfortLayers, effectiveFloor, startLayerFor, isMilestoneLayer, canPayLayer, layersAffordable,
   spendLayer, sanitizeDepthRecord, depthMarksCrossed, recordLayerCleared,
 } from './dungeonIdle';
 import { STAGE_LEVEL_CAPS, getMaxEnergyForStage, FORM_REQUIREMENTS } from '../types/progression';
@@ -54,7 +54,19 @@ describe('zona de conforto, andar efetivo e teto', () => {
     expect(effectiveFloor(1, 13)).toBe(1);
     expect(effectiveFloor(z, 13)).toBe(1);
     expect(effectiveFloor(z + 1, 13)).toBe(1);
-    expect(effectiveFloor(z + 4, 13)).toBe(4);
+    expect(effectiveFloor(z + 4, 1)).toBe(z + 4);
+    // champion em diante: cada camada soma 1/RIFT_LAYERS_PER_FLOOR de andar, rampa contínua (dono, 22/12/2026); rookie: a cada camada
+    expect(effectiveFloor(z + 2, 13)).toBeCloseTo(1 + 1 / RIFT_LAYERS_PER_FLOOR, 9);
+    // a fração chega ao inimigo: HP e força sobem um pouco em TODA camada, sem degrau
+    for (let c = z + 1; c < z + 60; c++) {
+      const [a, b] = [c, c + 1].map(l => buildDungeonWave(effectiveFloor(l, 13), 'champion-power', undefined, 13)[0].foe.combatant);
+      expect(b.hp / a.hp).toBeGreaterThan(1);
+      expect(b.hp / a.hp).toBeLessThan(1.01);
+      expect((1 + b.bonus) / (1 + a.bonus)).toBeGreaterThan(1);
+      expect((1 + b.bonus) / (1 + a.bonus)).toBeLessThan(1.01);
+    }
+    expect(effectiveFloor(z + 1 + RIFT_LAYERS_PER_FLOOR, 13)).toBe(2);
+    expect(effectiveFloor(comfortLayers(6) + 4, 6)).toBe(4);
   });
   it('SEM teto de profundidade por Lv nem por Vínculo (16/11/2026): `dungeonLayerCap` saiu; quem limita é energia e o limite diário', async () => {
     const mod = await import('./dungeonIdle') as Record<string, unknown>;
@@ -174,7 +186,7 @@ describe('a PAREDE por Lv, medida no núcleo real (simulação)', () => {
     };
     const maxNaParede = porCamada(MARGEM_PAREDE, 1);
     expect(porCamada(500, TOP)).toBeLessThanOrEqual(maxNaParede);
-    expect(porCamada(comfortLayers(21) + MARGEM_PAREDE, 21)).toBe(maxNaParede);
+    expect(porCamada(comfortLayers(21) + 1 + (MARGEM_PAREDE - 1) * RIFT_LAYERS_PER_FLOOR, 21)).toBe(maxNaParede);
   });
 });
 

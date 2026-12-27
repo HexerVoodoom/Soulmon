@@ -71,7 +71,7 @@ import { kv, kvOrThrow } from './_kv.js';
 import { verifiedAdmin, ADMIN_AI_CAP_MULTIPLIER, ADMIN_SPRITE_MONTHLY_CAP } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
 import { betaGate } from './_betaAccess.js';
-import { takeToken } from './_rateLimit.js';
+import { takeTokenShared } from './_rateLimit.js';
 import { alertAdmin, cruzouLimiar } from './_adminAlert.js';
 
 /**
@@ -127,7 +127,9 @@ export const AI_LIMITS = {
   // GLOBAL DIÁRIO 100 (Higgsfield; era 40 até 01/12/2026) além do mensal de 800.
   // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
   // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
-  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 },
+  // 14/12/2026 (dono): "desligue todos os bloqueios de geração por conta" — os contadores continuam gravando, só o teto por conta saiu.
+  // Ficam os tetos GLOBAIS (dia/mês) e o por ip-hash. Redesenhar forma já desenhada segue exigindo recurso (`generate-sprite.js`).
+  sprite: { perAccount: Infinity, perAccountLifetime: Infinity, perFormLifetime: Infinity, globalMonth: 800, globalDay: 100 },
 };
 
 const day = (now = new Date()) => now.toISOString().slice(0, 10);
@@ -652,14 +654,14 @@ export async function fecharBB(env, saveId, entregue, gerada = false, /** @type 
 }
 
 /**
- * Rajada por conta (`perMinute`, memória do isolate — amortecedor, o diário é o
+ * Rajada por conta (`perMinute`, isolate + binding nativo — amortecedor, o diário é o
  * teto). Chamado pela ROTA antes de `guardAiRequest` (chat, transcrição), para o
  * portão continuar testável em laço sem relógio.
- * @returns {null | { ok: false, status: number, reason: string, message?: object }}
+ * @returns {Promise<null | { ok: false, status: number, reason: string, message?: object }>}
  */
-export function perMinuteGate(bucket, saveId) {
+export async function perMinuteGate(bucket, saveId, env) {
   const lim = AI_LIMITS[bucket]?.perMinute;
   if (!lim || !saveId) return null;
-  const t = takeToken(`ai-min-${bucket}`, saveId, { limit: lim, windowMs: 60_000 });
+  const t = await takeTokenShared(env, `ai-min-${bucket}`, saveId, { limit: lim, windowMs: 60_000 });
   return t.ok ? null : refuse(429, 'ai-rate-limit');
 }

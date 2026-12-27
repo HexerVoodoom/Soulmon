@@ -77,6 +77,7 @@ há um teste (`footgun 9`) que reprova a cópia.
   **Presença**, que toca **1×/sessão** pela **D11**. Dar som ao carinho seria dar som ao evento
   mais repetido do app — e um motivo que se repete está proibido. **Custo zero**: nenhuma
   amostra, nenhum byte, nenhuma categoria.
+  **22/12: revista pelo dono** — o carinho ganha ronrom próprio (`playCarinho`), uma vez por gesto. **24/12: o dono pediu o ronrom mais alto** — o arquivo subiu 4,8 dB e fica acima do alvo da categoria de propósito (exceção só dele; pico ≤ −1 dBTP).
 - **S12 — a Arena é muda.** Se um dia tiver som, será a classe **Arcade** genérica, **sem uma
   única amostra própria**: pela R-CAT, rodada de combate é impacto e rodada limpa é fim de
   partida, e as duas já estão na Arcade. A **R-NOVA** (regra 7) saiu daqui.
@@ -127,6 +128,24 @@ K-weighting BS.1770; o mesmo arnês reproduz `playTaskComplete` −22,00): −17
 pico ≈ −11,5 dBFS. **Único chamador: `components/LevelUpOverlay.tsx`**, e a **D11 mora lá**: só toca com a aba visível
 e com o áudio JÁ liberado por um gesto da sessão (`barramentoAtual()?.ctx.state === 'running'`) — o level up que
 aparece na abertura do app (evento pendente de uma sessão anterior) nasce mudo. Falta o gate humano de escuta (S8).
+
+### 3.3 Os sons de interface (pedido do dono, 22/12/2026)
+
+Sete sons próprios, aprovados em prévia, sintetizados no aparelho (`utils/sonsInterface.ts` + `sonsInterfaceSimples.ts` /
+`sonsInterfaceEpicos.ts`, chunk sob demanda, zero byte de asset). Referências de caráter foram ouvidas; nenhum áudio delas é
+lido nem embarcado.
+
+| Evento | `play*` | Categoria | Onde |
+|---|---|---|---|
+| Compra ok | `playCompra` | transação | handlers de compra do `App.tsx` |
+| Compra recusada / botão `aria-disabled` | `playErro` | arcade | `App.tsx`, `utils/somBotaoBloqueado.ts` |
+| Botão principal | `playBotaoPrincipal` | arcade | `PixelButton` `primary` e `ConfirmDialog` |
+| Botão cancelar | `playBotaoCancelar` | arcade | `ConfirmDialog` |
+| Especial anunciado | `playSpecial` | arcade | `BattleStage`, na entrada da faixa |
+| Vitória / derrota | `playVictory` / `playDefeat` | arcade | telas de luta |
+
+`playSpecial`, `playVictory` e `playDefeat` deixaram de usar o sample CC0 e o procedural do §3.1 (removidos). Os botões só
+soam nos componentes padrão (decisão do dono). O gate de escuta em aparelho (S8) segue aberto.
 
 ## 4. Mudar ou acrescentar um som
 
@@ -530,3 +549,25 @@ Pedido do dono: as superfícies `respiracao` (`RespiracaoGame`) e `chama` (`Cham
 Medido com ffmpeg-static `ebur128`, depois do encode (a mesma régua dá −28,0 / −28,1 / −15,1 na `tema-meditacao.webm` instalada). Trim: respiracao 0; chama −0,3 dB, porque +12 dB de reprodução daria integrado −15,8, acima do teto S3. Encode: `libopus -b:a 64k -vbr on -application audio` e `aac -b:a 64k -movflags +faststart`, `-vn -map_metadata -1`, 48 kHz, estéreo. Cada formato ≤ 2,5 MiB, fora do S6 e do pré-cache.
 
 **Loop:** o player não faz loop sem emenda; recomeça o arquivo depois de `pausaEntreVoltasS` com fade-in. As duas: fade-out na masterização, 8 s de respiro, fade-in de 3 s, como a "Meditation Theme". Nenhum agente ouviu as faixas; a escuta é do dono. Procedência: `Attributions.md`.
+
+## 16. O impacto do especial e o aviso do Pesadelo (21/12/2026, pedido do dono, vistos no trailer épico v2)
+
+**16.1 O que soa.** `playImpactoEspecial()` — baque grave procedural — no instante em que o golpe ESPECIAL **acerta** (não errou, não foi bloqueado, tem alvo: `especialAcertou` em `utils/combatFx.ts`), junto do tremor e do clarão. Único chamador: `components/games/BattleStage.tsx`, o motor compartilhado de Arena, Masmorra, Fenda, Pesadelo e Duelo. `playAvisoPesadelo()` — tropeço digital procedural — no "Encarar o pesadelo" (`NightmareBattle.tsx`, que sai de um toque: D11). Os dois são `arcade`, parciais em `sonsRecompensa.ts`, offsets medidos (+10,914 e +9,206 dB; `sonsImpacto.loudness.test.ts`). Falta o gate humano de escuta (S8).
+
+**16.2 Por que procedural e não os arquivos do trailer.** O trailer usou `x-impact-bass-1`/`x-glitch-1` da biblioteca local `sfx-library` (Pixabay Content License, sem ID nem URL por arquivo). A S9 exige procedência por arquivo, que não existe ali; por isso nada disso entrou no app. Os sons de golpe/especial/vitória do trailer já eram os do jogo (Kenney CC0).
+
+**16.3 Visual.** Tremor de ~360 ms só em `transform` (pico 8 px, queda exponencial) no campo da cena e no cenário (este com `scale(1.04)` para não mostrar borda), e um clarão único de ~260 ms (opacidade máx. 0,3). Sem tremor e sem clarão com `prefers-reduced-motion`, com o avanço rápido da Masmorra e enquanto o anel/a esquiva estão na tela (os botões não saem do lugar). O baque (som) segue o mudo do app, não o movimento reduzido.
+
+## 18. Os sons dos minijogos (23/12/2026, pedido do dono: "Tudo A")
+
+O dono ouviu as duas famílias e escolheu a **A** em tudo (Match 3 = pedra/marimba; Puzzles da Mente = madeira). **Libera a R-NOVA só para os eventos abaixo**; o resto de cada tela segue mudo.
+
+- **O que é.** 31 arquivos WebM/Opus (48 kbps mono, 128 721 bytes ao todo) em `public/sounds/`, declarados em `ASSETS_DE_SOM` com `grupo` (`match3`, `mente`, `dino`, `ppt`). Síntese própria (`gerar.mjs`, sem áudio de terceiros), mestrados em −25 LUFS-M (`arcade`, R-CAT: minijogo que repete); o Opus mexeu ≤ 0,1 dB, por isso tocam a ganho 1 e o offset de `loudness.ts` é 0 (só valeria para o tique de reserva de 30 ms).
+- **Carga por jogo (S6).** A tela do jogo chama `prepararSonsDoJogo(grupo)` ao montar (só com o áudio ligado); nada sai da rede na abertura do app nem na 1ª vez que um som de cuidado toca (`prepararAssets` pula quem tem `grupo`). Total dos assets de som: bem abaixo dos 300 KB do S6.
+- **Regras.** Mudo global e por categoria (`play()`), aba oculta e R-EX (120 ms, uma fonte por gesto) valem sem exceção. Quem chama não dispara mais de um som por passo.
+- **Match 3** (só as jogadas do jogador; o turno do inimigo segue sem som de peça): selecionar, trocar, troca inválida, dica, embaralhar, turno extra; por PASSO da cascata, um som só (`match3Sons.ts`): especial disparou → explode; jogada → combinação de 3, 4 (nasceu linha/coluna) ou 5 (nasceu a dupla); cascata → degrau x2 a x5 (teto no x5), ou "criada" se nasceu especial; ao cair, só no passo da jogada: "criada" ou "gemas caindo". Relógio do Boss: um tique por segundo nos últimos 5 s (o mesmo limiar em que o número muda de tinta). A cena do especial no golpe final (`playSpecial`, `playImpactoEspecial`) fica como está.
+- **Combinação de 4, de 5 e turno extra** estão ligadas aos A **num ponto só** (`COMBINACAO_GRANDE` e `tocarTurnoExtra` em `match3Sons.ts`): as versões épicas entram trocando só ali.
+- **Mente.** Picross, Trilha (Zip) e Colcha (Patches): marcar, desmarcar e resolvido (fechar o desenho/trilha/colcha toca só o resolvido; arrastar no Picross soa só na 1ª casa; a Trilha toca "errada" uma vez por casa recusada). Selo: acertar = resolvido, errar = errada. Troca: errar = errada (acertar não tem som: não é um "puzzle resolvido"). Eco: a nota da pedra, ao cantar a sequência e ao tocar. Bolhas: estouro do sonho (o fiapo continua mudo), nos dois modos.
+- **Dino:** pulo e batida. **Pedra, papel, tesoura:** escolha, vitória, derrota da partida (empate segue mudo, C-2).
+- **Sem lugar (o jogo não tem o evento):** "mana cheia" (o Match 3 não tem mana); Revisão da Malha (cartões sem acerto/erro: "Ainda não" é neutro); Redil (fora do mapa de eventos); "tempo acabando" em Troca e Bolhas (o relógio não tem estado de "acabando").
+- **Pendências:** a escuta no app ainda é do dono (S8); as versões épicas de 4+/turno extra.

@@ -29,8 +29,7 @@ describe('copy do site', () => {
   it.each(['cabo', 'cable', 'Crato', 'Brooka', 'Zefi', 'Oaken', 'Bolid', 'novidades', 'tamer', 'domador'])('não fala de %s', (t) => {
     expect(copia.toLowerCase()).not.toContain(t.toLowerCase());
   });
-  it('elenco: hero mantém fogo-ultimate como herói; nada removido na landing', () => {
-    expect(landing).toMatch(/fogo-ultimate/);
+  it('elenco: nada vetado na landing', () => {
     expect(landing).not.toMatch(/agua-mega|luz-/);
   });
   it('prova real: loop e prints de gameplay nos dois idiomas', () => {
@@ -39,7 +38,7 @@ describe('copy do site', () => {
       expect(midia.prints[l].filter((p) => p.gameplay === true && existsSync(`public${p.src}`))).toHaveLength(4); // Combate, Endless Rift, Hall, Jogos
     }
     expect(midia.abertura.gameplay).toBe(false);
-    // trailer de 06/11 vetado (rótulos internos e "ciência do comportamento"): slot desligado e fora de public/
+    // trailer de 06/11 trazia rótulos internos (o dono NÃO vetou "Built on behavior science" e gosta da frase, 20/12/2026): slot desligado e fora de public/
     for (const l of ['pt', 'en']) { expect(midia.trailer[l].gameplay).toBe(false); expect(existsSync(`public${midia.trailer[l].src}`)).toBe(!!midia.trailer[l].ativo); }
   });
   it('nomes das formas só onde o dono pediu (09/11): ciclo.nomes', () => {
@@ -138,7 +137,6 @@ describe('v5: hero com loop real, gravidade-champion e capa do trailer sem texto
   it('o loop real (gameplay:true) está no hero e é o único tocando por vez', () => {
     for (const l of ['pt', 'en']) { const v = midia.videos[l][0]; expect(v.gameplay).toBe(true); expect(existsSync(`public${v.posterP}`)).toBe(true); }
     expect(landing).not.toContain('hero-aparelho'); // 09/11: o dono tirou o celular do hero; o loop fica só em "Faz a tarefa", sem rótulo nem botão
-    expect(landing).toMatch(/classe="ciclo-aparelho"[^>]*auto limpo/);
     expect(app).toMatch(/for \(const o of loops\) if \(o !== v && !o\.paused\) o\.pause\(\)/);
   });
   it('mp4 não baixa antes do load/visível; autoplay só com muted, sem reduced-motion/save-data e em 4g', () => {

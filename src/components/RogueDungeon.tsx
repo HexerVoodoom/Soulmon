@@ -186,7 +186,8 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
   // Voltou com um desafio em curso (saiu/desmontou/fechou o app sem terminar): o passo é CONSUMIDO — sem re-tentar de graça nem espiar.
   useEffect(() => {
     if (!run.pending) return;
-    setNote(tx('Você saiu do desafio — o passo se foi, mas a incursão segue.', 'You left the challenge — that step is spent, but the run goes on.'));
+    // Luta: a derrota não gasta o passo, então o aviso de desafio não vale (a recuperação aparece ao tentar lutar).
+    if (run.pending !== 'combat') setNote(tx('Você saiu do desafio — o passo se foi, mas a incursão segue.', 'You left the challenge — that step is spent, but the run goes on.'));
     onChange(consumePending(run));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -205,7 +206,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
     if (kind !== 'combat') { settled.current = false; setChallenge(kind); onChange(startChallenge(run, kind)); return; }
     const rest = rogueRestMs(run, Date.now());
     if (rest > 0) { setNote(isPt ? `O Soulmon ainda se recupera. Volte em ${formatarEspera(rest, true)}; a incursão espera.` : `Your Soulmon is still recovering. Come back in ${formatarEspera(rest, false)}; the run will wait.`); return; }
-    if (run.hpAt !== undefined) onChange(settleRest(run, Date.now()));
+    onChange(startChallenge(settleRest(run, Date.now()), kind)); // fechar o app no meio da luta = derrota ao voltar
     setNote(null);
     setFighting(true); // o combate é uma luta visível (`RogueFight`); o passo só resolve quando ela termina
   };
@@ -246,7 +247,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
   const walked = Math.min(1, run.step / ROGUE_MAX_STEPS);
 
   return (
-    <div data-rogue-dungeon style={{ position: 'absolute', inset: 0, isolation: 'isolate', overflow: 'hidden', background: scene.bg, color: 'var(--sm2-viewport-ink)' }}>
+    <div data-rogue-dungeon className="sm2-mapa-fundo" style={{ position: 'absolute', inset: 0, isolation: 'isolate', overflow: 'hidden', background: scene.bg, color: 'var(--sm2-viewport-ink)' }}>
       <TelaMoldura tela="calabouco" title={tx('Calabouço', 'Dungeon')} />
       {/* véu para o texto e a trilha lerem sobre qualquer cenário */}
       <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(6,18,22,.62), rgba(6,18,22,.38) 40%, rgba(6,18,22,.72))' }} />
@@ -376,8 +377,8 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
 
       {fighting && !finished && (
         <Suspense fallback={<LoadingComDicas language={language}><p style={{ ...hudText, position: 'absolute', left: 0, right: 0, bottom: 24, textAlign: 'center', zIndex: 4 }}>{tx('Carregando a luta…', 'Loading the fight…')}</p></LoadingComDicas>}>
-          <ChallengeBoundary isPt={isPt} onBack={() => setFighting(false)}>
-            <RogueFight language={language} run={run} step={run.step} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} floor={floor} onResult={fightResult} onEnemySeen={onEnemySeen} />
+          <ChallengeBoundary isPt={isPt} onBack={() => { setFighting(false); onChange(cancelChallenge(run)); }}>
+            <RogueFight language={language} run={run} step={run.step} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} floor={floor} onResult={fightResult} onWon={() => onChange(cancelChallenge(run))} onEnemySeen={onEnemySeen} />
           </ChallengeBoundary>
           <SeguraMinimo />
         </Suspense>

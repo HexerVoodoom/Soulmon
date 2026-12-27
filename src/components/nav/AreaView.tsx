@@ -93,7 +93,7 @@ const VescaSurveyDoor = lazy(() => import('../VescaSurvey').then(m => ({ default
 const MercadoStallSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.MercadoStallSheet })));
 const RestauranteSheet = lazy(() => import('../mercado/RestauranteSheet').then(m => ({ default: m.RestauranteSheet })));
 const CambistaSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.CambistaSheet })));
-const ConquistasSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.ConquistasSheet })));
+const MedraShop = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.MedraShop })));
 // ⚒️ O Soulsmith (07/10/2026): abre a tela de equipamento do Combate v3 (PR8b), que saiu das Estatísticas. Lazy — a arte dos itens é sob demanda.
 const ForgeCard = lazy(() => import('../ForgeCard'));
 // 09/11/2026: a entrada do Soulsmith (Vitra fala + botão para a Forja de Alma), antes do mapa em tela cheia.
@@ -655,7 +655,7 @@ export function AreaView(props: AreaViewProps) {
               <CambistaSheet language={language} credits={props.credits} onExchangeCredits={props.onExchangeCredits} onRecoverPendingBits={props.onRecoverPendingBits} onGetCredits={props.onGetCredits} accountTier={props.accountTier} onUnlock={props.onUnlock} unlockedElements={props.unlockedElements} essences={props.essences} onBuyEssence={props.onBuyEssence} onBuyRecovery={props.onBuyRecovery} recoveryState={props.recoveryState} />
             )}
             {open?.id === 'conquistas' && (
-              <ConquistasSheet language={language} missionProgress={ownership.missionProgress} claimed={ownership.missionClaimed} shop={{ ownedBackgrounds: ownership.ownedBackgrounds, balance: props.points, onBuy: id => actions.onBuy(id) === true }} />
+              <MedraShop language={language} points={props.points} ownership={ownership} actions={actions} />
             )}
           </Suspense>
         </AreaSheet>
@@ -721,7 +721,7 @@ export function AreaView(props: AreaViewProps) {
         notice={lockNote} onNoticeClose={() => setLockNote(null)}
       >
         <AreaSheet fundoVazio areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={close} headSlotRef={open?.id === 'torneio' ? setTournamentHead : undefined} hideClose={open?.id === 'torneio' && tournamentDuelOpen}
-          npcOverlay={open?.id === 'duelo' && props.play?.arena?.invites && conviteArt ? <TicketFan count={props.play.arena.invites.count} language={language} art={conviteArt} /> : undefined}>
+          npcOverlay={open?.id === 'duelo' && props.play?.arena?.invites && conviteArt ? <TicketFan count={props.play.arena.invites.count} language={language} art={conviteArt} nudge="-2dvh 6dvh" /> : undefined}>
           <Suspense fallback={<SheetLoading language={language} />}>
             {open?.id === 'torneio' && (
               <TournamentPage {...props.tournament} onEnemySeen={props.play.onBestiarySeen} skills={props.skills} headSlot={tournamentHead} onCoverChange={setTournamentDuelOpen} />

@@ -103,7 +103,7 @@
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex
   Cache-Control: no-store
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-7m7q/nZ2YGjneGQAVDmV7VWrKuB1OdleBUTXdCYxdD4=' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-QCY1RRmJwXeDrKipRHImOhvGmQAtOHpb2+IACAjY6I8=' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # /gm/carta — página do GM estática (scripts/build-gm-pages.mjs); CSP por hash, sem nonce.
 /gm/carta

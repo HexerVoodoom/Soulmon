@@ -5,6 +5,8 @@ import { OBS_MAX, exemploObs, limiteDeItens, type AtributoNivel, type ContagemAt
 import { ListaDeItens } from '../NivelItens';
 import type { CatalogItem } from '../../types/activityCatalog';
 import { tx } from '../../utils/i18n';
+import { arteDoNivel } from '../../utils/habitoNivelArte';
+import '../../styles/lazy/HabitoLevelUp.css';
 
 /**
  * O convite de nível de um hábito (F4 do catálogo + dono, 02/12/2026; SPEC-v4/v5 de `docs/design/habitos/`, PR2). Pop-up CENTRAL (`placement="center"`,
@@ -98,12 +100,18 @@ export function CatalogLevelInviteModal({
           <p style={{ ...sm2Hint, margin: 0 }}>
             {tx('Você tem vindo com constância. Quer um passo a mais?', 'You have been showing up. Want one more step?')}
           </p>
-          {lvProximo && (
-            <>
-              {lvAtual && <p data-nivel-hoje style={{ ...sm2Hint, margin: 0 }}>{tx('Hoje', 'Today')} {lvTag(nivelAtual)} {t(lvAtual.target)}</p>}
-              <p data-nivel-plano style={{ ...sm2Text, margin: 0 }}>{tx('Novo', 'New')} {lvTag(proximo)} <b>{t(lvProximo.target)}</b></p>
-            </>
-          )}
+          {/* A ilustração (folha de 23/12/2026): o nível de hoje apagado → o novo colorido; os textos de meta seguem os dados reais do hábito. */}
+          <div className="sm2-hlu-evo" data-nivel-arte>
+            <p data-nivel-hoje data-hlu-hoje className="sm2-hlu-card" style={sm2Hint}>
+              <span className="sm2-hlu-art" aria-hidden="true"><img src={arteDoNivel(nivelAtual)} alt="" width={120} draggable={false} /></span>
+              <span>{tx('Hoje', 'Today')} {lvTag(nivelAtual)}{lvAtual && <><br />{t(lvAtual.target)}</>}</span>
+            </p>
+            <span className="sm2-hlu-arrow" aria-hidden="true">➤</span>
+            <p data-nivel-plano className="sm2-hlu-card" style={sm2Text}>
+              <span className="sm2-hlu-art" aria-hidden="true"><img src={arteDoNivel(proximo)} alt="" width={120} draggable={false} /></span>
+              <span>{tx('Novo', 'New')} {lvTag(proximo)}{lvProximo && <><br /><b>{t(lvProximo.target)}</b></>}</span>
+            </p>
+          </div>
         </div>
       </ModalSheet>
     );

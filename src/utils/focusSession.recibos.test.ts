@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { collectGrants, normalizeFocusSession, type FocusSessionState } from './focusSession';
 
-const musgo = [{ kind: 'material' as const, id: 'moss' as const, qty: 1 }];
+const musgo = [{ kind: 'material' as const, id: 'ore' as const, qty: 1 }];
 const nova: FocusSessionState = { taskId: 't1', taskName: 'x', collected: [], cycles: 0 };
 
 describe('achados da sessão de foco (spec 15.4)', () => {

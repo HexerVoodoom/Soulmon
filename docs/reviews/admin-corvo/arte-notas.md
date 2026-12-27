@@ -1,3 +1,5 @@
+> **17/12/2026:** champion/ultimate/mega foram substituidos pela linha oficial do dono (`scripts/recortar-corvo.mjs`); `gen-corvo-forms.py` e `check-corvo-forms.py` foram removidos (rodar o gerador sobrescreveria a arte oficial). O texto abaixo e historico; vale so para rookie e ultra.
+
 # Corvinho de Lanterna e Cartola - 11 formas (recolor programatico)
 
 > Termos renomeados em 29/09/2026: vírus→poder, dado→harmonia, vacina→benevolência.

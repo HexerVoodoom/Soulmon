@@ -35,10 +35,9 @@
 /beta/video/* /video/:splat 301
 /beta/* /pt/ 301
 # Entrada direta pela Play (dono, 29/11): versoes e cartas antigas abrem a pagina principal.
-/b /pt/ 302
-/b/* /pt/ 302
-/en/b /en/ 302
-/en/b/* /en/ 302
+# A versao B nova (dono, 20/12) abre em /en/b/, /pt/b/, /es/b/...; /b vai para /en/b/ (dono, 21/12).
+/b /en/b/ 302
+/b/* /en/b/ 302
 /c /pt/ 302
 /c/* /pt/ 302
 /en/c /en/ 302
@@ -62,3 +61,10 @@
 /privacidade/ /pt/privacidade/ 301
 /press /pt/press/ 301
 /press/ /pt/press/ 301
+
+# D-143: codigos do app (es-419, ja-JP, zh-Hans, zh-Hant) e "zh" solto levam a pagina do idioma. "zh" e ambiguo: 302 para o simplificado.
+/es-419 /es/ 301
+/ja-jp /ja/ 301
+/zh /zh-hans/ 302
+/zh-cn /zh-hans/ 301
+/zh-tw /zh-hant/ 301

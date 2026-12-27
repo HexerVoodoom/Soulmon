@@ -28,7 +28,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8062"
+        "src/index.css:8208"
       ]
     },
     {
@@ -41,7 +41,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8028"
+        "src/index.css:8174"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:8067"
+        "src/index.css:8213"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8063"
+        "src/index.css:8209"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8077"
+        "src/index.css:8223"
       ]
     },
     {
@@ -93,7 +93,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8027"
+        "src/index.css:8173"
       ]
     },
     {
@@ -106,7 +106,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8033"
+        "src/index.css:8179"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8061"
+        "src/index.css:8207"
       ]
     },
     {
@@ -132,7 +132,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:8031"
+        "src/index.css:8177"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7905"
+        "src/index.css:8048"
       ]
     },
     {
@@ -158,7 +158,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7965"
+        "src/index.css:8111"
       ]
     },
     {
@@ -171,7 +171,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7934"
+        "src/index.css:8078"
       ]
     },
     {
@@ -184,7 +184,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7925"
+        "src/index.css:8069"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8046"
+        "src/index.css:8192"
       ]
     },
     {
@@ -210,7 +210,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7984"
+        "src/index.css:8130"
       ]
     },
     {
@@ -490,6 +490,19 @@
       ]
     },
     {
+      "slot": "soulmon.emblems.hex.collector",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/emblems/hex-collector.png",
+      "cottonCandy": null,
+      "dimensoes": "64x64",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/emblemArt.ts:15"
+      ]
+    },
+    {
       "slot": "soulmon.fx.pack.bau.sheet",
       "categoria": "modal",
       "soulFlame": "src/assets/soulmon/fx-pack/bau-sheet.png",
@@ -604,6 +617,97 @@
       "prompt": "",
       "referencias": [
         "src/utils/hudArt.ts:10"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.arena.duelo",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/arena-duelo.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:28"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.arena.torneio",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/arena-torneio.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:29"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.exploracao.dungeon",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/exploracao-dungeon.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:30"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.exploracao.fenda",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/exploracao-fenda.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:31"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.hall.feira",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/hall-feira.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:32"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.jogos.mente",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/jogos-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:34"
+      ]
+    },
+    {
+      "slot": "soulmon.icones.botao.jogos.salao",
+      "categoria": "botao",
+      "soulFlame": "src/assets/soulmon/icones-botao/jogos-salao.png",
+      "cottonCandy": null,
+      "dimensoes": "96x96",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/utils/lotIcons.ts:33"
       ]
     },
     {
@@ -1073,7 +1177,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:28",
-        "src/index.css:7762"
+        "src/index.css:7905"
       ]
     },
     {
@@ -1087,7 +1191,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:27",
-        "src/index.css:7796"
+        "src/index.css:7939"
       ]
     },
     {
@@ -1101,7 +1205,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/carta.ts:5",
-        "src/index.css:7879",
+        "src/index.css:8022",
         "src/styles/lazy/MailboxSheet.css:8"
       ]
     },
@@ -2290,211 +2394,16 @@
       ]
     },
     {
-      "slot": "soulmon.icons.materiais.cipher",
+      "slot": "soulmon.icons.icon.trocar.forma",
       "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/cipher.webp",
+      "soulFlame": "src/assets/soulmon/icons/icon-trocar-forma.png",
       "cottonCandy": null,
-      "dimensoes": "128x128",
+      "dimensoes": "132x132",
       "fatia": "",
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.crest",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/crest.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.down",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/down.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.essence",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/essence.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.fang",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/fang.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.gear",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/gear.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.ink",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/ink.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.keepsake",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/keepsake.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.laurel",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/laurel.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.moss",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/moss.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.ore",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/ore.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.page",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/page.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.pebble",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/pebble.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.prism",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/prism.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.ribbon",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/ribbon.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
-      ]
-    },
-    {
-      "slot": "soulmon.icons.materiais.spark",
-      "categoria": "icone-ui",
-      "soulFlame": "src/assets/soulmon/icons/materiais/spark.webp",
-      "cottonCandy": null,
-      "dimensoes": "128x128",
-      "fatia": "",
-      "estados": "normal",
-      "prompt": "",
-      "referencias": [
-        "src/utils/materialIcons.ts:5"
+        "src/components/evolution/FormasAlternativasSheet.tsx:21"
       ]
     },
     {
@@ -3066,7 +2975,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/nav/MapPage.tsx:10"
+        "src/components/nav/MapPage.tsx:8"
       ]
     },
     {
@@ -3243,7 +3152,7 @@
       "categoria": "npc",
       "soulFlame": "src/assets/soulmon/npcs/npc-extra-arena-duelo.png",
       "cottonCandy": null,
-      "dimensoes": "512x512",
+      "dimensoes": "768x768",
       "fatia": "",
       "estados": "normal",
       "prompt": "",
@@ -4134,7 +4043,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/AgendaSheet.tsx:8"
+        "src/components/CadernoCapa.tsx:5"
       ]
     },
     {
@@ -4147,7 +4056,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/AgendaSheet.tsx:9"
+        "src/components/CadernoCapa.tsx:6"
       ]
     },
     {
@@ -4186,7 +4095,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7349"
+        "src/index.css:7492"
       ]
     },
     {
@@ -4199,7 +4108,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7348"
+        "src/index.css:7491"
       ]
     },
     {
@@ -4212,7 +4121,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7347"
+        "src/index.css:7490"
       ]
     },
     {
@@ -4225,7 +4134,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7352"
+        "src/index.css:7495"
       ]
     },
     {
@@ -4238,7 +4147,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7351"
+        "src/index.css:7494"
       ]
     },
     {
@@ -4251,7 +4160,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7350"
+        "src/index.css:7493"
       ]
     },
     {
@@ -4264,7 +4173,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7355"
+        "src/index.css:7498"
       ]
     },
     {
@@ -4277,7 +4186,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7354"
+        "src/index.css:7497"
       ]
     },
     {
@@ -4290,7 +4199,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7353"
+        "src/index.css:7496"
       ]
     },
     {
@@ -4303,7 +4212,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7358"
+        "src/index.css:7501"
       ]
     },
     {
@@ -4316,7 +4225,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7357"
+        "src/index.css:7500"
       ]
     },
     {
@@ -4329,7 +4238,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7356"
+        "src/index.css:7499"
       ]
     },
     {
@@ -4342,7 +4251,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7361"
+        "src/index.css:7504"
       ]
     },
     {
@@ -4355,7 +4264,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7360"
+        "src/index.css:7503"
       ]
     },
     {
@@ -4368,7 +4277,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7364"
+        "src/index.css:7507"
       ]
     },
     {
@@ -4381,7 +4290,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7363"
+        "src/index.css:7506"
       ]
     },
     {
@@ -4394,7 +4303,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7362"
+        "src/index.css:7505"
       ]
     },
     {
@@ -4407,7 +4316,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7359"
+        "src/index.css:7502"
       ]
     },
     {
@@ -4446,7 +4355,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6368"
+        "src/index.css:6402"
       ]
     },
     {
@@ -4459,7 +4368,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6366"
+        "src/index.css:6400"
       ]
     },
     {
@@ -4472,7 +4381,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6265"
+        "src/index.css:6299"
       ]
     },
     {
@@ -4485,7 +4394,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6382"
+        "src/index.css:6416"
       ]
     },
     {
@@ -4498,7 +4407,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6381"
+        "src/index.css:6415"
       ]
     },
     {
@@ -4511,7 +4420,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6268"
+        "src/index.css:6302"
       ]
     },
     {
@@ -4524,7 +4433,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6267"
+        "src/index.css:6301"
       ]
     },
     {
@@ -4537,7 +4446,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6380"
+        "src/index.css:6414"
       ]
     },
     {
@@ -4550,7 +4459,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6379"
+        "src/index.css:6413"
       ]
     },
     {
@@ -4563,7 +4472,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6264"
+        "src/index.css:6298"
       ]
     },
     {
@@ -4576,7 +4485,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6304"
+        "src/index.css:6338"
       ]
     },
     {
@@ -4589,7 +4498,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6307"
+        "src/index.css:6341"
       ]
     },
     {
@@ -4602,7 +4511,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6306"
+        "src/index.css:6340"
       ]
     },
     {
@@ -4615,7 +4524,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6301"
+        "src/index.css:6335"
       ]
     },
     {
@@ -4628,7 +4537,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/guild/PlantioVisor.tsx:28"
+        "src/components/guild/PlantioVisor.tsx:29"
       ]
     },
     {
@@ -4641,7 +4550,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7692"
+        "src/index.css:7835"
       ]
     },
     {
@@ -4654,7 +4563,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7691"
+        "src/index.css:7834"
       ]
     },
     {
@@ -4667,7 +4576,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7685"
+        "src/index.css:7828"
       ]
     },
     {
@@ -4680,7 +4589,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7662"
+        "src/index.css:7805"
       ]
     },
     {
@@ -4693,7 +4602,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7625"
+        "src/index.css:7768"
       ]
     },
     {
@@ -4706,7 +4615,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7622"
+        "src/index.css:7765"
       ]
     },
     {
@@ -4719,7 +4628,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7621"
+        "src/index.css:7764"
       ]
     },
     {
@@ -4732,7 +4641,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7624"
+        "src/index.css:7767"
       ]
     },
     {
@@ -5122,7 +5031,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7583"
+        "src/index.css:7726"
       ]
     },
     {
@@ -5135,7 +5044,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7581"
+        "src/index.css:7724"
       ]
     },
     {
@@ -5148,7 +5057,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7580"
+        "src/index.css:7723"
       ]
     },
     {
@@ -5161,7 +5070,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7582"
+        "src/index.css:7725"
       ]
     },
     {
@@ -5174,7 +5083,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7516"
+        "src/index.css:7659"
       ]
     },
     {
@@ -5187,7 +5096,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7513"
+        "src/index.css:7656"
       ]
     },
     {
@@ -5200,7 +5109,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7512"
+        "src/index.css:7655"
       ]
     },
     {
@@ -5213,7 +5122,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7515"
+        "src/index.css:7658"
       ]
     },
     {
@@ -5252,7 +5161,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6198"
+        "src/index.css:6232"
       ]
     },
     {
@@ -5265,7 +5174,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6201"
+        "src/index.css:6235"
       ]
     },
     {
@@ -5278,7 +5187,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6200"
+        "src/index.css:6234"
       ]
     },
     {
@@ -5291,7 +5200,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6197"
+        "src/index.css:6231"
       ]
     },
     {
@@ -5304,7 +5213,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/RPSGame.tsx:39"
+        "src/components/RPSGame.tsx:40"
       ]
     },
     {
@@ -5317,7 +5226,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/RPSGame.tsx:38"
+        "src/components/RPSGame.tsx:39"
       ]
     },
     {
@@ -5330,7 +5239,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/RPSGame.tsx:37"
+        "src/components/RPSGame.tsx:38"
       ]
     },
     {
@@ -5343,7 +5252,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4835"
+        "src/index.css:4862"
       ]
     },
     {
@@ -5356,7 +5265,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4798"
+        "src/index.css:4825"
       ]
     },
     {
@@ -5369,7 +5278,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4794"
+        "src/index.css:4821"
       ]
     },
     {
@@ -5382,7 +5291,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4796"
+        "src/index.css:4823"
       ]
     },
     {
@@ -5395,7 +5304,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4892"
+        "src/index.css:4919"
       ]
     },
     {
@@ -5408,7 +5317,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4892"
+        "src/index.css:4919"
       ]
     },
     {
@@ -5421,7 +5330,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4892"
+        "src/index.css:4919"
       ]
     },
     {
@@ -5434,9 +5343,9 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4792",
-        "src/index.css:4845",
-        "src/index.css:4856"
+        "src/index.css:4819",
+        "src/index.css:4872",
+        "src/index.css:4883"
       ]
     },
     {
@@ -5449,8 +5358,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4788",
-        "src/index.css:4854"
+        "src/index.css:4815",
+        "src/index.css:4881"
       ]
     },
     {
@@ -5463,8 +5372,8 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4790",
-        "src/index.css:4855"
+        "src/index.css:4817",
+        "src/index.css:4882"
       ]
     },
     {
@@ -5477,8 +5386,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4786",
-        "src/index.css:4853"
+        "src/index.css:4813",
+        "src/index.css:4880"
       ]
     },
     {
@@ -5491,8 +5400,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4782",
-        "src/index.css:4851"
+        "src/index.css:4809",
+        "src/index.css:4878"
       ]
     },
     {
@@ -5505,8 +5414,8 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4784",
-        "src/index.css:4852"
+        "src/index.css:4811",
+        "src/index.css:4879"
       ]
     },
     {
@@ -5519,7 +5428,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4882"
+        "src/index.css:4909"
       ]
     },
     {
@@ -5532,7 +5441,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4882"
+        "src/index.css:4909"
       ]
     },
     {

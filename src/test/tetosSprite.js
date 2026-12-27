@@ -4,7 +4,7 @@
 // e deixou os números de produção num comentário de `_aiGuard.js`. Os testes de guard provam a MÁQUINA do teto ("a 7ª do dia é 429",
 // "a forma esgota em 1"), e essa máquina só é alcançável com os números de produção: com o teto diário por conta (60) acima do global
 // diário (40), nenhuma conta chegava ao 429 por conta. Por isso estes testes rodam COM os números de produção, fixados AQUI (uma constante só),
-// e um teste separado prova que o valor vigente é de produção ou o liberado — voltar para produção depois dos testes iniciais não quebra nada.
+// e um teste separado prova o valor vigente (desde 14/12/2026: sem teto por conta).
 import { beforeEach, afterEach } from 'vitest';
 import { AI_LIMITS } from '../../functions/api/_aiGuard.js';
 

@@ -6,9 +6,9 @@
  * diferentes: o turquesa (original) rookie e preto/branco ultra".
  *
  * O que mora aqui, e SÓ aqui (footgun 9 — regra copiada diverge em silêncio):
- *  - `CORVO_SPRITES` / `CORVO_SPRITES_256`: forma → PNG do bundle (recolor
- *    programático do mascote, `scripts/gen-corvo-forms.py`, ver
- *    `docs/reviews/admin-corvo/arte-notas.md`). Imports estáticos: viram URL
+ *  - `CORVO_SPRITES` / `CORVO_SPRITES_256`: forma → PNG do bundle (champion/
+ *    ultimate/mega: arte oficial do dono, a MESMA nos 3 galhos,
+ *    `scripts/recortar-corvo.mjs`; ver `docs/reviews/admin-corvo/arte-notas.md`). Imports estáticos: viram URL
  *    relativa do próprio app no build (mesma origem, como toda a arte de
  *    `sprites.ts`) — `isSafeSpriteUrl` é a guarda de URL VINDA DE FORA (acervo)
  *    e não entra no caminho do corvo, que nunca lê URL de rede.
@@ -68,6 +68,10 @@ import ultra256 from '../assets/soulmon/corvo/corvo-ultra-256.png';
 
 /** Identificador da linha do corvo onde o app pede uma "linha" de arte. */
 export const CORVO_LINE = 'corvo' as const;
+/** Dono, 20/12/2026: o corvo de cartola é Dark Dream (fada + sombra), não mais neutro. Espelho: `petElementDeSave` em `functions/api/_duel.js`. */
+export const CORVO_ELEMENT = 'sonho_sombrio' as const;
+/** Golpe fixo do corvo: projétil mágico no básico e no especial (o `magic` das Luvas/HEX). Item equipado do jogador vence (`{ ...CORVO_STRIKES, ...hx }`). Espelho em `_duel.js`. */
+export const CORVO_STRIKES = { strike: 'magic', specialStrike: 'magic' } as const;
 
 /** As 11 formas da árvore, na ordem da escada. */
 export const CORVO_FORM_IDS = [
@@ -107,6 +111,10 @@ export const CORVO_SPRITES_256: Record<CorvoFormId, string> = {
   'mega-benevolence': megaBenevolence256,
   'ultra': ultra256,
 };
+
+/** Só o rookie e o ultra olham para a ESQUERDA; a linha oficial (champion/ultimate/mega) olha para a direita. */
+export const CORVO_LEFT_FACING: readonly CorvoFormId[] = ['rookie', 'ultra'];
+export const corvoFacesLeft = (stage: string): boolean => (CORVO_LEFT_FACING as readonly string[]).includes(stage.toLowerCase());
 
 /** Sprite do corvo para um id de forma. Id desconhecido cai no rookie. */
 export function corvoSpriteFor(stage: string, size?: 256): string {

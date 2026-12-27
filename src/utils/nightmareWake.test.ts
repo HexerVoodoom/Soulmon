@@ -18,7 +18,8 @@ import {
   nightmareRetryInMs,
   dreamMode,
   NIGHTMARE_AFTER_COMPLETION_MS,
-  DREAM_MODAL_HOURS,
+  DREAM_SCENE_HOURS,
+  standaloneDreamPending,
   type NightmareGateInput,
 } from './nightmareWake';
 
@@ -162,22 +163,32 @@ describe('j) fuso do jogador', () => {
 });
 
 describe('k) dreamMode', () => {
-  it('07h modal; 4h dentro; 12h fora', () => {
-    expect(dreamMode(7, false)).toBe('modal');
-    expect(dreamMode(DREAM_MODAL_HOURS.from, false)).toBe('modal');
-    expect(dreamMode(DREAM_MODAL_HOURS.to, false)).toBe('none');
+  it('07h cena; 4h dentro; 12h fora', () => {
+    expect(dreamMode(7, false)).toBe('scene');
+    expect(dreamMode(DREAM_SCENE_HOURS.from, false)).toBe('scene');
+    expect(dreamMode(DREAM_SCENE_HOURS.to, false)).toBe('none');
     expect(dreamMode(12, true)).toBe('silent');
   });
-  it('A1: 7h com pesadelo/sonho bom pendente NUNCA abre o modal do sonho (ele tomaria o slot e o pesadelo seria barrado por shown.has(dream))', () => {
+  it('A1: 7h com pesadelo/sonho bom pendente NUNCA abre a cena avulsa (o slot do sono é do pesadelo)', () => {
     expect(dreamMode(7, true)).toBe('silent');
-  });
-  it('A1 (fila): sonho pronto com o portão do pesadelo ainda fechado entra primeiro e barra o pesadelo', async () => {
-    const { pickPresentation } = await import('./presentationQueue');
-    const shown = new Set<any>(['dream']);
-    expect(pickPresentation({ nightmare: true }, null, undefined, { shown })).not.toBe('nightmare'); // documenta o efeito que o modo silent evita
   });
   it('15h: silent com slot pendente, none sem', () => {
     expect(dreamMode(15, true)).toBe('silent');
     expect(dreamMode(15, false)).toBe('none');
+  });
+});
+
+describe('l) standaloneDreamPending (sonho único, 20/12/2026)', () => {
+  const base = { hour: 7, offerCount: 0, collected: true, seen: false };
+  it('noite sem convite do Pesadelo, de manhã, coletado e não visto: pede a cena', () => {
+    expect(standaloneDreamPending(base)).toBe(true);
+  });
+  it('não coexiste: com convite do Pesadelo (noite com oferta) nunca é avulso', () => {
+    expect(standaloneDreamPending({ ...base, offerCount: 1 })).toBe(false);
+  });
+  it('visto, não coletado ou fora da janela: não pede', () => {
+    expect(standaloneDreamPending({ ...base, seen: true })).toBe(false);
+    expect(standaloneDreamPending({ ...base, collected: false })).toBe(false);
+    expect(standaloneDreamPending({ ...base, hour: 15 })).toBe(false);
   });
 });

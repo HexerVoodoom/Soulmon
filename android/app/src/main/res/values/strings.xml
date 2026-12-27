@@ -81,6 +81,7 @@
     <string name="widget_home_tab_list">List</string>
     <string name="widget_home_list_empty">Your list is empty.
 Tap to add items in the game</string>
+    <string name="widget_home_list_edit">Edit</string>
     <string name="widget_home_list_mark">Check %1$s</string>
     <string name="widget_home_list_unmark">%1$s: checked. Tap to uncheck</string>
     <string name="widget_home_tab_selected">%1$s tab, selected</string>

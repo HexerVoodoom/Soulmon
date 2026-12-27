@@ -1,0 +1,7 @@
+---
+import Landing from '../../../components/Landing.astro';
+import { NOVAS } from '../../../i18n/langs';
+export const getStaticPaths = () => NOVAS.map((lang) => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props;
+---
+<Landing lang={lang} />

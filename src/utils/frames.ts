@@ -75,6 +75,7 @@ export const FRAMES: readonly AvatarFrame[] = [
   { id: 'loja-brasa', namePt: 'Brasa', nameEn: 'Ember', origin: 'shop', price: 900, look: { ring: '#E07A3C', accent: '#FFD9B0', line: 'double', width: 3 } },
   // ── conquista ──
   { id: 'conquista-constancia', namePt: 'Constância', nameEn: 'Steadfast', origin: 'achievement', howPt: 'Cuidar do seu Soulmon por muitos dias.', howEn: 'Care for your Soulmon over many days.', look: { ring: '#4FA89A', line: 'solid', width: 3 } },
+  { id: 'conquista-gloria', namePt: 'Glória', nameEn: 'Glory', origin: 'achievement', howPt: 'Alcance 1000 Pontos de Conquista.', howEn: 'Reach 1000 Achievement Points.', look: { ring: '#E0B040', accent: '#3FB8C8', line: 'double', width: 3 } },
   // ── evento ──
   { id: 'evento-lua-colheita', namePt: 'Lua da colheita', nameEn: 'Harvest moon', origin: 'event', howPt: 'Dada no evento sazonal de outono.', howEn: 'Given during the autumn seasonal event.', look: { ring: '#D9A05B', accent: '#FFE9C2', line: 'dotted', width: 3 } },
   { id: 'evento-primeira-season', namePt: 'Primeira season', nameEn: 'First season', origin: 'event', howPt: 'Dada a quem jogou a primeira season do Torneio.', howEn: 'Given to anyone who played the first Tournament season.', look: { ring: '#A98B6A', accent: '#F3E6D2', line: 'double', width: 2 } },

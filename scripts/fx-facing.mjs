@@ -80,6 +80,9 @@ export async function measureFacing(file, estado) {
 /** Projétil cujo centroide é quase central (rastro aberto dos dois lados) mas a cabeça é VISÍVEL a olho: decisão por inspeção. */
 export const ORB_OVERRIDE = { onda_de_choque: 'R', arauto: 'R' };
 
+/** Escudo com o golpe entrando pela direita (visível a olho) mas centroide quase central: decisão por inspeção (A-01, 25/12/2026). */
+export const DEF_OVERRIDE = { clareira: 'L', floresta_ancestral: 'L', pestilencia: 'L' };
+
 export function listFxFiles() {
   const out = {};
   for (const dirp of DIRS) {
@@ -99,6 +102,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const r = {};
     for (const e of ['orb', 'slash', 'defended']) r[e] = (await measureFacing(files[id][e], e)).dir;
     if (r.orb === 'S') r.orb = ORB_OVERRIDE[id] ?? (() => { throw new Error(`orb sem direção: ${id}`); })();
+    if (r.defended === 'S') r.defended = DEF_OVERRIDE[id] ?? 'S';
     rows.push(`  ${/^[a-z]+$/.test(id) ? id : `'${id}'`}: '${r.orb}${r.slash}${r.defended}',`);
   }
   const body = `// GERADO por \`node scripts/fx-facing.mjs\` — NÃO edite à mão (o teste \`fxFacing.contract.test.ts\` remede os PNG).

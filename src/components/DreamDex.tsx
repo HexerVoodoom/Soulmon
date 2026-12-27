@@ -54,6 +54,7 @@ import { InfoTip } from './ui/InfoTip';
 import { MiniGlass } from './ui/MiniGlass';
 import { SM2_SHADOW_CARD, sm2Hint, sm2Text } from './form/FormKit';
 import { DREAM_ART } from '../utils/dreamArt';
+import { dreamItemName } from '../utils/dreamItems';
 import { collectedAt } from '../utils/collectionDates';
 import { dayKeyLabel } from '../utils/dayKeyLabel';
 import { tx } from '../utils/i18n';
@@ -171,6 +172,8 @@ function DreamCell({ dream, owned, date, isPt, onOpen }: { dream: Dream; owned: 
       <span style={{ ...cellText, color: owned ? 'var(--sm2-ink)' : 'var(--sm2-muted)', fontWeight: owned ? 500 : 400 }}>
         {owned ? label : '???'}
       </span>
+      {/* O OBJETO que a cena deixou (dono, 20/12/2026): uma linha quieta sob o nome da cena. */}
+      {owned && <span data-dream-item style={{ ...cellText, color: 'var(--sm2-muted)' }}>{dreamItemName(dream, isPt)}</span>}
       {/* "#NN · data" só no obtido; save antigo sem data mostra só o "#NN". `nowrap`:
           medido em 390 a célula tem 71px e "#01 · Sep 12" quebrava em duas linhas.
           `margin-top: auto` alinha a linha à base da célula em toda a fileira. */}

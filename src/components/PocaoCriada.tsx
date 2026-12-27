@@ -6,6 +6,7 @@ import { potionArt } from '../utils/potionArt';
 import { useBackLayer } from '../utils/backStack';
 import type { Language } from '../utils/i18n';
 import '../styles/lazy/PocaoCriada+PratoFeito.css';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /**
  * "Poção criada" (12/11/2026, pedido do dono): o ícone da poção GRANDE no meio da tela, fundo escurecido, uma LUZ girando atrás
@@ -17,13 +18,13 @@ export function PocaoCriada({ language, elementId, onClose }: { language: Langua
   const isPt = language === 'pt-BR';
   const ok = useRef<HTMLButtonElement>(null);
   useBackLayer(true, onClose);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   useEffect(() => { ok.current?.focus(); }, []);
   const el = elName(elementId, isPt);
   const texto = isPt ? `Poção de ${el.toLocaleLowerCase('pt-BR')} criada` : `${el} potion created`;
   const art = potionArt(elementId);
   const node = (
-    <div role="dialog" aria-modal="true" aria-label={texto} data-pocao-criada className="sm2-potion-made"
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+    <div role="dialog" aria-modal="true" aria-label={texto} data-pocao-criada className="sm2-potion-made" ref={dialogRef}>
       <div className="sm2-potion-stage" aria-hidden="true">
         <div className="sm2-potion-rays" data-potion-rays />
         {art

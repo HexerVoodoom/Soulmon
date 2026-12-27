@@ -22,8 +22,8 @@ const GRATIS_DIA = MINIGAME_BITS_PER_DAY * ADVANCED_BITS_FACTOR + BITS_PER_COMPL
   + CASA_BITS_POR_DIA + 100 + 10 + 15 + 20;
 
 describe('constantes', () => {
-  it('modo é observar (o corte não está ligado)', () => {
-    expect(BITS_ORCAMENTO_MODO).toBe('observar');
+  it('modo é cortar (ligado pelo dono, S-01)', () => {
+    expect(BITS_ORCAMENTO_MODO).toBe('cortar');
   });
   it('R cobre 2× o grátis máximo do dia e o teto é 15 dias', () => {
     expect(BITS_ORCAMENTO_POR_DIA).toBeGreaterThanOrEqual(2 * GRATIS_DIA);

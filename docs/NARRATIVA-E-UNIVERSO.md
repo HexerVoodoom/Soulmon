@@ -934,6 +934,19 @@ renascimento como recomeço do zero, castigo, purificação ou apagamento.
 | **Arquivos / Files** · `<nome>.exe` | Files · `<name>.exe` | a pasta onde ficam os itens guardados (a antiga Mochila; só UI) e a forma de LISTAR comidas, pratos e chips dentro dela (decisão do dono, 16/11/2026) | "arquivo" **nunca** nomeia a criatura (ela é o **padrão**, §5.1 — ⚠️ acima); `.exe` só em nome de item **listado** (comida, prato, chip), nunca em voz de mundo, na fala da criatura ou nos itens especiais (coraçãozinho, Glitchtama, Faísca, poções); id e chave de save não mudam. Termo de **interface**, sem tom de cobrança (L2, L6) |
 | *(proposta P3)* **a Borda · o Enquadre · a Insônia ⚠️ · o Primeiro Chão · o Cobre Frio** | the Edge · the Frame · the Sleepless · the First Ground · the Cold Copper | as cinco camadas da fenda (§7.3) | nada decidido; não use em string enquanto P3 estiver aberta |
 
+### 12.1 As Matérias da Malha (dono, 20/12/2026)
+
+Tudo na Malha nasce da sobra: o que existiu como possibilidade e não aconteceu. Onde a sobra se junta muito tempo no mesmo lugar, ela vira matéria. Cada sub-mapa tem a sua; o Mercado não tem nenhuma, porque lá tudo passa e nada fica. Dono do texto: `src/utils/materialCopy.ts`.
+
+| EN | PT | Onde | Lore |
+|---|---|---|---|
+| **Laughcap** | Riso-de-chapéu | Games | Um cogumelo que abre quando alguém ri por perto. |
+| **Memory Copper** | Cobre-memória | The Forge | Carregou tantas vozes que guardou uma. |
+| **Riftglass** | Vidro de fenda | Exploration | Olhe através dele e a camada de baixo olha de volta. |
+| **Titanbone** | Osso de titã | Arena | Das feras sobre as quais as arenas foram erguidas. |
+| **Formdew** | Orvalho de forma | Laboratory | Pinga dos cristais antes de decidirem uma forma. |
+| **Bondroot** | Raiz de laço | Citadel | Só cresce entre duas coisas que ficaram perto. |
+
 Regra transversal: **nenhum nome de criatura leva sufixo fixo** (`-mon` e
 parentes). Já é regra de código (`CLAUDE.md`, "Arte e nomes").
 

@@ -343,10 +343,6 @@ const ALLOWLIST: Divida[] = [
     motivo: 'Ilustração de estado VAZIO da lista do dia: `task_alt` 48 ciano acima de "No activity registered." (canvas Atividades `ListaVazia`, SIS-06). Ver ENTRADA 1.',
   },
   {
-    arquivo: 'src/components/MorningDream.tsx', size: 48, quantos: 1,
-    motivo: 'Ilustração de estado: a manhã SEM cena — `wb_sunny` 48 `gold-ink` no lugar do vidro vazio (canvas Rituais `SonhoSemCena`, D-R2). Ver ENTRADA 1.',
-  },
-  {
     arquivo: 'src/components/MilestoneCeremony.tsx', size: 48, quantos: 1,
     motivo: 'Ilustração de estado: o tier do marco — `eco` 48 FILL .34/.67/1, o mesmo glifo da lista, fora do vidro da cerimônia (canvas Rituais `MarcoCerimonia`, D-R10). Ver ENTRADA 1.',
   },

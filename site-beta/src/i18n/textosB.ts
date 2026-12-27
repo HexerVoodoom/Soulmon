@@ -3,6 +3,9 @@
 // Recompensa: decisão do dono (23/11): quem testar o beta recebe 4 itens (moldura, retrato, cristal, fundo). Seção "Prêmios do beta" (premios),
 // com arte em public/premios/ e flag PREMIOS_BETA em LandingB.astro.
 import { CONTATO } from './textos';
+import type { Lang } from './langs';
+import { mesclar } from './mesclar';
+import { porLingua } from './novas';
 
 const pt = {
   titulo: 'Soulmon: acesso antecipado para Android',
@@ -221,7 +224,7 @@ const en: typeof pt = {
 };
 
 // Cenário B (app público na Play, ver src/lib/fase.ts): só o que muda. FAQ casado pela pergunta de cima.
-export const PRODUCAO = {
+const PROD = {
   pt: {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
     breve: { frase: 'O acesso antecipado abre pela Play Store.', play: 'Disponível em breve na Google Play', quando: 'Em breve: o acesso antecipado abre pela Play Store.', steam: 'No Android, o acesso antecipado chega em breve.' },
@@ -291,4 +294,5 @@ export const PRODUCAO = {
   },
 };
 
-export const TEXTOS_B = { pt, en };
+export const TEXTOS_B: Record<Lang, typeof en> = { pt, en, ...porLingua(en, 'x', mesclar) };
+export const PRODUCAO: Record<Lang, typeof PROD.en> = { ...PROD, ...porLingua(PROD.en, 'prod', mesclar) };

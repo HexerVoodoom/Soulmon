@@ -6,8 +6,11 @@
  * gravação seguinte e a renovação de TTK do GET, nunca vem do cliente e nunca entra no state (a
  * contagem de campos do save — `fuzz2`, 103 — não muda).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { onRequest } from './save.js';
+
+// Fora da janela do presente de Natal (19 a 25/12), que acrescenta `natal-moldura` ao save.
+vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 10, 15) });
 
 const ID = 'a'.repeat(32);
 

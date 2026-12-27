@@ -15,13 +15,16 @@ import { readJson, writeJson, removeLocal, readLocal, writeLocal } from './safeS
 import { STORAGE_KEYS } from './storageKeys';
 import { showNotification } from './notifications';
 
-export type FocoModeId = 'p25' | 'p50';
+import { isFocoMode, type FocoModeId } from './focoModos';
+export type { FocoModeId };
 export type FocoPhase = 'focus' | 'break';
 
 export interface FocoMode { focusMin: number; breakMin: number; longMin: number }
 export const FOCO_MODES: Record<FocoModeId, FocoMode> = {
+  p15: { focusMin: 15, breakMin: 5, longMin: 15 },
   p25: { focusMin: 25, breakMin: 5, longMin: 15 },
   p50: { focusMin: 50, breakMin: 10, longMin: 20 },
+  p90: { focusMin: 90, breakMin: 20, longMin: 30 },
 };
 /** A pausa longa vem depois de cada 4 focos do dia no modo 25/5 (Cirillo). */
 export const LONG_BREAK_EVERY = 4;
@@ -42,7 +45,7 @@ export interface FocoTimer {
   leftMs: number | null;
 }
 
-const isMode = (v: unknown): v is FocoModeId => v === 'p25' || v === 'p50';
+const isMode = isFocoMode;
 const MAX_MS = 60 * 60 * 1000;
 
 /** Lixo no storage nunca derruba a folha: o que não for exatamente o formato vira "sem timer". */

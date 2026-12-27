@@ -42,11 +42,12 @@ import { kv } from './_kv.js';
 import { playerDayOf } from './_strays.js';
 
 /**
- * Interruptor. `'observar'`: mede e registra, o save sai intacto. `'cortar'`: previsto para a decisão de 28/11/2026; não há
- * código de corte, e `_bitsOrcamento.test.js` trava o valor em `'observar'`.
+ * Interruptor. `'observar'`: mede e registra, o save sai intacto. `'cortar'` (LIGADO por decisão do dono, 22/12/2026, S-01): além
+ * de registrar, `medirOrcamentoDeBits` devolve `corte` = o `gamePoints` que cabe (gravado + folga) e o POST /api/save grava ESSE
+ * saldo, não o do cliente. Admin segue isento.
  * @type {'observar' | 'cortar'}
  */
-export const BITS_ORCAMENTO_MODO = 'observar';
+export const BITS_ORCAMENTO_MODO = 'cortar';
 
 export const BITS_ORCAMENTO_POR_DIA = 1500;
 export const BITS_ORCAMENTO_DIAS = 15;
@@ -147,28 +148,45 @@ export async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agor
   const antes = saldoGravado(prev);
   const depois = finito(gamePoints) ? /** @type {number} */ (gamePoints) : null;
   const orcamento = lerOrcamento(prev?.metadata);
-  let r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora });
+  // R2-01: sem saldo anterior (conta nova), o primeiro valor cresce a partir de 0, ou seja, para no teto.
+  const base = antes ?? 0;
+  let r = avaliarOrcamentoDeBits({ antes: base, depois, orcamento, agora });
   let creditos = 0;
   if (r.excedente > 0) {
     const desde = (orcamento ? orcamento.t : agora - DAY_MS) - CREDITO_FOLGA_MS;
     creditos = await creditosDoServidorDesde(env, saveId, desde);
-    r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora, creditos });
+    r = avaliarOrcamentoDeBits({ antes: base, depois, orcamento, agora, creditos });
   }
   if (r.excedente > 0 && await ehAdmin()) {
     r = { dentro: true, excedente: 0, orcamentoNovo: { b: BITS_ORCAMENTO_TETO, t: agora } };
   }
-  const meta = { ...metaDoSaldo(depois), ob: r.orcamentoNovo.b, ot: r.orcamentoNovo.t };
+  // 'cortar': o que passou da folga não entra. `corte` >= `antes` (excedente <= crescimento), então gasto nunca é mexido.
+  let corte = BITS_ORCAMENTO_MODO === 'cortar' && r.excedente > 0 ? /** @type {number} */ (depois) - r.excedente : null;
+  // R2-01: saldo ausente/não numérico não apaga o gravado (sem gravado, lixo vira 0 e ausência segue ausência).
+  if (depois === null) corte = antes ?? (gamePoints === undefined ? null : 0);
+  const meta = { ...metaDoSaldo(corte ?? depois), ob: r.orcamentoNovo.b, ot: r.orcamentoNovo.t };
   const observacao = r.excedente > 0
     ? {
       dia: playerDayOf(agora, /** @type {any} */ (playerDayTz)),
       excedente: r.excedente,
-      saldo_antes: /** @type {number} */ (antes),
+      saldo_antes: base,
       saldo_depois: /** @type {number} */ (depois),
       creditos,
       criado_em: agora,
     }
     : null;
-  return { meta, observacao };
+  return { meta, observacao, corte };
+}
+
+/**
+ * O saldo (`gamePoints`) que o SERVIDOR tem gravado para a conta, para as ações que cobram em Bits mas só recebem o pedido
+ * (`guildDonate`, `sparBuyTicket`). `null` = sem saldo legível: quem chama RECUSA (R2-01).
+ * @param {Parameters<typeof kv>[0]} env @param {string} saveId @returns {Promise<number | null>}
+ */
+export async function saldoGravadoDe(env, saveId) {
+  const store = kv(env);
+  if (!store) return null;
+  return saldoGravado({ value: await store.get(saveId) });
 }
 
 /**

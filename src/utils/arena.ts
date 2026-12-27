@@ -330,7 +330,7 @@ export function buildArenaRound(
   const ultra = stageOfLevel(playerLevel) === 4;
   // 31/10/2026 (dono): cada inimigo passa pelo portão central do corvo (`withRaven`): 1/1000, sem sorteio a mais (card = luta).
   return comp.map(cls => withRaven<ArenaEnemy>(rng, rr => arenaFoeComum(cls, rr), () => ({
-    namePt: RAVEN_ENTRY.name, nameEn: RAVEN_ENTRY.name, elements: ['neutro'], element: 'neutro',
+    namePt: 'Corvinho', nameEn: 'Little Raven', elements: ['neutro'], element: 'neutro',
     points: CLASS_FLAVOR[cls].points + Math.max(0, difficulty - 1), cls, tier: stage, dropTier: CLASS_FLAVOR[cls].tier, creature: RAVEN_ENTRY.id, form: 'rookie' as const,
   })));
   function arenaFoeComum(cls: ArenaEnemyClass, rng: () => number): ArenaEnemy {

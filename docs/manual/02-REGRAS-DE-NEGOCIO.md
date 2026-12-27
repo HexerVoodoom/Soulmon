@@ -2019,6 +2019,15 @@ espécie" — só a inspiração de IMAGEM evolui com ele). Régua:
 `src/utils/soulProfile/pipeline.test.ts` (o caso do nome no prompt confere
 por ESTÁGIO contra a linhagem).
 
+**Metamorfose (26/12/2026, dono, REGISTRO §METAMORFOSE):** besouro, borboleta e
+mariposa não são família de nascimento. Larval (lagarta, larva, centopeia) nasce
+no rookie, em cada ramo tem 90% de virar pupa no champion, e a pupa tem 90% de
+virar besouro/borboleta/mariposa no perfeito; mega e ultra seguem normais. Texto
+do jogador pedindo o adulto faz nascer a lagarta. Inspiração do bestiário de
+outra fase sai do prompt. Só o bicho principal (1º slot; no texto, a larva perde só quando vem juntada a outro bicho)
+conta como larval. Dono: `src/utils/oracle/metamorfose.ts`; régua:
+`oracle/metamorfose.test.ts`.
+
 O pool que alimenta isso foi cortado no mesmo dia (1.718 → **617** criaturas,
 critério em `scripts/bestiario-procedencia.mjs`; ver
 [`BESTIARIO-PROCEDENCIA.md`](../BESTIARIO-PROCEDENCIA.md)) e, também em
@@ -3556,9 +3565,8 @@ de ninguém. O Dex não diz "faltam N" nem mostra percentual — o não coletado
 aparece como SILHUETA, que é convite e não dívida. Nenhum filtro remove sonho do
 pool por causa da estação.
 
-**Onde a UI mostra.** `src/components/MorningDream.tsx` (4º na fila de
-intersticiais; com `dream === null` a tela é um bom-dia neutro, nunca uma
-fatura) e `src/components/DreamDex.tsx`, na página do **Pet** — é coleção do
+**Onde a UI mostra.** `src/components/DreamScene.tsx` (tela cheia, depois do aviso `DreamInvite`; desde
+20/12/2026 o modal "Bom dia!" não existe mais: o item é achado na cena) e `src/components/DreamDex.tsx`, na página do **Pet** — é coleção do
 bicho; em Configurações leria como painel de métrica de sono. A célula coletada
 mostra "#NN · data" com a data por `dayKeyLabel` (`src/utils/dayKeyLabel.ts`,
 [§57-B](#mapas-de-arte)) — nunca `new Date(iso)`, que em fuso negativo mostraria
@@ -4569,7 +4577,7 @@ do Torneio (Arena; minimal-ui F5, 24/09/2026 — ⚰️ era o topo do segmento T
 ### 50-B. Missão por prédio + materiais (decisão do dono, 07/10/2026)
 
 **A regra.** Todo prédio do Mapa, **exceto os `mercado.*`**, dá **1 missão por dia**, e
-ela paga **1 material próprio daquele prédio** (Masmorra → Minério). Os materiais
+ela paga **1 material do sub-mapa dele** (desde 20/12/2026 são 6, as Matérias da Malha: Games Laughcap, Forge Memory Copper, Exploration Riftglass, Arena Titanbone, Laboratory Formdew, Citadel Bondroot; antes, 16, um por prédio). O save segue com as 16 gavetas (`MATERIAL_SLOTS`); `stockOf` soma e `spendMaterial` esvazia as antigas primeiro. Os materiais
 servirão depois para aprimorar equipamentos (outro módulo; aqui só nascem a missão, o
 material e o inventário). O prédio só dá a missão se o Vínculo mínimo dele abriu
 (`buildingGateFor`, tabela `BUILDING_GATES`). O gatilho é **presença** — entrar no
@@ -5785,6 +5793,24 @@ inalcançável e nunca abre: nível 2 e 3 de `dex-base-all`, `dex-fused-100`, `d
 Cada nível paga os Bits e os Pontos do primeiro, uma vez: nível 1 em `conquistasPagas` (nunca repaga após o reset), níveis 2/3 em
 `conquistasNiveisPagas` (`id@2`). A decoração do nível 3 ainda não existe: a Ficha diz "recompensa em breve" e nada é concedido.
 
+**20/12/2026 (dono, REGISTRO §ECONOMIA-FRASCOS).** Os Bits do nível 1 são 3x os de antes (só para o que abrir depois). A Ficha mostra o nível (I, II, III), a barra até o próximo e o que ele paga. Os **Pontos de Conquista** da tela são os já PAGOS (`pontosDaConta`), a mesma conta do servidor: cada **100 rendem 1 Frasco de Alma**, e assinante ativo recebe 1 extra por mês (`FlaskRewards`, `claim-frascos`). Conquistas novas, pagas em `conquistasExtrasPagas`:
+
+| Conquista | Contador | Níveis I / II / III | Pontos por nível | Bits I / II / III |
+|---|---|---|---:|---|
+| Eyes on the Mesh (`wild-drive`) | `bestiary` | 50 / 200 / 500 | 25 | 90 / 180 / 270 |
+| Dream collector (`dreams`) | `rest.dreams` | 10 / 20 / 30 | 20 | 75 / 150 / 225 |
+| Climber (`rank-climb`) | `feats.rankTier` | prata / ouro / diamante | 30 | 120 / 240 / 360 |
+| Under the barrage (`soul-barrage`) | `feats.barrageBest` | 1000 / 3000 / 8000 | 20 | 75 / 150 / 225 |
+| Light feet (`obstacle-run`) | `feats.dinoNormalBest`, `dinoBest` | 500 / 1500 / 3000 | 15 | 60 / 120 / 180 |
+| Sure hand (`rps-wins`) | `feats.pptNormalWins` | 20 / 100 / 300 | 15 | 60 / 120 / 180 |
+| Floor by floor (`dungeon-floors`) | `feats.rogueFloors` | 20 / 120 / 500 | 25 | 90 / 180 / 270 |
+| Vitra's hands (`soulsmith`) | soma de `forge.levels` | 12 / 28 / 45 | 25 | 90 / 180 / 270 |
+| Old bond (`bond-level`) | nível de Vínculo | 10 / 20 / 35 | 25 | 90 / 180 / 270 |
+| Boss breaker (`boss-shards`) | `bossShards` | 5 / 30 / 120 | 20 | 75 / 150 / 225 |
+| Hexsmith collector (`hex-collector`) | `hexsmith.owned` | 3 / 15 / 50 | 15 | 60 / 120 / 180 |
+| A lived-in home (`decorator`) | decorações + cenários | 5 / 25 / 60 | 15 | 60 / 120 / 180 |
+| Name on the bracket (`tournament-regular`) | temporadas em `trophies` | 2 / 10 / 30 | 20 | 75 / 150 / 225 |
+
 **Em uma frase.** Nove emblemas que se abrem lendo contadores que já existem no
 save — nada é gravado (única exceção: `conquistasHerdadas`, a herança da
 `tasks-100` ⚰️, gravada UMA vez no load), nada se compra, nada fecha depois de
@@ -5817,7 +5843,7 @@ não desenha.
 `emblemFor`, o mapa tier → emblema usado pela cerimônia de marco).
 
 **Régua.** `src/utils/achievements.test.ts` — save novo abre nenhuma; cada uma
-abre pelo próprio contador e nenhuma lê streak; `EMBLEM_COUNT` é 9 e todo id tem
+abre pelo próprio contador e nenhuma lê streak; `EMBLEM_COUNT` é 36 e todo id tem
 arte.
 
 **Decisão.** Decisão do dono de 15/09/2026 registrada no cabeçalho de
@@ -5882,7 +5908,7 @@ cujo cabeçalho fixa uma regra de USO (o que pode e o que não pode ser desenhad
 | Módulo | O que mapeia | A regra que carrega | Consumidor em 20/09/2026 | Régua |
 |---|---|---|---|---|
 | `src/utils/attackFxArt.ts` → `attackFx`, `auraForElement`, `ATTACK_FX_COUNT` | FX de ataque por `'<elemento>:<estado>'` — 18 base (incl. neutro) + 136 derivados × 6 estados (`cast`/`aura`/`slash`/`impact`/`defended`/`orb`) = 924 | **Só `aura` é chamada** (decisão D9 do dono, 15/09/2026), pelo elemento dominante, na Evolução/Ficha. O combate segue genérico: `buildDungeonWave` sorteia por tier, e os popups de `DungeonGame`/`NightmareBattle` usam `fxArt.ts`. ⚰️ `derivedAttackFxArt.ts` (só os derivados) **não existe mais** — virou este módulo quando os base entraram; `derivedAttackFx` fica como alias `@deprecated`. ⚠️ O regex do glob era guloso e gravava `ataque/fx-fogo:aura`: 924 peças e **nenhuma encontrável**, a aura nunca foi desenhada até 20/09/2026 | `EvolutionPath.tsx`, `PetPage.tsx` | `src/utils/attackFxArt.test.ts` (`ATTACK_FX_COUNT` = 924, chave correta) |
-| `src/utils/emblemArt.ts` → `emblemArt`, `emblemFor`, `EMBLEM_COUNT` | os 9 emblemas de conquista | conquista nunca se compra; `emblemFor` é o mapa tier → emblema do marco | `PetPage.tsx`, `MilestoneCeremony.tsx` | `src/utils/achievements.test.ts` |
+| `src/utils/emblemArt.ts` → `emblemArt`, `emblemFor`, `EMBLEM_COUNT` | os 36 emblemas de conquista | conquista nunca se compra; `emblemFor` é o mapa tier → emblema do marco | `PetPage.tsx`, `MilestoneCeremony.tsx` | `src/utils/achievements.test.ts` |
 | `src/utils/sigilArt.ts` → `sigilArt`, `SIGIL_COUNT` | 45 sigilos do class-system (elementos/escolas base, estados de talento, `fam_*`, `prof_*`, `soullink`), chave = nome do arquivo | sem arte para a chave → `undefined` → o consumidor mostra **nada** (nunca emoji, nunca box). A chave vem de `ClassTitle.sigilo` ([§22](#oraculo)) | `PetPage.tsx` (Ficha, canto do visor) | `src/components/PetPage.render.test.tsx` (sigilo só quando a classe traz chave; chave sem arte = nada) |
 | `src/utils/placeholderArt.ts` → `PLACEHOLDER_ART` | `dormant` / `forming` / `glitch` — o cristal do meio da cena da Home (v4, 256² alfa) | **um estado, um significado**: apagado = ainda vai nascer; aceso = gerando; rachado = falhou e pode pedir de novo. Só para quem **não** é personagem pronto | `BirthCard.tsx` (nunca `glitch`), `EvolutionPath.tsx` | `src/components/BirthCard` e `EvolutionPath` render tests |
 | `src/utils/hudArt.ts` → `HUD_ART` | moldura de barra 96×8, segmento 6×6, moldura 9-slice 96² (`frameSlice` = 24) | HUD **dentro do visor** é pixel, não vetor (D3 do dono, 15/09/2026) | `pixel/VisorBar.tsx`, `ui/Viewport.tsx` (`frame`) | canvas Sistema SIS-05/X2 |
@@ -6219,6 +6245,7 @@ de conserto silencioso.
 
 **O que é.** Dois lotes da Exploração, sem relação com a economia: a **Oficina do Foco** (timer de foco + técnicas de gestão de tempo e produtividade) e o **Caderno** (journaling). Decisão e alternativas em [REGISTRO §22](../REGISTRO-DE-DECISOES.md); plano e fontes em [PLANO-OFICINA-FOCO](../PLANO-OFICINA-FOCO.md).
 
+**Ritmo (20/12/2026):** o lápis da tela de foco escolhe entre 15/5, 25/5 (padrão), 50/10 e 90/20 (3, 6, 10 e 15 baús; `JOURNEY_MODES`), salvo no aparelho; ver `REGISTRO-DE-DECISOES.md` §RITMO-LAPIS.
 **Regras.** (1) Sem Bits, XP, Emblema, Vínculo nem progresso em `perfectDays`. Um Pomodoro escolhido numa sessão salva envia o Soulmon a um dos seis ambientes. Ao confirmar um foco concluído com "Foquei", concede um item garantido: sorteio entre os quatro materiais do ambiente (20% cada) e uma opção de comida (20%; tipo de comida aleatório). A chance de um segundo item começa em 5%, sobe 5 pontos percentuais por ciclo completo foco+pausa até 25%; no máximo um extra por foco. O teto conjunto de materiais+comidas é oito itens por dia do jogador. Materiais entram em `buildingQuests.materials`; comidas entram em `foodInventory`; `focusLoot` registra o contador diário e eventos já pagos. O servidor higieniza o formato e limita o contador a oito, mas a concessão de jogo continua no modelo cliente-save existente (não é endpoint autoritativo anti-cheat). O plano e a sequência de ciclos ficam no aparelho. (2) Timer por timestamp (`endAt`) em `utils/focoTimer.ts`: 25/5 e 50/10; pausa longa de 15 depois de cada 4 focos do dia no 25/5; ao fim, aviso na tela, vibração curta e notificação local só com permissão JÁ concedida. (3) "Foquei" soma 1 ao dia local (`FOCO_SESSIONS`, 14 dias, teto 99/dia); sem total público, sequência ou placar. (4) As técnicas têm explicação com fonte e evidência; a aba discreta separa Guias do fluxo. O planejamento é em ETAPAS puláveis (10/10/2026; `utils/focoSessao.ts`, UI `OficinaPlano`): preparar → ritmo/ambiente → regra dos 2 minutos (picker, até 5) → Prioridades (ICE, §313: notas de 1 a 5 em tempo, esforço, recompensa e urgência; pontuação = (recompensa × urgência) ÷ (esforço × tempo) ordena a lista) → sapo → se-então (com sugestões) → brain dump com tempo (3/5/10 min) → lista organizada (2 min, sapo, pontuação ICE). A sessão salva (`FOCO_WORKSHOP_PLAN`) é essa lista com um check por tarefa: o check chama o handler real de concluir do App (mesma conclusão da Home); planejar e "Concluir sessão" nunca concluem nem reordenam tarefa. Várias sessões por dia, nomeadas; registro mínimo das concluídas em `FOCO_WORKSHOPS`. Concluir uma sessão com plano rende 1 item pequeno (`rollPlanLoot`, recibo `plan:<id>`, máx. 2/dia dentro do teto de 8), nunca por contagem de tarefas. O texto do Brain Dump fica só na sessão local do aparelho. (01/11/2026) A escolha das etapas inclui os HÁBITOS de hoje ainda abertos (id `habit:<id>`, etiqueta "Hábito"; o ✓ da Oficina conclui a ORIGEM — tarefa, hábito simples ou todas as etapas abertas do hábito com etapas num só updater, `handleCompleteSteps`; a origem concluída fora da Oficina aparece com ✓ na sessão; regra pura em `utils/focusOrigin.ts`; desmarcar não existe nem na origem nem na Oficina). "Salvar sessão" nunca fica desabilitado: sem nome ou sem ambiente, diz o que falta e leva até o campo (`missingToSave`). O brain dump não repete o tempo num relógio: a contagem aparece dentro do botão ("Reiniciar · 02:41"). (5) Caderno: **dado sensível no save na nuvem do titular** (`GameState.caderno`, 120 entradas × 2000 caracteres, sanitizado no load e clampado em `save.js`), apagável por entrada e por inteiro, exportado e apagado com a conta; nunca entra em IA/chat/telemetria/perfil público (`cadernoSensivel.contract.test.ts`); `needsBridge` (o léxico do chat) mostra a linha de apoio no aparelho, sem bloquear; as anotações da 1ª versão (`soulmon-caderno`, só aparelho) migram uma vez para o save. A lista oferece "Ver todas" e filtro por dia; os registros permanecem no save do titular. (6) Vibração ao fim do foco: ligada por padrão, interruptor em Configurações › Seus dados (`soulmon-foco-vibrate`). `PRIVACY_VERSION` = `2026-10-04` (§2 de `privacidade.html` declara o Caderno).
 
 **Não faz.** Não conta sequência, não lembra, não cobra, não analisa nem diagnostica o texto, não pede permissão de notificação.
@@ -6227,7 +6254,7 @@ de conserto silencioso.
 
 **Atualização de 09/10/2026 (sessão guiada):** guias saíram da sequência executável; somente uma sessão planejada fica pendente. O card salvo mantém tarefas e subtópicos, com ações de expandir, editar, excluir, iniciar Pomodoro e concluir. Brain Dump continua temporário. O Caderno mostra três entradas inicialmente, com expansão e filtro por dia.
 
-**Atualização de 09/10/2026 (expedição do Pomodoro):** o ambiente é obrigatório na etapa do ritmo; os seis ambientes e seus quatro materiais estão em `utils/focusExpedition.ts`. Comida compete como uma quinta opção igualmente ponderada (a comida específica é sorteada entre as categorias). A recompensa só é creditada ao confirmar o foco encerrado; completar a pausa conta o ciclo para elevar a chance seguinte. O ledger `focusLoot` é persistido e saneado no save, com teto diário de oito itens.
+**Atualização de 09/10/2026 (expedição do Pomodoro):** o ambiente é obrigatório na etapa do ritmo; os seis ambientes e seus dois materiais (eram quatro até 20/12/2026, §ECONOMIA-FRASCOS) estão em `utils/focusExpedition.ts`. Comida compete como uma quinta opção igualmente ponderada (a comida específica é sorteada entre as categorias). A recompensa só é creditada ao confirmar o foco encerrado; completar a pausa conta o ciclo para elevar a chance seguinte. O ledger `focusLoot` é persistido e saneado no save, com teto diário de oito itens.
 
 **Régua.** `functions/api/save.caderno.test.js`, `utils/cadernoSensivel.contract.test.ts`, `utils/focoTimer.test.ts`, `utils/cadernoLocal.test.ts`, `components/play/OficinaCaderno.render.test.tsx`, `components/play/PrepararFoco.salvar.render.test.tsx`, `components/play/OficinaOrigem.sync.render.test.tsx`, `utils/areaLotGeometry.contract.test.ts`, `components/nav/areaLotNpc.contract.test.tsx`.
 
@@ -6535,7 +6562,7 @@ Tudo abaixo é o que o código de `6b7773143` faz (363 commits, PRs #977–#998)
 
 - **Energia.** `ENERGY_REGEN_MINUTES` = 80; dormindo ×`SLEEP_ENERGY_REGEN_BONUS` = 1,5 (§277; estado `energyClock.sleep`, faminto segue 0%). **O Duelo da Arena gasta 1 convite por run** (`duelInvites.ts`: `DUEL_INVITE_MAX` = 7, `DUEL_INVITE_INITIAL` = 7; 1 energia = `DUEL_INVITE_PER_ENERGY` = 5 convites, `DUEL_INVITE_PER_ENERGY_PAID` = 7 na conta paga: só volume de lutas, nunca poder; §458).
 - **Rift infinito sem limite diário (§451 revoga o §441).** Sem teto de profundidade por Lv/Vínculo (`dungeonLayerCap` saiu); o fim é a camada 999 e quem freia é a energia (`DUNGEON_ENERGY_PER_LAYER` = 1). Porta única `spendLayer`/`layerRefusal` (só `'no-energy'`). `dungeonDaily` fica no save como estatística, sem teto. Faísca de Alma cai com 2%/inimigo; pratos de energia custam ×1,5.
-- **Conjuntos de andares (§445/§448).** `riftSets.ts` (dono único, puro): 2 andares por elemento (`CAMADAS_POR_ELEMENTO`), 269 conjuntos = 538 andares, depois a lista dá a volta. Estágio por nº de elementos base (`RIFT_STAGE_BY_COUNT`): 1 = comuns rookie, mini-boss champion; 2 = champion/ultimate; 3 = ultimate/mega; 4 = mega/mega (o Ultra de 4 elementos espera arte, `RIFT_ULTRA_COUNT`). O mini-boss é a última luta do 2º andar (`RIFT_MINIBOSS_SLOT`), usa a forma do PRÓPRIO conjunto e luta com `RIFT_MINIBOSS_EXTRA_FLOORS` = 1 andar de crescimento a mais. Soft lock é aceito de propósito. Substitui, no Rift, os degraus 60/200/500 de `dificuldadeEstagio.ts`.
+- **Conjuntos de andares (§445/§448).** `riftSets.ts` (dono único, puro): 2 andares por elemento (`CAMADAS_POR_ELEMENTO`), 269 conjuntos = 538 andares, depois a lista dá a volta. Estágio por nº de elementos base (`RIFT_STAGE_BY_COUNT`): 1 = comuns rookie, mini-boss champion; 2 = champion/ultimate; 3 = ultimate/mega; 4 = mega/mega (o Ultra de 4 elementos espera arte, `RIFT_ULTRA_COUNT`). O mini-boss é a última luta do 2º andar (`RIFT_MINIBOSS_SLOT`), usa a forma do PRÓPRIO conjunto e luta com `RIFT_MINIBOSS_EXTRA_FLOORS` = 1 andar de crescimento a mais. Soft lock é aceito de propósito. **Força por profundidade (22/12/2026, §RIFT-CHAMPION):** além da zona de conforto do Lv (`comfortLayers`) o inimigo ganha 1 andar de força por camada no rookie e 1/25 (`RIFT_LAYERS_PER_FLOOR` = 25) por camada, em rampa contínua, do champion em diante. Substitui, no Rift, os degraus 60/200/500 de `dificuldadeEstagio.ts`.
 - **Mapa do Rift (§462).** `riftMap.ts`: um nó por conjunto; visitado = 1º andar ≤ `dungeonDepthRecord`; atual vem de `riftCurrentLayer`; "voltar ao nó" (`rewindToSet`) grava `dungeonResumeLayer`, consumido uma vez, sem baixar recorde nem devolver energia, bloqueado com descida em andamento.
 - **Portal = etapa própria (29/11/2026, dono).** A camada 50k (50 a 500) não tem combate: é atravessada sozinha entre o 50k−1 e o 50k+1, sem energia, Bits de abate/andar, Vínculo ou sorteio de marco; conta no recorde, nos marcos de profundidade, nas faixas do mês e em `dungeonDaily` (lastro do ranking). No mapa fica entre os dois nós (o nó 50k−1 mostra um andar só). Teleporte e parada deixam a largada em 50k+1.
 - **Dificuldade = estágio + mistura de elementos (§437).** `dificuldadeEstagio.ts`: a tabela de componentes por estágio do §232 vira PESO do sorteio de inimigos (`sortearContagem`; célula vazia cai no vizinho mais próximo, empate no de MENOS elementos; segue UMA chamada de `rng` por inimigo). **A forma do inimigo acompanha o HP (§284/§285):** `estagioPorHp.ts` só SOBE a forma exibida até a faixa do HP real (`FOE_STAGE_HP_FLOORS`). **Arena:** `ARENA_CHOICES` = 4 desafios (§370); o Ultimate sorteia quantos elementos tem por `ARENA_COMPONENT_WEIGHTS` (Ultimate 25/55/15/5, Mega 10/20/50/20 para 1/2/3/4 componentes; ajuste só ali, §403). **Pacote A (§440):** 1 forma por combinação de elementos no estágio dela; linhas v1 com arte trocada (§438) e formas antigas viram ramos legados (§463).

@@ -21,8 +21,6 @@ import { legacyFormIdOf } from './_branchLegacy.js';
 export const SPRITE_REGEN = Object.freeze({
   /** Créditos cobrados por regeração. Espelho de `SPRITE_REGEN_COST_CREDITS` (`src/utils/spriteRegen.ts`), travado por `spriteRegen.parity.test.js`. */
   costCredits: 50,
-  /** Regerações pagas por forma por mês (UTC). */
-  perFormPerMonth: 1,
 });
 
 /** Mesmo formato do `opId` do `spendCredits`. */
@@ -74,21 +72,21 @@ function temPrimeiraGeracao(ent, formId) {
  *   { ok: true, credits: number, month: string }
  * | { ok: false, status: number, reason: string, op?: { s: string, f: string, m: string, at: number } }>}
  */
-export async function reserveRegen(env, saveId, formId, opId, now = Date.now()) {
-  return comTravaDoEnt(env, saveId, () => reservar(env, saveId, formId, opId, now));
+export async function reserveRegen(env, saveId, formId, opId, now = Date.now(), full = false) {
+  return comTravaDoEnt(env, saveId, () => reservar(env, saveId, formId, opId, now, full));
 }
 
-async function reservar(env, saveId, formId, opId, now) {
+async function reservar(env, saveId, formId, opId, now, full) {
   if (typeof opId !== 'string' || !REGEN_OP_RE.test(opId)) return { ok: false, status: 400, reason: 'regen-op-id-required' };
   const ent = await readEntitlement(env, saveId);
   const ops = opsOf(ent);
   // Repetição do MESMO gesto: nunca debita de novo. Quem chama decide o que responder (imagem guardada, "ainda gerando", etc.).
   if (ops[opId]) return { ok: false, status: 409, reason: 'regen-duplicate', op: ops[opId] };
-  if (ent.tier !== 'paid') return { ok: false, status: 402, reason: 'paid-tier-required' };
+  // `full`: a rota já provou o direito pelo token (`requireFullAccount`), que o `ent` não guarda.
+  if (!full && ent.tier !== 'paid') return { ok: false, status: 402, reason: 'paid-tier-required' };
   if (!temPrimeiraGeracao(ent, formId)) return { ok: false, status: 409, reason: 'regen-needs-first-generation' };
   const month = regenMonthOf(now);
   const usados = sanitizeRegenUsed(ent.aiRegen) ?? {};
-  if (usados[formId] === month) return { ok: false, status: 429, reason: 'regen-monthly-limit' };
   if (!(ent.credits >= SPRITE_REGEN.costCredits)) return { ok: false, status: 402, reason: 'insufficient-credits' };
   ent.credits -= SPRITE_REGEN.costCredits;
   ent.aiRegen = { ...usados, [formId]: month };

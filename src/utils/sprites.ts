@@ -25,6 +25,7 @@ export { default as DUNGEON_SPIRIT_SPRITE } from '../assets/soulmon/dungeon-spir
 
 // 3 linhas completas de Soulmon (placeholder, até o Higgsfield gerar as do
 // usuário) — usadas como inimigos "de verdade" na masmorra, uma por tier.
+import bbGenerico from '../assets/soulmon/bb/bb-vida-01.png';
 import kaelenRookie from '../assets/soulmon/lines/kaelen-rookie.png';
 import kaelenChampion from '../assets/soulmon/lines/kaelen-champion-power.png';
 import kaelenUltimate from '../assets/soulmon/lines/kaelen-ultimate-power.png';
@@ -56,6 +57,10 @@ import bossCinderhorn from '../assets/soulmon/bosses/boss-cinderhorn.png';
 import bossCorallume from '../assets/soulmon/bosses/boss-corallume.png';
 import bossObsidarch from '../assets/soulmon/bosses/boss-obsidarch.png';
 import bossGlimmerswarm from '../assets/soulmon/bosses/boss-glimmerswarm.png';
+
+/** A TAG de boss (dono, 26/12/2026): arte de `bosses/` é inimigo, nunca representa um Soulmon (tela, demo, captura, mock). Para Soulmon use `STARTER_SPRITES` ou o acervo. */
+const BOSS_SPRITES: ReadonlySet<string> = new Set([bossCinderhorn, bossCorallume, bossObsidarch, bossGlimmerswarm]);
+export const isBossSprite = (url: string | undefined): boolean => !!url && BOSS_SPRITES.has(url);
 
 /** As linhas PRÓPRIAS do projeto (`assets/soulmon/lines/`, 4 estágios cada) — a arte que o Elemental Fusion usa nos inimigos. Os monstros de `DUNGEON_LINE_SPRITES` (arte de chefes) seguem na masmorra. */
 export const OWN_LINE_SPRITES: Record<'kaelen' | 'thalindra' | 'igni' | 'astrase', Record<'rookie' | 'champion' | 'ultimate' | 'mega', string>> = {
@@ -119,9 +124,17 @@ export const RETIRED_LINE_STAND_IN: Readonly<Record<typeof RETIRED_LINE_IDS[numb
 };
 export const isRetiredLineId = (id: unknown): id is typeof RETIRED_LINE_IDS[number] =>
   typeof id === 'string' && (RETIRED_LINE_IDS as readonly string[]).includes(id);
-/** O id de arte a DESENHAR: linha aposentada vira o inicial de reserva; o resto passa igual. */
+/**
+ * As linhas da masmorra (arte de boss) quando o id vem de um SOULMON (save, perfil, membro, NPC): inicial de elemento
+ * próximo ao da arte antiga (dono, 26/12/2026). Só a arte exibida muda; o id gravado no save fica como está.
+ */
+export const BOSS_LINE_STAND_IN = {
+  kaelen: 'meteoro', thalindra: 'nascente', igni: 'industrial', astrase: 'alento',
+} as const satisfies Record<string, StarterId>;
+const LINE_STAND_IN: ReadonlyMap<string, StarterId> = new Map(Object.entries({ ...RETIRED_LINE_STAND_IN, ...BOSS_LINE_STAND_IN }));
+/** O id de arte a DESENHAR num Soulmon: linha aposentada ou de boss vira o inicial de reserva; o resto passa igual. */
 export const resolveArtLineId = (id: string | undefined): string | undefined =>
-  isRetiredLineId(id) ? RETIRED_LINE_STAND_IN[id] : id;
+  id === undefined ? id : LINE_STAND_IN.get(id) ?? id;
 
 /**
  * O `eggType` de um save (campo legado, só o HUD o lê): id aposentado (`ignar`/`lumel`/`serah`...) vira o inicial de
@@ -187,7 +200,7 @@ export function getDungeonEnemySprite(tier: string, excludeLine?: string, rng: (
 }
 
 import { getStageLevel } from '../types/progression';
-import { CORVO_LINE, CORVO_SPRITES, CORVO_SPRITES_256, corvoSpriteFor } from './corvoPet';
+import { CORVO_LINE, CORVO_SPRITES, CORVO_SPRITES_256, corvoSpriteFor, CORVO_LEFT_FACING, corvoFacesLeft } from './corvoPet';
 
 /**
  * O PISO (D-104): estágio sem linha de arte e sem sprite próprio — jogador sem `demoCharacterId` (conta com criatura gerada ainda
@@ -236,7 +249,7 @@ export function resolveLineForStage(stage: string, demoCharacterIdRaw?: string):
  * pelo jogador (acervo) não declara lado: tratada como direita.
  * Linha NOVA com arte de perfil: declare aqui, senão anda de costas.
  */
-export const LEFT_FACING_LINES: ReadonlySet<string> = new Set(['igni', 'kaelen', CORVO_LINE]);
+export const LEFT_FACING_LINES: ReadonlySet<string> = new Set(['igni', 'kaelen', CORVO_LINE]); // o corvo decide por forma (`corvoFacesLeft`)
 
 /**
  * Os INICIAIS (um sprite só, `STARTER_SPRITES`) cuja arte olha para a ESQUERDA.
@@ -249,7 +262,7 @@ export const LEFT_FACING_STARTERS: ReadonlySet<string> = new Set<string>(); // v
 
 export function artFacesLeft(stage: string, demoCharacterIdRaw?: string): boolean {
   const demoCharacterId = resolveArtLineId(demoCharacterIdRaw);
-  if (demoCharacterId === CORVO_LINE) return true;
+  if (demoCharacterId === CORVO_LINE) return corvoFacesLeft(stage);
   if (isStarterId(demoCharacterId)) return LEFT_FACING_STARTERS.has(demoCharacterId);
   const r = resolveLineForStage(stage, demoCharacterId);
   return !!r && LEFT_FACING_LINES.has(r.line);
@@ -271,8 +284,7 @@ export function spriteUrlFacesLeft(url: string | undefined): boolean {
       if (l) Object.values(l).forEach(u => set.add(u));
     }
     LEFT_FACING_STARTERS.forEach(id => { if (isStarterId(id)) set.add(STARTER_SPRITES[id]); });
-    Object.values(CORVO_SPRITES).forEach(u => set.add(u));
-    Object.values(CORVO_SPRITES_256).forEach(u => set.add(u));
+    CORVO_LEFT_FACING.forEach(f => { set.add(CORVO_SPRITES[f]); set.add(CORVO_SPRITES_256[f]); });
     facesLeftUrls = set;
   }
   return facesLeftUrls.has(url);
@@ -288,13 +300,14 @@ export function spriteUrlFacesLeft(url: string | undefined): boolean {
  */
 let ownSprites: Readonly<Record<string, string>> = {};
 let ownFallback: string | undefined;
+export const BB_GENERICO: string = bbGenerico;
 export function setOwnSprites(map: Readonly<Record<string, string>>, fallback?: string): void {
   ownSprites = map;
   ownFallback = fallback;
 }
 
 /**
- * O sprite da LINHA de arte (starter, linha da masmorra, corvinho ou inicial de reserva), SEM consultar `ownSprites`.
+ * O sprite da LINHA de arte (starter, corvinho ou inicial de reserva), SEM consultar `ownSprites`.
  * Usado por `opponentArt.ts` para desenhar OUTRO jogador: o sprite gerado da conta logada (`ownSprites`) nunca pode
  * vazar para o oponente/terceiro quando o estágio coincide.
  */
@@ -303,12 +316,6 @@ export function getLineSpriteForStage(stage: string, demoCharacterIdRaw?: string
   const key = stage.toLowerCase();
   if (demoCharacterId === CORVO_LINE) return corvoSpriteFor(key, size);
   if (isStarterId(demoCharacterId)) return STARTER_SPRITES[demoCharacterId];
-  if (demoCharacterId && DUNGEON_LINE_SPRITES[demoCharacterId]) {
-    const levelRaw = key === 'rookie' || key === 'ultra' ? key : key.split('-')[0];
-    const level = (levelRaw === 'ultra' ? 'mega' : levelRaw) as 'rookie' | 'champion' | 'ultimate' | 'mega';
-    const line = DUNGEON_LINE_SPRITES[demoCharacterId];
-    return line[level] ?? line.rookie;
-  }
   return STARTER_SPRITES[fallbackStarterFor(key)];
 }
 
@@ -318,19 +325,13 @@ export function getSpriteForStage(stage: string, demoCharacterIdRaw?: string, si
   // O corvinho do administrador (`utils/corvoPet.ts`, dono único): uma arte
   // por forma. O 2º parâmetro é a LINHA de arte do save — `spriteLineOf`.
   if (demoCharacterId === CORVO_LINE) return corvoSpriteFor(key, size);
+  // O BB nunca é vestido de inicial pronto: sem a arte dele, o cristal ou o bebê genérico (dono, 14/12/2026).
+  if (key === 'bb') return ownSprites.bb ?? ownFallback ?? BB_GENERICO;
   // Os 5 iniciais: o MESMO sprite em todos os estágios (limitação declarada).
   // 21/10/2026 (dono): se o jogador já tem o sprite GERADO dele, ele vence o inicial de reserva (contas que mostravam o Meteoro),
   // mesmo que o jogador já tenha evoluído e só tenha a arte gerada de outra forma no acervo (`Object.values(ownSprites)[0]`).
   // Início BB (17/11/2026): a arte do BB (`bb`) é berço e nunca vale por outra forma (D20): o inicial que nasceu BB volta a ser ele no rookie.
   if (isStarterId(demoCharacterId)) return ownSprites[key] ?? semBB(ownSprites)[0] ?? STARTER_SPRITES[demoCharacterId];
-  // Modo demo (utils/monetization.ts): personagem pré-pronto, sem branch —
-  // um sprite só por nível (rookie/champion/ultimate/mega; ultra reusa mega).
-  if (demoCharacterId && DUNGEON_LINE_SPRITES[demoCharacterId]) {
-    const levelRaw = key === 'rookie' || key === 'ultra' ? key : key.split('-')[0];
-    const level = (levelRaw === 'ultra' ? 'mega' : levelRaw) as 'rookie' | 'champion' | 'ultimate' | 'mega';
-    const line = DUNGEON_LINE_SPRITES[demoCharacterId];
-    return line[level] ?? line.rookie;
-  }
   // O Soulmon PRÓPRIO (criatura do Oráculo) já adotado no acervo; enquanto ele ainda não nasceu, o cristal (`setOwnSprites`).
   // 10/11/2026: forma sem arte própria usa antes a arte de OUTRA forma do MESMO nível (linha irmã) e só depois a 1ª do acervo
   // (que é a Rookie): equipar/trocar nunca devolve a Rookie num Ultimate que tem arte.

@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { listFxFiles, measureFacing, SYM_MAX_PX, ORB_OVERRIDE } from '../../scripts/fx-facing.mjs';
+import { listFxFiles, measureFacing, SYM_MAX_PX, ORB_OVERRIDE, DEF_OVERRIDE } from '../../scripts/fx-facing.mjs';
 import { FX_FACING_TABLE } from './fxFacingTable';
 import { fxFacing, fxMirror, orbPose, travelOf, DIRECTIONAL_FX_STATES } from './fxFacing';
 import { VISUAL_ELEMENTS, ELEMENT_STRIKE_FORM } from './combatFx';
@@ -28,6 +28,7 @@ describe('a tabela de direção da arte é a MEDIDA dos PNG (nunca escrita à m�
       for (const e of ['orb', 'slash', 'defended']) {
         let d = (await measureFacing(files[id][e], e)).dir as string;
         if (e === 'orb' && d === 'S') d = ORB_OVERRIDE[id] ?? 'S';
+        if (e === 'defended' && d === 'S') d = DEF_OVERRIDE[id] ?? 'S';
         row += d;
       }
       if (row !== FX_FACING_TABLE[id]) bad.push(`${id}: tabela ${FX_FACING_TABLE[id]} ≠ medido ${row}`);

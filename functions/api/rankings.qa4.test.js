@@ -95,6 +95,12 @@ describe('tetos de score por jogo (R1 MÉDIO) e jogos novos', () => {
       expect(cleanScore(MAX_SCORE_BY_GAME[g], g), g).toBe(MAX_SCORE_BY_GAME[g]);
     }
   });
+  it('S-03: Elemental Fusion recusa placar forjado (Aventura > 2700, PvP > 700); o máximo real passa', () => {
+    expect(scoreIsPlausible('match3', 99_999)).toBe(false);
+    expect(scoreIsPlausible('match3', 2687)).toBe(true); // maior placar já gravado, escala antiga
+    expect(scoreIsPlausible('match3-pvp', 701)).toBe(false);
+    expect(scoreIsPlausible('match3-pvp', 700)).toBe(true);
+  });
   it('Obstacle Run por nível; o id sem nível continua aceito (cliente antigo e recorde antigo)', () => {
     expect(RANKED_GAMES).toEqual(expect.arrayContaining(['dino', 'dino-1', 'dino-2', 'zip', 'patches', 'match3', 'match3-pvp']));
   });

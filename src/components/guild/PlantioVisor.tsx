@@ -12,6 +12,7 @@
  * nenhum número por pessoa existe na vista. A barra é o crescimento COLETIVO da planta, sem texto de razão.
  * Os botões mostram só o que a pessoa pode fazer agora: o que já foi feito hoje vira o fato, sem botão.
  */
+import { comNomeDoEspecial } from '../../utils/soulProfile/ficha/especialNome';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
 import type { SoulXPState } from '../../utils/soulXP';
@@ -23,7 +24,7 @@ import type { FichaSkills } from '../../utils/soulProfile/ficha/stageSkillsFor';
 import { temaSpriteOf } from '../../utils/temaInimigosArt';
 /** §204: a luta do Bosque (BattleStage) só carrega quando o jogador entra nela. */
 const GroveRaidFight = lazy(() => import('./GroveRaidFight').then(m => ({ default: m.GroveRaidFight })));
-import { getPlantio, actPlantio, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
+import { getPlantio, actPlantio, arvoresColhiveis, type PlantioAction, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { fruitRewards } from '../../utils/claCredit';
 import portaIcone from '../../assets/soulmon/ui/icone-porta.webp';
 import stage0 from '../../assets/soulmon/plantio/plant-stage-0.png';
@@ -34,6 +35,7 @@ import { ARVORE_SRC, PANORAMA_SRC } from '../../assets/bosque';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { NpcSpeech } from '../nav/NpcSpeech';
 import { EscolherArvoreModal } from './EscolherArvoreModal';
+import { FrutaModal, especieDoFruto } from './FrutaModal';
 import { tendGate, tendFalaLilia } from '../../utils/groveTend';
 import { ESTACAO_DA_ESPECIE, ESTACOES_BOSQUE, nivelDaArvore, nivelDoPlantio, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { SPRITES } from './GroveVisor';
@@ -162,12 +164,16 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
   const iniciarChuva = () => { setChuva(true); clearTimeout(timers.current.chuva); timers.current.chuva = setTimeout(() => setChuva(false), CHUVA_MS); };
 
   const [escolhendo, setEscolhendo] = useState(false);
+  const [ganho, setGanho] = useState<PlantSpecies | null>(null);
   const fazer = async (acao: PlantioAction, especie?: PlantSpecies) => {
     if (acao === 'claRegar') iniciarChuva();
     const r = await agir(() => actPlantio(acao, saveId, tz, especie));
     if (!r) return false;
     if (r.plantio) setView(r.plantio);
-    if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
+    if (r.fruit) {
+      onReward(r.fruit.receipt, fruitRewards(r.fruit.id));
+      setGanho(especieDoFruto(r.fruit.id));
+    }
     onAnnounce(t(ACOES_OK[acao]));
     return true;
   };
@@ -206,6 +212,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
           <button type="button" onClick={() => void recarregar(false)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%' }}><Icon name="refresh" size={20} />{t('guild.erro.tentar')}</button>
         </>
       )}
+      {ganho && <FrutaModal language={language} especie={ganho} onClose={() => setGanho(null)} />}
       {v && escolhendo && (
         <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} offer={v.offer} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
           onPlantar={sp => { void fazer('claPlantar', sp).then(ok => { if (ok) setEscolhendo(false); }); }} />
@@ -259,7 +266,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                   {v.wateredToday && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-regado>{t('guild.plantio.regado')}</p>}
                   {v.protectedToday && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-protegido>{t('guild.plantio.protegido')}</p>}
                   {defendendo && v.task === 'protect' ? (
-                    <Defesa t={t} isPt={language === 'pt-BR'} estado={estado} evolutionStage={gs?.evolutionStage} demoCharacterId={gs?.demoCharacterId} skills={gs?.soulmonSkills} petElement={gs ? petElementOf(gs) : undefined} mySprite={mySprite} niveis={niveis} ocupado={ocupado} onVenceu={() => { setDefendendo(false); void fazer('claProteger'); }} />
+                    <Defesa t={t} isPt={language === 'pt-BR'} estado={estado} evolutionStage={gs?.evolutionStage} demoCharacterId={gs?.demoCharacterId} skills={comNomeDoEspecial(gs?.soulmonSkills, gs?.especialNome)} petElement={gs ? petElementOf(gs) : undefined} mySprite={mySprite} niveis={niveis} ocupado={ocupado} onVenceu={() => { setDefendendo(false); void fazer('claProteger'); }} />
                   ) : v.task ? (
                     /* BOTÃO ÚNICO: sem a meta do dia fica inativo (o toque mostra Lilia); liberado, diz a função do dia. */
                     <>
@@ -284,8 +291,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                   )}
                 </>
               )}
-              {v.mature && (v.canHarvest ? (
-                <button type="button" data-plantio-colher disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => void fazer('claColher')} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
+              {v.mature && (arvoresColhiveis(v).some(a => a.species === v.species) ? (
+                <button type="button" data-plantio-colher disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => void fazer('claColher', v.species)} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
                   <Icon name="task_alt" size={20} />{t('guild.plantio.colher')}
                 </button>
               ) : (

@@ -12,6 +12,7 @@ import { useGroupBattle, RAPIDO_RING_GRADE, type GroupRound, type GroupScene } f
 import type { GroupResult } from '../../utils/combate/group';
 import { dungeonFight, dungeonFightSeed, autoRingGrade, autoDodgeGrade, type DungeonPlayerCfg } from '../../utils/dungeonFight';
 import { dungeonWaveOf, playAutoFight } from '../../utils/dungeonAway';
+import { SPECIAL_INTRO_MS, STAGE_TIMING } from '../../utils/combatFx';
 import { soulCombatant } from '../../utils/soulXP';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -79,7 +80,31 @@ describe('Masmorra — avanço rápido e especial automático', () => {
     const r3 = await lutar(3, true);
     expect(r3.gastoMs).toBeLessThan(r2.gastoMs);
     expect(r2.gastoMs).toBeLessThan(r1.gastoMs);
-    expect(r3.gastoMs).toBeLessThan(r1.gastoMs * 0.45);
+    expect(r3.gastoMs).toBeLessThan(r1.gastoMs * 0.6); // os especiais rodam em tempo real (dono, 22/12/2026); só o resto acelera
+  });
+
+  it('no avanço rápido o especial roda no tempo real (dono, 22/12/2026): a ação fica em cena o mesmo tanto que em 1×', async () => {
+    const emCena = async (speed: number) => {
+      vi.useFakeTimers();
+      const round = (): GroupRound => {
+        const f = dungeonFight(cfg, enemy.foe, fseed, false);
+        return { player: f.player, foes: f.foes, seed: f.seed, startHp: 1, startEnergy: 100, hitScale: f.hitScale, castScale: f.castScale };
+      };
+      const { result } = renderHook(() => useGroupBattle({ running: true, paused: false, reduced: false, runKey: 1, seed: 7, round, scene, torcida: false, speed, autoSpecial: { ring: () => 'bom', dodge: () => 'nada' }, onEnd: () => {} }));
+      let ms = 0;
+      let id = 0;
+      for (let i = 0; i < 2000; i++) {
+        await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+        const a = result.current.action;
+        if (!id && a?.kind === 'special') id = a.id;
+        if (id) { if (a?.id !== id) break; ms += 50; }
+      }
+      cleanup(); vi.useRealTimers();
+      return ms;
+    };
+    const lento = await emCena(1);
+    expect(lento).toBeGreaterThanOrEqual(SPECIAL_INTRO_MS + STAGE_TIMING.special.total - 100);
+    expect(await emCena(3)).toBeGreaterThanOrEqual(SPECIAL_INTRO_MS + STAGE_TIMING.special.total - 100);
   });
 
   it('com o especial automático o ANEL nunca abre (ninguém precisa tocar para carregar o especial)', async () => {

@@ -16,7 +16,7 @@ import { bumpDailyIn } from './dailyMissions';
 /** Teto por elemento no save (sanidade, não regra de jogo). */
 export const ESSENCE_MAX_PER_ELEMENT = 1_000_000;
 /** Sanidade: cabe o catálogo inteiro (210 + curados) + `pesadelo` + `neutro`, com folga (régua em `focusEssencia.test.ts`). */
-export const ESSENCE_MAX_KEYS = 290;
+export const ESSENCE_MAX_KEYS = 306;
 /** Teto diário da descida AUTOMÁTICA (jogador fora / relatório de volta). Constante ÚNICA (o servidor limita o contador a 999). */
 export const ESSENCE_AWAY_DAILY_CAP = 30;
 
@@ -28,7 +28,7 @@ export const essenceQtyOfBoss = (level: number): number => 5 + Math.floor(Math.m
 
 export interface EssenceDrop { id: string; qty: number }
 
-/** Quem deixa essência ao cair: os 273 do catálogo e o `neutro` do Corvo (o Pesadelo vem do próprio caminho dele). */
+/** Quem deixa essência ao cair: os 289 do catálogo e o `neutro` do Corvo (o Pesadelo vem do próprio caminho dele). */
 export const ehEssenciaColetavel = (id: unknown): id is string => isEssenceElement(id) || id === ELEMENTO_NEUTRO_ID;
 
 /** Só a FORMA (a mesma do servidor): os chefes da Feira têm elemento próprio, fora dos 210 do dex, e dropam a essência dele. */
@@ -57,16 +57,17 @@ export function essenceDropsOfFoe(foe: { elements?: readonly (string | undefined
 
 /**
  * D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
- * `dropsOf` = os drops normais do inimigo; vale só o primeiro elemento, com qty 1.
+ * `dropsOf` = os drops normais do inimigo; vale só UM, com qty 1: o do elemento que a tela mostra (`e.element`; no curado, o 1º drop é o do par), senão o primeiro.
  */
-export function essenceOnePerDefeated<T extends { hp: number }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): EssenceDrop[] {
+export function essenceOnePerDefeated<T extends { hp: number; element?: string }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): EssenceDrop[] {
   return enemies.flatMap(e => {
-    const first = e.hp <= 0 ? dropsOf(e)[0] : undefined;
-    return first ? [{ id: first.id, qty: 1 }] : [];
+    const drops = e.hp <= 0 ? dropsOf(e) : [];
+    const drop = drops.find(d => d.id === e.element) ?? drops[0];
+    return drop ? [{ id: drop.id, qty: 1 }] : [];
   });
 }
 
-/** Forma segura (espelho exato de `sanitizeEssences` do servidor): chaves `[a-z_]{2,24}`, valores inteiros 1..teto, no máx. 271 chaves. */
+/** Forma segura (espelho exato de `sanitizeEssences` do servidor): chaves `[a-z_]{2,24}`, valores inteiros 1..teto, no máx. ESSENCE_MAX_KEYS chaves. */
 export function sanitizeEssences(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;

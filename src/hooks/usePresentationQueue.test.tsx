@@ -110,7 +110,7 @@ describe('PresentationSlot: erro de render e chunk que não carrega não travam 
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     function Bomba(): never { throw new Error('render quebrou'); }
     const onFail = vi.fn();
-    const { container } = render(<div><PresentationSlot id="dream" onFail={onFail}><Bomba /></PresentationSlot><p data-ok>ok</p></div>);
+    const { container } = render(<div><PresentationSlot id="nightmare" onFail={onFail}><Bomba /></PresentationSlot><p data-ok>ok</p></div>);
     await act(async () => { await Promise.resolve(); });
     expect(onFail).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-ok]')).not.toBeNull();
@@ -237,7 +237,7 @@ describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso 
 // depois; o teto de 3 modais vale POR ABERTURA do app (o hook acumula o que já foi mostrado).
 // ---------------------------------------------------------------------------
 describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
-  const MANHA: PresentationReady = { nightmare: true, dream: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, stepsInvite: true };
+  const MANHA: PresentationReady = { nightmare: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, stepsInvite: true };
 
   it('dormindo à espera de ser acordado: a fila fica ociosa; ao acordar o PESADELO entra logo (D-68)', () => {
     const { result, rerender } = renderHook((p: { hold: boolean }) => usePresentationQueue({ ready: MANHA, holdDayStart: p.hold }), { initialProps: { hold: true } });
