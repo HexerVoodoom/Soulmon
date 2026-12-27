@@ -54,7 +54,7 @@ export function cenaDoHorario(id: string, turno: TurnoDaArte): Cena | undefined 
 /** Artes de DIA claras atrás da cabeça do pet: ali a folha clara do Z fica com contraste abaixo de 2 (medido em 27/12/2026). */
 const DIA_CLARO: ReadonlySet<string> = new Set([
   'bg-campina', 'bg-cloud-terrace', 'bg-el-arcano', 'bg-el-eletricidade', 'bg-el-som', 'bg-el-sombra', 'bg-el-tempo', 'bg-mission-aurora',
-  'bg-mission-campo', 'bg-mission-chuva', 'bg-mission-coliseum', 'bg-neve-lago-congelado', 'bg-neve-tundra-aurora', 'bg-night', 'bg-synthwave',
+  'bg-mission-campo', 'bg-mission-chuva', 'bg-mission-coliseum', 'bg-neve-lago-congelado', 'bg-neve-tundra-aurora', 'bg-night', 'bg-synthwave', 'ea-fundo',
 ]);
 
 /** A cena exibida pede a folha CLARA do Z do sono? Sem variante no ar, vale a regra do original (`isDarkBackground`). */

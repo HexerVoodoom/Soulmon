@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { PET_BACKGROUNDS } from './backgrounds';
 import { cenaDoHorario, cenaEscura, periodoDoDia, turnoDaArte, usePeriodoDoDia, useTurnoDaArte } from './fundoHorario';
 import { cenaDaCaixa } from './backgroundPortrait';
+import { aplicarCatalogosNovos } from './catalogosNovos';
 
 const as = (h: number, m = 0) => new Date(2026, 0, 1, h, m);
 
@@ -24,6 +25,14 @@ describe('fundo por horário', () => {
     expect(cenaDoHorario('bg-el-ar', 'dia')).toBe(PET_BACKGROUNDS['bg-el-ar']);
     expect(cenaDoHorario('bg-sub-2026q4-lago', 'dia')?.css).toContain('hora-bg-lakeside-dia');
     expect(cenaDoHorario('nao-existe', 'dia')).toBeUndefined();
+  });
+  it('os 4 fundos de presente (catálogo lazy) trocam de dia e voltam ao original à noite', () => {
+    aplicarCatalogosNovos();
+    for (const id of ['founder-fundo', 'ea-fundo', 'natal-fundo', 'natal-fundo-neve']) {
+      expect(cenaDoHorario(id, 'dia')?.css, id).toContain(`hora-${id}-dia`);
+      expect(cenaDoHorario(id, 'noite'), id).toBe(PET_BACKGROUNDS[id]);
+      expect(PET_BACKGROUNDS[id], id).toBeTruthy();
+    }
   });
   it('retrato segue a hora e sem variante cai no original', () => {
     expect(cenaDaCaixa('bg-campina', 'dia', 100, 200)?.css).toContain('hora-bg-campina-dia-portrait');
