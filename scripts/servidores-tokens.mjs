@@ -3,6 +3,8 @@
 // quando o registro tem arquivo próprio. Uso: node scripts/servidores-tokens.mjs [--check]
 import fs from 'node:fs';
 const CATS = new Set(['moldura', 'botao', 'modal']);
+// Peças de moldura que o inventário classifica como ícone: Files, Ranking e a barrinha de moedas.
+const PECAS = /\/ui\/(files|ranking)\/|\/icones-ui\/barrinha-/;
 const CSS = 'src/index.css';
 const INI = '/* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */';
 const FIM = '/* sv:tokens:fim */';
@@ -16,7 +18,7 @@ if (i >= 0) css = css.slice(0, i).trimEnd() + '\n';
 
 const usados = [];
 for (const s of reg.slots) {
-  if (!CATS.has(s.categoria) || !s.soulFlame) continue;
+  if (!s.soulFlame || !(CATS.has(s.categoria) || PECAS.test(s.soulFlame))) continue;
   const r = rel(s.soulFlame);
   const antes = css;
   for (const q of ["'", '"', '']) css = css.split(`url(${q}${r}${q})`).join(`var(${nome(s)})`);
