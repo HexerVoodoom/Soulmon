@@ -2295,6 +2295,12 @@ da escada) **fecharam em `6affd501`**: a escada é só em inglês por decisão
 
 ### 5.2 Overlay Electron
 
+- **Mapa 3D flutuante — a tela que abre por padrão (27/12/2026, `desktop/renderer/src/map/map.ts`).** Ilha principal com os sete
+  distritos → clicar num distrito entra no mapa interno dele (`goInto`) → clicar num prédio abre o app completo naquele prédio
+  (`useDesktopNav`: espera o app pronto e sem modal, e não tira o jogador de área de atividade). `Esc` ou a seta da barra voltam à
+  ilha; clicar no Soulmon abre o menu abaixo. A barra tem voltar, grão, manter por cima, abrir o app, interface clássica, minimizar
+  e fechar. O Passeio não aparece (R-38). Sem WebGL2, cai na clássica. O resto desta seção descreve o menu e a interface clássica.
+
 Dono da fronteira: `desktop/renderer/src/menu.ts` (`renderMain`, `renderTasks`,
 `renderSettings`) — e a fronteira de **cuidado** é `desktop/renderer/src/care.ts`,
 não este arquivo.
