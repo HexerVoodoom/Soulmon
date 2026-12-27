@@ -56,10 +56,12 @@ export function buildFichaESkills(
     const plano = g ? planoDoComportamento(g) : null;
     if (plano && g) { planoByStage[stage] = plano; galhosByStage[stage] = fatiasDaJanela(g) ?? undefined; }
   }
+  // `2` literal, não `FICHA_VERSAO`: o desempate nasceu na versão 2 e não pode sumir dos pets dela quando a constante subir.
+  const desempatar = (input.fichaVersao ?? 1) >= 2;
   const fichaByStage = Object.fromEntries(
     FICHA_STAGE_ORDER.map(stage => {
       const plano = planoByStage[stage];
-      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined)];
+      return [stage, buildFicha(input.fullName, oracleAxes, stage, seedKey, undefined, plano, plano ? PESO_COMPORTAMENTO : undefined, desempatar)];
     }),
   ) as Record<FichaStage, Ficha>;
   return {

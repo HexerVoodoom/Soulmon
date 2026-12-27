@@ -97,21 +97,14 @@ test("facet overrides are used when present, and fall back to the trait score ot
   assert.ok(withFacet.elements.industrial > withoutFacet.elements.industrial);
 });
 
-test("class-system bridge copies the shared elements verbatim (sombra damped on the class side only)", () => {
-  const axes = generateOracleAxes(withTrait({ extraversion: 80 }));
-  // Compare pre-normalization ratios: both records were normalized
-  // independently, but the shared elements must keep the same *rank*
-  // relative to each other in both spaces since they come from the same
-  // underlying numbers. Since 25/10/2026 planta and industrial are shared too
-  // (they became class-system bases), and sombra is the one exception: it is
-  // multiplied by SOMBRA_CLASSE (0.88) on the class side only — see axes.ts.
-  const soulmonOrder = [...ELEMENT_ORDER.filter((e) => e !== "sombra")].sort(
-    (a, b) => axes.elements[b] - axes.elements[a]
-  );
-  const classOrder = [...soulmonOrder].sort(
-    (a, b) => axes.classElements[b as never] - axes.classElements[a as never]
-  );
-  assert.deepEqual(soulmonOrder, classOrder);
+test("class-system keeps the shared elements' signal (standardized per element since 26/12/2026)", () => {
+  // The class side is no longer a verbatim copy: each of the 20 is rescaled to
+  // the same mean/spread (axes.ts, CLASSE_CALIBRACAO). What must survive is the
+  // direction of the signal.
+  const waterHeavy = generateOracleAxes({ ...neutral, astrologyElements: { fogo: 1, terra: 1, ar: 1, água: 20 } });
+  const base = generateOracleAxes(neutral);
+  assert.ok(waterHeavy.classElements.agua > base.classElements.agua);
+  assert.ok(waterHeavy.classElements.fogo < base.classElements.fogo);
 });
 
 test("class-system elements without a grounded signal are present but small", () => {

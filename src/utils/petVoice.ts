@@ -35,6 +35,7 @@
  */
 import type { VoiceArchetype } from './soulmonCharacter';
 import { DEFAULT_VOICE_LINES, ARCHETYPE_VOICE_DATA } from './petVoiceLines';
+import { maniaById } from '../../functions/api/_manias.js';
 
 export type DayMoodBand = 'Low' | 'Mid' | 'High';
 export type DayProgressBand = 'None' | 'Some' | 'Most';
@@ -145,9 +146,17 @@ const ARCHETYPE_LINES: Record<VoiceKey, Partial<Record<PetVoiceKind, VoiceLines>
  *  widget herdarem a mesma voz sem uma segunda implementação (footgun 9).
  *  Default `neutro`: sem teste, fala padrão — e os testes antigos não mudam. */
 let currentVoice: VoiceArchetype = 'neutro';
-export function setPetVoiceArchetype(a: VoiceArchetype | null | undefined): void {
+export function setPetVoiceArchetype(
+  a: VoiceArchetype | null | undefined, nuance?: VoiceArchetype, manias?: readonly string[],
+): void {
   currentVoice = a && a in ARCHETYPE_LINES ? a : 'neutro';
+  currentNuance = currentVoice !== 'neutro' && nuance && nuance in ARCHETYPE_LINES ? nuance : 'neutro';
+  currentManias = currentVoice !== 'neutro' ? (manias ?? []).map(maniaById).filter(m => m !== null) : [];
 }
+let currentNuance: VoiceArchetype = 'neutro';
+let currentManias: Array<{ pt: string; en: string }> = [];
+/** Gestos de papo solto, onde a nuance e as manias se misturam à voz. */
+const FLAVOR_KINDS: readonly PetVoiceKind[] = ['idle', 'default', 'fine'];
 export function getPetVoiceArchetype(): VoiceArchetype { return currentVoice; }
 /** Só para o teste varrer o tom de TODAS as variantes. */
 export const ARCHETYPE_VOICE_LINES = ARCHETYPE_LINES;
@@ -173,7 +182,13 @@ export function petVoiceLine(
   voice?: VoiceArchetype,
 ): string {
   const doTraco = trait ? TRAIT_LINES[trait]?.[kind] : undefined;
-  const linhas = (doTraco ?? voiceLinesFor(kind, voice ?? currentVoice))[isPt ? 'pt' : 'en'];
+  const lang = isPt ? 'pt' : 'en';
+  let linhas = (doTraco ?? voiceLinesFor(kind, voice ?? currentVoice))[lang];
+  // Voz explícita (parâmetro) não leva o tempero do pet do módulo.
+  if (!doTraco && !voice && FLAVOR_KINDS.includes(kind)) {
+    const toque = currentNuance === 'neutro' ? [] : ARCHETYPE_LINES[currentNuance][kind]?.[lang].slice(0, 2) ?? [];
+    linhas = [...linhas, ...toque, ...currentManias.map(m => m[lang])];
+  }
   const i = Math.min(linhas.length - 1, Math.max(0, Math.floor(pick * linhas.length)));
   return linhas[i];
 }

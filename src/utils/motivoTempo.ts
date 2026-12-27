@@ -19,7 +19,7 @@ export type MotivoTempo = 'ampulheta' | 'relogio';
 /** O motivo pedido no prompt, em inglês (o que a cláusula e as trocas usam). */
 export const MOTIVO_TEMPO_EN: Readonly<Record<MotivoTempo, string>> = {
   ampulheta: 'hourglass',
-  relogio: 'clockwork dial',
+  relogio: 'clock dial',
 };
 
 /** Palavras de cada família. Relógio inclui mostrador, ponteiros, relógio de bolso, relógio de sol e pêndulo. */
@@ -43,8 +43,8 @@ const PARA_AMPULHETA: ReadonlyArray<readonly [RegExp, string]> = [
 const PARA_RELOGIO: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bhourglass sand(?: grains)?\b/gi, 'sand grains'],
   [/\bhourglass-shaped\b/gi, 'dial-shaped'],
-  [/\bhourglass motifs?\b/gi, 'clockwork dial motif'],
-  [/\bhourglass(?:es)?\b/gi, 'clockwork dial'],
+  [/\bhourglass motifs?\b/gi, 'clock dial motif'],
+  [/\bhourglass(?:es)?\b/gi, 'clock dial'],
 ];
 
 /** Início fixo da cláusula (o teste e a limpeza procuram por ele). */
@@ -68,7 +68,7 @@ export function motivosNoTexto(prompt: string): MotivoTempo[] {
 export const motivoTempoPorSemente = (semente: string): MotivoTempo => (mulberry32(hashString(`${semente}|motivo-tempo`))() < 0.5 ? 'ampulheta' : 'relogio');
 
 /** Corrige artigos depois da troca ("a hourglass" → "an hourglass", "an clockwork" → "a clockwork"). */
-const artigos = (t: string): string => t.replace(/\b([Aa]) (hourglass)/g, '$1n $2').replace(/\b([Aa])n (clockwork|dial)/g, '$1 $2');
+const artigos = (t: string): string => t.replace(/\b([Aa]) (hourglass)/g, '$1n $2').replace(/\b([Aa])n (clockwork|clock|dial)/g, '$1 $2');
 
 /**
  * Deixa o prompt com UM motivo de tempo só. `preferido` (regra 1) vence; senão o que o texto já tem (regra 2); senão a semente (regra 3).

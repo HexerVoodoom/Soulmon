@@ -200,7 +200,14 @@ export interface ChatPersonalitySettings {
   /** Beta12 (B1/B2): o CARÁTER do Soulmon (Big Five do teste, complementar ou
    *  similar). Ausente = sem teste = neutro. O servidor só aceita o que está na
    *  lista fechada de `functions/api/chat.js`; nunca vai à tela. */
-  character?: { archetype: string; traits: Record<string, 'low' | 'mid' | 'high'> };
+  character?: ChatCharacter;
+}
+
+export interface ChatCharacter {
+  archetype: string;
+  traits: Record<string, 'low' | 'mid' | 'high'>;
+  nuance?: string;
+  manias?: string[];
 }
 
 /** Arquétipo → o `tone` do chat. O teste decide o caráter; o veto de
@@ -213,7 +220,7 @@ export function chatSettingsFor(
   profile: PersonalityProfile | null | undefined,
   stored?: { customKeywords?: unknown; temperature?: unknown } | null,
   /** Beta12: o caráter vindo do teste (`soulmonCharacterFor`). Opcional; sem ele, nada muda. */
-  character?: { archetype: string; traits: Record<string, 'low' | 'mid' | 'high'> } | null,
+  character?: ChatCharacter | null,
 ): ChatPersonalitySettings {
   const p = derivePersonality(profile);
   const fromTest = character && character.archetype !== 'neutro' ? ARCHETYPE_TONE[character.archetype] : undefined;
@@ -227,6 +234,10 @@ export function chatSettingsFor(
     motivationStyle: p.motivationStyle,
     customKeywords: typeof stored?.customKeywords === 'string' ? stored.customKeywords : '',
     temperature: t,
-    ...(character && character.archetype !== 'neutro' ? { character: { archetype: character.archetype, traits: character.traits } } : {}),
+    ...(character && character.archetype !== 'neutro' ? { character: {
+      archetype: character.archetype, traits: character.traits,
+      ...(character.nuance ? { nuance: character.nuance } : {}),
+      ...(character.manias?.length ? { manias: character.manias } : {}),
+    } } : {}),
   };
 }
