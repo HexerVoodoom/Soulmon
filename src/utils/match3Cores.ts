@@ -110,8 +110,7 @@ export function m3DeltaEDaltonico(a: string, b: string): number {
   return pior;
 }
 
-/** Distância entre as paletas de dois ícones: chamfer ponderado (cada cor procura a mais próxima na outra paleta, nos dois sentidos, pelo peso). Sem paleta = `Infinity`. */
-export function m3DeltaEPaleta(a: string, b: string): number {
+function medePaleta(a: string, b: string): number {
   const pa = ELEMENT_PALETA[a], pb = ELEMENT_PALETA[b];
   if (!pa || !pb) return Infinity;
   const lado = (x: typeof pa, y: typeof pa) => {
@@ -120,6 +119,14 @@ export function m3DeltaEPaleta(a: string, b: string): number {
     return soma / peso;
   };
   return (lado(pa, pb) + lado(pb, pa)) / 2;
+}
+const cachePaleta = new Map<string, number>();
+/** Distância entre as paletas de dois ícones: chamfer ponderado (cada cor procura a mais próxima na outra paleta, nos dois sentidos, pelo peso). Sem paleta = `Infinity`. Em cache por par: é a conta mais cara do sorteio. */
+export function m3DeltaEPaleta(a: string, b: string): number {
+  const par = a < b ? `${a}|${b}` : `${b}|${a}`;
+  let v = cachePaleta.get(par);
+  if (v === undefined) cachePaleta.set(par, v = medePaleta(a, b));
+  return v;
 }
 
 /** RODADA 2 (REGISTRO §402): IoU mínimo de silhueta (máscara 16x16) a partir do qual dois ícones têm "forma quase igual". */
@@ -283,7 +290,9 @@ export const M3_LIMIARES: Readonly<M3Limiares> = { deltaE: M3_MIN_DELTA_E, palet
 
 /** `true` se os dois ícones NÃO podem dividir o tabuleiro com estes limiares: par da lista curada ou abaixo de algum limiar. */
 export function m3Conflito(a: string, b: string, lim: Readonly<M3Limiares> = M3_LIMIARES): boolean {
-  return m3ParProibido(a, b) || m3DeltaE(a, b) < lim.deltaE || m3DeltaEPaleta(a, b) < lim.paleta || m3DeltaEDaltonico(a, b) < lim.daltonico || m3SilhuetaConfunde(a, b, lim.silhueta) || m3DeltaMatiz(a, b) < lim.matiz;
+  // Da conta mais barata à mais cara (a paleta custa ~30x o matiz): o sorteio passa por aqui milhares de vezes.
+  return m3ParProibido(a, b) || m3DeltaMatiz(a, b) < lim.matiz || m3DeltaE(a, b) < lim.deltaE || m3SilhuetaConfunde(a, b, lim.silhueta)
+    || m3DeltaEDaltonico(a, b) < lim.daltonico || m3DeltaEPaleta(a, b) < lim.paleta;
 }
 
 /** Resultado do sorteio: os ícones, o limiar de ΔE com que fechou, se precisou relaxar algum limiar MEDIDO (ΔE, paleta, daltonismo, silhueta) e o piso de matiz com que fechou (abaixo de `M3_MIN_MATIZ` = a regra de família cedeu). */
