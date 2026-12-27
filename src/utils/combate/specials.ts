@@ -234,7 +234,7 @@ export const CHEER_SCALE_MAX = 1.15;
 
 /**
  * Tarefa B (§2.38): two PvP opening talents that the core honours. They are CAPPED here (the core is the owner of what it
- * will accept) and mirrored in `_combate.js`: `tal-pvp-04` starts the fight with some special ENERGY (of 100), `tal-pvp-06`
+ * will accept) and mirrored in `_combate.js`: `com-energia` starts the fight with some special ENERGY (of 100), `com-resist`
  * cuts the DoT damage a side RECEIVES. Neither touches the special itself (owner: talents do not modify the special).
  */
 export const START_ENERGY_MAX = 9;
@@ -242,7 +242,7 @@ export const DOT_RESIST_MAX = 0.18;
 export function cleanStartEnergy(x: unknown): number {
   return typeof x === 'number' && Number.isFinite(x) ? Math.min(START_ENERGY_MAX, Math.max(0, x)) : 0;
 }
-/** `tal-pve-07`: the most HP (as a fraction) a talent may hand a PvE fighter as an opening shield. */
+/** `com-escudo`: the most HP (as a fraction) a talent may hand a PvE fighter as an opening shield. */
 export const START_SHIELD_MAX = 0.01;
 export function cleanStartShield(x: unknown): number {
   return typeof x === 'number' && Number.isFinite(x) ? Math.min(START_SHIELD_MAX, Math.max(0, x)) : 0;

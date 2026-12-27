@@ -31,9 +31,9 @@ export type M3Choice = M3AdventureChoice | M3PvpChoice;
 const semente = (rng: () => number): number => Math.floor(rng() * 2 ** 31);
 
 /** Semente que NÃO é de boss (as linhas de jogador nunca viram boss escondido). Determinística pelo `rng`. */
-function sementeSemBoss(rng: () => number): number {
-  for (let i = 0; i < 64; i++) { const s = semente(rng); if (!isBossMatch(s)) return s; }
-  return 1; // inalcançável na prática (3% de chance por tentativa)
+function sementeSemBoss(rng: () => number, bossBonus: number): number {
+  for (let i = 0; i < 64; i++) { const s = semente(rng); if (!isBossMatch(s, bossBonus)) return s; }
+  return 1; // inalcançável na prática (3% a 6% de chance por tentativa)
 }
 
 /** Os elementos que podem ser tema de um time da Aventura: os do pool misturado que TÊM criatura no roster (o time cai daquele elemento) e essência própria (dono, 26/12/2026: a recompensa é a do elemento desafiado). */
@@ -63,8 +63,8 @@ export function isDemoOpponent(o: M3OpponentLike): boolean {
  * As opções do PvP para uma semente de tela. Boss decidido ANTES (semente da tela, §473/§476): só a linha do boss. Senão até 3 jogadores
  * da lista do servidor, sem demo, cada um com uma semente que não é de boss. A arte vem de quem chama (`opponentArt`): `sprite` da luta e `icon` da linha.
  */
-export function pvpChoices(screenSeed: number, opponents: readonly M3OpponentLike[], myLevel: number, artOf: (o: M3OpponentLike) => { sprite?: string; icon?: string }, n: number = M3_CHOICES): M3PvpChoice[] {
-  if (isBossMatch(screenSeed)) return [{ mode: 'pvp', seed: screenSeed, boss: true }];
+export function pvpChoices(screenSeed: number, opponents: readonly M3OpponentLike[], myLevel: number, artOf: (o: M3OpponentLike) => { sprite?: string; icon?: string }, n: number = M3_CHOICES, bossBonus = 0): M3PvpChoice[] {
+  if (isBossMatch(screenSeed, bossBonus)) return [{ mode: 'pvp', seed: screenSeed, boss: true }];
   const rng = mulberry32((screenSeed ^ 0x1f7a) | 0);
   return opponents.filter(o => !isDemoOpponent(o)).slice(0, n).map(o => {
     const { sprite, icon } = artOf(o);
@@ -72,6 +72,6 @@ export function pvpChoices(screenSeed: number, opponents: readonly M3OpponentLik
       kind: 'player', level: Number.isFinite(o.duel?.level) ? o.duel!.level : myLevel,
       ...(sprite ? { sprite } : {}), ...(typeof o.element === 'string' ? { element: o.element } : {}),
     };
-    return { mode: 'pvp', seed: sementeSemBoss(rng), foe, opponentId: o.id, ...(icon ? { icon } : {}), ...(o.petName ? { petName: o.petName } : {}), ...(o.stage ? { stage: o.stage } : {}) };
+    return { mode: 'pvp', seed: sementeSemBoss(rng, bossBonus), foe, opponentId: o.id, ...(icon ? { icon } : {}), ...(o.petName ? { petName: o.petName } : {}), ...(o.stage ? { stage: o.stage } : {}) };
   });
 }

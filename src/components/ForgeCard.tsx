@@ -14,7 +14,6 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { isDemoMode, demoRefusalText } from '../utils/demoMode';
 import { bondLevelFor } from '../utils/bond';
-import { sanitizeTalentPicks } from '../utils/talents';
 import { EQUIP_SLOTS, sanitizeEquipment } from '../utils/equipment';
 import { COMBAT_BONUS_CAP } from '../utils/combate/bonus';
 import { spendableBits } from '../utils/bitsOrigin';
@@ -25,8 +24,8 @@ import { ATTR_COPY, itemName } from '../utils/equipmentCopy';
 import {
   ALT_ATTR, FORGE_MAX_LEVEL, FORGE_PIECES, LEVEL_PCT, PRIMARY_ATTR, REDO_FRAGMENTS, pieceBonus, pieceChoices, type ForgeChoice, type ForgePiece,
 } from '../utils/forge';
-import { upgradeBitsCost } from '../utils/forge';
-import { applyRedo, applyUpgrade, levelNow, redoBitsPrice, redoRefusal, upgradeCost, upgradeRefusal, type ForgeGameState } from '../utils/forgeActions';
+import { REDO_BITS, upgradeBitsCost } from '../utils/forge';
+import { applyRedo, applyUpgrade, levelNow, redoRefusal, upgradeCost, upgradeRefusal, type ForgeGameState } from '../utils/forgeActions';
 import { ATTR_EFFECT, forgeRefusalText } from '../utils/forgeCopy';
 import { stockOf } from '../utils/buildingQuests';
 import { MATERIALS } from '../utils/buildingQuestsCopy';
@@ -121,20 +120,13 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
   const isPt = language === 'pt-BR';
   const { gameState, setGameState } = ctx;
   const bond = bondLevelFor(gameState.totalXP ?? 0);
-  const picks = sanitizeTalentPicks(gameState.talentPicks, bond);
   const eq = sanitizeEquipment(gameState.equipment);
-  const view: ForgeGameState = { gamePoints: gameState.gamePoints, bitsOrigin: gameState.bitsOrigin, equipment: eq, forge: gameState.forge, buildingQuests: gameState.buildingQuests, totalXP: gameState.totalXP, talentPicks: picks };
+  const view: ForgeGameState = { gamePoints: gameState.gamePoints, bitsOrigin: gameState.bitsOrigin, equipment: eq, forge: gameState.forge, buildingQuests: gameState.buildingQuests, totalXP: gameState.totalXP };
   const attrName = (a: 'atk' | 'def' | 'spd') => (isPt ? ATTR_COPY[a].pt : ATTR_COPY[a].en);
 
   // O `prev` do updater é quem decide (footgun 6): a tela só LÊ o `view` para mostrar o motivo.
-  const prevView = (prev: typeof gameState): ForgeGameState => {
-    const b = bondLevelFor(prev.totalXP ?? 0);
-    return { ...prev, talentPicks: sanitizeTalentPicks(prev.talentPicks, b) } as ForgeGameState;
-  };
-  const merge = (prev: typeof gameState, next: ForgeGameState): typeof gameState => {
-    const { talentPicks: _t, ...resto } = next;
-    return { ...prev, ...resto } as typeof gameState;
-  };
+  const prevView = (prev: typeof gameState): ForgeGameState => prev as ForgeGameState;
+  const merge = (prev: typeof gameState, next: ForgeGameState): typeof gameState => ({ ...prev, ...next } as typeof gameState);
 
   const abrir = (d: Exclude<Dialog, { mode: 'reforge' }>) => {
     setAviso(null);
@@ -289,7 +281,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
     const refUp = dialog.mode === 'upgrade' ? upgradeRefusal(view, piece.id) : undefined;
     const refBits = dialog.mode === 'redo' ? redoRefusal(view, piece.id, dialog.level, escolha, 'bits') : undefined;
     const refFrag = dialog.mode === 'redo' ? redoRefusal(view, piece.id, dialog.level, escolha, 'fragments') : undefined;
-    const precoBits = redoBitsPrice(piece.id, picks);
+    const precoBits = REDO_BITS;
     // O que a peça DÁ agora, por atributo (antes do teto de luta). Sem comparação "depois": o dono tirou o Agora/Próximo em 14/10/2026.
     const bonusAntes = pieceBonus(piece.id, levelNow(view, piece.id), pieceChoices(piece.id, levelNow(view, piece.id), gameState.forge));
     return (

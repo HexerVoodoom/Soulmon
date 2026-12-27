@@ -8,10 +8,9 @@ import { renderHook, cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider } from './GameStateContext';
-import { useTalentBonus, usePvpTalents } from './useTalentBonus';
+import { useTalentBonus, usePvpTalents, useBitsPrice } from './useTalentBonus';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { xpForLevel } from '../utils/bond';
-import { COMBAT_BONUS_CAP } from '../utils/combate/bonus';
 
 vi.mock('../utils/cloudSave', () => ({
   cloudSave: () => Promise.resolve({ ok: true }), cloudSaveComRetry: () => Promise.resolve({ ok: true }),
@@ -31,17 +30,17 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('useTalentBonus', () => {
   it('sem Provider vale 0', () => {
-    expect(renderHook(() => useTalentBonus('pve')).result.current).toBe(0);
+    expect(renderHook(() => useTalentBonus()).result.current).toBe(0);
   });
-  it('PvE cheio vale o valor real, dentro do teto; o escopo errado vale 0', () => {
-    const wrapper = com({ totalXP: xpForLevel(20), talentPicks: [...g('tal-pve-01', 4), ...g('tal-pve-02', 4)] });
-    const pve = renderHook(() => useTalentBonus('pve'), { wrapper }).result.current;
-    expect(pve).toBeGreaterThan(0.04);
-    expect(pve).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
-    expect(renderHook(() => usePvpTalents(), { wrapper }).result.current.bonus).toEqual({ atk: 0, def: 0, spd: 0 }); // PvE cheio não vale no Duelo
+  it('Arena e Pesadelo somam os três canais; o Duelo lê os mesmos por canal; o preço em Bits sai com o desconto', () => {
+    const wrapper = com({ totalXP: xpForLevel(20), talentPicks: [...g('com-ataque', 2), ...g('com-defesa', 2), ...g('com-veloc', 2), ...g('sor-desconto', 3)] });
+    expect(renderHook(() => useTalentBonus(), { wrapper }).result.current).toBeCloseTo(0.03, 12);
+    expect(renderHook(() => usePvpTalents(), { wrapper }).result.current.bonus).toEqual({ atk: 0.01, def: 0.01, spd: 0.01 });
+    expect(renderHook(() => useBitsPrice()(100), { wrapper }).result.current).toBe(88);
+    expect(renderHook(() => useBitsPrice()(100)).result.current).toBe(100); // sem Provider
   });
   it('picks acima dos pontos do Vínculo (save hostil) valem 0', () => {
-    const wrapper = com({ totalXP: 0, talentPicks: g('tal-pve-01', 4) });
-    expect(renderHook(() => useTalentBonus('pve'), { wrapper }).result.current).toBe(0);
+    const wrapper = com({ totalXP: 0, talentPicks: g('com-ataque', 2) });
+    expect(renderHook(() => useTalentBonus(), { wrapper }).result.current).toBe(0);
   });
 });

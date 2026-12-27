@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 27/12/2026 — árvore de talentos do Vínculo com 48 pontos (`feat/bond-talentos-v2`, PR em rascunho)
+> - **Feito:** ver REGISTRO `§TALENTOS-48`. Três ramos (Combate, Tarefas e amigos, Sorte), curva do Vínculo mais longa depois do 20, pontos antigos devolvidos, resumo na tela cheia.
+> - **Não verificado:** em aparelho; se alguém em produção está acima do Vínculo 20.
+
 > ## 24/12/2026 — frutos do Grove mais fortes
 > - **Feito (pedido do dono):** todo fruto enche a comida (3/3) e a energia (100%); antes eram 1,5/3 e +1 a +3 conforme o nível da árvore. Atributos, teto por hora e 1 fruto/espécie/semana não mudaram.
 > - **Efeito colateral:** o nível da árvore não muda mais o que o fruto dá.

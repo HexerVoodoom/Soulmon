@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useBitsPrice } from '../../contexts/useTalentBonus';
 import { BitsAmount } from '../ui/BitsAmount';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { HOME_SKINS_VISIVEIS as HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
@@ -21,6 +22,7 @@ export interface HomeSkinsPanel {
  */
 export function SkinShelf({ language, balance, panel }: { language: Language; balance: number; panel: HomeSkinsPanel }) {
   const isPt = language === 'pt-BR';
+  const bitsPrice = useBitsPrice();
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -40,7 +42,7 @@ export function SkinShelf({ language, balance, panel }: { language: Language; ba
       {aviso && <p role="status" style={{ ...sm2Hint, margin: 0 }}>{aviso}</p>}
       {aVenda.map(k => {
         const nome = isPt ? k.namePt : k.nameEn;
-        const price = k.price ?? 0;
+        const price = bitsPrice(k.price ?? 0);
         const thumb = HOME_SKIN_THUMBS[k.id];
         return (
           <div key={k.id} data-skin-item={k.id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 72, padding: '8px 12px', boxSizing: 'border-box', borderRadius: 'var(--sm2-radius-lg)', background: 'var(--sm2-surface-2)' }}>

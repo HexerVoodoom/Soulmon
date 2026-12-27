@@ -1,6 +1,7 @@
 import { isConquistaReward, isDreamReward, isGuildReward, isSubscriptionReward, type ShopItem } from './shop';
 import type { SlotId } from './petStage';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
+import { talentPrice, type TalentState } from './talents';
 
 /**
  * A COMPRA na loja, aplicada sobre o `prev` — extraída do updater inline de
@@ -49,6 +50,10 @@ export interface ShopBuyState {
   equippedBackground?: string | null;
   equippedDecor?: Partial<Record<SlotId, string>>;
 }
+
+/** O item com o preço em Bits já com o desconto do talento. Honra não tem desconto, e a oferta da Feira não passa por aqui (o preço é do servidor). */
+export const shopItemPriced = (state: TalentState, item: ShopItem): ShopItem =>
+  item.currency === 'emblems' ? item : { ...item, price: talentPrice(state, item.price) };
 
 /** O saldo NA MOEDA do item. Emblemas e Bits não se substituem (currencies.ts). */
 export function shopBalanceFor(state: ShopBuyState, item: ShopItem): number {

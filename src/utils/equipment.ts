@@ -12,7 +12,7 @@
  *  · O bônus é PERCENTUAL (um ponto plano no L1 vale +11,1% e estoura o teto) e entra no canal único de 5% (`combate/bonus.ts`):
  *    PvP por atributo (`equipAttrBonus` → `combinedAttrBonus`), fenda como soma (`equipScalar` → `combinedBonus`). Quem soma
  *    e corta é o canal, nunca este arquivo.
- *  · O Comércio (talentos) mexe só em PREÇO (`equipPriceDiscount`) e em ganho de FRAGMENTOS (`fragmentGain`), dentro do +25%.
+ *  · O desconto em Bits do talento (`talents.ts › talentPrice`) NÃO vale em equipamento nem na forja (dono, 27/12/2026).
  *  · Persistido SÓ `equipment: { owned, equipped, fragments }`; o bônus e os preços são derivados. Lixo é descartado peça a peça
  *    (`sanitizeEquipment`): um slot forjado (item que não é do slot, ou não possuído) volta vazio.
  *
@@ -21,7 +21,6 @@
 
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 import { combinedAttrBonus, type AttrBonus } from './combate/bonus';
-import { ranksOf } from './talents';
 import { ownedPieceBonus } from './forge';
 
 export type EquipSlot = 'nucleo' | 'carapaca' | 'rastro';
@@ -35,7 +34,7 @@ export const TIER_PCT: readonly [number, number, number] = [0.005, 0.01, 0.015];
 /** Preço em Bits e em fragmentos, por tier (DEFAULTS da squad: o dono não fixou preços finais). */
 export const TIER_BITS: readonly [number, number, number] = [400, 1200, 3000];
 export const TIER_FRAGMENTS: readonly [number, number, number] = [4, 12, 30];
-/** Fragmentos de uma run COMPLETA da Masmorra (os 5 andares), antes do Comércio (`fragmentGain`). Default da squad. */
+/** Fragmentos de uma run COMPLETA da Masmorra (os 5 andares). Default da squad. */
 export const FRAGMENTS_PER_RUN = 5;
 /** Teto de fragmentos guardados (mais que o necessário para os 9 itens; limita save forjado). */
 export const FRAGMENTS_MAX = 999;
@@ -111,14 +110,13 @@ export function equipAttrBonus(raw: unknown, forge?: unknown): AttrBonus {
 }
 
 /**
- * PR12a (§2.28 B) — o bônus da MASMORRA por atributo: o talento de PvE (um número, vai no ATK = dano dado) + o equipamento em
+ * PR12a (§2.28 B) — o bônus da MASMORRA por atributo: o talento + o equipamento em
  * ATK/DEF/SPD, pelo MESMO canal de 5% do PvP (`combinedAttrBonus`: a SOMA dos três canais nunca passa do teto). O núcleo
  * (`combatantAt`) já aplica DEF (o inimigo precisa de mais golpes) e SPD (o golpe sai mais cedo), sem mudar o motor.
  * Arena e Pesadelo seguem no canal escalar (`equipScalar`): não mudam.
  */
-export function dungeonAttrBonus(talentPve: number | Partial<AttrBonus>, raw: unknown, forge?: unknown): AttrBonus {
-  // Número = o canal ATK sozinho (legado); objeto = os três canais do talento (11/10/2026: `tal-pve-02` é DEF e `tal-pve-06` é SPD).
-  return combinedAttrBonus({ talent: typeof talentPve === 'number' ? { atk: talentPve } : talentPve, equipment: equipAttrBonus(raw, forge) });
+export function dungeonAttrBonus(talent: Partial<AttrBonus>, raw: unknown, forge?: unknown): AttrBonus {
+  return combinedAttrBonus({ talent, equipment: equipAttrBonus(raw, forge) });
 }
 
 /** O mesmo bônus como UM número (a soma dos três): é a parcela de equipamento do canal da fenda (`combinedBonus`). */
@@ -127,27 +125,10 @@ export function equipScalar(raw: unknown, forge?: unknown): number {
   return b.atk + b.def + b.spd;
 }
 
-// ── Comércio: só preço e ganho de moeda ─────────────────────────────────────────
+// ── Mochila ─────────────────────────────────────────
 
-/** Desconto de preço por grau de `tal-com-01` (Etiqueta). */
-export const PRICE_STEP = 0.04;
-/** Mais fragmentos por grau de `tal-com-02`. */
-export const FRAGMENT_GAIN_STEP = 0.05;
-/** O teto do ganho que o Comércio pode somar (o +25% do dono, §2.26). */
-export const COMMERCE_GAIN_CAP = 0.25;
-
-// ── Comércio (PR12b, §2.28 C): mochila e Bits do dia completo ──────────────
-
-/** A MOCHILA: quantas peças possuídas podem ficar FORA dos slots. Começa em 3 e `tal-com-04` soma 1 por grau (máx. 6 = as 9 peças menos 3 slots). */
+/** A MOCHILA: quantas peças possuídas podem ficar FORA dos slots. */
 export const BACKPACK_BASE = 3;
-export const BACKPACK_STEP = 1;
-/** Mais Bits do dia completo por grau de `tal-com-06` (3 graus = +15%, dentro do +25% do dono). */
-export const MISSION_BITS_STEP = 0.05;
-
-/** Capacidade da mochila (inteiro). `picks` = `talentPicks` (já validado para o Vínculo por quem chama). */
-export function backpackCapacity(picks: readonly string[] | undefined): number {
-  return BACKPACK_BASE + BACKPACK_STEP * Math.min(3, ranksOf(picks ?? []).get('tal-com-04') ?? 0);
-}
 
 /** Peças possuídas que NÃO estão em slot (o que ocupa a mochila). Save antigo pode passar da capacidade: nada é tirado dele. */
 export function backpackUsed(raw: unknown): number {
@@ -156,37 +137,8 @@ export function backpackUsed(raw: unknown): number {
 }
 
 /** Cabe mais uma peça fora dos slots? (O que já passa da capacidade fica; só não entra mais.) */
-export function backpackHasRoom(raw: unknown, picks: readonly string[] | undefined): boolean {
-  return backpackUsed(raw) < backpackCapacity(picks);
-}
-
-/**
- * Os Bits do dia completo com o Comércio: `base × (1 + 5% por grau)`, até +25%, arredondado para baixo. NÃO cria fonte: só soma
- * sobre o que o dia completo JÁ pagava (`BITS_PER_COMPLETE_DAY`). Sem o nó, devolve `base`.
- */
-export function missionBitsGain(base: number, picks: readonly string[] | undefined): number {
-  const n = Math.max(0, Math.floor(Number.isFinite(base) ? base : 0));
-  const bonus = Math.min(COMMERCE_GAIN_CAP, MISSION_BITS_STEP * (ranksOf(picks ?? []).get('tal-com-06') ?? 0));
-  return Math.floor(n * (1 + bonus) + 1e-9);
-}
-
-/** Desconto de preço do Comércio (fração em [0, 0,6]). `picks` = `talentPicks` (já validado para o Vínculo por quem chama). */
-export function equipPriceDiscount(picks: readonly string[] | undefined): number {
-  const r = ranksOf(picks ?? []);
-  return Math.min(0.6, PRICE_STEP * (r.get('tal-com-01') ?? 0));
-}
-
-/** Preço final (inteiro ≥ 1) depois do desconto. */
-export function discounted(base: number, discount: number): number {
-  return Math.max(1, Math.ceil(base * (1 - Math.min(0.6, Math.max(0, discount)))));
-}
-
-/** Fragmentos de um prêmio de `base`, com o Comércio (+5% por grau, até o teto de +25%). Nunca menos que `base`. */
-export function fragmentGain(base: number, picks: readonly string[] | undefined): number {
-  const n = Math.max(0, Math.floor(Number.isFinite(base) ? base : 0));
-  const r = ranksOf(picks ?? []);
-  const bonus = Math.min(COMMERCE_GAIN_CAP, FRAGMENT_GAIN_STEP * (r.get('tal-com-02') ?? 0));
-  return Math.floor(n * (1 + bonus) + 1e-9);
+export function backpackHasRoom(raw: unknown): boolean {
+  return backpackUsed(raw) < BACKPACK_BASE;
 }
 
 // ── Compra e equipar (puras, rodam DENTRO de um updater) ─────────────────────────
@@ -195,15 +147,14 @@ export interface EquipBuyState {
   gamePoints?: number;
   bitsOrigin?: BitsOrigin;
   equipment?: EquipmentState;
-  talentPicks?: string[];
 }
 
 export type EquipRefusal = 'unknown' | 'already-owned' | 'no-funds' | 'no-fragments' | 'backpack-full';
 export type EquipPay = 'bits' | 'fragments';
 
-/** O preço de `id` na forma de pagamento `pay`, já com o Comércio. */
-export function equipPrice(item: EquipItem, pay: EquipPay, picks: readonly string[] | undefined): number {
-  return pay === 'bits' ? discounted(item.bits, equipPriceDiscount(picks)) : item.fragments;
+/** O preço de `id` na forma de pagamento `pay` (o desconto do talento não vale em equipamento). */
+export function equipPrice(item: EquipItem, pay: EquipPay): number {
+  return pay === 'bits' ? item.bits : item.fragments;
 }
 
 /** A recusa da compra (ou `undefined`). Separada para a tela desabilitar o botão com o MESMO motivo. */
@@ -213,8 +164,8 @@ export function equipBuyRefusal(state: EquipBuyState, id: string, pay: EquipPay)
   const eq = sanitizeEquipment(state.equipment);
   if (eq.owned.includes(id)) return 'already-owned';
   // PR12b: a peça que NÃO entra num slot vazio vai para a mochila; mochila cheia = não entra mais uma (o que já passa fica).
-  if (eq.equipped[item.slot] && !backpackHasRoom(eq, state.talentPicks)) return 'backpack-full';
-  const price = equipPrice(item, pay, state.talentPicks);
+  if (eq.equipped[item.slot] && !backpackHasRoom(eq)) return 'backpack-full';
+  const price = equipPrice(item, pay);
   if (pay === 'fragments') return eq.fragments < price ? 'no-fragments' : undefined;
   const bal = Math.max(0, Math.floor(Number.isFinite(state.gamePoints) ? (state.gamePoints as number) : 0));
   return bal < price ? 'no-funds' : undefined;
@@ -229,7 +180,7 @@ export function applyEquipBuy<T extends EquipBuyState>(prev: T, id: string, pay:
   if (reason) return { ok: false, reason };
   const item = EQUIP_BY_ID.get(id)!;
   const eq = sanitizeEquipment(prev.equipment);
-  const price = equipPrice(item, pay, prev.talentPicks);
+  const price = equipPrice(item, pay);
   const equipped = eq.equipped[item.slot] ? eq.equipped : { ...eq.equipped, [item.slot]: id };
   const next: EquipmentState = {
     owned: [...eq.owned, id],
@@ -240,7 +191,7 @@ export function applyEquipBuy<T extends EquipBuyState>(prev: T, id: string, pay:
   return { ok: true, state: state as T, price };
 }
 
-/** Soma fragmentos GANHOS (já com o Comércio, `fragmentGain`), até `FRAGMENTS_MAX`. */
+/** Soma fragmentos GANHOS, até `FRAGMENTS_MAX`. */
 export function addFragments<T extends { equipment?: EquipmentState }>(prev: T, amount: number): T {
   const n = Math.floor(Number.isFinite(amount) ? amount : 0);
   if (n <= 0) return prev;

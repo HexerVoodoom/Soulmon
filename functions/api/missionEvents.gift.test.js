@@ -20,7 +20,7 @@ const mundo = () => ({ DIGIAPP_SAVES: fakeKV({
 }) });
 const gift = async (env, friendId) => {
   const r = await onRequest({ request: new Request('https://x.dev/api/community?action=gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: A, friendId }) }), env });
-  return r.status;
+  return { status: r.status, credited: (await r.json()).credited };
 };
 
 describe('presente aceito -> razao das missoes', () => {
@@ -28,11 +28,16 @@ describe('presente aceito -> razao das missoes', () => {
     const env = mundo();
     const dia = new Date().toISOString().slice(0, 10);
     const chave = `mval:${A}:${isoWeekOf(dia)}:g`;
-    expect(await gift(env, 'pidc0000000000000000000c')).toBe(403);
+    expect((await gift(env, 'pidc0000000000000000000c')).status).toBe(403);
     expect(env.DIGIAPP_SAVES.store.has(chave)).toBe(false);
-    expect(await gift(env, PB)).toBe(200);
+    expect(await gift(env, PB)).toEqual({ status: 200, credited: 20 });
     expect(JSON.parse(env.DIGIAPP_SAVES.store.get(chave))).toEqual({ [dia]: 1 });
-    expect(await gift(env, PB)).toBe(429);
+    expect((await gift(env, PB)).status).toBe(429);
     expect(JSON.parse(env.DIGIAPP_SAVES.store.get(chave))).toEqual({ [dia]: 1 });
+  });
+  it('talento `tar-presente` do REMETENTE (lido do save): o amigo recebe 26', async () => {
+    const env = mundo();
+    env.DIGIAPP_SAVES.store.set(A, JSON.stringify({ totalXP: 5000, talentPicks: ['tar-xp', 'tar-presente', 'tar-presente', 'tar-presente'] }));
+    expect(await gift(env, PB)).toEqual({ status: 200, credited: 26 });
   });
 });

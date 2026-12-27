@@ -221,7 +221,7 @@ export function ArenaGame({
       : { evolutionStage }),
     [gs, evolutionStage],
   );
-  const bonusTalento = useTalentBonus('pve'); // canal único de bônus (teto 5%), PR7
+  const bonusTalento = useTalentBonus(); // canal único de bônus (teto 5%), PR7
   const rift = useRiftTalents(); // Tarefa B: escudo de largada e Bits (fora do canal de 5%)
   const riftRef = useRef(rift);
   riftRef.current = rift;

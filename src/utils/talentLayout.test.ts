@@ -1,10 +1,10 @@
 /** Tarefa B (§2.37) — o GRAFO e o DESENHO da árvore de talentos. */
 import { describe, it, expect } from 'vitest';
 import {
-  TALENT_TREE, TALENT_BY_ID, TALENT_POINTS_MAX, isPickable, prereqsMet, missingPrereqs, isValidPicks, sanitizeTalentPicks,
-  canTakeBack, applyRespecOne, pickTalent, ranksOf,
+  TALENT_TREE, TALENT_BY_ID, TALENT_POINTS_MAX, prereqsMet, missingPrereqs, isValidPicks, sanitizeTalentPicks,
+  canTakeBack, applyRespecOne, pickTalent,
 } from './talents';
-import { LAYOUT_NODES, LAYOUT_EDGES, BOARD, NODE_SIZE, neighborIn } from './talentLayout';
+import { LAYOUT_NODES, LAYOUT_EDGES, BOARD, NODE_SIZE, neighborIn, pointOf } from './talentLayout';
 
 const refs = (n: (typeof TALENT_TREE)[number]) => [...(n.requires ?? []), ...(n.requiresAny ?? [])];
 
@@ -29,62 +29,42 @@ describe('o grafo', () => {
       rest = rest.filter((n) => !done.has(n.id));
     }
   });
-  it('todo nó COMPRÁVEL é alcançável usando só nós compráveis, dentro dos 20 pontos', () => {
-    const ranks = new Map<string, number>();
-    let gastos = 0;
-    const pega = (id: string, depth = 0) => {
-      expect(depth).toBeLessThan(10);
-      const n = TALENT_BY_ID.get(id)!;
-      expect(isPickable(n), `${id} depende de nó pendente`).toBe(true);
-      const need = n.requires ?? [];
-      for (const r of need) while ((ranks.get(r.id) ?? 0) < r.rank) pega(r.id, depth + 1);
-      if (n.requiresAny && !n.requiresAny.some((r) => (ranks.get(r.id) ?? 0) >= r.rank)) {
-        const r = n.requiresAny[0];
-        while ((ranks.get(r.id) ?? 0) < r.rank) pega(r.id, depth + 1);
-      }
-      ranks.set(id, (ranks.get(id) ?? 0) + 1); gastos++;
-    };
-    for (const n of TALENT_TREE.filter(isPickable)) { if (!ranks.get(n.id)) pega(n.id); }
-    expect(gastos).toBeGreaterThan(0);
-  });
-  it('20 pontos nunca fecham a árvore (o custo dos nós compráveis passa do teto)', () => {
-    expect(TALENT_TREE.filter(isPickable).reduce((s, n) => s + n.maxRank, 0)).toBeGreaterThan(TALENT_POINTS_MAX);
+  it('a árvore fecha com EXATAMENTE os pontos do Vínculo máximo, 16 por ramo, comprando em alguma ordem', () => {
+    const tudo = TALENT_TREE.flatMap((n) => Array<string>(n.maxRank).fill(n.id));
+    expect(tudo).toHaveLength(TALENT_POINTS_MAX);
+    for (const p of ['combate', 'tarefas', 'sorte']) expect(TALENT_TREE.filter((n) => n.path === p).reduce((s, n) => s + n.maxRank, 0), p).toBe(16);
+    expect(isValidPicks(tudo, TALENT_POINTS_MAX)).toBe(true);
+    expect(isValidPicks(tudo, TALENT_POINTS_MAX - 1)).toBe(false);
   });
   it('pré-requisito de UM nó e de DOIS nós: só abre com os dois; ANY abre com qualquer um', () => {
-    const com05 = TALENT_BY_ID.get('tal-com-05')!; // um
-    expect(prereqsMet(com05, new Map([['tal-com-03', 1]]))).toBe(false);
-    expect(prereqsMet(com05, new Map([['tal-com-03', 2]]))).toBe(true);
-    const pve07 = TALENT_BY_ID.get('tal-pve-07')!; // dois
-    expect(prereqsMet(pve07, new Map([['tal-pve-05', 1]]))).toBe(false);
-    expect(prereqsMet(pve07, new Map([['tal-pve-05', 1], ['tal-pve-06', 1]]))).toBe(true);
-    const pvp05 = TALENT_BY_ID.get('tal-pvp-05')!; // um OU outro
-    expect(prereqsMet(pvp05, new Map())).toBe(false);
-    expect(prereqsMet(pvp05, new Map([['tal-pvp-03', 2]]))).toBe(true);
-    expect(prereqsMet(pvp05, new Map([['tal-pvp-02', 2]]))).toBe(true);
-    expect(missingPrereqs(pvp05, new Map()).any).toHaveLength(2);
-    expect(missingPrereqs(pve07, new Map([['tal-pve-05', 1]])).all.map((r) => r.id)).toEqual(['tal-pve-06']);
+    const xpDia = TALENT_BY_ID.get('tar-dia')!; // um
+    expect(prereqsMet(xpDia, new Map())).toBe(false);
+    expect(prereqsMet(xpDia, new Map([['tar-honra', 1]]))).toBe(true);
+    const escudo = TALENT_BY_ID.get('com-escudo')!; // dois
+    expect(prereqsMet(escudo, new Map([['com-cura', 1]]))).toBe(false);
+    expect(prereqsMet(escudo, new Map([['com-cura', 1], ['com-resist', 1]]))).toBe(true);
+    expect(missingPrereqs(escudo, new Map([['com-cura', 1]])).all.map((r) => r.id)).toEqual(['com-resist']);
+    const resist = TALENT_BY_ID.get('com-resist')!; // um OU outro
+    expect(prereqsMet(resist, new Map([['com-defesa', 1], ['com-veloc', 1]]))).toBe(false);
+    expect(prereqsMet(resist, new Map([['com-veloc', 2]]))).toBe(true);
+    expect(prereqsMet(resist, new Map([['com-defesa', 2]]))).toBe(true);
+    expect(missingPrereqs(resist, new Map()).any).toHaveLength(2);
   });
   it('comprar fora de ordem é recusado; vetor com nó sem pré-requisito é inválido', () => {
-    expect(pickTalent([], 'tal-pvp-02', 20)).toEqual([]);
-    expect(isValidPicks(['tal-pvp-02'], 20)).toBe(false);
-    expect(isValidPicks(['tal-pvp-01', 'tal-pvp-01', 'tal-pvp-02'], 20)).toBe(true);
-    expect(isValidPicks(['tal-pvp-02', 'tal-pvp-01', 'tal-pvp-01'], 20)).toBe(true); // a ORDEM do vetor não importa: dá para comprar em alguma
+    expect(pickTalent([], 'com-defesa', 20)).toEqual([]);
+    expect(isValidPicks(['com-defesa'], 20)).toBe(false);
+    expect(isValidPicks(['com-defesa', 'com-ataque'], 20)).toBe(true); // a ORDEM do vetor não importa: dá para comprar em alguma
   });
-  it('save legado (de antes dos pré-requisitos): poda o que viola, mantém o que compra, sem tocar em Bits', () => {
-    const legado = ['tal-pvp-02', 'tal-pvp-02', 'tal-pvp-01', 'tal-pve-02', 'tal-com-05'];
-    const s = sanitizeTalentPicks(legado, 10);
-    expect(s).toEqual(['tal-pvp-01']);
-    expect(isValidPicks(s, 10)).toBe(true);
-    expect(sanitizeTalentPicks(['tal-pvp-01', 'lixo'], 10)).toEqual([]); // malformado descarta tudo
+  it('vetor que só viola pré-requisito: poda o que viola, mantém o que compra', () => {
+    const s = sanitizeTalentPicks(['com-escudo', 'com-defesa', 'com-ataque', 'sor-teto'], 10);
+    expect(s).toEqual(['com-ataque', 'com-defesa']);
+    expect(sanitizeTalentPicks(['com-ataque', 'lixo'], 10)).toEqual([]); // malformado descarta tudo
   });
   it('tirar o grau de que outro nó depende é recusado (needed) e não cobra', () => {
-    const picks = ['tal-pvp-01', 'tal-pvp-01', 'tal-pvp-02', ...Array(2).fill('tal-com-01'), ...Array(2).fill('tal-com-03'), 'tal-com-05'];
-    expect(canTakeBack(picks, 'tal-pvp-01')).toBe(false);
-    const r = applyRespecOne({ talentPicks: picks, gamePoints: 999 }, 'tal-pvp-01');
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.reason).toBe('needed');
-    expect(canTakeBack(picks, 'tal-pvp-02')).toBe(true);
-    expect(ranksOf(picks).get('tal-pvp-01')).toBe(2);
+    const picks = ['com-ataque', 'com-defesa', 'com-defesa', 'com-resist'];
+    expect(canTakeBack(picks, 'com-defesa')).toBe(false);
+    expect(applyRespecOne({ talentPicks: picks, gamePoints: 999 }, 'com-defesa')).toMatchObject({ ok: false, reason: 'needed' });
+    expect(canTakeBack(picks, 'com-resist')).toBe(true);
   });
 });
 
@@ -101,7 +81,15 @@ describe('o desenho', () => {
   });
   it('as ligações saem do grafo: cada nó tem ao menos uma, e os pontos de partida ligam ao hub', () => {
     for (const n of TALENT_TREE) expect(LAYOUT_EDGES.some((e) => e.to === n.id), n.id).toBe(true);
-    expect(LAYOUT_EDGES.filter((e) => e.from === 'hub').map((e) => e.to).sort()).toEqual(['tal-com-01', 'tal-pve-01', 'tal-pvp-01']);
+    expect(LAYOUT_EDGES.filter((e) => e.from === 'hub').map((e) => e.to).sort()).toEqual(['com-ataque', 'sor-desconto', 'tar-xp']);
+  });
+  it('nenhuma ligação passa por cima de outro nó', () => {
+    for (const e of LAYOUT_EDGES) for (const n of LAYOUT_NODES) {
+      if (n.id === e.from || n.id === e.to) continue;
+      const a = pointOf(e.from), b = pointOf(e.to);
+      const t = Math.max(0, Math.min(1, ((n.x - a.x) * (b.x - a.x) + (n.y - a.y) * (b.y - a.y)) / Math.hypot(b.x - a.x, b.y - a.y) ** 2));
+      expect(Math.hypot(n.x - a.x - t * (b.x - a.x), n.y - a.y - t * (b.y - a.y)), `${e.from}>${e.to} sobre ${n.id}`).toBeGreaterThan(NODE_SIZE / 2 + 4);
+    }
   });
   it('setas: sempre achar um vizinho a partir de qualquer nó, em alguma direção', () => {
     for (const n of LAYOUT_NODES) expect((['left', 'right', 'up', 'down'] as const).some((d) => neighborIn(n.id, d) !== null), n.id).toBe(true);

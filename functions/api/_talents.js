@@ -1,47 +1,43 @@
 /**
- * Espelho de `src/utils/talents.ts` (Combate v3 / PR7), so a parte que o SERVIDOR usa: validar o
- * vetor `talentPicks` do save e dar a parcela de talento do canal de bonus do duelo.
+ * Espelho de `src/utils/talents.ts`, so a parte que o SERVIDOR usa: validar o vetor `talentPicks` do save e dar o valor de cada talento.
  * Pages Functions nao importam de `src/`: o catalogo e copiado e travado por `talents.parity.test.js`.
  * Malformado e DESCARTADO (`[]`); so violar pre-requisito poda (sanitize); o servidor nunca confia no cliente.
  */
 
-import { cleanCheerScale, COMBAT_BONUS_CAP, START_ENERGY_MAX, DOT_RESIST_MAX } from './_combate.js';
+import { bondLevelFor } from './_bond.js';
+import { kvOrThrow } from './_kv.js';
 
-/** Tarefa B (§2.38): tetos dos nos que entraram "em breve" (espelham `src/utils/talents.ts`). */
-export const HEAL_BOOST_MAX = 0.015;
-export const RIFT_BITS_CAP_MAX = 30;
-export const START_SHIELD_MAX = 0.01;
+export const TALENT_POINTS_MAX = 48;
 
-export const TALENT_POINTS_MAX = 20;
-
-/** Pre-requisito: o no `id` com pelo menos `rank` graus (espelha `req` de `src/utils/talents.ts`). */
-const req = (id, rank) => ({ id, rank });
+/** @param {string} id @param {number} [rank] */
+const req = (id, rank = 1) => ({ id, rank });
 
 /**
- * id -> grau maximo e efeito, so dos nos PEGAVEIS (os `pendente` nao se compram).
- * @type {Readonly<Record<string, { maxRank: number, kind: 'combatBonus' | 'respecDiscount' | 'cheerBoost' | 'respecOne' | 'equipPrice' | 'fragmentGain' | 'backpack' | 'missionBits' | 'startEnergy' | 'dotResist' | 'allAttr' | 'healBoost' | 'riftBitsCap' | 'startShield', scope?: 'pvp' | 'pve' | 'nightmare', attr?: 'atk' | 'def' | 'spd', perRank?: number, requires?: readonly { id: string, rank: number }[], requiresAny?: readonly { id: string, rank: number }[] }>>}
+ * id -> grau maximo e efeito (`perRank` x grau).
+ * @type {Readonly<Record<string, { maxRank: number, kind: string, perRank: number, requires?: readonly { id: string, rank: number }[], requiresAny?: readonly { id: string, rank: number }[] }>>}
  */
 export const PICKABLE = {
-  'tal-pvp-01': { maxRank: 4, kind: 'combatBonus', scope: 'pvp', attr: 'atk', perRank: 0.004 },
-  'tal-pvp-02': { maxRank: 4, kind: 'combatBonus', scope: 'pvp', attr: 'def', perRank: 0.004, requires: [req('tal-pvp-01', 2)] },
-  'tal-pvp-03': { maxRank: 4, kind: 'combatBonus', scope: 'pvp', attr: 'spd', perRank: 0.004, requires: [req('tal-pvp-01', 2)] },
-  'tal-pvp-04': { maxRank: 3, kind: 'startEnergy', perRank: 3, requires: [req('tal-pvp-03', 2)] },
-  'tal-pvp-05': { maxRank: 3, kind: 'cheerBoost', perRank: 0.05, requiresAny: [req('tal-pvp-02', 2), req('tal-pvp-03', 2)] },
-  'tal-pvp-06': { maxRank: 3, kind: 'dotResist', perRank: 0.06, requires: [req('tal-pvp-02', 2)] },
-  'tal-pvp-07': { maxRank: 1, kind: 'allAttr', perRank: 0.002, requires: [req('tal-pvp-05', 3), req('tal-pvp-04', 1), req('tal-pvp-06', 1)] },
-  'tal-pve-01': { maxRank: 4, kind: 'combatBonus', scope: 'pve', perRank: 0.006 },
-  'tal-pve-02': { maxRank: 4, kind: 'combatBonus', scope: 'pve', attr: 'def', perRank: 0.006, requires: [req('tal-pve-01', 2)] },
-  'tal-pve-03': { maxRank: 3, kind: 'healBoost', perRank: 0.005, requires: [req('tal-pve-01', 2)] },
-  'tal-pve-04': { maxRank: 3, kind: 'riftBitsCap', perRank: 10, requires: [req('tal-pve-03', 1)] },
-  'tal-pve-05': { maxRank: 3, kind: 'combatBonus', scope: 'nightmare', perRank: 0.004, requires: [req('tal-pve-03', 1)] },
-  'tal-pve-06': { maxRank: 3, kind: 'combatBonus', scope: 'pve', attr: 'spd', perRank: 0.004, requires: [req('tal-pve-02', 2)] },
-  'tal-pve-07': { maxRank: 1, kind: 'startShield', perRank: 0.01, requires: [req('tal-pve-05', 1), req('tal-pve-06', 1)] },
-  'tal-com-01': { maxRank: 3, kind: 'equipPrice' },
-  'tal-com-02': { maxRank: 3, kind: 'fragmentGain', requires: [req('tal-com-01', 2)] },
-  'tal-com-03': { maxRank: 4, kind: 'respecDiscount', perRank: 0.1, requires: [req('tal-com-01', 2)] },
-  'tal-com-04': { maxRank: 3, kind: 'backpack', requires: [req('tal-com-02', 2)] },
-  'tal-com-05': { maxRank: 1, kind: 'respecOne', requires: [req('tal-com-03', 2)] },
-  'tal-com-06': { maxRank: 3, kind: 'missionBits', requires: [req('tal-com-02', 1)] },
+  'com-ataque': { maxRank: 2, kind: 'atk', perRank: 0.005 },
+  'com-defesa': { maxRank: 2, kind: 'def', perRank: 0.005, requires: [req('com-ataque')] },
+  'com-veloc': { maxRank: 2, kind: 'spd', perRank: 0.005, requires: [req('com-ataque')] },
+  'com-energia': { maxRank: 3, kind: 'startEnergy', perRank: 3, requires: [req('com-veloc')] },
+  'com-cura': { maxRank: 3, kind: 'healBoost', perRank: 0.005, requires: [req('com-defesa')] },
+  'com-resist': { maxRank: 3, kind: 'dotResist', perRank: 0.06, requiresAny: [req('com-defesa', 2), req('com-veloc', 2)] },
+  'com-escudo': { maxRank: 1, kind: 'startShield', perRank: 0.01, requires: [req('com-cura'), req('com-resist')] },
+  'tar-xp': { maxRank: 2, kind: 'taskXp', perRank: 0.1 },
+  'tar-bits': { maxRank: 3, kind: 'dayBits', perRank: 5, requires: [req('tar-xp')] },
+  'tar-presente': { maxRank: 3, kind: 'giftBits', perRank: 2, requires: [req('tar-xp')] },
+  'tar-energia': { maxRank: 3, kind: 'energyRegen', perRank: 0.04, requires: [req('tar-bits')] },
+  'tar-seiva': { maxRank: 2, kind: 'clanSap', perRank: 1, requires: [req('tar-presente')] },
+  'tar-honra': { maxRank: 1, kind: 'honorLoss', perRank: 1, requiresAny: [req('tar-energia'), req('tar-seiva')] },
+  'tar-dia': { maxRank: 2, kind: 'dayXp', perRank: 5, requires: [req('tar-honra')] },
+  'sor-desconto': { maxRank: 3, kind: 'bitsDiscount', perRank: 0.04 },
+  'sor-coracao': { maxRank: 1, kind: 'heartChance', perRank: 0.03, requires: [req('sor-desconto')] },
+  'sor-essencia': { maxRank: 3, kind: 'essence', perRank: 1, requires: [req('sor-desconto')] },
+  'sor-chefe': { maxRank: 3, kind: 'bossChance', perRank: 0.01, requires: [req('sor-coracao')] },
+  'sor-material': { maxRank: 2, kind: 'dailyMaterial', perRank: 1, requires: [req('sor-essencia')] },
+  'sor-teto': { maxRank: 3, kind: 'riftBitsCap', perRank: 10, requiresAny: [req('sor-chefe'), req('sor-material')] },
+  'sor-tesouro': { maxRank: 1, kind: 'heartCap', perRank: 1, requires: [req('sor-teto'), req('sor-coracao')] },
 };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -110,84 +106,37 @@ export function isValidPicks(raw, bondLevel) {
  * @param {unknown} rawIn @param {unknown} bondLevel @returns {string[]}
  */
 export function sanitizeTalentPicks(rawIn, bondLevel) {
-  // No aposentado (REGISTRO §122): o ponto volta, o resto do vetor fica.
-  const raw = Array.isArray(rawIn) ? rawIn.filter((id) => id !== 'tal-com-07') : rawIn;
+  // No aposentado (a arvore de antes de 27/12/2026): o ponto volta, o resto do vetor fica.
+  const raw = Array.isArray(rawIn) ? rawIn.filter((id) => !(typeof id === 'string' && /^tal-(pvp|pve|com)-0\d$/.test(id))) : rawIn;
   if (!isWellFormed(raw, bondLevel)) return [];
   const { kept, dropped } = replay(raw);
   return dropped.length === 0 ? [...raw] : kept;
 }
 
 /**
- * Parcela do TALENTO no canal de bonus (fracao), para o escopo. Invalido para o Vinculo = 0.
- * Quem soma com as outras fontes e corta nos 5% e `combinedBonus` (`_combate.js`).
- * @param {unknown} picks @param {unknown} bondLevel @param {'pvp' | 'pve' | 'nightmare'} scope
+ * O valor do talento `kind`: `perRank` x grau. Vetor invalido para o Vinculo = 0. @param {unknown} picks @param {unknown} bondLevel @param {string} kind
  */
-export function talentBonus(picks, bondLevel, scope) {
+export function talentValue(picks, bondLevel, kind) {
   if (!isValidPicks(picks, bondLevel)) return 0;
-  let sum = 0;
-  for (const id of picks) {
-    const n = PICKABLE[id];
-    if (n.kind === 'combatBonus' && (n.scope === scope || (scope === 'nightmare' && n.scope === 'pve'))) sum += n.perRank ?? 0;
-  }
-  return Math.min(sum, COMBAT_BONUS_CAP);
+  const hit = Object.entries(PICKABLE).find(([, n]) => n.kind === kind);
+  return hit ? hit[1].perRank * picks.filter((id) => id === hit[0]).length : 0;
 }
 
+/** O mesmo, lido do save. @param {{ talentPicks?: unknown, totalXP?: unknown } | null | undefined} state @param {string} kind */
+export const talentOf = (state, kind) => talentValue(state?.talentPicks, bondLevelFor(state?.totalXP), kind);
+
 /**
- * PvP por ATRIBUTO (PR7b): a parcela do talento em cada canal (fracoes). Invalido para o Vinculo = 0 nos tres.
- * Quem soma e corta nos 5% (a SOMA dos tres canais) e `combinedAttrBonus` (`_combate.js`).
+ * A parcela do talento em cada canal de combate (fracoes). Quem soma e corta nos 5% e `combinedAttrBonus` (`_combate.js`).
  * @param {unknown} picks @param {unknown} bondLevel @returns {{ atk: number, def: number, spd: number }}
  */
-export function talentAttrBonus(picks, bondLevel) {
-  const out = { atk: 0, def: 0, spd: 0 };
-  if (!isValidPicks(picks, bondLevel)) return out;
-  for (const id of picks) {
-    const n = PICKABLE[id];
-    if (n.kind === 'combatBonus' && n.scope === 'pvp' && n.attr) out[n.attr] += n.perRank ?? 0;
-    if (n.kind === 'allAttr') { out.atk += n.perRank ?? 0; out.def += n.perRank ?? 0; out.spd += n.perRank ?? 0; }
-  }
-  return out;
-}
+export const talentAttrBonus = (picks, bondLevel) => ({
+  atk: talentValue(picks, bondLevel, 'atk'), def: talentValue(picks, bondLevel, 'def'), spd: talentValue(picks, bondLevel, 'spd'),
+});
 
 /**
- * PvE por ATRIBUTO (11/10/2026, so a MASMORRA le): `tal-pve-01` ATK, `tal-pve-02` DEF, `tal-pve-06` SPD. Espelho de `talentPveAttrBonus`.
- * O servidor nao usa (a fenda e local), mas a paridade trava a forma. Sem `attr` o no vale ATK.
- * @param {unknown} picks @param {unknown} bondLevel @returns {{ atk: number, def: number, spd: number }}
+ * O valor de um talento da conta `saveId`, lido do save na KV. Save ausente ou ilegivel = 0 (o talento nunca derruba a acao).
+ * @param {{ SOULMON_SAVES?: KVNamespace, DIGIAPP_SAVES?: KVNamespace }} env @param {string} saveId @param {string} kind
  */
-export function talentPveAttrBonus(picks, bondLevel) {
-  const out = { atk: 0, def: 0, spd: 0 };
-  if (!isValidPicks(picks, bondLevel)) return out;
-  for (const id of picks) {
-    const n = PICKABLE[id];
-    if (n.kind === 'combatBonus' && n.scope === 'pve') out[n.attr ?? 'atk'] += n.perRank ?? 0;
-  }
-  return out;
-}
-
-/** @param {unknown} picks @param {unknown} bondLevel @param {string} kind @param {number} max */
-function sumKind(picks, bondLevel, kind, max) {
-  if (!isValidPicks(picks, bondLevel)) return 0;
-  let sum = 0;
-  for (const id of /** @type {string[]} */ (picks)) if (PICKABLE[id].kind === kind) sum += PICKABLE[id].perRank ?? 0;
-  return Math.min(max, sum);
-}
-/** `tal-pvp-04`: energia (de 100) com que o Duelo comeca. @param {unknown} picks @param {unknown} bondLevel */
-export const talentStartEnergy = (picks, bondLevel) => sumKind(picks, bondLevel, 'startEnergy', START_ENERGY_MAX);
-/** `tal-pvp-06`: fracao do dano contínuo recebido que nao chega. @param {unknown} picks @param {unknown} bondLevel */
-export const talentDotResist = (picks, bondLevel) => sumKind(picks, bondLevel, 'dotResist', DOT_RESIST_MAX);
-/** `tal-pve-03`. @param {unknown} picks @param {unknown} bondLevel */
-export const talentHealBoost = (picks, bondLevel) => sumKind(picks, bondLevel, 'healBoost', HEAL_BOOST_MAX);
-/** `tal-pve-04` (§393): Bits a mais no TETO diário de Bits da fenda (0/10/20/30). O servidor é quem decide o teto efetivo. @param {unknown} picks @param {unknown} bondLevel */
-export const talentRiftBitsCap = (picks, bondLevel) => sumKind(picks, bondLevel, 'riftBitsCap', RIFT_BITS_CAP_MAX);
-/** `tal-pve-07`. @param {unknown} picks @param {unknown} bondLevel */
-export const talentStartShield = (picks, bondLevel) => sumKind(picks, bondLevel, 'startShield', START_SHIELD_MAX);
-
-/**
- * Multiplicador do rendimento da torcida do Duelo (1 sem o no; limitado por `CHEER_SCALE_MAX`). Invalido = 1.
- * @param {unknown} picks @param {unknown} bondLevel
- */
-export function talentCheerScale(picks, bondLevel) {
-  if (!isValidPicks(picks, bondLevel)) return 1;
-  let sum = 0;
-  for (const id of /** @type {string[]} */ (picks)) if (PICKABLE[id].kind === 'cheerBoost') sum += PICKABLE[id].perRank ?? 0;
-  return cleanCheerScale(1 + sum);
+export async function talentoDe(env, saveId, kind) {
+  try { return talentOf(JSON.parse((await kvOrThrow(env).get(saveId)) ?? 'null'), kind); } catch { return 0; }
 }

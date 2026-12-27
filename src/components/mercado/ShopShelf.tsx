@@ -14,6 +14,7 @@ import { BackArrow } from '../ui/BackArrow';
 import { MiniGlass } from '../ui/MiniGlass';
 import { BitsAmount } from '../ui/BitsAmount';
 import { DecorFitTag, ShopItemSheet } from './ShopItemSheet';
+import { useBitsPrice, useTalent } from '../../contexts/useTalentBonus';
 import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import type { ShopItem } from '../../utils/shop';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
@@ -253,7 +254,10 @@ export function ShopShelf({
   const { ownedBackgrounds, equippedBackground, ownedFurniture, equippedDecor, missionProgress, missionClaimed } = ownership;
   // Defesa das três moedas: item cobrado em outra moeda não entra nesta
   // prateleira, mesmo que alguém o passe por engano.
-  const shelf = items.filter(i => itemCurrency(i) === currency);
+  // Bits: o desconto do talento já entra aqui, menos na Feira (`discounts`), cujo preço é o do servidor.
+  const bitsPrice = useBitsPrice();
+  const shelf = items.filter(i => itemCurrency(i) === currency)
+    .map(i => (currency === 'bits' && !discounts ? { ...i, price: bitsPrice(i.price) } : i));
   /** Item que a pessoa tocou sem saldo — abre o "como conseguir" (H8). */
   const [need, setNeed] = useState<ShopItem | null>(null);
   /** Item tocado COM saldo — espera o "Confirmar" (D1, 02/10/2026). */
@@ -556,6 +560,7 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
   const isPt = language === 'pt-BR';
   const name = item ? (isPt ? item.namePt : item.nameEn) : '';
   const isEmblem = currency === 'emblems';
+  const honraDaDerrota = EMBLEMS_PER_LOSS + useTalent('honorLoss');
   const title = isEmblem
     ? (tx('Como conseguir Honra', 'How to get Honor'))
     : (tx('Como conseguir Bits', 'How to get Bits'));
@@ -564,8 +569,8 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
         {
           key: 'torneio', icon: 'military_tech',
           text: isPt
-            ? `No Torneio, na Arena: ${EMBLEMS_PER_WIN} de Honra por vitória e ${EMBLEMS_PER_LOSS} por partida que não vence.`
-            : `In the Tournament, in the Arena: ${EMBLEMS_PER_WIN} Honor per win and ${EMBLEMS_PER_LOSS} per match you don't win.`,
+            ? `No Torneio, na Arena: ${EMBLEMS_PER_WIN} de Honra por vitória e ${honraDaDerrota} por partida que não vence.`
+            : `In the Tournament, in the Arena: ${EMBLEMS_PER_WIN} Honor per win and ${honraDaDerrota} per match you don't win.`,
         },
         {
           key: 'semana', icon: 'flag',

@@ -2,6 +2,7 @@ import { elementShopVisible } from '../../utils/elementExclusive';
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './Icon';
 import { MiniGlass } from './MiniGlass';
+import { useBitsPrice } from '../../contexts/useTalentBonus';
 import { FRAMES, FRAME_ART_CANVAS, FRAME_ART_OPENING, FRAME_ROUND_ART, FRAME_ROUND_ART_CANVAS, FRAME_ROUND_ART_OPENING, frameArt, frameAvailable, type AvatarFrame as FrameDef, type FrameContext } from '../../utils/frames';
 import { BETA_AVATAR_FRAME_ID } from '../../utils/betaTester';
 import { PixelIcon } from './PixelIcon';
@@ -98,11 +99,11 @@ export function AvatarFrame({ frame, children, style, size = 32, plaque }: {
 }
 
 /** O que a linha mostra sobre COMO se consegue a moldura (quando está trancada). */
-function howText(f: FrameDef, isPt: boolean): ReactNode {
+function howText(f: FrameDef, isPt: boolean, price: number): ReactNode {
   if (f.origin === 'basic') return tx('De todos', 'For everyone');
   if (f.origin === 'rank') return tx('Pela faixa do Torneio', 'From your Tournament tier');
   // D-62/D-80: o valor em Bits é SEMPRE o `BitsAmount` (moeda + número; "Bits" só para leitor de tela).
-  if (f.origin === 'shop') return <>{tx('Loja', 'Shop')} · <BitsAmount value={f.price ?? 0} size={12} /></>;
+  if (f.origin === 'shop') return <>{tx('Loja', 'Shop')} · <BitsAmount value={price} size={12} /></>;
   return (isPt ? f.howPt : f.howEn) ?? '';
 }
 
@@ -128,6 +129,7 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
    *  Sem `onBuy` e com isto, nenhum botão de comprar aparece aqui. */
   onOpenShop?: () => void;
 }) {
+  const bitsPrice = useBitsPrice();
   const preview = (f: FrameDef | null) => (
     <AvatarFrame frame={f}>
       <MiniGlass size={32}>
@@ -147,6 +149,7 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
       {/* A de beta tester e a de Natal só aparecem para quem as tem (Natal: nada visível a quem não ganhou, §P3-NATAL). */}
       {FRAMES.filter(f => elementShopVisible(f, petElement, ctx.owned) && ((f.id !== BETA_AVATAR_FRAME_ID && f.id !== 'natal-moldura') || ctx.owned.includes(f.id))).map(f => {
         const ok = frameAvailable(f, ctx);
+        const price = bitsPrice(f.price ?? 0);
         const on = ok && equipped === f.id;
         const name = isPt ? f.namePt : f.nameEn;
         const body = (
@@ -154,7 +157,7 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
             {preview(f)}
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
               <span style={{ ...sm2Text, fontWeight: on ? 500 : 400 }}>{name}</span>
-              {!ok && <span style={{ ...sm2Hint, margin: 0 }}>{howText(f, isPt)}</span>}
+              {!ok && <span style={{ ...sm2Hint, margin: 0 }}>{howText(f, isPt, price)}</span>}
             </span>
             {on && <Icon name="check" size={20} tone="primary" />}
             {/* 04/10/2026: o cadeado é a arte de status do dono (`ui-status`). */}
@@ -171,11 +174,11 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
                 <button
                   type="button"
                   data-frame-buy={f.id}
-                  disabled={bits < f.price}
+                  disabled={bits < price}
                   onClick={() => onBuy(f.id)}
                   style={{ ...sm2Button('primary'), minHeight: 44, flex: 'none' }}
                 >
-                  {isPt ? `Comprar · ${f.price}` : `Buy · ${f.price}`}
+                  {isPt ? `Comprar · ${price}` : `Buy · ${price}`}
                 </button>
               </div>
             ) : f.origin === 'shop' && onOpenShop ? (

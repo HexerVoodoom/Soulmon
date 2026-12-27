@@ -1,6 +1,6 @@
 /**
- * Combate v3 / PR7 + Tarefa B (§2.37) — a árvore de talentos DESENHADA como árvore: o hub no centro, três caminhos (PvP, PvE,
- * Comércio) que se bifurcam e se reencontram, linhas de pré-requisito e um painel que diz, em texto, o que falta para abrir um nó.
+ * Combate v3 / PR7 + Tarefa B (§2.37) — a árvore de talentos DESENHADA como árvore: o hub no centro, três caminhos (combate, tarefas,
+ * sorte) que se bifurcam e se reencontram, linhas de pré-requisito e um painel que diz, em texto, o que falta para abrir um nó.
  * Carregada sob demanda (`lazy`) pelo `TalentTreeCard` (o resumo da `StatsPage`), junto com a arte (`utils/talentArt.ts`).
  *
  * Regras: tudo vem de `utils/talents.ts` (pontos, graus, pré-requisitos, respec); o desenho vem de `utils/talentLayout.ts`.
@@ -15,9 +15,9 @@ import { useGameStateOptional } from '../contexts/GameStateContext';
 import { isDemoMode, demoRefusalText } from '../utils/demoMode';
 import { bondLevelFor } from '../utils/bond';
 import {
-  TALENT_TREE, TALENT_BY_ID, ranksOf, talentPointsFor, pointsLeft, canPick, pickTalent, isPickable, respecCost, applyRespec,
-  sanitizeTalentPicks, canRespecOne, respecOneCost, applyRespecOne, prereqsMet, missingPrereqs, canTakeBack, type TalentNode, type TalentPath, type TalentReq,
-  talentAttrBonus, talentPveAttrBonus, talentBonus, talentStartEnergy, talentCheerScale, talentDotResist, talentHealBoost, talentRiftBitsCap, talentStartShield,
+  TALENT_TREE, TALENT_BY_ID, TALENT_POINTS_MAX, RESPEC_COST_PER_POINT, ranksOf, talentPointsFor, pointsLeft, canPick, pickTalent, respecCost, applyRespec,
+  sanitizeTalentPicks, isRetiredTalent, applyRespecOne, prereqsMet, missingPrereqs, canTakeBack, type TalentNode, type TalentPath, type TalentReq,
+  talentAttrBonus, talentBonus,
 } from '../utils/talents';
 import { combinedAttrBonus, combinedBonus } from '../utils/combate/bonus';
 import { LAYOUT_NODES, LAYOUT_EDGES, BOARD, NODE_SIZE, HUB, HUB_POINT, ARM_ANGLE, pointOf, neighborIn } from '../utils/talentLayout';
@@ -25,13 +25,13 @@ import { InfoTip } from './ui/InfoTip';
 import { BitsAmount } from './ui/BitsAmount';
 import { loadTalentArt } from '../utils/talentArt';
 import { spendBits, equipAttrBonus, equipScalar } from '../utils/equipment';
-import { TALENT_COPY, talentEffectLine } from '../utils/talentCopy';
-import { tx } from '../utils/i18n';
+import { pctText, talentAmount, talentDesc, talentEffectLine, talentName as nome } from '../utils/talentCopy';
+import { pick, tx } from '../utils/i18n';
 
-const PATHS: readonly { id: TalentPath; art: string; root: string; pt: string; en: string; hintPt: string; hintEn: string }[] = [
-  { id: 'pvp', art: 'talent-path-pvp', root: 'talent-root-pvp', pt: 'Duelo', en: 'Duel', hintPt: 'Vale só nos Duelos e no Torneio.', hintEn: 'Counts only in Duels and the Tournament.' },
-  { id: 'pve', art: 'talent-path-pve', root: 'talent-root-pve', pt: 'Fenda', en: 'Rift', hintPt: 'Vale na Arena, na Fenda e no Pesadelo.', hintEn: 'Counts in the Arena, Endless Rift and Nightmare.' },
-  { id: 'comercio', art: 'talent-path-comercio', root: 'talent-root-com', pt: 'Comércio', en: 'Trade', hintPt: 'Mexe em preço e em ganho de moeda, nunca em combate.', hintEn: 'Touches prices and coin gains, never combat.' },
+const PATHS: readonly { id: TalentPath; root: string; namePt: string; nameEn: string }[] = [
+  { id: 'combate', root: 'talent-root-pvp', namePt: 'Combate', nameEn: 'Combat' },
+  { id: 'tarefas', root: 'talent-root-pve', namePt: 'Tarefas e amigos', nameEn: 'Tasks and friends' },
+  { id: 'sorte', root: 'talent-root-com', namePt: 'Sorte', nameEn: 'Luck' },
 ];
 
 /** Carrega a peça e devolve a URL (ou `null`: a tela segue sem a imagem). */
@@ -53,7 +53,7 @@ function Art({ nome, size, style }: { nome: string; size: number; style?: React.
 
 const PAN_SLOP = 8;
 
-type NodeState = 'bought' | 'available' | 'locked' | 'soon';
+type NodeState = 'bought' | 'available' | 'locked';
 
 export default function TalentTree({ language = 'pt-BR', bare = false }: { language?: string; bare?: boolean }) {
   const ctx = useGameStateOptional();
@@ -128,6 +128,8 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   const livres = pointsLeft(picks, bond);
   const graus = ranksOf(picks);
   const custo = respecCost(picks);
+  /** O save ainda guarda os graus da árvore antiga: avisa até o primeiro ponto novo ser gasto. */
+  const mudou = Array.isArray(gameState.talentPicks) && gameState.talentPicks.some(isRetiredTalent);
 
   /* DEMO LOCAL (`utils/demoMode.ts`): refazer a árvore gasta Bits, e a demo não gasta Bits em nada. */
   const demoRecusa = isDemoMode(gameState);
@@ -149,8 +151,6 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
     setAviso(tx('Árvore refeita. Os pontos voltaram todos.', 'Tree rebuilt. All points are back.'));
   };
 
-  const umPorVez = canRespecOne(picks);
-  const custoUm = respecOneCost(picks);
   const tirarUm = (id: string) => {
     if (demoRecusa) { setAviso(demoRefusalText(isPt)); return; }
     const r = applyRespecOne({ talentPicks: picks, gamePoints: gameState.gamePoints ?? 0 }, id);
@@ -169,6 +169,8 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
 
   const estado = picks.length === 0
     ? tx('Árvore vazia. Cada Vínculo traz um ponto.', 'Empty tree. Each Bond brings one point.')
+    : picks.length >= TALENT_POINTS_MAX
+      ? tx('Árvore completa.', 'Tree complete.')
     : livres === 0
       ? tx('Todos os pontos estão gastos.', 'All points are spent.')
       : (isPt ? `${livres} ${livres === 1 ? 'ponto' : 'pontos'} para gastar.` : `${livres} ${livres === 1 ? 'point' : 'points'} to spend.`);
@@ -177,44 +179,23 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
    * "O QUE A SUA ÁRVORE DÁ AGORA" (11/10/2026): o bônus que de fato vale em cada lugar, JÁ somado ao equipamento e cortado no teto
    * único de 5% — os mesmos canais que o Duelo (`usePvpTalents`) e a Masmorra (`useDungeonBonus`) usam. Só leitura: nenhuma regra nasce aqui.
    */
-  const pctTxt = (f: number) => `${(f * 100).toFixed(1).replace(/\.0$/, '').replace('.', tx(',', '.'))}%`;
-  const eq = gameState.equipment;
-  const fg = gameState.forge;
-  const duelo = combinedAttrBonus({ talent: talentAttrBonus(picks, bond), equipment: equipAttrBonus(eq, fg) });
-  const masmorra = combinedAttrBonus({ talent: talentPveAttrBonus(picks, bond), equipment: equipAttrBonus(eq, fg) });
-  const arena = combinedBonus({ talent: talentBonus(picks, bond, 'pve'), equipment: equipScalar(eq, fg) });
-  const pesadelo = combinedBonus({ talent: talentBonus(picks, bond, 'nightmare'), equipment: equipScalar(eq, fg) });
-  const canais = (b: { atk: number; def: number; spd: number }) =>
-    (isPt ? `dano +${pctTxt(b.atk)} · defesa +${pctTxt(b.def)} · ritmo +${pctTxt(b.spd)}` : `damage +${pctTxt(b.atk)} · defense +${pctTxt(b.def)} · rhythm +${pctTxt(b.spd)}`);
-  const extras = (xs: Array<string | null>) => xs.filter((x): x is string => !!x).join(' · ');
-  const largada = talentStartEnergy(picks, bond), torcida = talentCheerScale(picks, bond) - 1, brasa = talentDotResist(picks, bond);
-  const cura = talentHealBoost(picks, bond), bitsFenda = talentRiftBitsCap(picks, bond), escudo = talentStartShield(picks, bond);
-  const AGORA: Array<{ id: TalentPath; label: string; linhas: string[] }> = [
-    { id: 'pvp', label: tx('Duelo e Torneio', 'Duel & Tournament'), linhas: [
-      canais(duelo),
-      extras([
-        largada > 0 ? (isPt ? `largada +${largada} de energia` : `+${largada} starting energy`) : null,
-        torcida > 0.0005 ? (isPt ? `torcida +${pctTxt(torcida)}` : `cheer +${pctTxt(torcida)}`) : null,
-        brasa > 0 ? (isPt ? `${pctTxt(brasa)} menos dano contínuo` : `${pctTxt(brasa)} less over-time damage`) : null,
-      ]),
-    ] },
-    { id: 'pve', label: tx('Fenda', 'Rift'), linhas: [
-      tx('Fenda: ', 'Endless Rift: ') + canais(masmorra),
-      (isPt ? `Arena +${pctTxt(arena)} · Pesadelo +${pctTxt(pesadelo)} (um bônus só)` : `Arena +${pctTxt(arena)} · Nightmare +${pctTxt(pesadelo)} (one bonus)`),
-      extras([
-        cura > 0 ? (isPt ? `cura +${pctTxt(cura)} do HP` : `heal +${pctTxt(cura)} of HP`) : null,
-        bitsFenda > 0 ? (isPt ? `teto de Bits +${bitsFenda}` : `Bits cap +${bitsFenda}`) : null,
-        escudo > 0 ? (isPt ? `escudo ${pctTxt(escudo)} do HP` : `shield ${pctTxt(escudo)} of HP`) : null,
-      ]),
-    ] },
-  ];
+  const equip = { a: equipAttrBonus(gameState.equipment, gameState.forge), s: equipScalar(gameState.equipment, gameState.forge) };
+  const canaisDe = (ps: readonly string[]) => combinedAttrBonus({ talent: talentAttrBonus(ps, bond), equipment: equip.a });
+  const canais = canaisDe(picks);
+  const arena = combinedBonus({ talent: talentBonus(picks, bond), equipment: equip.s });
+  const doRamo = (path: TalentPath) => TALENT_TREE
+    .filter((n) => n.path === path && !['atk', 'def', 'spd'].includes(n.kind) && (graus.get(n.id) ?? 0) > 0)
+    .map((n) => talentAmount(n.kind, n.perRank * graus.get(n.id)!)).join(' · ');
+  const AGORA = PATHS.map((p) => ({
+    ...p,
+    linhas: p.id === 'combate' ? [
+      `${tx('Duelo, Torneio e Fenda', 'Duel, Tournament and Endless Rift')}: ${(['atk', 'def', 'spd'] as const).map((k) => talentAmount(k, canais[k])).join(' · ')}`,
+      `${tx('Arena e Pesadelo', 'Arena and Nightmare')}: +${pctText(arena)}`,
+      doRamo(p.id),
+    ].filter(Boolean) : [doRamo(p.id) || tx('Nada ainda.', 'Nothing yet.')],
+  }));
 
-  const nome = (id: string) => {
-    const t = TALENT_COPY[id];
-    return t ? (isPt ? t.namePt : t.nameEn) : id;
-  };
   const stateOf = (n: TalentNode): NodeState => {
-    if (!isPickable(n)) return 'soon';
     if ((graus.get(n.id) ?? 0) > 0) return 'bought';
     return prereqsMet(n, graus) ? 'available' : 'locked';
   };
@@ -229,7 +210,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
     return tx('Para abrir, falta ', 'To open it you still need ') + partes.join(tx(', além de ', ', plus ')) + '.';
   };
   const STATE_LABEL: Record<NodeState, [string, string]> = {
-    bought: ['comprado', 'bought'], available: ['disponível', 'available'], locked: ['trancado', 'locked'], soon: ['em breve', 'coming soon'],
+    bought: ['comprado', 'bought'], available: ['disponível', 'available'], locked: ['trancado', 'locked']
   };
 
   const foco = (id: string) => {
@@ -247,10 +228,9 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   const node = TALENT_BY_ID.get(aberto ?? sel)!;
   const nodeState = stateOf(node);
   const g = graus.get(node.id) ?? 0;
-  const txt = TALENT_COPY[node.id];
-  const falta = nodeState === 'locked' || nodeState === 'soon' ? faltaTxt(node) : null;
-  const semPonto = nodeState !== 'soon' && g < node.maxRank && prereqsMet(node, graus) && livres === 0;
-  const podeTirar = umPorVez && g > 0 && canTakeBack(picks, node.id);
+  const falta = nodeState === 'locked' ? faltaTxt(node) : null;
+  const semPonto = g < node.maxRank && prereqsMet(node, graus) && livres === 0;
+  const podeTirar = g > 0 && canTakeBack(picks, node.id);
 
   const abrirNo = (id: string) => { setSel(id); setAviso(null); setQtd(0); setAberto(id); };
   const fechar = () => {
@@ -260,10 +240,15 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   };
   /** Espaço disponível = quantos +1 seguidos a regra aceita (já respeita grau máximo, pontos livres e pré-requisitos). */
   let espaco = 0;
-  if (aberto && isPickable(node)) {
+  if (aberto) {
     let simul: readonly string[] = picks;
     while (canPick(simul, node.id, bond)) { simul = [...simul, node.id]; espaco++; }
   }
+  /** O ponto escolhido passa do teto único de 5% de combate? A tela avisa ANTES de confirmar. */
+  const total5 = (b: { atk: number; def: number; spd: number }) => b.atk + b.def + b.spd;
+  const nQtd = Math.min(qtd, espaco);
+  const passaDoTeto = !!aberto && nQtd > 0 && ['atk', 'def', 'spd'].includes(node.kind)
+    && total5(canaisDe([...picks, ...Array<string>(nQtd).fill(node.id)])) - total5(canais) < node.perRank * nQtd - 1e-9;
   const confirmar = () => {
     const id = aberto;
     const n = Math.min(qtd, espaco);
@@ -290,30 +275,34 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
         <p id="sm2-talent-title" className="sm2-stats-lab" style={{ margin: 0, flex: 1 }}>{tx('Talentos do Vínculo', 'Bond talents')}</p>
         {/* F5 (beta-2): a regra dos 5% mora atrás do "i" (uma vez só) — antes aparecia em dois parágrafos soltos. */}
         <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={tx('Como funcionam os talentos', 'How talents work')} align="right" style={{ minHeight: 24 }}>
-          {tx('Os pontos não dão para tudo: escolha o caminho. Talento, equipamento e Comércio juntos param em 5% de bônus de combate. Nada se compra com dinheiro.', 'Points never cover everything, so pick a path. Talent, equipment and Trade together cap at 5% combat bonus. None of it can be bought with real money.')}
+          {tx('Cada Vínculo traz um ponto, até {n}, e com {n} a árvore fica completa. Talento, equipamento e prato juntos param em 5% de bônus de combate. Nada se compra com dinheiro.', 'Each Bond brings one point, up to {n}, and {n} points complete the tree. Talent, equipment and dishes together cap at 5% combat bonus. None of it can be bought with real money.').replace(/\{n\}/g, String(TALENT_POINTS_MAX))}
         </InfoTip>
       </div>
-      {/* O nível do Vínculo já é a leitura do cartão de cima — aqui só o que é DESTA árvore (pontos gastos / livres). */}
-      <p className="sm2-stats-s" data-talent-state aria-live="polite">
-        {isPt ? `${picks.length}/${total} pontos gastos. ` : `${picks.length}/${total} points spent. `}
-        {estado}
-      </p>
-
-      <ul data-talent-now aria-label={tx('O que a sua árvore dá agora', 'What your tree gives now')} style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6 }}>
-        {AGORA.map((a) => {
-          const p = PATHS.find((x) => x.id === a.id)!;
-          return (
-            <li key={a.id} data-talent-now-path={a.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <Art nome={p.root} size={24} style={{ flexShrink: 0, marginTop: 2 }} />
-              <span className="sm2-stats-s" style={{ margin: 0 }}>
-                <b style={{ fontWeight: 600 }}>{a.label}</b>
-                {a.linhas.filter(Boolean).map((l, i) => <span key={i} style={{ display: 'block' }}>{l}</span>)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
       </>}
+      {/* Pontos e "o que a sua árvore dá agora": nas duas formas (na tela cheia ficava escondido até 27/12/2026). O resumo recolhe. */}
+      <div style={bare ? { flex: 'none', padding: '0 12px 8px' } : undefined}>
+        <p className="sm2-stats-s" data-talent-state aria-live="polite" style={bare ? { margin: 0 } : undefined}>
+          {isPt ? `${picks.length}/${total} pontos gastos. ` : `${picks.length}/${total} points spent. `}
+          {estado}
+        </p>
+        {mudou && <p className="sm2-stats-s" role="status" data-talent-changed style={{ margin: '4px 0 0', fontWeight: 600 }}>
+          {tx('A árvore mudou. Seus pontos voltaram, escolha de novo.', 'The tree changed. Your points are back, choose again.')}
+        </p>}
+        <details open data-talent-now style={{ marginTop: 4 }}>
+          <summary className="sm2-stats-s" style={{ cursor: 'pointer', fontWeight: 600, minHeight: 32, alignContent: 'center' }}>{tx('O que a sua árvore dá agora', 'What your tree gives now')}</summary>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6, ...(bare ? { maxHeight: '28vh', overflow: 'auto' } : {}) }}>
+            {AGORA.map((a) => (
+              <li key={a.id} data-talent-now-path={a.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <Art nome={a.root} size={24} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span className="sm2-stats-s" style={{ margin: 0 }}>
+                  <b style={{ fontWeight: 600 }}>{pick(a, 'name')}</b>
+                  {a.linhas.map((l, i) => <span key={i} style={{ display: 'block' }}>{l}</span>)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
 
       <div className="sm-talent-scroll" ref={scrollRef} tabIndex={-1} data-talent-scroll
         {...(bare ? { onPointerDown: onPanDown, onPointerMove: onPanMove, onPointerUp: onPanEnd, onPointerCancel: onPanEnd, onClickCapture: onPanClickCapture, onWheel } : {})}
@@ -346,9 +335,9 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
               const a = (ARM_ANGLE[p.id] * Math.PI) / 180;
               const rx = HUB_POINT.x + Math.cos(a) * 62, ry = HUB_POINT.y + Math.sin(a) * 62;
               return (
-                <div key={p.id} data-talent-path={p.id} style={{ position: 'absolute', left: rx - 70, top: ry - 22, width: 140, textAlign: 'center', pointerEvents: 'none' }}>
+                <div key={p.id} data-talent-path={p.id} style={{ position: 'absolute', left: rx - 40, top: ry - 22, width: 80, textAlign: 'center', pointerEvents: 'none' }}>
                   <Art nome={p.root} size={28} style={{ display: 'block', margin: '0 auto' }} />
-                  <span className="sm2-stats-s" style={{ fontWeight: 600 }}>{isPt ? p.pt : p.en}</span>
+                  <span className="sm2-stats-s" style={{ fontWeight: 600, display: 'inline-block', lineHeight: 1.15, padding: '0 3px', borderRadius: 4, background: 'var(--sm2-bg)' }}>{pick(p, 'name')}</span>
                 </div>
               );
             })}
@@ -368,14 +357,14 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
                   tabIndex={sel === n.id ? 0 : -1}
                   aria-current={sel === n.id ? 'true' : undefined}
                   aria-haspopup="dialog"
-                  aria-label={`${nome(n.id)}, ${isPickable(n) ? `${gr}/${n.maxRank}` : ''} ${STATE_LABEL[st][isPt ? 0 : 1]}`}
+                  aria-label={`${nome(n.id)}, ${gr}/${n.maxRank} ${STATE_LABEL[st][isPt ? 0 : 1]}`}
                   onClick={() => abrirNo(n.id)}
                   onKeyDown={(e) => onKey(e, n.id)}
-                  style={{ position: 'absolute', left: ln.x - NODE_SIZE / 2, top: ln.y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE, padding: 0, border: 0, background: 'none', cursor: 'pointer', opacity: st === 'soon' ? 0.55 : 1, outlineOffset: 3, outline: sel === n.id ? '2px solid var(--sm2-primary, #5ee)' : undefined, borderRadius: 12 }}
+                  style={{ position: 'absolute', left: ln.x - NODE_SIZE / 2, top: ln.y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE, padding: 0, border: 0, background: 'none', cursor: 'pointer', outlineOffset: 3, outline: sel === n.id ? '2px solid var(--sm2-primary, #5ee)' : undefined, borderRadius: 12 }}
                 >
                   <Art nome={frame} size={NODE_SIZE} style={{ position: 'absolute', left: 0, top: 0 }} />
                   <Art nome={n.id} size={34} style={{ position: 'absolute', left: 11, top: 11, opacity: st === 'locked' ? 0.45 : 1 }} />
-                  {isPickable(n) && <span className="sm2-num" aria-hidden="true" style={{ position: 'absolute', right: -4, bottom: -6, fontSize: 11, padding: '0 4px', borderRadius: 8, background: 'var(--sm2-surface, #111)', color: 'var(--sm2-on-surface, #fff)' }}>{gr}/{n.maxRank}</span>}
+                  <span className="sm2-num" aria-hidden="true" style={{ position: 'absolute', right: -4, bottom: -6, fontSize: 11, padding: '0 4px', borderRadius: 8, background: 'var(--sm2-surface, #111)', color: 'var(--sm2-on-surface, #fff)' }}>{gr}/{n.maxRank}</span>
                 </button>
               );
             })}
@@ -385,12 +374,12 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
 
       {aberto && (
         <TalentModal
-          isPt={isPt} id={node.id} name={nome(node.id)} desc={txt ? (isPt ? txt.descPt : txt.descEn) : ''}
-          effect={talentEffectLine(node.id, g, isPt)}
-          pickable={isPickable(node)} rank={g} maxRank={node.maxRank} stateLabel={STATE_LABEL[nodeState][isPt ? 0 : 1]}
-          falta={falta} espaco={espaco} qtd={Math.min(qtd, espaco)} setQtd={setQtd} livres={livres}
+          isPt={isPt} id={node.id} name={nome(node.id)} desc={talentDesc(node.id)}
+          effect={talentEffectLine(node.id, g)}
+          passaDoTeto={passaDoTeto} rank={g} maxRank={node.maxRank} stateLabel={STATE_LABEL[nodeState][isPt ? 0 : 1]}
+          falta={falta} espaco={espaco} qtd={nQtd} setQtd={setQtd} livres={livres}
           semPonto={semPonto} onConfirm={confirmar} onCancel={fechar}
-          takeBack={isPickable(node) && umPorVez && g > 0 ? { can: podeTirar, cost: custoUm, run: () => { tirarUm(node.id); } } : null}
+          takeBack={g > 0 ? { can: podeTirar, cost: RESPEC_COST_PER_POINT, run: () => { tirarUm(node.id); } } : null}
         />
       )}
 
@@ -422,7 +411,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
 }
 
 interface ModalProps {
-  isPt: boolean; id: string; name: string; desc: string; effect: string | null; pickable: boolean; rank: number; maxRank: number; stateLabel: string;
+  isPt: boolean; id: string; name: string; desc: string; effect: string | null; passaDoTeto: boolean; rank: number; maxRank: number; stateLabel: string;
   falta: string | null; espaco: number; qtd: number; setQtd: (n: number) => void; livres: number; semPonto: boolean;
   onConfirm: () => void; onCancel: () => void; takeBack: { can: boolean; cost: number; run: () => void } | null;
 }
@@ -459,7 +448,6 @@ function TalentModal(p: ModalProps) {
         <p className="sm2-stats-s" style={{ margin: 0 }}>{p.desc}</p>
         {p.effect && <p className="sm2-stats-s sm2-num" data-talent-effect style={{ margin: 0, fontWeight: 500 }}>{p.effect}</p>}
         {p.falta && <p className="sm2-stats-s" data-talent-missing role="status" style={{ margin: 0 }}>{p.falta}</p>}
-        {p.pickable && (
           <div data-talent-assign style={{ display: 'grid', gap: 6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'center' }} role="group" aria-label={tx('Pontos a atribuir', 'Points to assign')}>
               <button type="button" style={sm2Button('outline', p.qtd <= 0, 'sm')} data-talent-step="down" disabled={p.qtd <= 0}
@@ -473,8 +461,8 @@ function TalentModal(p: ModalProps) {
             </p>
             {p.semPonto && <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Sem pontos livres agora. Cada Vínculo traz um novo.', 'No free points right now. Each Bond brings a new one.')}</p>}
             {p.rank >= p.maxRank && <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Este nó já está no grau máximo.', 'This node is at its top rank.')}</p>}
+            {p.passaDoTeto && <p className="sm2-stats-s" role="status" data-talent-cap style={{ margin: 0 }}>{tx('O bônus de combate para em 5%, somando talento, equipamento e prato. Este ponto passa do teto e não muda a luta por inteiro.', 'The combat bonus stops at 5%, adding talent, equipment and dishes. This point goes past the cap and will not fully count.')}</p>}
           </div>
-        )}
         {p.takeBack && (
           <div style={{ display: 'grid', gap: 4 }}>
             <button type="button" style={sm2Button('ghost', !p.takeBack.can, 'sm')} data-talent-respec-one={p.id} disabled={!p.takeBack.can} onClick={p.takeBack.run}
@@ -486,7 +474,7 @@ function TalentModal(p: ModalProps) {
         )}
         {/* §316c (13/11/2026, dono): modal branco e pequeno NÃO usa o CTA do site (pesado demais) — o par padrão do app, empilhado (D-87, `.sm2-acoes`). */}
         <div className="sm2-acoes">
-          <button type="button" style={sm2Button('primary', !p.pickable || p.qtd <= 0)} data-talent-confirm disabled={!p.pickable || p.qtd <= 0} onClick={p.onConfirm}>{tx('Confirmar', 'Confirm')}</button>
+          <button type="button" style={sm2Button('primary', p.qtd <= 0)} data-talent-confirm disabled={p.qtd <= 0} onClick={p.onConfirm}>{tx('Confirmar', 'Confirm')}</button>
           <button type="button" style={sm2Cancelar()} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </div>

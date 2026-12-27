@@ -11,6 +11,7 @@ import { getOpponents } from '../utils/community';
 import { opponentSprite } from '../utils/opponentArt';
 import { Match3Escolha } from './play/Match3Escolha';
 import type { M3Choice } from '../utils/match3Escolha';
+import { useTalent } from '../contexts/useTalentBonus';
 import { pickPvpOpponent, mixedElementsForSeed, pvpElementName, pvpRewards, simulatedFoe, tileElementName, type PvpFoe } from '../utils/match3Pvp';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
@@ -164,7 +165,7 @@ export interface Match3Props extends EarningGameProps {
 
 /** BOSS da partida (`utils/match3Boss.ts`): a semente e as 3 regras sorteadas. `null` = partida comum. */
 interface BossRound { seed: number; rules: BossRuleId[] }
-const bossFor = (sd: number, challenge: unknown, allowed: boolean): BossRound | null => (allowed && !challenge && isBossMatch(sd) ? { seed: sd, rules: drawBossRules(sd) } : null);
+const bossFor = (sd: number, challenge: unknown, allowed: boolean, bonus: number): BossRound | null => (allowed && !challenge && isBossMatch(sd, bonus) ? { seed: sd, rules: drawBossRules(sd) } : null);
 
 function freshSeed(): number { return Math.floor(Math.random() * 2 ** 31); }
 
@@ -195,9 +196,10 @@ function rosterOf(e: { roster?: string } | undefined): { src: string; name: stri
 
 function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, evolutionStage, demoCharacterId, onEarnPoints, onExit, seed, bits = 0, onSpendBits, petName, petElement, petBase, playerLevel, onEnemySeen, onElementsDefeated, onMove, rankSaveId, challenge, onNewOpponent, onBossShard, onEarnHonor, bossAllowed = false }: Match3Props & { pvp?: PvpFoe; adventureElement?: string; onNewOpponent?: () => void }) {
   const isPt = language === 'pt-BR';
+  const bossBonus = useTalent('bossChance');
   const first = useMemo(() => {
     const sd = seed ?? freshSeed();
-    const boss = bossFor(sd, challenge, bossAllowed);
+    const boss = bossFor(sd, challenge, bossAllowed, bossBonus);
     return { sd, boss, round: newRound(sd), battle: combatFor(sd, demoCharacterId, playerLevel, pvpProp, petBase ?? petElement, boss, challenge, adventureElement, typeOfStage(evolutionStage)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seed, demoCharacterId, playerLevel, pvpProp]);
@@ -765,7 +767,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     setEssenciasRodada([]);
     const sd = seed === undefined ? freshSeed() : seed + 1;
     const r = newRound(sd);
-    const nb = bossFor(sd, challenge, bossAllowed);
+    const nb = bossFor(sd, challenge, bossAllowed, bossBonus);
     bossRef.current = nb;
     setBoss(nb);
     bossTrackRef.current = newBossTrack();
@@ -1422,10 +1424,11 @@ export function Match3Game(props: Match3Props) {
 function Match3PvpEntry(props: Match3Props & { onBack: () => void }) {
   const { language, rankSaveId, playerLevel, onExit, onBack, seed, challenge } = props;
   const isPt = language === 'pt-BR';
+  const bossBonus = useTalent('bossChance');
   const [foe, setFoe] = useState<PvpFoe | null>(null);
   const [run, setRun] = useState(0);
   const sd = useMemo(() => (seed === undefined ? freshSeed() : seed + run), [seed, run]);
-  const boss = useMemo(() => bossFor(sd, challenge, true) !== null, [sd, challenge]);
+  const boss = useMemo(() => bossFor(sd, challenge, true, bossBonus) !== null, [sd, challenge, bossBonus]);
   useEffect(() => {
     if (boss) return undefined;
     let dead = false;

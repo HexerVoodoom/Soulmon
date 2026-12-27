@@ -30,6 +30,7 @@ import type { QuestMark } from './questMarks';
 import { NPC_MISSIONS, NPC_MISSIONS_RODIZIO, NPCS_POR_SEMANA } from './npcMissions';
 import type { PlayerDayAnchor } from './playerDay';
 import { playerDayKey } from './playerDay';
+import { talentOf, type TalentState } from './talents';
 
 export type DailyEvent =
   | 'dino' | 'ppt' | 'match3' | 'foco' | 'masmorra' | 'banho' | 'carinho'
@@ -227,7 +228,7 @@ export function dailyStatus(s: DailyMissionsState | undefined, day: string, m: D
   return (cur.counts[m.event] ?? 0) >= m.target ? 'ready' : 'available';
 }
 
-export interface DailyClaimable {
+export interface DailyClaimable extends TalentState {
   dailyMissions?: DailyMissionsState;
   buildingQuests?: BuildingQuestState;
 }
@@ -242,7 +243,9 @@ export function claimDaily<T extends DailyClaimable>(prev: T, day: string, bondL
   if (!m || dailyStatus(prev.dailyMissions, day, m) !== 'ready') return { state: prev, paid: null };
   const cur = dailyForDay(prev.dailyMissions, day);
   const bq = buildingForDay(prev.buildingQuests, day);
-  const materials = addMaterial(bq.materials, m.material, MATERIAL_PER_QUEST);
+  // Talento `sor-material`: as primeiras 1 ou 2 missões resgatadas no dia rendem 1 a mais.
+  const extra = cur.claimed.length < talentOf(prev, 'dailyMaterial') ? 1 : 0;
+  const materials = addMaterial(bq.materials, m.material, MATERIAL_PER_QUEST + extra);
   return {
     state: { ...prev, dailyMissions: { ...cur, claimed: [...cur.claimed, m.id] }, buildingQuests: { ...bq, materials } },
     paid: m.material,
