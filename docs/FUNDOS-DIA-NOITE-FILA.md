@@ -16,4 +16,9 @@ Ordem das levas:
 4. Missões de 28-29/10 e 29/11 (15).
 5. Elementos, temáticos e throne-room de 14/11 em diante (35).
 
-Falta no código: escolher a arte pela hora (hoje `periodoDoDia` em CompanionHUD só pinta o céu quando não há cenário).
+## Instalado no jogo (27/12/2026)
+- 29 fundos do lote de 30/09 substituídos pela versão `-base` (baseColor re-medida).
+- Outro horário em `src/assets/backgrounds/horario/hora-<id>-<dia|noite>[-portrait]`; 8 retratos.
+- Escolha em `src/utils/fundoHorario.ts`: 5h–17h = dia, 17h–5h = noite (`periodoDoDia`: dawn/day = dia, dusk/night = noite). Sem arquivo para a hora, vale o original.
+- Vale na Home, Editar Home, guilda (Praça, cerimônia, Guerra), Travessia e Diário. A loja mostra sempre o original.
+- Recorte: cobre o tamanho do original, com deslocamento vertical ajustado pela linha das bordas.

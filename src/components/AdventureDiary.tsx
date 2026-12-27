@@ -33,6 +33,7 @@ import { useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
+import { cenaCss } from '../utils/fundoHorario';
 import { BackArrow } from './ui/BackArrow';
 import { Icon } from './ui/Icon';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
@@ -132,7 +133,7 @@ function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: Adventu
       style={{
         position: 'fixed', inset: 0, zIndex: 120, display: 'flex', flexDirection: 'column',
         backgroundColor: bg?.baseColor ?? '#031716',
-        backgroundImage: bg?.css, backgroundSize: 'cover', backgroundPosition: 'center bottom',
+        backgroundImage: cenaCss(sceneId && PET_BACKGROUNDS[sceneId] ? sceneId : 'bg-room'), backgroundSize: 'cover', backgroundPosition: 'center bottom',
       }}
     >
       {/* Cabeçalho: fechar à esquerda, o "i" ÚNICO à direita (I2). */}

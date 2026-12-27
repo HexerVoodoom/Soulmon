@@ -328,6 +328,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `isGuildScene` (const) — id começa com `bg-guild-`. `isGuildSceneRetired` (const) — está no set de aposentados.
 - `visibleBackground` (function) — cenário a desenhar a partir do campo equipado: aposentado = `null`; o save não é tocado.
 
+### `src/utils/fundoCrt.ts`
+Filtro de tela anos 90 (CRT) no fundo da Home: liga/desliga por aparelho (`STORAGE_KEYS.FUNDO_CRT`).
+
+### `src/utils/fundoHorario.ts`
+Fundo de dia/noite pelo relógio do aparelho (5h–17h dia): `periodoDoDia`, `urlDoHorario`, `cenaCss`. Arte do outro horário em `assets/backgrounds/horario/hora-*`; sem arquivo, vale o original. A loja lê sempre `PET_BACKGROUNDS[id].css`.
+
 ### `src/utils/bond.ts`
 **Dono de:** O Nível de Vínculo: a trilha unificadora de XP que soma todos os sistemas de cuidado (`docs/PLANO-PRODUTO.md`, Parte 4). ⚠️ Desde o combate v3 (PR7, 06/10/2026) o Vínculo é também o level do usuário (1 ponto de talento por Vínculo, portões em `gates.ts`): o invariante 3 "recompensas só cosméticas" foi reescrito (REGISTRO §24 item 1); o catálogo `BOND_REWARDS` segue cosmético.
 **Exports:**

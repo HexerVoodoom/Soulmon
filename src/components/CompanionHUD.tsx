@@ -32,6 +32,7 @@ import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
 import { FUNDO_CRT_FILTRO, FUNDO_CRT_TRAMA, useFundoCrt } from '../utils/fundoCrt';
+import { cenaCss, periodoDoDia } from '../utils/fundoHorario';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
 import { isFoodKey } from '../utils/shop';
@@ -159,14 +160,6 @@ const SLEEP_Z_PX = 40;
 const WALK_STEP_PX = 4;
 const WALK_TICK_MS = 200;
 
-/** Períodos do dia — o ciclo diurno do interior do visor. */
-function periodoDoDia(d = new Date()): 'dawn' | 'day' | 'dusk' | 'night' {
-  const h = d.getHours();
-  if (h >= 5 && h < 11) return 'dawn';
-  if (h >= 11 && h < 17) return 'day';
-  if (h >= 17 && h < 21) return 'dusk';
-  return 'night';
-}
 const SKY_CLASS: Record<'dawn' | 'day' | 'dusk' | 'night', string> = {
   dawn: 'sm2-sky-dawn',
   day: 'sm2-sky-day',
@@ -1344,7 +1337,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   const cenarioId = equippedBackground && PET_BACKGROUNDS[equippedBackground]
     ? equippedBackground
     : DEFAULT_PET_BACKGROUND;
-  const cenario = PET_BACKGROUNDS[cenarioId]?.css;
+  const cenario = cenaCss(cenarioId, periodo);
   /** Cor atrás da arte no visor — só cenário pintado declara (ver backgrounds.ts). */
   const cenarioBase = PET_BACKGROUNDS[cenarioId]?.baseColor;
 
