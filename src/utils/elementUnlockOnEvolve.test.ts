@@ -23,11 +23,11 @@ describe('evoluir desbloqueia o elemento da forma nova (15/11/2026)', () => {
     expect(applyElementUnlockOnEvolve(um)).toBe(um);
   });
 
-  it('sem elemento nenhum: não toca no save; o corvinho (neutro) destranca o neutro, como já fazia o dex', () => {
+  it('sem elemento nenhum: não toca no save; o corvinho (Dark Dream) destranca o sonho_sombrio', () => {
     const nada = { defeatedElements: [] as string[] };
     expect(applyElementUnlockOnEvolve(nada)).toBe(nada);
     const corvo = { soulmonMeta: { creature: 'corvo' }, defeatedElements: [] as string[] };
-    expect(applyElementUnlockOnEvolve(corvo).defeatedElements).toEqual(['neutro']);
+    expect(applyElementUnlockOnEvolve(corvo).defeatedElements).toEqual(['sonho_sombrio']);
   });
 
   it('preserva o que já havia (só acrescenta no fim)', () => {

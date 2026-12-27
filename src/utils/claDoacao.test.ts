@@ -50,7 +50,7 @@ describe('doação ao clã (confirmada pelo servidor)', () => {
     expect(claimDaily(a.state, d, 10, 'n-aurea').paid).toBeNull();
   });
   it('a marca do mapa aparece no Salão e na Feira', () => {
-    const marcas = lotMissionMarks({ passeio: null, weekly: null, conquistas: null, dailyMissions: undefined, day: diaComAurea(), bondLevel: 10 });
+    const marcas = lotMissionMarks({ passeio: null, weekly: null, dailyMissions: undefined, day: diaComAurea(), bondLevel: 10 });
     expect(marcas['hall.guilda']).toBe('available');
     expect(marcas['hall.feira']).toBe('available');
   });

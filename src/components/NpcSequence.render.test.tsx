@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { render } from '../test/renderTx';
 import { NpcSequence, type NpcSequenceLine } from './NpcSequence';
 import { closeTopBackLayer, hasBackLayer } from '../utils/backStack';
@@ -23,6 +24,13 @@ const LINES: NpcSequenceLine[] = [
 const q = (c: HTMLElement, sel: string) => c.querySelector(sel) as HTMLElement | null;
 
 describe('NpcSequence', () => {
+  it('`busto` cabe na largura da tela; as outras artes seguem em 135vw', () => {
+    // jsdom descarta `min()`: lê o HTML gerado.
+    const largura = (l: NpcSequenceLine) => renderToStaticMarkup(<NpcSequence lines={[l]} language="pt-BR" onFinish={() => {}} />);
+    expect(largura({ ...LINES[0], busto: true })).toContain('100vw');
+    expect(largura(LINES[0])).toContain('135vw');
+  });
+
   it('com ação na fala final, o foco inicial cai no 1º controle dela e o diálogo é descrito pela fala', () => {
     const { container } = render(<NpcSequence lines={[LINES[0]]} language="pt-BR" onFinish={() => {}} closeOnTap={false}
       action={<button type="button" data-x>Sim</button>} />);

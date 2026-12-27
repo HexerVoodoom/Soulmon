@@ -12,11 +12,11 @@
  *  · **até 4, todos, na ORDEM DE CHEGADA** que o servidor manda: nada de ordenar
  *    por presença, e nenhuma criatura "apagada" ou vazia para quem não veio hoje
  *    (o palco nem lê `apareceuHoje`);
- *  · usa o sprite real de cada membro quando disponível e validado, caindo numa das
- *    nossas linhas escolhida por hash do id público.
+ *  · usa o sprite real de cada membro quando disponível e validado, caindo num dos
+ *    INICIAIS (nunca arte de boss) escolhido por hash do id público.
  */
 import { GUILD_PRESENCE_NOMINAL_MAX } from './guildRules';
-import { DUNGEON_LINE_SPRITES, getLineSpriteForStage } from './sprites';
+import { STARTER_IDS, STARTER_SPRITES, getLineSpriteForStage } from './sprites';
 import { isKnownArtLine, normalizePublicSpriteUrl } from './opponentArt';
 import type { GuildView } from './community';
 
@@ -42,14 +42,12 @@ function hash(id: string): number {
   return h;
 }
 
-const LINES = Object.keys(DUNGEON_LINE_SPRITES);
-
-/** A criatura de um membro que não sou eu: usa o sprite real do membro se válido, senão uma das nossas linhas por hash. */
+/** A criatura de um membro que não sou eu: usa o sprite real do membro se válido, senão a linha de arte dele ou um inicial por hash. */
 export function spriteForMember(key: string, customSprite?: string | null): string {
   const safeUrl = normalizePublicSpriteUrl(customSprite);
   if (safeUrl) return safeUrl;
   if (isKnownArtLine(customSprite)) return getLineSpriteForStage('rookie', customSprite);
-  return DUNGEON_LINE_SPRITES[LINES[hash(key) % LINES.length]].rookie;
+  return STARTER_SPRITES[STARTER_IDS[hash(key) % STARTER_IDS.length]];
 }
 
 /**

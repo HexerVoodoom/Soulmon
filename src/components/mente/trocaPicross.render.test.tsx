@@ -197,8 +197,9 @@ describe('copy e som', () => {
     'src/utils/mente/picrossPatterns.ts',
   ].map(f => [f, readFileSync(resolve(process.cwd(), f), 'utf8')] as const);
 
-  it.each(files)('%s nasce mudo e sem vocabulário vetado', (_f, src) => {
-    expect(src).not.toMatch(/utils\/sounds/);
+  it.each(files)('%s: sem áudio direto (som só pela utils/sounds, liberado em 23/12/2026) e sem vocabulário vetado', (_f, src) => {
+    expect(src).not.toMatch(/audioBus|new Audio|AudioContext/);
+    if (_f.includes('/utils/')) expect(src).not.toMatch(/utils\/sounds/); // a regra pura segue muda
     // O vocabulário vetado do universo é travado para TODO o fonte por
     // `src/narrativa.contract.test.ts` (e o dos caminhos por `branchRename`).
     expect(src).not.toMatch(/treina o c[ée]rebro|brain|melhora a mem[óo]ria/i);

@@ -8,7 +8,7 @@
  * O bônus mostrado é HONESTO: o que as peças dão por atributo e o que vale em luta depois do teto único de 5% somado ao talento.
  */
 import { TelaMoldura } from './ui/TelaMoldura';
-import { sm2Button } from './form/FormKit';
+import { sm2Cancelar, sm2Button } from './form/FormKit';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useGameStateOptional } from '../contexts/GameStateContext';
@@ -32,7 +32,7 @@ import { stockOf } from '../utils/buildingQuests';
 import { MATERIALS } from '../utils/buildingQuestsCopy';
 import { MaterialIcon } from './MaterialIcon';
 import { BackCircleButton } from './ui/BackCircleButton';
-import { nameOf } from './nav/BuildingQuestList';
+import { areaLabel, type AreaId } from '../navigation';
 import { FOCUS_ENVIRONMENTS } from '../utils/focusExpedition';
 import { VitraMap, type VitraChakra } from './forge/VitraMap';
 import { Icon } from './ui/Icon';
@@ -344,7 +344,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             </p>
           )}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-            <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Cancelar', 'Cancel')}</button>
+            <button type="button" style={sm2Cancelar(false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Cancelar', 'Cancel')}</button>
             {dialog.mode === 'upgrade' ? (
               <button type="button" style={sm2Button('primary', !!refUp, 'sm')} data-forge-confirm disabled={!!refUp} onClick={() => confirmar()}
                 aria-label={isPt ? `Confirmar · ${upgradeBitsCost(alvo - 1)} Bits` : `Confirm · ${upgradeBitsCost(alvo - 1)} Bits`}>{tx('Confirmar', 'Confirm')} · <BitsAmount value={upgradeBitsCost(alvo - 1)} size={16} style={{ color: 'inherit' }} /></button>
@@ -409,12 +409,12 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             {onde && (() => {
               const m = MATERIALS.find(x => x.id === onde);
               if (!m) return null;
-              const lugar = nameOf(m.building, isPt ? 'pt-BR' : 'en-US');
+              const lugar = areaLabel(m.building.split('.')[0] as AreaId, isPt);
               const amb = FOCUS_ENVIRONMENTS.filter(e => (e.materials as readonly string[]).includes(m.id)).map(e => (isPt ? e.pt : e.en)).join(', ');
               return (
                 <p role="note" className="sm2-stats-s sm2-vit-where" data-forge-where={m.id} style={{ margin: 0 }}>
                   <b>{isPt ? m.namePt : m.nameEn}</b>{' · '}
-                  {isPt ? `A missão de ${lugar} rende um por dia.` : `The ${lugar} mission pays one a day.`}
+                  {isPt ? `${lugar}: cada prédio rende um por dia.` : `${lugar}: each building pays one a day.`}
                   {amb && (isPt ? ` Também aparece nas expedições de foco: ${amb}.` : ` It also turns up on focus expeditions: ${amb}.`)}
                 </p>
               );

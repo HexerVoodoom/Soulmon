@@ -18,6 +18,7 @@
 
 import { generateOracleAsync } from '../oracle';
 import type { OracleInput, OracleInputWithClass, OracleOverrides, OracleResult } from '../oracle';
+import { faseDoTexto } from '../oracle/metamorfose';
 import type { SoulProfile } from './profile';
 import { buildFichaESkills } from './ficha/fromInput';
 import { selectCompanion, type CapturaAvaliacao } from './ficha/capture';
@@ -141,6 +142,13 @@ export async function generateOracleComplete(input: OracleInput, seed?: number, 
     ultra: baseDeInspiracao(bestiaryLineage.ultra.creature.nome),
   };
 
+  // Metamorfose: o nome sozinho não diz a fase ("Kabuterimon"); a descrição diz.
+  const faseDe = (p: BestiaryPick) => faseDoTexto(`${p.creature.nome} ${p.creature.descricao}`);
+  const bestiaryLineageFases = {
+    rookie: faseDe(bestiaryPick), champion: faseDe(bestiaryLineage.champion), perfeito: faseDe(bestiaryLineage.ultimate),
+    mega: faseDe(bestiaryLineage.mega), ultra: faseDe(bestiaryLineage.ultra),
+  };
+
   // Classe REAL só como ingrediente extra do prompt de sprite — nunca em
   // texto que o jogador vê (nome/bio/descrição por forma continuam sem
   // tocar nisso). Usa a ficha ULTRA (a mais concentrada; mede 100% de
@@ -164,6 +172,7 @@ export async function generateOracleComplete(input: OracleInput, seed?: number, 
       nome: nomeInspiracao,
     },
     bestiaryLineageNomes,
+    bestiaryLineageFases,
     // Achado do LOOP 1 (28/09/2026): `companion` já era calculado por
     // `selectCompanion` acima e nunca chegava ao jogador — agora vira a
     // última frase da bio (via `companionName`), só quando a captura de

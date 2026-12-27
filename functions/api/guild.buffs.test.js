@@ -102,7 +102,7 @@ describe('comprar buff com o tesouro do clã', () => {
 
 describe('a ação guildBuffBuy e a lápide da Loja', () => {
   async function setup() {
-    const e = { DIGIAPP_SAVES: fakeKV({ [`profile:${A}`]: perfil(A, 'Ana'), [`profile:${B}`]: perfil(B, 'Beto') }) };
+    const e = { DIGIAPP_SAVES: fakeKV({ [`profile:${A}`]: perfil(A, 'Ana'), [`profile:${B}`]: perfil(B, 'Beto'), [A]: JSON.stringify({ gamePoints: 10_000 }), [B]: JSON.stringify({ gamePoints: 10_000 }) }) };
     const c = await (await call(e, 'guildCreate', { body: { id: A, name: 'Casa' } })).json();
     await call(e, 'guildJoin', { body: { id: B, code: c.guild.code } });
     return e;

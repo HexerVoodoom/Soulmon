@@ -67,6 +67,7 @@ describe('S9 — procedência nas duas direções', () => {
 
   it('a origem e a data são declaradas, e o prompt é referência (não texto no bundle)', () => {
     for (const a of TODOS) {
+      if (a.origem === 'sintese/propria') continue;
       expect(a.origem).toMatch(/^higgsfield\//);
       expect(a.geradoEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(a.promptRef).toMatch(/pacote-prompts\.md §2\.\d+/);

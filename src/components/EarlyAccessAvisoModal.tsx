@@ -45,11 +45,11 @@ export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   const nome = (pt ? p?.pt : p?.en) ?? premio;
   const dias = EA_MARCOS.find(m => m.premio === premio)?.dias ?? 0;
   const frase = natal
-    ? tx('Evento de Natal: é seu para sempre.', 'Christmas event: it is yours to keep.')
+    ? tx('Evento Winterveil: é seu para sempre.', 'Winterveil event: it is yours to keep.')
     : pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
   const fundoLargo = premio === EA_FUNDO_ID || premio === NATAL_FUNDO.id || premio === NATAL_NEVE.id;
   const largo = fundoLargo || premio === EA_WIDGET_ID;
-  const titulo = natal ? tx('Prêmio de Natal', 'Christmas reward') : tx('Prêmio do acesso antecipado', 'Early access reward');
+  const titulo = natal ? tx('Prêmio Winterveil', 'Winterveil reward') : tx('Prêmio do acesso antecipado', 'Early access reward');
   return (
     <ModalSheet open placement="center" titulo="inline" title={titulo} onClose={onClose} language={language} maxWidth={328}
       footer={EQUIPAVEIS.includes(premio) ? (

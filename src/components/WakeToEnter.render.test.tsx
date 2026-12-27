@@ -216,7 +216,7 @@ describe('§329 — folhas com leitura: entrar é livre, LUTAR/AGIR pergunta', (
     const plantio = fonte('src/components/guild/PlantioVisor.tsx');
     expect(plantio).toContain("requireAwake('hall.grove', () => { void cuidar(); })");
     expect(plantio).toContain("requireAwake('hall.grove', () => setLutando(true))");
-    expect(plantio).toContain("onClick={() => void fazer('claColher')}"); // colher é livre
+    expect(plantio).toContain("onClick={() => void fazer('claColher', v.species)}"); // colher é livre
     expect(fonte('src/components/play/PasseioSheet.tsx')).toContain("requireAwake('exploracao.passeio', () => escolher(region, challengeId))");
     expect(fonte('src/components/play/FocusBoard.tsx')).toContain("requireAwake('forja.oficina', () => { setDoneNote(null); setPickOpen(true); })");
     expect(fonte('src/components/nav/AreaView.tsx')).toContain("wakeGate.require('arena.duelo', () => { setSheet(null); setDuelSeed(seed); setDuelOpen(true); })");

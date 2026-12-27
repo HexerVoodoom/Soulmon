@@ -34,8 +34,8 @@ export const FOCO_TECNICAS: readonly FocoTecnica[] = [
     id: 'pomodoro', icon: 'timer', timer: true, evidencia: 'moderada',
     namePt: 'Pomodoro', nameEn: 'Pomodoro',
     linePt: '25 minutos de foco, 5 de pausa.', lineEn: '25 minutes of focus, 5 of rest.',
-    howPt: 'Escolha uma tarefa, foque por 25 minutos, descanse 5. Depois de quatro rodadas, uma pausa maior, de 15. As pausas fixas tiram de você a decisão de quando parar. Estudos acham efeito pequeno das pausas curtas sobre vigor e cansaço, e uma pausa marcada saiu melhor que pausa livre num dia de estudo; a técnica em si tem poucos ensaios.',
-    howEn: 'Pick one task, focus for 25 minutes, rest for 5. After four rounds, take a longer break of 15. Fixed breaks take the "when do I stop?" decision off you. Studies find a small effect of short breaks on vigor and fatigue, and scheduled breaks beat free breaks in one study day; the technique itself has few trials.',
+    howPt: 'Escolha uma tarefa, foque por 25 minutos, descanse 5. Depois de quatro rodadas, uma pausa maior, de 15. O lápis troca o ritmo (15/5, 25/5, 50/10 ou 90/20). As pausas fixas tiram de você a decisão de quando parar. Estudos acham efeito pequeno das pausas curtas sobre vigor e cansaço, e uma pausa marcada saiu melhor que pausa livre num dia de estudo; a técnica em si tem poucos ensaios.',
+    howEn: 'Pick one task, focus for 25 minutes, rest for 5. After four rounds, take a longer break of 15. The pencil changes the rhythm (15/5, 25/5, 50/10 or 90/20). Fixed breaks take the "when do I stop?" decision off you. Studies find a small effect of short breaks on vigor and fatigue, and scheduled breaks beat free breaks in one study day; the technique itself has few trials.',
     fonte: 'Cirillo (2006); Biwer et al. (2023), Br. J. Educ. Psychol.; Albulescu et al. (2022), PLOS ONE',
   },
   {

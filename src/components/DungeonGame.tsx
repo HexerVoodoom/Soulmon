@@ -7,6 +7,7 @@ import { hexFamily, hexIdentity } from '../utils/hexsmith';
 import type { CSSProperties, ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { useBackLayer } from '../utils/backStack';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { RewardLine } from './ui/RewardLine';
 import { STAIRS_ICON, ENERGY_ICON, rewardItemLabel } from '../utils/rewardIcons';
 import { InfoTip } from './ui/InfoTip';
@@ -292,6 +293,8 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   const energyCarryRef = useRef(0);
   /** 💗 A oferta "Usar Coraçãozinho" aberta na queda (30/10/2026, REGISTRO §180) e a CONTINUAÇÃO da luta depois dela: n-ésima retomada + HP do inimigo na queda. */
   const [reviveOffer, setReviveOffer] = useState(false);
+  // Foco no "Usar", Tab preso nos 2 botões; Esc não decide.
+  const reviveDialogRef = useDialogA11y<HTMLDivElement>(reviveOffer, () => {}, { closeOnEscape: false });
   const contRef = useRef<{ n: number; foeFrac: number } | null>(null);
   const lastFoeFracRef = useRef(1);
   const [hpFrac, setHpFrac] = useState(1);
@@ -1096,7 +1099,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
         {drops.length > 0 && <DropNotice group={drops[0]} isPt={isPt} speed={speed} onClose={closeDrop} />}
         {/* 💗 A queda: antes da derrota, "Usar Coraçãozinho". Esquerda = recusar (derrota normal), direita = confirmar (volta com 50% do HP). */}
         {reviveOffer && (
-          <div role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
+          <div ref={reviveDialogRef} role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
             <div style={{ background: 'var(--sm2-surface, #14221f)', color: 'var(--sm2-ink, #fff)', borderRadius: 12, padding: 16, maxWidth: 320, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
               <p style={{ margin: 0 }}>

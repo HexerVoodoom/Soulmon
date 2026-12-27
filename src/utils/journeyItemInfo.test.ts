@@ -15,9 +15,9 @@ describe('itens da jornada', () => {
     expect(MATERIALS.length).toBe(MATERIAL_IDS.length);
   });
   it('soma por tipo e id sem mexer na lista original', () => {
-    const base = [{ kind: 'material' as const, id: 'moss' as const, qty: 1 }];
-    const out = mergeItems(base, [{ kind: 'material', id: 'moss', qty: 2 }, { kind: 'food', id: '🍎', qty: 1 }]);
-    expect(out).toEqual([{ kind: 'material', id: 'moss', qty: 3 }, { kind: 'food', id: '🍎', qty: 1 }]);
+    const base = [{ kind: 'material' as const, id: 'ore' as const, qty: 1 }];
+    const out = mergeItems(base, [{ kind: 'material', id: 'ore', qty: 2 }, { kind: 'food', id: '🍎', qty: 1 }]);
+    expect(out).toEqual([{ kind: 'material', id: 'ore', qty: 3 }, { kind: 'food', id: '🍎', qty: 1 }]);
     expect(base[0].qty).toBe(1);
     expect(totalQty(out)).toBe(4);
   });

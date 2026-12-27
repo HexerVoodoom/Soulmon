@@ -7,17 +7,18 @@
  * Carregada sob demanda (`lazy` no `GuildSheet`): panorama e árvores não entram no chunk de entrada.
  */
 import { BackCircleButton } from '../ui/BackCircleButton';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '../../utils/backStack';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { getPlantio, actPlantio, type PlantioView } from '../../utils/claApi';
+import { getPlantio, actPlantio, arvoresColhiveis, type PlantioView, type PlantSpecies } from '../../utils/claApi';
 import { ESTACOES_BOSQUE, ESTACAO_DA_ESPECIE, nivelDaArvore, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { guildText } from '../../utils/guildCopy';
 import { playerDayIso, type PlayerDayAnchor } from '../../utils/playerDay';
 import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
 import { GroveVisor, type GroveVisorProps } from './GroveVisor';
+import { FrutaModal, especieDoFruto } from './FrutaModal';
 import { useClaBuilding, type ClaOnReward } from './claUi';
 import { fruitRewards } from '../../utils/claCredit';
 import '../../styles/lazy/GroveFolha.css';
@@ -53,13 +54,20 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
     return Object.fromEntries(ESTACOES_BOSQUE.map(e => [e, nivelDaArvore(efetivo, e)])) as Record<EstacaoBosque, number>;
   }, [arvores, view, tz]);
 
-  /** Frutos pendurados: 1 por membro da guilda (mín. 1); somem todos quando EU já colhi na semana (canHarvest=false), sem texto. */
-  const frutos = view && onReward && view.mature && view.canHarvest ? { estacao: ESTACAO_DA_ESPECIE[view.species], qtd: Math.max(1, guild.members.length || guild.size), especie: view.species } : undefined;
-  const colher = async () => {
-    const r = await agir(() => actPlantio('claColher', saveId, tz));
+  /** Frutos pendurados em CADA árvore colhível do clã (qualquer estação): 1 por membro da guilda (mín. 1); os de uma árvore somem quando EU já colhi dela na semana, sem texto. */
+  const frutos = view && onReward ? arvoresColhiveis(view).map(a => ({ estacao: ESTACAO_DA_ESPECIE[a.species], qtd: Math.max(1, guild.members.length || guild.size), especie: a.species })) : undefined;
+  /** O toque no fruto só abre a confirmação; o ganho só abre com o fruto que o servidor entregou. */
+  const [confirmar, setConfirmar] = useState<PlantSpecies | null>(null);
+  const [ganho, setGanho] = useState<PlantSpecies | null>(null);
+  const colher = async (especie: PlantSpecies) => {
+    setConfirmar(null);
+    const r = await agir(() => actPlantio('claColher', saveId, tz, especie));
     if (!r) return;
     if (r.plantio) setView(r.plantio);
-    if (r.fruit) onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
+    if (r.fruit) {
+      onReward?.(r.fruit.receipt, fruitRewards(r.fruit.id));
+      setGanho(especieDoFruto(r.fruit.id));
+    }
     onAnnounce?.(guildText(language, 'guild.plantio.ok.colher'));
   };
 
@@ -70,7 +78,9 @@ export function GroveFolha({ saveId, language, guild, mySprite, tz, reducedMotio
         <BackCircleButton overScene data-grove-fechar="" onClick={onClose} language={language === 'pt-BR' ? 'pt-BR' : 'en-US'} />
         <h2 className="sm2-grove-folha-titulo">{titulo}</h2>
       </div>
-      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} frutos={frutos} onColher={ocupado ? undefined : () => void colher()} rotuloColher={guildText(language, 'guild.plantio.colher')} />
+      <GroveVisor language={language} guild={guild} mySprite={mySprite} niveis={niveis} reducedMotion={reducedMotion} label={guildText(language, 'guild.bosque.panorama.aria')} frutos={frutos} onColher={ocupado ? undefined : setConfirmar} rotuloColher={guildText(language, 'guild.plantio.colher')} />
+      {confirmar && <FrutaModal language={language} especie={confirmar} onClose={() => setConfirmar(null)} onColher={() => void colher(confirmar)} />}
+      {ganho && <FrutaModal language={language} especie={ganho} onClose={() => setGanho(null)} />}
     </div>,
     document.body,
   );

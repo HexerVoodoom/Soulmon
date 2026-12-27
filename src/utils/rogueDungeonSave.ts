@@ -59,6 +59,7 @@ export interface RogueRun {
   /**
    * Desafio EM CURSO (gravado ao entrar nele, antes de jogar). Sair/desmontar/fechar o app sem terminar CONSOME o passo
    * (`consumePending`): nada de re-tentar o mesmo desafio de graça nem de espiar o jogo de cada caminho. Opcional: save antigo não tem.
+   * `combat` = luta em andamento: consumi-lo é a mesma derrota do X (vida no piso, passo mantido).
    */
   pending?: PathKind;
   /**
@@ -98,6 +99,6 @@ export function sanitizeRogueRun(raw: unknown): RogueRun | undefined {
     ...(typeof r.hp === 'number' && Number.isFinite(r.hp) && r.hp < 1 ? { hp: Math.max(0.01, Math.max(0, r.hp)) } : {}),
     ...(typeof r.hpAt === 'number' && Number.isFinite(r.hpAt) && r.hpAt > 0 ? { hpAt: r.hpAt } : {}),
     ...(paidWon > 0 ? { paidWon } : {}),
-    ...(typeof r.pending === 'string' && (PATH_KINDS as readonly string[]).includes(r.pending) && r.pending !== 'combat' ? { pending: r.pending as PathKind } : {}),
+    ...(typeof r.pending === 'string' && (PATH_KINDS as readonly string[]).includes(r.pending) ? { pending: r.pending as PathKind } : {}),
   };
 }

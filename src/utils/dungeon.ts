@@ -29,13 +29,14 @@ export function buildDungeonWave(
   /** Conjunto do Rift (REGISTRO §445, `riftSets.ts`): estágio dos comuns, estágio e força do mini-boss. Ausente = a regra de antes (Pesadelo, RogueFight, testes). */
   conjunto?: RiftWavePlan,
 ): DungeonEnemy[] {
-  const floor = Math.max(1, Math.floor(level));
+  const forca = Math.max(1, level); // fracionária no Rift; Bits, arte e sementes seguem o andar inteiro
+  const floor = Math.floor(forca);
   const ptsMult = 1 + 0.12 * (floor - 1);
   const used = new Set<string>(); // sem criatura repetida dentro da onda (REGISTRO §68)
   return LADDER_TIERS.map((tier, slot) => {
     // Mini-boss (conjunto do Rift): a última luta do último andar do conjunto, com RIFT_MINIBOSS_EXTRA_FLOORS andares de crescimento a mais.
     const boss = !!conjunto?.miniBoss && slot === RIFT_MINIBOSS_SLOT;
-    const foe = dungeonFoe(playerLevel, slot, boss ? floor + RIFT_MINIBOSS_EXTRA_FLOORS : floor);
+    const foe = dungeonFoe(playerLevel, slot, boss ? forca + RIFT_MINIBOSS_EXTRA_FLOORS : forca);
     const estagioConjunto: EnemyStage | undefined = conjunto && element ? (boss ? conjunto.miniBoss : conjunto.comum) : undefined;
     // Coerência estágio × HP (dono, 11/11/2026): a forma sobe até a faixa do HP real do inimigo; o roster não tem arte de Ultra, então o teto é Mega.
     const hpStage = stageForFoeHp(foe.combatant.hp);

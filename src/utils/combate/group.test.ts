@@ -188,3 +188,30 @@ describe('AC7. paired ruler area × single (same seeds, same total budget E)', (
     expect(worst).toBeGreaterThan(0.06);
   }, 120_000);
 });
+
+describe('luta de demonstração (semDano + energiaX)', () => {
+  /** Os primeiros 200 eventos de uma luta sem dano. */
+  function eventos(energiaX: number): GroupEvent[] {
+    const [a, b] = pair(5);
+    const g = groupFightSteps(a, [b], { seed: 9, semDano: true, energiaX });
+    const out: GroupEvent[] = [];
+    let r = g.next();
+    while (!r.done && out.length < 200) { out.push(r.value); r = g.next(r.value.kind === 'cast' ? 1 : undefined); }
+    return out;
+  }
+
+  it('ninguém perde HP, ninguém cai e a luta não termina', () => {
+    const evs = eventos(3);
+    expect(evs).toHaveLength(200);
+    expect(evs.every((e) => e.hp === 1 && e.foesHp[0] === 1 && e.frac === 0 && e.kind !== 'ko')).toBe(true);
+    expect(evs.some((e) => (e.potencial ?? 0) > 0)).toBe(true);
+  });
+
+  it('a energia enche 3x mais rápido: o 1º especial sai em 1/3 do tempo', () => {
+    // um golpe é discreto: a margem é um intervalo de golpe
+    const t1 = eventos(1).find((e) => e.kind === 'cast')!.t;
+    const t3 = eventos(3).find((e) => e.kind === 'cast')!.t;
+    expect(t3).toBeLessThan(t1 / 2);
+    expect(t3).toBeGreaterThan(t1 / 4);
+  });
+});

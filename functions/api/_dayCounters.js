@@ -183,6 +183,18 @@ const prevMonthOf = (nowMs) => { const d = new Date(nowMs); return new Date(Date
 
 /** Camadas COMEÇADAS por dia (do servidor) que o lastro aceita: energia é o limite real (1/camada, estágio máx. ~12/dia) — folga larga, mas finita. */
 export const RIFT_MAX_LAYERS_PER_DAY = 60;
+/** Conta suspeita (GM): bateu o teto diário em pelo menos `RIFT_SUSPECT_DAYS` dos últimos `RIFT_SUSPECT_WINDOW` dias. O teto não muda. */
+export const RIFT_SUSPECT_DAYS = 3;
+export const RIFT_SUSPECT_WINDOW = 7;
+
+/** Camadas por dia do lastro (`{ 'YYYY-MM-DD': n }`) → suspeito? Janela = os 7 dias até o dia mais recente registrado. */
+export function riftSuspeito(days) {
+  const ks = Object.keys(days || {}).sort();
+  if (!ks.length) return false;
+  const fim = Date.parse(ks[ks.length - 1] + 'T00:00:00Z');
+  const cheios = ks.filter((k) => (fim - Date.parse(k + 'T00:00:00Z')) / 86_400_000 < RIFT_SUSPECT_WINDOW && days[k] >= RIFT_MAX_LAYERS_PER_DAY);
+  return cheios.length >= RIFT_SUSPECT_DAYS;
+}
 /** Onde a descida começa para um recorde: logo DEPOIS dele (espelho de `startLayerFor`, `src/utils/dungeonIdle.ts`, §477; paridade em `riftStart.parity.test.js`). */
 export const riftStartLayer = (record) => 1 + Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0)));
 
@@ -198,15 +210,17 @@ export function layersDelta(antes, depois) {
 
 const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : lo);
 
-/** Lê o lastro do mês: JSON novo, número legado ou ausente. @returns {Promise<{n:number,base:number,rec:number,d:string,dn:number}|null>} */
+const dias = (r) => Object.fromEntries(Object.entries(r && typeof r === 'object' ? r : {}).filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k, v]) => [k, num(v, 0, 1e6)]));
+
+/** Lê o lastro do mês: JSON novo, número legado ou ausente. @returns {Promise<{n:number,base:number,rec:number,d:string,dn:number,days:Record<string,number>}|null>} */
 export async function readRiftLastro(store, saveId, nowMs = Date.now(), month = monthOf(nowMs)) {
   const raw = await store.get(riftLayersKey(month, saveId));
   if (raw === null || raw === undefined) return null;
   let v = null;
   try { v = JSON.parse(raw); } catch { v = null; }
-  if (typeof v === 'number') return { n: num(v, 0, 1e6), base: 1, rec: 0, d: '', dn: 0 };
+  if (typeof v === 'number') return { n: num(v, 0, 1e6), base: 1, rec: 0, d: '', dn: 0, days: {} };
   if (!v || typeof v !== 'object') return null;
-  return { n: num(v.n, 0, 1e6), base: num(v.base, 1, DUNGEON_MAX_LAYER), rec: num(v.rec, 0, DUNGEON_MAX_LAYER), d: typeof v.d === 'string' ? v.d : '', dn: num(v.dn, 0, 1e6) };
+  return { n: num(v.n, 0, 1e6), base: num(v.base, 1, DUNGEON_MAX_LAYER), rec: num(v.rec, 0, DUNGEON_MAX_LAYER), d: typeof v.d === 'string' ? v.d : '', dn: num(v.dn, 0, 1e6), days: dias(v.days) };
 }
 
 /** Maior score aceitável no ranking do mês: `base + n − 1` (0 sem nenhuma camada começada). */
@@ -230,11 +244,13 @@ export async function bumpRiftLayers(store, saveId, antes, depois, nowMs = Date.
     // No mês do reset o recorde recomeça: nada herdado de novembro.
     const ant = periodoDoRift(month, nowMs) !== month ? null : await readRiftLastro(store, saveId, nowMs, prevMonthOf(nowMs)).catch(() => null);
     const rec0 = ant ? Math.max(ant.rec, ant.base + ant.n - 1) : num(ctx.recordAntes, 0, DUNGEON_MAX_LAYER);
-    l = { n: 0, base: riftStartLayer(rec0), rec: rec0, d: day, dn: 0 };
+    l = { n: 0, base: riftStartLayer(rec0), rec: rec0, d: day, dn: 0, days: {} };
   }
   if (l.d !== day) { l.d = day; l.dn = 0; }
   const aceito = Math.max(0, Math.min(delta, RIFT_MAX_LAYERS_PER_DAY - l.dn));
   l.n += aceito; l.dn += aceito;
+  l.days = { ...l.days, [day]: l.dn };
+  for (const k of Object.keys(l.days).sort().slice(0, -RIFT_SUSPECT_WINDOW)) delete l.days[k]; // só os 7 dias mais recentes
   // O recorde do servidor só sobe o quanto as camadas aceitas comprovam (clear ≤ começadas).
   if (recDepois > l.rec) l.rec = Math.min(recDepois, l.rec + aceito);
   await store.put(riftLayersKey(month, saveId), JSON.stringify(l), { expirationTtl: 86400 * 70 });

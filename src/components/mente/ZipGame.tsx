@@ -15,6 +15,7 @@ import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
 import { tx } from '../../utils/i18n';
+import { playMenteDesmarcar, playMenteErrada, playMenteMarcar, playMenteResolvido, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   areAdjacent, canStep, validateZip, zipBits, zipForLevel, ZIP_MAX_BITS, type ZipPuzzle,
 } from '../../utils/mente/zip';
@@ -26,7 +27,7 @@ const PET_SCALE_MINIGAME = 1;
  * passa por TODAS as casas. A regra é de `utils/mente/zip.ts`; aqui só tela.
  *
  * Arraste pela grade (ou toque numa casa vizinha da ponta); tocar numa casa
- * do caminho volta até ela. Sem relógio, sem penalidade. Nasce MUDO.
+ * do caminho volta até ela. Sem relógio, sem penalidade. Som só dos eventos de `docs/SOM.md` §18 (23/12/2026).
  * A ponta do caminho é o pet; os números são as pedras do Eco.
  */
 
@@ -73,12 +74,29 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
     setSolveMs(t0.current != null ? Math.max(0, Date.now() - t0.current) : 0);
     const bits = zipBits(size);
     setEarned(bits);
+    playMenteResolvido();
     if (!paid.current) { paid.current = true; if (challenge) challenge.onResult(true); else setEarned(onEarnPoints(bits) ?? bits); }
   }, [path, solved, puzzle, size, onEarnPoints, challenge]);
+
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
+  /** A casa recusada que já soou: o dedo parado nela (ou passando de novo) não repete o som de erro. */
+  const recusada = useRef<number | null>(null);
+  /** O som do movimento, calculado do caminho que a tela mostra (nunca dentro do updater do `setPath`). Fechar a trilha toca só o "resolvido". */
+  const somDaCasa = (c: number) => {
+    const at = path.indexOf(c);
+    if (at >= 0) { recusada.current = null; if (at !== path.length - 1) playMenteDesmarcar(); return; }
+    if (canStep(puzzle, path, c)) {
+      recusada.current = null;
+      if (!(path.length + 1 === size * size && validateZip(puzzle, [...path, c]))) playMenteMarcar();
+      return;
+    }
+    if (recusada.current !== c) { recusada.current = c; playMenteErrada(); }
+  };
 
   /** Entra numa casa: começa, estende, desfaz até ela ou volta um passo. */
   const enter = (c: number) => {
     if (solved) return;
+    somDaCasa(c);
     setStarted(true);
     if (t0.current == null) t0.current = Date.now();
     setPath(prev => {

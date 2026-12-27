@@ -47,7 +47,7 @@ describe('humor: tocar leva à CONVERSA com o Soulmon e qualquer mensagem conta'
     s = bumpDaily(s, day, 'humor');
     expect(dailyStatus(s, day, m)).toBe('ready');
     const a = claimDaily({ dailyMissions: s }, day, 99, 'd-humor');
-    expect(a.paid).toBe('moss');
+    expect(a.paid).toBe('ink');
     const b = claimDaily(a.state, day, 99, 'd-humor');
     expect(b.paid).toBeNull();
     expect(b.state).toBe(a.state);
@@ -59,7 +59,7 @@ describe('presente: a missão antiga de visita foi trocada, sem perder o save', 
     expect(dailyMissionPool().some(m => m.id === 'd-amigo')).toBe(false);
     const p = dailyMissionPool().find(m => m.id === 'd-presente')!;
     expect(p.building).toBe('laboratorio.amigos');
-    expect(p.material).toBe('keepsake');
+    expect(p.material).toBe('cipher');
     expect(p.target).toBe(1);
     expect(dailyTarget(p)).toBe('laboratorio.amigos');
     expect(buildingLot('laboratorio.amigos')).not.toBeNull();
@@ -78,7 +78,7 @@ describe('presente: a missão antiga de visita foi trocada, sem perder o save', 
     expect(dailyStatus(s, day, m)).toBe('available');
     s = bumpDaily(s, day, 'presente');
     expect(dailyStatus(s, day, m)).toBe('ready');
-    expect(claimDaily({ dailyMissions: s }, day, 99, 'd-presente').paid).toBe('keepsake');
+    expect(claimDaily({ dailyMissions: s }, day, 99, 'd-presente').paid).toBe('cipher');
   });
   it('o App conta o presente SÓ no onGiftSent (que a LibraryPage chama depois do ok do servidor)', () => {
     expect(app).toContain("onGiftSent={() => contarMissao('gift-sent')}");

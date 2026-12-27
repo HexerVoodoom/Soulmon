@@ -4,6 +4,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, cleanup, fireEvent, act } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DailyReportModal } from './DailyReportModal';
+import { StrollNowScene } from './StrollNowScene';
+import { closeTopBackLayer } from '../utils/backStack';
 import { ADVENTURE_CATALOG } from '../utils/adventure';
 import { ENEMY_ROSTER } from '../utils/enemyRoster';
 
@@ -118,6 +120,31 @@ describe('cena do Passeio', () => {
     expect(document.querySelector('[data-scene-pet="found"]')).toBeNull();
     fireEvent.click(q('[data-scene-next="intro"]'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+  it('R2-06: o Tab não sai da cena, inclusive quando o botão some no deslize', () => {
+    vi.useFakeTimers();
+    abrir();
+    const fora = document.body.appendChild(document.createElement('button'));
+    const preso = () => {
+      for (let i = 0; i < 10; i++) {
+        const passou = fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab' });
+        // um só botão: o hook cancela o Tab; sem botão nenhum, idem
+        expect(passou).toBe(false);
+        expect(q('[data-stroll-scene]').contains(document.activeElement)).toBe(true);
+      }
+    };
+    preso();
+    fireEvent.click(q('[data-scene-next="intro"]'));
+    fireEvent.click(q('[data-scene-next="notice"]')); // deslize: nenhum botão
+    preso();
+    fora.remove();
+  });
+  it('R2-06: na cena avulsa o voltar é consumido e nada fecha', () => {
+    const onClose = vi.fn();
+    renderWithCss(<StrollNowScene scene={{ regionId: 'campina', bgId: 'bg-campina', adventure: ADVENTURE_CATALOG[0], adventureIsNew: false, stroll, discovery: null }} language="pt-BR" onClose={onClose} />);
+    expect(closeTopBackLayer()).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(q('[data-stroll-scene]')).toBeTruthy();
   });
   it('a cena nasce muda: nenhuma chamada de som no componente', async () => {
     const { readFileSync } = await import('node:fs');

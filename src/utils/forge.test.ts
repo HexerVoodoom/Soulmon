@@ -12,7 +12,7 @@ import {
   applyUpgrade, applyRedo, applyForgeGrant, upgradeRefusal, redoRefusal, upgradeCost, redoBitsPrice, type ForgeGameState,
 } from './forgeActions';
 import { EQUIP_CATALOG, SLOT_ATTR, TIER_PCT, equipAttrBonus, type EquipmentState } from './equipment';
-import { MATERIAL_BUILDING, QUEST_BUILDINGS, MATERIAL_CAP } from './buildingQuests';
+import { MATERIAL_BUILDING, materialOf, QUEST_BUILDINGS, MATERIAL_CAP } from './buildingQuests';
 import { BUILDING_GATES } from './gates';
 import { COMBAT_BONUS_CAP, combinedAttrBonus } from './combate/bonus';
 import { xpForLevel } from './bond';
@@ -21,6 +21,8 @@ const sum = (b: { atk: number; def: number; spd: number }) => b.atk + b.def + b.
 const eqOwn = (...ids: string[]): EquipmentState => ({ owned: ids, equipped: {}, fragments: 0 });
 /** Um registro no esquema novo (`v: 2`) — sem o `v`, o registro é lido como o esquema antigo de 5 níveis. */
 const F2 = (levels: Record<string, number>, picks: Record<string, ForgeChoice[]> = {}) => ({ v: FORGE_SCHEMA, levels, picks });
+/** O 1º nível do Núcleo t1, já com o fator do material. */
+const custo2 = upgradeCost(PIECE_BY_ID.get('eq-nucleo-t1')!, 2)[0].n;
 const mats = (m: Record<string, number>) => ({ day: 'd', visited: [], claimed: [], materials: m }) as ForgeGameState['buildingQuests'];
 
 describe('as tabelas', () => {
@@ -32,7 +34,7 @@ describe('as tabelas', () => {
       expect(QUEST_BUILDINGS, p.building).toContain(p.building); // prédio com missão (nunca do Mercado)
       expect(BUILDING_GATES[p.building]).toBeDefined();
       expect(p.mats[0]).not.toBe(p.mats[1]);
-      expect(MATERIAL_BUILDING[p.mats[0]], p.id).toBe(p.building); // o material 1 é o do prédio de origem
+      if (p.slot === 'nucleo') expect([p.mats[0], p.mats[1]], p.id).toContain(materialOf(p.building)); // o do sub-mapa de origem (20/12/2026: os pares são por slot, para as peças correrem em paralelo)
       expect(Object.keys(MATERIAL_BUILDING)).toContain(p.mats[1]);
     }
     expect(PRIMARY_ATTR).toEqual(SLOT_ATTR);
@@ -105,7 +107,7 @@ describe('migração sem confisco (peça comprada antes do Soulsmith)', () => {
     expect(LEGACY_LEVEL.map((l) => l * 0.001)).toEqual([0.005, 0.011, 0.015]);
   });
   it('aprimorar uma peça antiga parte do nível equivalente, com a opção A nos níveis anteriores', () => {
-    const prev: ForgeGameState = { gamePoints: 100000, equipment: eqOwn('eq-nucleo-t2'), totalXP: xpForLevel(8), buildingQuests: mats({ fang: 20, ore: 20 }) };
+    const prev: ForgeGameState = { gamePoints: 100000, equipment: eqOwn('eq-nucleo-t2'), totalXP: xpForLevel(8), buildingQuests: mats({ fang: 60, ore: 60 }) };
     const r = applyUpgrade(prev, 'eq-nucleo-t2', 'b');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -176,14 +178,14 @@ describe('concessão por missão', () => {
 });
 
 describe('aprimorar', () => {
-  const base = (): ForgeGameState => applyForgeGrant({ gamePoints: 100000, totalXP: xpForLevel(6), buildingQuests: mats({ ore: 5, gear: 5 }) }, 'exploracao.fenda');
+  const base = (): ForgeGameState => applyForgeGrant({ gamePoints: 100000, totalXP: xpForLevel(6), buildingQuests: mats({ ore: 5, fang: 5 }) }, 'exploracao.fenda');
   it('debita os materiais, sobe o nível e guarda a escolha; o material nunca fica negativo', () => {
     const r = applyUpgrade(base(), 'eq-nucleo-t1', 'b');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.state.forge!.levels['eq-nucleo-t1']).toBe(2);
     expect(r.state.forge!.picks['eq-nucleo-t1']).toEqual(['b']);
-    expect(r.state.buildingQuests!.materials.ore).toBe(5 - UPGRADE_COST[2][0]);
+    expect(r.state.buildingQuests!.materials.ore).toBe(5 - custo2);
     expect(ownedPieceBonus('eq-nucleo-t1', r.state.forge).def).toBeCloseTo(LEVEL_PCT[1], 12);
   });
   it('recusas com motivo: materiais, Vínculo, nível máximo, escolha inválida, peça que não é sua', () => {
@@ -195,7 +197,7 @@ describe('aprimorar', () => {
     expect(applyUpgrade(base(), 'eq-nucleo-t1', 'x' as never)).toEqual({ ok: false, reason: 'bad-choice' });
   });
   it('idempotente sobre o prev: o 2º toque no mesmo lote vê o estado já debitado e não paga de novo', () => {
-    let s: ForgeGameState = { ...base(), buildingQuests: mats({ ore: UPGRADE_COST[2][0] }) };
+    let s: ForgeGameState = { ...base(), buildingQuests: mats({ ore: custo2 }) };
     const r1 = applyUpgrade(s, 'eq-nucleo-t1', 'a');
     expect(r1.ok).toBe(true);
     if (r1.ok) s = r1.state;
@@ -204,13 +206,19 @@ describe('aprimorar', () => {
     expect(s.buildingQuests!.materials.ore ?? 0).toBe(0);
   });
   it('percorre os níveis 2 a 15 e para no 15, com a soma máxima da peça = 1,5% e o custo TOTAL da tabela', () => {
-    let s: ForgeGameState = { ...base(), totalXP: xpForLevel(12), buildingQuests: mats({ ore: 99, gear: 99 }) };
-    for (let i = 0; i < FORGE_MAX_LEVEL - 1; i++) { const r = applyUpgrade(s, 'eq-nucleo-t1', i % 2 ? 'a' : 'b'); expect(r.ok, `nível ${i + 2}`).toBe(true); if (r.ok) s = r.state; }
+    let s: ForgeGameState = { ...base(), totalXP: xpForLevel(12), buildingQuests: mats({ ore: 99, fang: 99 }) };
+    const gasto = { ore: 0, fang: 0 };
+    for (let i = 0; i < FORGE_MAX_LEVEL - 1; i++) {
+      const r = applyUpgrade(s, 'eq-nucleo-t1', i % 2 ? 'a' : 'b');
+      expect(r.ok, `nível ${i + 2}`).toBe(true);
+      if (!r.ok) return;
+      gasto.ore += 99 - (r.state.buildingQuests!.materials.ore ?? 0); gasto.fang += 99 - (r.state.buildingQuests!.materials.fang ?? 0);
+      s = { ...r.state, buildingQuests: mats({ ore: 99, fang: 99 }) };
+    }
     expect(s.forge!.levels['eq-nucleo-t1']).toBe(FORGE_MAX_LEVEL);
     expect(sum(ownedPieceBonus('eq-nucleo-t1', s.forge))).toBeCloseTo(PIECE_MAX_PCT, 12);
-    const total = [0, 1].map((j) => Object.values(UPGRADE_COST).reduce((a, c) => a + c[j], 0));
-    expect(s.buildingQuests!.materials.ore).toBe(99 - total[0]);
-    expect(s.buildingQuests!.materials.gear).toBe(99 - total[1]);
+    const total = (m: string) => Object.keys(UPGRADE_COST).flatMap((to) => upgradeCost(PIECE_BY_ID.get('eq-nucleo-t1')!, Number(to))).filter((x) => x.material === m).reduce((a, x) => a + x.n, 0);
+    expect(gasto).toEqual({ ore: total('ore'), fang: total('fang') });
     expect(applyUpgrade(s, 'eq-nucleo-t1', 'a')).toEqual({ ok: false, reason: 'max-level' });
   });
 });
@@ -287,7 +295,7 @@ describe('fiação', () => {
 
 describe('💠 Bits do aprimoramento (REGISTRO §281)', () => {
   const peca = (over: Partial<ForgeGameState> = {}): ForgeGameState => ({
-    ...applyForgeGrant({ totalXP: xpForLevel(12), buildingQuests: mats({ ore: 99, gear: 99 }) }, 'exploracao.fenda'), gamePoints: 1000, ...over,
+    ...applyForgeGrant({ totalXP: xpForLevel(12), buildingQuests: mats({ ore: 99, fang: 99 }) }, 'exploracao.fenda'), gamePoints: 1000, ...over,
   });
   it('curva do dono: round(20 × 1,25^(nível−1)), nível = o nível ATUAL da peça', () => {
     expect([UPGRADE_BITS_BASE, UPGRADE_BITS_FACTOR]).toEqual([20, 1.25]);
@@ -304,7 +312,7 @@ describe('💠 Bits do aprimoramento (REGISTRO §281)', () => {
   });
   it('percorrendo 1→15 o total debitado é a soma da curva', () => {
     let s = peca({ gamePoints: 100000 });
-    for (let i = 0; i < FORGE_MAX_LEVEL - 1; i++) { const r = applyUpgrade(s, 'eq-nucleo-t1', 'a'); expect(r.ok).toBe(true); if (r.ok) s = r.state; }
+    for (let i = 0; i < FORGE_MAX_LEVEL - 1; i++) { const r = applyUpgrade(s, 'eq-nucleo-t1', 'a'); expect(r.ok).toBe(true); if (r.ok) s = { ...r.state, buildingQuests: mats({ ore: 99, fang: 99 }) }; }
     const soma = Array.from({ length: FORGE_MAX_LEVEL - 1 }, (_, i) => upgradeBitsCost(i + 1)).reduce((a, b) => a + b, 0);
     expect(100000 - (s.gamePoints ?? 0)).toBe(soma);
   });
@@ -324,7 +332,7 @@ describe('💠 Bits do aprimoramento (REGISTRO §281)', () => {
     expect(r.ok && r.state.bitsOrigin!.paidLeft).toBe(90 - upgradeBitsCost(1));
   });
   it('idempotente: o 2º toque no mesmo lote não cobra de novo', () => {
-    const r1 = applyUpgrade(peca({ gamePoints: 25, buildingQuests: mats({ ore: UPGRADE_COST[2][0] }) }), 'eq-nucleo-t1', 'a');
+    const r1 = applyUpgrade(peca({ gamePoints: 25, buildingQuests: mats({ ore: custo2 }) }), 'eq-nucleo-t1', 'a');
     expect(r1.ok).toBe(true);
     if (r1.ok) expect(applyUpgrade(r1.state, 'eq-nucleo-t1', 'a').ok).toBe(false);
   });

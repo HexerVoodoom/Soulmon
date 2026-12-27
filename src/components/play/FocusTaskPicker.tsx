@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CategoryChips } from '../CreateModal';
 import type { ActivityCategory } from '../../types/categories';
 import { Field, ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { CtaButton } from '../ui/CtaButton';
 import { checkBoxStyle, CheckMark, pickRowStyle } from '../pixel/RitualPanel';
 import type { Language } from '../../utils/i18n';
 import type { DockTask } from './FocusTaskDock';
@@ -43,7 +44,7 @@ export function FocusTaskPicker({ language, tasks, initialId, busy, onClose, onP
   return (
     <ModalSheet open moldura="dono" fundoVazio title={tx('Qual tarefa você vai fazer?', 'Which task will you do?')} onClose={onClose} language={language}
       footer={<div className="sm2-hex-footer">
-        <button type="button" data-focus-pick-go disabled={!chosen || busy} style={{ ...sm2Button('primary', !chosen || !!busy), minHeight: 48 }} onClick={() => chosen && onPick(chosen)}>{tx('Começar', 'Start')}</button>
+        <CtaButton data-focus-pick-go disabled={!chosen || busy} onClick={() => chosen && onPick(chosen)}>{tx('Começar', 'Start')}</CtaButton>
       </div>}>
       <div data-focus-picker className="sm2-nova-corpo" style={{ display: 'grid', gap: 8 }}>
         <p style={{ ...sm2Hint, margin: 0 }}>{tx('Cada sessão tem uma tarefa. Ela fica na lista durante o foco.', 'Every session has one task. It stays on the list while you focus.')}</p>

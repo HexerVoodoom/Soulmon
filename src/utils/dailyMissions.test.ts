@@ -191,8 +191,8 @@ describe('primeiras vezes (missões únicas)', () => {
   });
   it('resgata no Vínculo 1: nenhum prédio fica trancado (dono 12/11/2026)', () => {
     const s = { firstTimes: markFirst(undefined, 'visit:hall.feira'), buildingQuests: undefined as BuildingQuestState | undefined };
-    expect(claimFirst(s, D, 1, 'visit:hall.feira').paid).toBe('ribbon');
-    expect(claimFirst(s, D, 99, 'visit:hall.feira').paid).toBe('ribbon');
+    expect(claimFirst(s, D, 1, 'visit:hall.feira').paid).toBe('crest');
+    expect(claimFirst(s, D, 99, 'visit:hall.feira').paid).toBe('crest');
   });
   it('SEM RETROATIVO PAGO: quem já jogava tem tudo que o Vínculo abre como feito e resgatado, e nada a pagar; o que abrir depois é novo', () => {
     const seed = seedFirstTimes(1);

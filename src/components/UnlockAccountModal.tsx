@@ -4,7 +4,7 @@ import { Icon } from './ui/Icon';
 import { AlertLine, ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { FULL_UNLOCK_SKU, DEMO_ACTIVITY_TOTAL_CAP } from '../utils/monetization';
 import { useUnlockPriceLabel } from '../utils/priceLabel';
-import { purchase, restorePurchases, isBillingAvailable, useStoreOpen, billingDisabledMessage } from '../utils/playBilling';
+import { purchase, restorePurchases, restoreReasonText, isBillingAvailable, useStoreOpen, billingDisabledMessage } from '../utils/playBilling';
 import type { Entitlement } from '../utils/entitlements';
 import type { Language } from '../utils/i18n';
 import { track, TELEMETRY_UNLOCK_REASON, unlockReasonCode } from '../utils/telemetry';
@@ -107,7 +107,7 @@ export function UnlockAccountModal({ language, reason, onConfirmed, onUnlocked, 
     if (result.ok) { onConfirmed?.(result.ent); setDesbloqueado(result.ent); return; }
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt) : result.reason === 'cancelled'
       ? tx('Compra cancelada.', 'Purchase cancelled.')
-      : (isPt
+      : restoreReasonText(result.reason, isPt) ?? (isPt
         ? `Não foi possível concluir a compra agora. Tente de novo em instantes.${motivoCurto(result.reason)}`
         : `Couldn't complete the purchase right now. Please try again shortly.${motivoCurto(result.reason)}`));
   };
@@ -127,7 +127,7 @@ export function UnlockAccountModal({ language, reason, onConfirmed, onUnlocked, 
         ? tx('Nenhuma compra encontrada nesta conta Google.', 'No purchase found on this Google account.')
       : result.reason === 'order-in-use'
         ? tx('Essa compra já está vinculada a outra conta Soulmon. Entre com o e-mail que você usou na compra.', 'That purchase is already tied to another Soulmon account. Sign in with the email you bought it with.')
-        : tx('Não foi possível restaurar agora.', 'Could not restore right now.'));
+        : restoreReasonText(result.reason, isPt) ?? tx('Não foi possível restaurar agora.', 'Could not restore right now.'));
   };
 
   if (desbloqueado) return <CompraConcluida kind="unlock" onClose={() => onUnlocked(desbloqueado)} />;

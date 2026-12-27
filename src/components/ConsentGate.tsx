@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 /**
  * REACEITE DOS TERMOS (QA-13, decisão do dono de 28/10/2026 — REGISTRO §185).
@@ -20,19 +21,20 @@ export function ConsentGate({ language, onAccept }: { language: Language; onAcce
   const isPt = language === 'pt-BR';
   const lang: 'pt-BR' | 'en-US' = isPt ? 'pt-BR' : 'en-US';
   const [checked, setChecked] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, onAccept, { closeOnEscape: false });
   const titleId = useId();
   const boxId = useId();
   const link = { ...sm2Button('outline', false, 'sm'), textDecoration: 'none' } as const;
   const novaAba = tx('(abre em nova aba)', '(opens in a new tab)');
   return (
     <div
-      role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate
+      role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate ref={dialogRef}
       style={{
-        position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 16, backgroundColor: 'var(--sm2-bg)', overflowY: 'auto',
+        position: 'fixed', inset: 0, zIndex: 1000, display: 'flex',
+        padding: 'calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px))', backgroundColor: 'var(--sm2-bg)', overflowY: 'auto',
       }}
     >
-      <div className="sm2-notice" style={{ maxWidth: 420, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="sm2-notice" style={{ maxWidth: 420, width: '100%', margin: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <p className="sm2-notice-title" id={titleId}>
           {tx('Os Termos e a Política de Privacidade foram atualizados', 'The Terms and the Privacy Policy were updated')}
         </p>

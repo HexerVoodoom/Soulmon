@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeAll } from 'vitest';
-import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { afterEach } from 'vitest';
 import { RogueDungeon } from './RogueDungeon';
+import { closeTopBackLayer } from '../utils/backStack';
 import { loadDinoGame, loadEcoGame, loadMatch3Game, loadPatchesGame, loadRPSGame } from './nav/playPrefetch';
 import { combatantAt, REFERENCE_BUILDS } from '../utils/combate/level';
 import { challengeFor, emptyRun, pathsFor, rogueBits, type RogueRun } from '../utils/rogueDungeon';
@@ -88,9 +89,30 @@ describe('RogueDungeon', () => {
     const { container } = render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={onChange} combatant={combatant} />);
     fireEvent.click(container.querySelector('[data-rogue-path="combat"]') as HTMLElement);
     await waitFor(() => expect(container.querySelector('[data-rogue-fight]')).not.toBeNull(), { timeout: 40000 });
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ pending: 'combat', step: 4 })); // marcador, passo não resolvido
     expect(container.querySelector('[data-rogue-sheet]')).toBeNull();
   }, 60000);
+  it('R2-02: voltar do sistema no meio da luta abre a confirmação de saída, sem escapar da derrota', async () => {
+    const onChange = vi.fn();
+    const saved: RogueRun = { ...emptyRun(D), step: 4 };
+    const { container } = render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={onChange} combatant={combatant} onClose={() => {}} />);
+    fireEvent.click(container.querySelector('[data-rogue-path="combat"]') as HTMLElement);
+    await waitFor(() => expect(container.querySelector('[data-rogue-fight]')).not.toBeNull(), { timeout: 40000 });
+    act(() => { expect(closeTopBackLayer()).toBe(true); });
+    expect(container.querySelector('[data-stage-confirm]')).not.toBeNull();
+    expect(onChange).toHaveBeenCalledTimes(1); // só o marcador do começo da luta
+    fireEvent.click(container.querySelector('[data-stage-confirm-leave]') as HTMLElement);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ won: 0, step: expect.any(Number) }));
+  }, 60000);
+  it('fechar o app no meio da luta: ao reabrir conta como derrota, igual ao X', () => {
+    const onChange = vi.fn();
+    const saved: RogueRun = { ...emptyRun(D), step: 4, pending: 'combat' };
+    render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={onChange} combatant={combatant} />);
+    const gravado = onChange.mock.calls[0][0] as RogueRun;
+    expect(gravado).toMatchObject({ step: 4, won: 0, hp: 0.01, hpAt: expect.any(Number) });
+    expect(gravado.pending).toBeUndefined();
+  });
   it('bônus pendente mostra 3 escolhas; outro dia ignora a incursão antiga', () => {
     const saved: RogueRun = { ...emptyRun(D), step: 1, won: 1, bonusPending: true };
     const a = render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={() => {}} combatant={combatant} />);

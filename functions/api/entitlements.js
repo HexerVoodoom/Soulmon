@@ -14,6 +14,7 @@
 //   GET  /api/entitlements?action=survey-export[&cursor=]  ← só o dono (Bearer ENTITLEMENTS_ADMIN_KEY)
 //   POST /api/entitlements?action=bb-generic    { id }  ← fica com o bebê genérico (conta completa; Golden 1x)
 //   POST /api/entitlements?action=claim-flask-gift { id, opId }   ← 3 frascos, 1x por conta
+//   POST /api/entitlements?action=claim-frascos { id }   ← frascos por Pontos de Conquista e o mensal do assinante (`_flaskShop.js`)
 //   POST /api/entitlements?action=buy-recovery  { id, kind: "energy"|"life", opId }  ← EXCHANGER (24/11/2026; 150 Créditos cada, 1 de cada por semana ISO, no servidor)
 //   POST /api/entitlements?action=buy-bits      { id, pack, opId, replayOnly?, zone?, off? }  ← PACOTES DE BITS (§373; `_bitsPacks.js`)
 //        `replayOnly: true` (§386): só o replay de um pedido já atendido; desconhecido = 409 `no-op`, nada comprado
@@ -68,9 +69,9 @@ import { claimConquistaCreditos } from './_conquistaCreditos.js';
 import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
-import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
+import { FLASK_PRICE, claimFlaskGift, claimFrascos } from './_flaskShop.js';
 import { claimMemberPack } from './_memberPack.js';
 import { escolherBBGenerico } from './_aiGuard.js';
 import { surveyStatus, submitSurvey, ackSurvey, exportSurveys } from './_survey.js';
@@ -80,6 +81,7 @@ import { bondLevelFor } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { verifiedAdmin, adminPublicView, logAdminSession } from './_admin.js';
 import { verifiedBetaFull, betaFullPublicView } from './_betaFull.js';
+import { requireFullAccount } from './_contaFull.js';
 import { buyBitsPack, bitsBoughtToday, bitsPackLeftToday, ancoraDeLeitura, bitsDayResetAt } from './_bitsPacks.js';
 import { tzDe } from './_amigos.js';
 
@@ -113,10 +115,10 @@ function log(event, saveId, extra = {}) {
  * chave → corpo. O saveId só é lido DEPOIS da chave, para que uma chamada sem
  * chave não descubra nem se o id é válido.
  */
-function ownerKeyRefusal(request, env) {
+async function ownerKeyRefusal(request, env) {
   if (!env?.ENTITLEMENTS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
 
-  const gate = takeToken('entitlements-grant', clientKey(request), GRANT_RATE);
+  const gate = await takeTokenShared(env, 'entitlements-grant', clientKey(request), GRANT_RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   const header = request.headers.get('Authorization') ?? '';
@@ -128,7 +130,7 @@ function ownerKeyRefusal(request, env) {
 }
 
 async function handleGrant(request, env) {
-  const refusal = ownerKeyRefusal(request, env);
+  const refusal = await ownerKeyRefusal(request, env);
   if (refusal) return refusal;
   const body = await request.json().catch(() => null);
   const saveId = body?.saveId;
@@ -168,7 +170,7 @@ async function onRequestGetBruto({ request, env }) {
     return json({ betaFull: (await verifiedBetaFull(env, request)).betaFull }, 200);
   }
   if (url.searchParams.get('action') === 'survey-export') {
-    return ownerKeyRefusal(request, env) ?? json(await exportSurveys(env, url.searchParams.get('cursor')));
+    return await ownerKeyRefusal(request, env) ?? json(await exportSurveys(env, url.searchParams.get('cursor')));
   }
   const saveId = url.searchParams.get('id');
   if (!saveId || !VALID_ID.test(saveId)) return json({ error: 'Invalid save ID' }, 400);
@@ -312,7 +314,8 @@ async function onRequestPostBruto({ request, env }) {
 
   if (action === 'bb-generic') {
     // §P5-BB-DEMORA: só conta completa verificada (admin/beta-full vêm do token). Quem concede o Golden é o servidor.
-    if (!admin && !betaFull && (await readEntitlement(env, saveId)).tier !== 'paid') return json({ ok: false, reason: 'paid-tier-required' }, 402);
+    const full = await requireFullAccount(env, request, saveId);
+    if (!full.ok) return json({ ok: false, reason: full.reason }, full.status);
     const consultar = body?.consultar === true;
     const r = await escolherBBGenerico(env, saveId, { consultar });
     if (!consultar) log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
@@ -324,6 +327,13 @@ async function onRequestPostBruto({ request, env }) {
     const r = await claimMemberPack(env, saveId, Date.now(), betaFull);
     if (r.ok && !r.replay) log('member-pack', saveId, { n: r.n });
     return json(r, r.ok ? 200 : 403);
+  }
+
+  if (action === 'claim-frascos') {
+    // FRASCOS POR PONTOS DE CONQUISTA E POR ASSINATURA (`_flaskShop.js`): o corpo nao manda nada; o servidor le o save gravado e o `ent`.
+    const r = await claimFrascos(env, saveId, Date.now(), betaFull);
+    if (r.ok && r.novos.length) log('flask-claim', saveId, { n: r.novos.length });
+    return json(r, r.ok ? 200 : 409);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {
@@ -405,8 +415,7 @@ async function onRequestPostBruto({ request, env }) {
     // duas regras de `rebirthRefusal` no app. Antes bastava `state.rebirth` forjado no save para zerar `aiLifetime.sprite` de graca.
     // O tier vem do entitlement do servidor (ou do admin pelo token), nunca do save; o Vinculo, do `totalXP` do save (limite
     // honesto de sempre: o cliente escreve o save). Conta que renasceu legitimamente passa nas duas.
-    const tierAtual = (admin || betaFull) ? 'paid' : publicView(await readEntitlement(env, saveId)).tier;
-    if (tierAtual !== 'paid') return json({ ok: false, reason: 'not-paid' }, 403);
+    if (!(await requireFullAccount(env, request, saveId)).ok) return json({ ok: false, reason: 'not-paid' }, 403);
     if (!gateFor('renascimento', bondLevelFor(state?.totalXP)).open) return json({ ok: false, reason: 'low-bond' }, 403);
 
     const { ent, jaFeito } = await resetSpriteLifetimeOnRebirth(env, saveId);

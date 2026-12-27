@@ -39,13 +39,13 @@ export interface TopStatusBarData {
 
 export const TopStatusBarContext = createContext<TopStatusBarData | null>(null);
 
-/** Valor grande abreviado: `99999` → `99k`, `1234` → `1.2k` (PT: `1,2k`). Abaixo de `de` devolve o número inteiro com milhar. */
+/** Valor grande abreviado: `99999` → `99k`, `1234` → `1.2k` (PT: `1,2k`), `1000000` → `1M`. Abaixo de `de` devolve o número inteiro com milhar. */
 export function abreviar(n: number, language: Language, de = 1000): string {
   const v = Math.max(0, Math.floor(n));
   if (v < de) return formatarNumero(v, undefined, localeAtivo(language === 'pt-BR'));
-  const k = v / 1000;
+  const [k, sufixo] = v >= 1_000_000 ? [v / 1_000_000, 'M'] : [v / 1000, 'k'];
   const txt = k >= 10 ? String(Math.floor(k)) : (Math.floor(k * 10) / 10).toFixed(1).replace(/\.0$/, '');
-  return `${language === 'pt-BR' ? txt.replace('.', ',') : txt}k`;
+  return `${language === 'pt-BR' ? txt.replace('.', ',') : txt}${sufixo}`;
 }
 
 /** Energia no slot: "atual/teto"; com teto de 2+ dígitos (>= 10) só o atual, para nunca cortar nos 60 px. */

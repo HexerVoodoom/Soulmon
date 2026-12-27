@@ -3,6 +3,8 @@
 // caixa do slot que ocupa (DECOR_SLOTS em utils/petStage.ts) — nada aqui
 // redimensiona de forma não-uniforme, só encaixa.
 import { DECOR_ART_ALIASES } from './artAliases';
+import { DREAM_DECOR } from './dreamItems';
+import { DREAM_ITEM_ART } from './dreamItemArt';
 import furnSofa from '../assets/decor/furn-sofa.png';
 import furnChair from '../assets/decor/furn-chair.png';
 import furnBooks from '../assets/decor/furn-books.png';
@@ -47,10 +49,11 @@ import conqPortal from '../assets/decor/conq-portal.png';
 import conqLampada from '../assets/decor/conq-lampada.png';
 import conqTapete from '../assets/decor/conq-tapete.png';
 import conqPedestal from '../assets/decor/conq-pedestal.png';
+import conqTrono from '../assets/decor/conq-trono.png';
 
 /** Chave = id do item em utils/shop.ts (kind: 'furniture'). */
 export const DECOR_ART: Record<string, string> = {
-  'conq-vitrine': conqVitrine, 'conq-portal': conqPortal, 'conq-lampada': conqLampada, 'conq-tapete': conqTapete, 'conq-pedestal': conqPedestal,
+  'conq-vitrine': conqVitrine, 'conq-portal': conqPortal, 'conq-lampada': conqLampada, 'conq-tapete': conqTapete, 'conq-pedestal': conqPedestal, 'conq-trono': conqTrono,
   'furn-sofa': furnSofa,
   'furn-chair': furnChair,
   'furn-books': furnBooks,
@@ -86,6 +89,9 @@ export const DECOR_ART: Record<string, string> = {
   'furn-wind-chime': furnWindChime,
   'furn-clock': furnClock,
 };
+
+// As 9 decorações dos sonhos lendários usam a MESMA arte do objeto (`dream-items/<dream-id>.png`); sem PNG, o palco cai no ícone.
+for (const [dreamId, { id }] of Object.entries(DREAM_DECOR)) if (DREAM_ITEM_ART[dreamId]) DECOR_ART[id] = DREAM_ITEM_ART[dreamId];
 
 // Decorações novas que usam a arte de outra por ora (`artAliases.ts`): outro id, mesma imagem.
 function aplicarAliasesDeDecor(): void {

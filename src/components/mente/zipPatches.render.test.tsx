@@ -78,9 +78,9 @@ describe('PatchesGame', () => {
 describe('contrato de superfície nova', () => {
   const dir = resolve(__dirname);
   for (const f of ['ZipGame.tsx', 'PatchesGame.tsx']) {
-    it(`${f}: nasce mudo e sem promessa cognitiva`, () => {
+    it(`${f}: som só pela utils/sounds (liberado em 23/12/2026) e sem promessa cognitiva`, () => {
       const src = readFileSync(resolve(dir, f), 'utf8');
-      expect(src).not.toMatch(/utils\/sounds|audioBus|new Audio|AudioContext/);
+      expect(src).not.toMatch(/audioBus|new Audio|AudioContext/);
       expect(src).not.toMatch(/c[ée]rebro|brain|treina|improve|melhora/i);
     });
   }

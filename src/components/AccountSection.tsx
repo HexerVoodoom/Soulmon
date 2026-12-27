@@ -10,7 +10,7 @@ import { CreditIcon } from './ui/CreditIcon';
 import { CREDIT_COLOR } from '../utils/currencies';
 import type { Language } from '../utils/i18n';
 import { fetchEntitlement, type Entitlement } from '../utils/entitlements';
-import { isBillingAvailable, restorePurchases } from '../utils/playBilling';
+import { isBillingAvailable, restorePurchases, restoreReasonText } from '../utils/playBilling';
 import { isAuthConfigured, getCurrentEmail, entrarComGoogle } from '../utils/auth';
 import { tx } from '../utils/i18n';
 import {
@@ -94,6 +94,8 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
       flash(tx('Esta compra já está vinculada a outra conta Soulmon. Entre com o e-mail usado na compra, ou fale com o suporte.', 'This purchase is already linked to another Soulmon account. Sign in with the email used at purchase, or contact support.'));
       return;
     }
+    const porMotivo = restoreReasonText(result.reason, isPt);
+    if (porMotivo) { flash(porMotivo); return; }
     flash(tx('Nenhuma compra encontrada nesta conta Google.', 'No purchases found on this Google account.'));
   };
 

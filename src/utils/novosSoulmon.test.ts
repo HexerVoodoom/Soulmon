@@ -170,10 +170,10 @@ describe('arquivo de ramos e combinados (fora do bundle salvo pelo enemyRosterAr
       expect(b.length, f).toBeLessThan(150_000);
     }
   });
-  it('formas champion/ultimate/mega dos 50 curados (212-261) + 205 do pacote A (16/11) + 8 do lote 5 (23/11): 363 PNGs 256² com alfa (RGBA, ou paleta com tRNS nos do pacote A)', () => {
+  it('formas champion/ultimate/mega dos 50 curados (212-261) + 205 do pacote A (16/11) + 8 do lote 5 (23/11) + 48 dos 16 promovidos (26/12): 411 PNGs 256² com alfa (RGBA, ou paleta com tRNS nos do pacote A)', () => {
     const d = join(ARQ, 'combinados-formas');
     const fs = readdirSync(d);
-    expect(fs).toHaveLength(150 + 205 + 8);
+    expect(fs).toHaveLength(150 + 205 + 8 + 48);
     for (const f of fs) {
       const b = readFileSync(join(d, f));
       // 6 = RGBA; 3 = paleta de 256 cores (pacote A, 16/11/2026) e só vale com o bloco tRNS, que carrega o alfa

@@ -17,7 +17,7 @@ let tutorialNestaAbertura = false;
 export const marcarTutorialNestaAbertura = (): void => { tutorialNestaAbertura = true; };
 /** Itens da fila que contam como "o tutorial da vez" (intro de prédio inclusa, dono 07/12). */
 export const marcarSeTutorial = (id: string): void => {
-  if (id === 'welcomeTour' || id === 'homeCoach' || id === 'mapTutorial' || id === 'areaIntro') tutorialNestaAbertura = true;
+  if (id === 'welcomeTour' || id === 'homeCoach' || id === 'mapTutorial' || id === 'areaIntro' || id === 'formaCoach' || id === 'pocaoCoach') tutorialNestaAbertura = true;
 };
 export const houveTutorialNestaAbertura = (): boolean => tutorialNestaAbertura;
 

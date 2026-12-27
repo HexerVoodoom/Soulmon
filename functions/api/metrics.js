@@ -72,7 +72,7 @@
 // cópias (footgun 9: regra copiada é regra que diverge em silêncio).
 // ---------------------------------------------------------------------------
 
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { TIME_KINDS, TIME_REGISTRY, TIME_BAND_MID } from './_usageRegistry.js';
 
@@ -151,7 +151,8 @@ export const EVENT_SCHEMA = {
   task_skipped: { kind: { min: 0, max: 1 } },
   day_close: { planned: { min: 0, max: 50 }, done: { min: 0, max: 50 } },
   session_end: { band: { min: 0, max: 11 }, build: { min: 0, max: 9999 } },
-  gate_login: { outcome: { min: 0, max: 7 } }, // ESPELHO de src/utils/telemetry.ts
+  gate_login: { outcome: { min: 0, max: 15 } }, // ESPELHO de src/utils/telemetry.ts
+  gate_login_vc: { outcome: { min: 0, max: 15 }, build: { min: 0, max: 9999 } }, // idem
 };
 
 /**
@@ -450,8 +451,10 @@ export function applyAggregate(agg, events) {
       bump(`reveal_seen.${funnel}.sprite_${p.has_sprite ? 'yes' : 'no'}`);
       bump(`reveal_seen.duration.${p.duration}`);
     }
-    if (record.e === 'gate_login' && p) {
+    if ((record.e === 'gate_login' || record.e === 'gate_login_vc') && p) {
       bump(`gate_login.outcome_${p.outcome}`);
+      // Por versionCode do APK (0 = web): é como se vê que o build 36 falha e o 37 não.
+      if (record.e === 'gate_login_vc') bump(`gate_login.vc_${p.build}.outcome_${p.outcome}`);
     }
     if (record.e === 'checkin_commit' && p) {
       bump(`checkin_commit.focus_${p.focus_count}`);
@@ -725,7 +728,7 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ error: 'Not found' }, { status: 404, headers: CORS });
   }
 
-  const gate = takeToken('metrics-read', clientKey(request), RATE);
+  const gate = await takeTokenShared(env, 'metrics-read', clientKey(request), RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   const given = request.headers.get(METRICS_KEY_HEADER);
@@ -793,7 +796,7 @@ export async function onRequest({ request, env }) {
     return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });
   }
 
-  const gate = takeToken('metrics', clientKey(request), RATE);
+  const gate = await takeTokenShared(env, 'metrics', clientKey(request), RATE);
   if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
 
   // Lemos como TEXTO para poder aplicar o teto ANTES de parsear — `json()` num

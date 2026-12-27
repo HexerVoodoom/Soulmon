@@ -5,7 +5,7 @@
 // contador de `gsent:` (`_amigos.js`), contado na ação `gift`. Campos `natal*` do cliente são ignorados (menos `natalAvisados`).
 // LIMITE HONESTO: o horário das conclusões é escrito pelo cliente. Cosmético puro.
 import { diaBrasilia } from './_earlyAccess.js';
-import { readEntitlement, isMemberActive, subChains } from './_entitlements.js';
+import { readEntitlement, isMemberActive, isBetaLifetime, subChains } from './_entitlements.js';
 
 const PREMIUM = ['furn-natal-arvore', 'furn-natal-pisca', 'natal-fundo-neve'];
 // A janela em horário de Brasília (UTC-3).
@@ -45,7 +45,8 @@ export async function assinaturaNoNatal(env, saveId, gravado, state, agora, beta
   if (!temPremium && !faltaNaJanela) return nada;
   try {
     const ent = await readEntitlement(env, saveId);
-    const estornado = natalEstornado(ent);
+    // O vitalício gravado não depende da cadeia: estorno de assinatura por cima não tira.
+    const estornado = !isBetaLifetime(ent) && natalEstornado(ent);
     // Beta tester (`_betaFull.js`) é membro vitalício: não depende de assinatura no `ent`.
     return { membro: betaFull || (!estornado && isMemberActive(ent, agora)), estornado };
   } catch (err) {

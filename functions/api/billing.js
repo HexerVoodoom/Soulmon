@@ -44,7 +44,7 @@ import {
   verifyPlaySubscription, acknowledgePlaySubscription, PRODUCTS, maskToken, sha256Hex,
 } from './_billing.js';
 import { kv } from './_kv.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 export { PRODUCTS } from './_billing.js';
 
@@ -101,7 +101,7 @@ async function entView(env, request, saveId, ent) {
 }
 
 async function onRequestPostBruto({ request, env }) {
-  const taken = takeToken('billing', clientKey(request), BILLING_RATE);
+  const taken = await takeTokenShared(env, 'billing', clientKey(request), BILLING_RATE);
   if (!taken.ok) return tooManyRequests(taken.retryAfter, CORS);
 
   const url = new URL(request.url);
@@ -151,8 +151,17 @@ async function onRequestPostBruto({ request, env }) {
   if (!result.ok) {
     // Sem isto a recusa só chegava ao app e a 1ª compra real (07/12) ficou sem diagnóstico.
     console.log(JSON.stringify({ event: 'billing.refused', provider, saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason, status: result.status, sa: 'sa' in result ? result.sa : undefined }));
+    let releaseToken;
+    if (result.reason === 'refunded') {
+      // Nunca soltar compra concedida: sem dono, ou dono é esta conta e o pedido já saiu dela.
+      const orderId = /** @type {{ orderId?: string }} */ (result).orderId;
+      const dono = await lookupOrderOwner(env, orderId);
+      const concedida = dono && (dono !== saveId || (await readEntitlement(env, saveId)).orderDetails.some(o => o.orderId === orderId && !o.voided));
+      if (!concedida) releaseToken = body.purchaseToken;
+      console.log(JSON.stringify({ event: 'billing.refunded', saveIdPrefix: String(saveId).slice(0, 8), released: !concedida }));
+    }
     return json(
-      { ok: false, reason: result.reason, status: result.status },
+      { ok: false, reason: result.reason, status: /** @type {{ status?: number }} */ (result).status, releaseToken },
       STATUS_BY_REASON[result.reason] ?? 402,
     );
   }

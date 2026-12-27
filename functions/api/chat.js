@@ -656,7 +656,7 @@ export async function onRequestPost({ request, env }) {
       if (!a.ok) return Response.json({ error: a.reason }, { status: authStatus(a), headers: CORS });
       if (a.email) preAuth = { ok: true, email: a.email };
     }
-    const rajada = perMinuteGate('chat', body.id);
+    const rajada = await perMinuteGate('chat', body.id, env);
     if (rajada) return Response.json({ error: rajada.reason, response: ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en }, { status: 429, headers: CORS });
     const gate = await guardAiRequest(request, env, 'chat', body.id, 1, null, preAuth);
     // Limite diário de mensagens (20 no grátis): fala padrão do Soulmon, não erro.

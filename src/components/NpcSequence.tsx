@@ -10,6 +10,8 @@ export interface NpcSequenceLine {
   speaker: string;
   art: string;
   text: string;
+  /** Busto de corte reto em largura cheia (Tessaria, dono 20/12/2026): cabe na tela e a base fica ATRÁS da caixa de texto. */
+  busto?: boolean;
 }
 
 /**
@@ -93,6 +95,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
   };
 
   if (!line) return null;
+  const busto = !smallArt && line.busto;
 
   return (
     <div
@@ -123,7 +126,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           background: 'none', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
           /* o NPC termina onde a caixa de texto começa (caixa ~130px + respiro) */
-          boxSizing: 'border-box', paddingBottom: `max(${smallArt ? 'calc(26dvh + env(safe-area-inset-bottom, 0px))' : 'calc(138px + env(safe-area-inset-bottom, 0px))'}, ${boxH + 8}px)`,
+          boxSizing: 'border-box', paddingBottom: `max(${smallArt ? 'calc(26dvh + env(safe-area-inset-bottom, 0px))' : busto ? '0px' : 'calc(138px + env(safe-area-inset-bottom, 0px))'}, ${boxH + (busto ? -16 : 8)}px)`,
         }}
       >
         <img
@@ -136,7 +139,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           data-npc-art-small={smallArt ? '' : undefined}
           draggable={false}
           style={{
-            width: smallArt ? 'min(52vw, 34dvh, 240px)' : `min(135vw, calc(100dvh - ${Math.max(150, boxH + 20)}px))`, height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
+            width: smallArt ? 'min(52vw, 34dvh, 240px)' : `min(${busto ? 100 : 135}vw, calc(100dvh - ${Math.max(150, boxH + 20)}px))`, height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
             objectFit: 'contain', objectPosition: 'bottom',
             filter: 'drop-shadow(0 8px 14px rgba(0,0,0,.6))',
             pointerEvents: 'none',

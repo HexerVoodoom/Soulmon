@@ -18,6 +18,7 @@
  * Este arquivo só decide QUAL arte e QUANTO tempo; não desenha nada.
  * Nenhuma regra de jogo mora aqui (dano, gauge, golpe: `arena.ts`/`_duel.js`).
  */
+import { especialDoJogador, skillDoJogador } from './especialDoJogador';
 import { ATAQUE_TIPO_MOTOR, ataqueTipoOverride } from './soulmonOverrides';
 import { lineElementOf } from './spriteElement';
 import { rosterEntryOfKey } from './enemyRoster';
@@ -222,8 +223,9 @@ export function specialLabel(
   isPt: boolean, skill?: { nome: { pt: string; en: string }; familia?: SpecialFamily; lex?: LexNome } | null, familiaEfetiva?: SpecialFamily,
 ): string {
   // o nome segue a família que VALE na luta (a Coroa da Hexsmith troca a família sem trocar o texto)
-  const nome = (skill ? nomeParaFamilia(skill, familiaEfetiva).nome : undefined)?.[isPt ? 'pt' : 'en']?.trim();
-  return nome || (isPt ? SPECIAL_LABEL.pt : SPECIAL_LABEL.en);
+  const meu = skill ? { skill, familia: familiaEfetiva } : skillDoJogador();
+  const nome = (meu.skill ? nomeParaFamilia(meu.skill, meu.familia).nome : undefined)?.[isPt ? 'pt' : 'en']?.trim();
+  return nome || especialDoJogador() || (isPt ? SPECIAL_LABEL.pt : SPECIAL_LABEL.en);
 }
 
 /**
@@ -276,6 +278,9 @@ export function specialTailMs(reduced: boolean): number {
   return Math.max(0, totalMs('special', reduced) - impactMs('special', reduced));
 }
 
+/** A faixa épica do nome do especial do JOGADOR: entra durante a introdução e sai antes da batida (não atrasa nada). */
+export const SPECIAL_BANNER_MS = 1500;
+
 /** A pausa de introdução de uma ação: só o especial tem. */
 export function introMs(kind: StageActionKind): number {
   return kind === 'special' ? SPECIAL_INTRO_MS : 0;
@@ -286,6 +291,15 @@ export function impactMs(kind: StageActionKind, reduced: boolean): number {
 }
 export function totalMs(kind: StageActionKind, reduced: boolean): number {
   return (reduced ? STAGE_TIMING.reduced : STAGE_TIMING[kind]).total;
+}
+
+/**
+ * O ESPECIAL que ACERTA: tem alvo (não é só de benefício), não errou e não foi bloqueado. É o único golpe que ganha o
+ * impacto (tremor + clarão + baque) — o básico, o errado e o bloqueado (que tem o som de defesa) não. Ponto único para
+ * Arena, Masmorra, Fenda, Pesadelo e Duelo: todas desenham pela `BattleStage`.
+ */
+export function especialAcertou(a: { kind: StageActionKind; miss?: boolean; shield?: string | null; selfOnly?: boolean }): boolean {
+  return a.kind === 'special' && !a.miss && !a.shield && !a.selfOnly;
 }
 
 /** `prefers-reduced-motion` (lido uma vez por cena): sem investida nem projétil, só o flash. */

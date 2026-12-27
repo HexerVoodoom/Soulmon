@@ -9,6 +9,7 @@ import { readJson, readLocal, writeJson, writeLocal } from '../../utils/safeStor
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { PICROSS_PATTERNS, type PicrossPattern } from '../../utils/mente/picrossPatterns';
 import { tx } from '../../utils/i18n';
+import { playMenteDesmarcar, playMenteMarcar, playMenteResolvido, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   CROSSED, EMPTY, FILLED, cluesOf, dailyPattern, emptyBoard, lineClue, matchesClues,
   parsePattern, picrossBits, type CellMark,
@@ -20,7 +21,7 @@ import {
  *
  * Um desenho do dia (o mesmo para todo mundo, pela chave do dia) e os outros
  * para rejogar em "Outros". Nada é gravado: o estado vive no componente.
- * Sem relógio, sem penalidade, sem contagem do que falta. Nasce MUDO.
+ * Sem relógio, sem penalidade, sem contagem do que falta. Som só dos eventos de `docs/SOM.md` §18 (23/12/2026).
  *
  * Alvos: 5×5 e 7×7 com casas de 44; 10×10 com 30 (a grade inteira cabe em
  * 348 sem zoom). Pintar e marcar X existem como BOTÕES de modo (acessível);
@@ -71,6 +72,7 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
   const gridRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => () => { if (pressTimer.current) clearTimeout(pressTimer.current); }, []);
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
 
   const clues = useMemo(() => cluesOf(parsePattern(pattern.rows)), [pattern]);
   const n = pattern.rows.length;
@@ -96,7 +98,9 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
 
   // Aplica uma nova grade: guarda a anterior no desfazer e confere a solução
   // (pagamento fora de updater — footgun 6).
-  const commit = (next: CellMark[][]) => {
+  const somDaCasa = (v: CellMark) => { if (v === EMPTY) playMenteDesmarcar(); else playMenteMarcar(); };
+  // `som`: o toque da casa (marcar/desmarcar); fechar o desenho toca só o "resolvido" (a R-EX deixaria um dos dois de fora).
+  const commit = (next: CellMark[][], som?: () => void) => {
     if (solvedRef.current) return;
     const prev = boardRef.current;
     boardRef.current = next;
@@ -120,7 +124,8 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
       setSolved(true);
       setEarned(bits > 0 ? (onEarnPoints(bits) ?? bits) : 0);
       setDone(s => new Set(s).add(pattern.id));
-    }
+      playMenteResolvido();
+    } else som?.();
   };
 
   const setCell = (r: number, c: number, as: Mode) => {
@@ -130,7 +135,7 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
       ? (cur === FILLED ? EMPTY : FILLED)
       : (cur === CROSSED ? EMPTY : CROSSED);
     const next = boardRef.current.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row));
-    commit(next);
+    commit(next, () => somDaCasa(v));
   };
 
   const undo = () => {
@@ -144,7 +149,7 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
   const clear = () => {
     if (solvedRef.current) return;
     if (boardRef.current.every(r => r.every(v => v === EMPTY))) return;
-    commit(emptyBoard(pattern));
+    commit(emptyBoard(pattern), () => playMenteDesmarcar());
   };
 
   // Toque longo = marcar X (atalho; o botão de modo é o caminho acessível).
@@ -162,9 +167,10 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
   // ficou cheia, as outras enchem; se ficou vazia, esvaziam), como todo nonograma de celular. A 1ª casa só decide o valor.
   const drag = useRef<{ value: CellMark; last: string; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const paintCell = (r: number, c: number, v: CellMark) => {
+  // arrastar: só a 1ª casa soa (`som`); as outras pintam em silêncio, senão o dedo viraria uma metralhadora
+  const paintCell = (r: number, c: number, v: CellMark, som = false) => {
     if (solvedRef.current || boardRef.current[r][c] === v) return;
-    commit(boardRef.current.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)));
+    commit(boardRef.current.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)), som ? () => somDaCasa(v) : undefined);
   };
   const onGridDown = (r: number, c: number) => {
     onDown(r, c);
@@ -184,7 +190,7 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
       // saiu da casa inicial: é arrasto, não toque — a 1ª casa também recebe o valor e o clique seguinte é descartado
       d.moved = true; suppressClick.current = true; cancelPress();
       const [r0, c0] = d.last.split('-').map(Number);
-      paintCell(r0, c0, d.value);
+      paintCell(r0, c0, d.value, true);
     }
     d.last = key;
     const [r, c] = key.split('-').map(Number);

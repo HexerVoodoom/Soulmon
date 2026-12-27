@@ -9,7 +9,7 @@
  * diário de minijogo — nenhum jogo decide teto por conta própria.
  *
  * Regras que TODO jogo daqui cumpre (benchmark §1 e §7):
- *  · nasce MUDO (R-NOVA, `docs/SOM.md`) — nenhum import de `utils/sounds`;
+ *  · som só pelos eventos de `docs/SOM.md` §18 (23/12/2026), nunca áudio direto — Redil e Revisão seguem mudos;
  *  · perder não custa nada além da rodada; nada de vermelho, nada de "errou";
  *  · nenhum texto promete efeito cognitivo ("treina o cérebro", "melhora a
  *    memória") — a copy DESCREVE o que o jogo pede (caso FTC × Lumosity);

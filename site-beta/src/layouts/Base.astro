@@ -2,10 +2,11 @@
 import '../styles/tokens.css';
 import '../styles/site.css';
 import { TEXTOS, type Lang } from '../i18n/textos';
+import { alternativas, META, type Pagina } from '../i18n/langs';
 import { b } from '../lib/base';
 import assets from '../content/assets.json';
-interface Props { lang: Lang; titulo?: string; desc?: string; alternativa: string; aqui: string; preload?: boolean; noindex?: boolean; canonico?: string; versaoB?: string }
-const { lang, titulo, desc, alternativa, aqui, preload = false, noindex = false, canonico, versaoB } = Astro.props;
+interface Props { lang: Lang; titulo?: string; desc?: string; alternativa?: string; pagina?: Pagina; aqui: string; preload?: boolean; noindex?: boolean; canonico?: string; versaoB?: string }
+const { lang, titulo, desc, alternativa = '', pagina, aqui, preload = false, noindex = false, canonico, versaoB } = Astro.props;
 const t = TEXTOS[lang];
 const base = Astro.site!.origin;
 // Peças trocáveis viram variáveis CSS: trocar o manifesto não muda layout (src/content/assets.json).
@@ -19,6 +20,9 @@ const heroArte = (assets as unknown as { heroArte?: { celular: string | null; de
 const eu = canonico ?? aqui; const outro = canonico ? t.outraHome : alternativa;
 const hrefPt = lang === 'pt' ? eu : outro;
 const hrefEn = lang === 'en' ? eu : outro;
+// D-143: com `pagina`, hreflang de TODAS as linguas (x-default = ingles); sem ela (variantes antigas b/c/d) so pt e en.
+const alternates = pagina ? alternativas(pagina) : [{ hreflang: 'pt-BR', href: hrefPt }, { hreflang: 'en', href: hrefEn }];
+const xDefault = pagina ? META.en[pagina] : hrefEn;
 ---
 <!doctype html>
 <html lang={t.html} style={vars}>
@@ -31,9 +35,8 @@ const hrefEn = lang === 'en' ? eu : outro;
   <meta name="theme-color" content="#071413" />
   {noindex ? <meta name="robots" content="noindex" /> : <>
     <link rel="canonical" href={base + (canonico ?? aqui)} />
-    <link rel="alternate" hreflang="pt-BR" href={base + hrefPt} />
-    <link rel="alternate" hreflang="en" href={base + hrefEn} />
-    <link rel="alternate" hreflang="x-default" href={base + hrefEn} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={base + a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={base + xDefault} />
   </>}
   <link rel="icon" href={b('/favicon-192.png')} />
   <meta property="og:title" content={titulo ?? t.titulo} />
@@ -42,7 +45,7 @@ const hrefEn = lang === 'en' ? eu : outro;
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={lang === 'pt' ? 'Soulmon: criaturas em ilhas flutuantes cobertas de folhas e cristais turquesa' : 'Soulmon: creatures on floating islands covered in leaves and turquoise crystals'} />
+  <meta property="og:image:alt" content={t.ogAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={base + b('/og-hero-v2.jpg')} />
   <meta property="og:type" content="website" />

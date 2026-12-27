@@ -46,7 +46,7 @@
   box-sizing: border-box; border: 4px solid var(--rosa-borda); border-radius: 50%; box-shadow: 0 0 0 2px #fff, var(--rosa-sombra);
 }
 :root[data-home-skin="rosa"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(18px, 6px) scale(1.06); }
-:root[data-home-skin="rosa"] .sm2-hud-brand [data-profile-level] { color: #fff !important; text-shadow: 0 0 2px var(--hs-ink), 1px 1px 0 var(--hs-ink), -1px -1px 0 var(--hs-ink), 1px -1px 0 var(--hs-ink), -1px 1px 0 var(--hs-ink); background: none !important; }
+:root[data-home-skin="rosa"] .sm2-hud-brand [data-profile-level] { color: var(--rosa-borda) !important; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000 !important; background: none !important; }
 :root[data-home-skin="rosa"] .sm2-hud-brand [data-hud-center] {
   top: 14px; right: 74px; height: 34px; box-sizing: border-box; border: 2.5px solid var(--rosa-borda); border-radius: 999px; box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff;
   background: url('../../assets/skins-home/rosa/coracao.webp') left 9px center / 12px auto no-repeat, url('../../assets/skins-home/rosa/coracao.webp') right 9px center / 12px auto no-repeat, var(--rosa-perola);

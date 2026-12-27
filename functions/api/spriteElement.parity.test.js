@@ -16,10 +16,12 @@ describe('elemento do sprite no servidor', () => {
     const fx = duelSide({ evolutionStage: 'rookie', soulmonMeta: { dominantElement: el }, soulmonSkills: fichaDeOutroElemento }).fx;
     expect([fx.elBasica, fx.elEspecial]).toEqual([el, el]);
   });
-  it('inicial manda sobre o oráculo; corvo é neutro (sem elemento publicado)', () => {
+  it('inicial manda sobre o oráculo; corvo é Dark Dream (sonho_sombrio) com projétil mágico, sem item', () => {
     const a = duelSide({ evolutionStage: 'rookie', demoCharacterId: 'meteoro', soulmonMeta: { dominantElement: 'agua' } }).fx;
     expect([a.elBasica, a.elEspecial]).toEqual(['fogo', 'fogo']);
-    expect(petElementDeSave({ soulmonMeta: { creature: 'corvo', dominantElement: 'fogo' } })).toEqual({ el: null, neutro: true });
+    expect(petElementDeSave({ soulmonMeta: { creature: 'corvo', dominantElement: 'fogo' } })).toEqual({ el: 'sonho_sombrio' });
+    const c = duelSide({ evolutionStage: 'rookie', soulmonMeta: { creature: 'corvo', dominantElement: 'fogo' }, soulmonSkills: fichaDeOutroElemento }).fx;
+    expect([c.elBasica, c.elEspecial, c.golpe, c.golpeEsp]).toEqual(['sonho_sombrio', 'sonho_sombrio', 'magic', 'magic']);
   });
   it('sem elemento no save, a ficha decide como antes', () => {
     const fx = duelSide({ evolutionStage: 'rookie', soulmonSkills: fichaDeOutroElemento }).fx;

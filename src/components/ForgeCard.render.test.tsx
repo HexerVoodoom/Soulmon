@@ -71,9 +71,9 @@ describe('ForgeCard', () => {
   });
 
   it('aprimorar: o modal pede a ESCOLHA entre A e B, mostra o efeito em %, e confirmar debita os materiais e sobe o nível', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }));
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }));
     expect(peca('eq-nucleo-t1').querySelector('[data-forge-bonus]')!.textContent).toBe('+0,1% Ataque');
-    expect(peca('eq-nucleo-t1').textContent).toMatch(/Minério 3\/2/);
+    expect(peca('eq-nucleo-t1').textContent).toMatch(/Vidro de fenda 5\/4/);
     click(q('[data-forge-upgrade-btn="eq-nucleo-t1"]'));
     const dlg = document.querySelector('[data-forge-dialog="upgrade"]')!;
     // As DUAS opções são IGUAIS (11/10/2026): nome do ganho + efeito em palavras, o mesmo valor, e nada de "A/B" nem "a correta".
@@ -123,7 +123,7 @@ describe('ForgeCard', () => {
   });
 
   it('celebração: não aparece ao abrir nem ao cancelar; aparece após o upgrade confirmado, com movimento', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }), 'en-US');
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }), 'en-US');
     expect(document.querySelector('[data-forge-seal]')).toBeNull();
     click(q('[data-forge-upgrade-btn="eq-nucleo-t1"]'));
     click(q('[data-forge-cancel]'));
@@ -140,7 +140,7 @@ describe('ForgeCard', () => {
   it('celebração com movimento reduzido: mantém o selo textual e tira as faíscas', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: /reduce/.test(query), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
     window.matchMedia = (globalThis as unknown as { matchMedia: typeof window.matchMedia }).matchMedia;
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }), 'pt-BR');
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }), 'pt-BR');
     click(q('[data-forge-upgrade-btn="eq-nucleo-t1"]'));
     click(q('[data-forge-confirm]'));
     expect(document.querySelector('[data-forge-seal]')!.textContent).toMatch(/Aprimorado!.*Nv 2/);
@@ -149,12 +149,12 @@ describe('ForgeCard', () => {
   });
 
   it('Cancelar não gasta nada', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }));
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }));
     click(q('[data-forge-upgrade-btn="eq-nucleo-t1"]'));
     click(q('[data-forge-cancel]'));
     expect(document.querySelector('[data-forge-dialog]')).toBeNull();
     expect(estado().forge.levels['eq-nucleo-t1']).toBe(1);
-    expect(estado().mats.ore).toBe(3);
+    expect(estado().mats.ore).toBe(5);
   });
 
   it('falta material: o botão fica desabilitado, os custos 0/N dizem o que falta e NÃO há texto "materiais faltando" (C4)', () => {
@@ -219,11 +219,11 @@ describe('ForgeCard', () => {
   });
 
   it('inglês: texto em EN primeiro, "Soulsmith", "Lv", nunca "Nível"', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 2 }) }), 'en-US');
+    abrir(nivel1({ buildingQuests: bq({ ore: 4 }) }), 'en-US');
     const t = document.querySelector('[data-forge-card]')!.textContent!;
     expect(t).toMatch(/Soulsmith/);
     expect(peca('eq-nucleo-t1').querySelector('[data-forge-bonus]')!.textContent).toBe('+0.1% Attack');
-    expect(t).toMatch(/Ore 2\/2/);
+    expect(t).toMatch(/Riftglass 4\/4/);
     expect(t).not.toMatch(/Nível|Vem da/);
     expect(itemName('rastro', 3, false)).toBe('Ornate Trail');
   });
@@ -231,7 +231,7 @@ describe('ForgeCard', () => {
 
 describe('o modal de aprimorar em inglês (11/10/2026)', () => {
   it('as duas opções são iguais e diretas: "More damage" OR "More defense", sem A/B', () => {
-    abrir(nivel1({ buildingQuests: bq({ ore: 3 }) }), 'en-US');
+    abrir(nivel1({ buildingQuests: bq({ ore: 5 }) }), 'en-US');
     click(q('[data-forge-upgrade-btn="eq-nucleo-t1"]'));
     const t = document.querySelector('[data-forge-dialog="upgrade"]')!.textContent!;
     expect(t).toMatch(/More damage · \+0\.1%/);

@@ -25,9 +25,9 @@ const NOMES = Object.keys(SFX_DE_COMBATE_LIVRES) as (keyof typeof SFX_DE_COMBATE
 const attr = readFileSync(join(raiz, 'docs', 'Attributions.md'), 'utf8');
 
 describe('os 7 eventos têm um sample cada', () => {
-  it('são exatamente os 7 do pedido (D-86..D-92), o mesmo conjunto do fallback procedural', () => {
+  it('são os 4 do golpe (D-86..D-89), o mesmo conjunto do fallback procedural', () => {
     expect([...NOMES].sort()).toEqual([...NOMES_SFX_DE_COMBATE].sort());
-    expect(NOMES.map(n => SFX_DE_COMBATE_LIVRES[n].id).sort()).toEqual(['D-86', 'D-87', 'D-88', 'D-89', 'D-90', 'D-91', 'D-92']);
+    expect(NOMES.map(n => SFX_DE_COMBATE_LIVRES[n].id).sort()).toEqual(['D-86', 'D-87', 'D-88', 'D-89']);
     for (const n of NOMES) expect(SFX_DE_COMBATE_LIVRES[n].id, n).toBe(SFX_DE_COMBATE[n].id);
   });
 
@@ -36,7 +36,7 @@ describe('os 7 eventos têm um sample cada', () => {
     expect(new Set(urls).size).toBe(NOMES.length);
     const mapa: Record<string, string> = {
       playAttack: 'attack', playDefend: 'defend', playAttackRanged: 'attack-ranged', playCharge: 'charge',
-      playSpecial: 'special', playVictory: 'victory', playDefeat: 'defeat',
+
     };
     for (const n of NOMES) expect(SFX_DE_COMBATE_LIVRES[n].url, n).toBe(`/sounds/sfx-combate-${mapa[n]}.webm`);
     const fonte = readFileSync(join(__dirname, 'sounds.ts'), 'utf8');
@@ -116,7 +116,7 @@ describe('S9 — procedência por arquivo, nas duas direções', () => {
 describe('a régua do projeto — duração, nível e pico (medidos no arquivo decodificado)', () => {
   it.each(NOMES)('%s: duração dentro do teto do pedido, loudness no alvo `arcade` ±1 LU, true peak ≤ −1 dBTP', (n) => {
     const a = SFX_DE_COMBATE_LIVRES[n];
-    const teto = n === 'playVictory' || n === 'playDefeat' ? 2 : 1.2;
+    const teto = 1.2;
     expect(a.duracaoS).toBeGreaterThan(0.1);
     expect(a.duracaoS).toBeLessThanOrEqual(teto);
     expect(a.categoria).toBe('arcade');

@@ -268,12 +268,16 @@ function lockBackground(): () => void {
 export function useDialogA11y<T extends HTMLElement = HTMLElement>(
   open: boolean,
   onClose: () => void,
+  /** `closeOnEscape: false` = diálogo bloqueante (termos, atualização obrigatória): foco inicial e Tab preso, Esc não fecha. */
+  opts: { closeOnEscape?: boolean } = {},
 ) {
   const ref = useRef<T | null>(null);
   // O handler mais recente sem re-armar o listener a cada render: o `onClose`
   // dos chamadores costuma ser uma lambda inline.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const escRef = useRef(opts.closeOnEscape !== false);
+  escRef.current = opts.closeOnEscape !== false;
 
   useEffect(() => {
     if (!open) return;
@@ -303,6 +307,7 @@ export function useDialogA11y<T extends HTMLElement = HTMLElement>(
     const onKeyDown = (e: KeyboardEvent) => {
       if (dialogStack[dialogStack.length - 1] !== node) return; // não é o do topo
       if (e.key === 'Escape') {
+        if (!escRef.current) return;
         e.stopPropagation();
         closeRef.current();
         return;

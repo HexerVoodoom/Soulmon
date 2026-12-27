@@ -2,6 +2,24 @@
 
 > **Etiqueta:** vivo · **Dono:** `src/utils/forge.ts` (tabelas) · **Régua:** `src/utils/forge.tempo.test.ts` (a simulação) + `functions/api/forge.parity.test.js` (espelho) · **Decisão:** `REGISTRO-DE-DECISOES.md` §26.1
 
+> **20/12/2026: 6 materiais no lugar de 16.** O material é do SUB-MAPA e cada prédio dele paga 1 por dia, então rende 2 a 6x mais por dia. O custo por nível (`UPGRADE_COST`) é multiplicado por `MATERIAL_COST_FACTOR` (`spark` 2,25 · `ink` 3,4 · `ore` 2,05 · `fang` 2,2 · `cipher` 4,8 · `crest` 2,27). As contas abaixo, até "Migração", são as de antes da fusão; as novas estão nesta seção. Trava: `src/utils/materiais.equilibrio.test.ts` (±15% por peça).
+
+## Antes e depois da fusão (dias por peça até o nível 15)
+
+| Peça | Só presença (antes 98) | Típico: 1 foco por dia + metade das missões | Dedicado: 2 focos por dia |
+|---|---:|---:|---:|
+| nucleo-t1 | 100 | 51 → 56 | 47 → 48 |
+| nucleo-t2 | 108 | 74 → 70 | 67 → 57 |
+| nucleo-t3 | 108 | 63 → 70 | 52 → 57 |
+| carapaca-t1 | 94 | 76 → 73 | 67 → 63 |
+| carapaca-t2 | 94 | 69 → 73 | 56 → 63 |
+| carapaca-t3 | 112 | 82 → 80 | 73 → 66 |
+| rastro-t1 | 111 | 52 → 57 | 45 → 49 |
+| rastro-t2 | 111 | 71 → 70 | 65 → 66 |
+| rastro-t3 | 111 | 81 → 70 | 69 → 66 |
+
+Ganho diário no perfil típico: Laughcap 3,9 · Memory Copper 4,8 · Riftglass 3,6 · Titanbone 3,1 · Formdew 6,5 · Bondroot 2,8 (antes, 1,2 a 2,0 por material). Três peças ao mesmo tempo, todo dia com XP 165: 112 dias (antes 100); 3 de cada 4 dias: 149 (134); metade dos dias: 223 (198).
+
 **Pedido do dono (11/10/2026):** "está fácil de upar. Aumente a quantidade de níveis e os custos; tem de levar tempo para colocar tudo no máximo. Mesmo depois do nível ultra o jogador ainda não terá todos os itens no máximo."
 
 ## O que mudou

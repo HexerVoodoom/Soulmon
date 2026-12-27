@@ -35,7 +35,8 @@ import { sanitizeDefeatedElements } from './_elementDex.js';
 import { sanitizeLibraryAck, sanitizeStrayPlayersSeen } from './_libraryAck.js';
 import { sanitizeLibrarySeen, sanitizeLibraryForms } from './_libraryMemory.js';
 import { touchLastLogin, recoverStrayFromSave } from './_strays.js';
-import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
+import { manterMarcasDeFrasco } from './_flaskShop.js';
+import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistasExtrasPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
@@ -65,7 +66,7 @@ import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
 import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { deltaCredito, aplicarTeto } from './_deltaCredito.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -249,7 +250,7 @@ async function onRequestBruto({ request, env }) {
   // dele (ver abaixo).
   let body = null;
   if (request.method === 'POST') {
-    const ipGate = takeToken('save-write-ip', clientKey(request), SAVE_WRITE_RATE_IP);
+    const ipGate = await takeTokenShared(env, 'save-write-ip', clientKey(request), SAVE_WRITE_RATE_IP);
     if (!ipGate.ok) return tooManyRequests(ipGate.retryAfter, CORS);
     const declared = Number(request.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
@@ -385,7 +386,7 @@ async function onRequestBruto({ request, env }) {
   // debita e entrega o HEX na MESMA escrita (revisão +1; ADR-004: mesmo intervalo residual get->put do POST normal). Item já possuído
   // = 200 `already`, sem cobrar nem gravar. Devolve os campos que mudaram para o cliente aplicar.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexForge') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     const prev = await kvOrThrow(env).getWithMetadata(saveId);
     if (typeof prev?.value !== 'string') return Response.json({ error: 'no-save' }, { status: 404, headers: CORS });
@@ -433,7 +434,7 @@ async function onRequestBruto({ request, env }) {
   // RENOMEAR NA HEXSMITH (11/11/2026, `_hexRename.js`): `POST ?id=&action=hexRename { kind: 'pet'|'especial', nome, baseRevision? }`.
   // Valida o nome (mesma régua do apelido), debita HEX_RENAME_COST Bits GANHOS e grava o nome na MESMA escrita (revisão +1). Mesmo nome = 200 `already`.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexRename') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     const prev = await kvOrThrow(env).getWithMetadata(saveId);
     if (typeof prev?.value !== 'string') return Response.json({ error: 'no-save' }, { status: 404, headers: CORS });
@@ -469,7 +470,7 @@ async function onRequestBruto({ request, env }) {
   // A posse de HEX é do servidor (§216), então a compra do item com desconto também é: confere que o item está na OFERTA de hoje (sorteada
   // e gravada pelo servidor), que não foi comprado, e debita SÓ o preço da oferta em Bits ganhos (sem ingredientes). Mesma escrita da forja.
   if (request.method === 'POST' && url.searchParams.get('action') === 'hexFair') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     if (!feiraLigada(env)) return Response.json({ error: 'not available' }, { status: 404, headers: CORS });
     if (!diaDoJogadorValido(body?.dayKey)) return Response.json({ error: 'invalid' }, { status: 400, headers: CORS });
@@ -499,7 +500,7 @@ async function onRequestBruto({ request, env }) {
   }
 
   if (request.method === 'POST') {
-    const acctGate = takeToken('save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
+    const acctGate = await takeTokenShared(env, 'save-write', saveId, SAVE_WRITE_RATE_ACCOUNT);
     if (!acctGate.ok) return tooManyRequests(acctGate.retryAfter, CORS);
     // `!body?.state` só barrava falsy. `state: 1` passava e `{ ...1 }` é `{}`:
     // o save inteiro do jogador (dias perfeitos, árvore, inventário) virava um
@@ -622,6 +623,10 @@ async function onRequestBruto({ request, env }) {
       const q = sanitizeConquistasNiveisPagas(state.conquistasNiveisPagas);
       if (q) state.conquistasNiveisPagas = q; else delete state.conquistasNiveisPagas;
     }
+    if ('conquistasExtrasPagas' in state) {
+      const q = sanitizeConquistasExtrasPagas(state.conquistasExtrasPagas);
+      if (q) state.conquistasExtrasPagas = q; else delete state.conquistasExtrasPagas;
+    }
     if ('conquistaBase' in state) {
       const q = sanitizeConquistaBase(state.conquistaBase);
       if (q) state.conquistaBase = q; else delete state.conquistaBase;
@@ -739,6 +744,10 @@ async function onRequestBruto({ request, env }) {
         const ignorados = pedidos.filter((id) => typeof id === 'string' && !state.hexsmith.owned.includes(id));
         if (ignorados.length) console.warn('save: HEX fora da posse gravada ignorado', { saveIdPrefix: saveId.slice(0, 8), ignorados: ignorados.slice(0, 10) });
       }
+    }
+    // Marca de Frasco de Alma entregue nunca some (`_flaskShop.js`): reiniciar o save nao reabre frasco, que vale dinheiro.
+    if (typeof prev?.value === 'string' && (prev.value.includes('"frasco_') || prev.value.includes('"pontos_bits_'))) {
+      try { manterMarcasDeFrasco(JSON.parse(prev.value), state); } catch { /* gravado ilegivel: nada a preservar */ }
     }
     // D-95: o contador de trocas do nome do Soulmon só sobe (zerar no cliente daria a troca grátis de novo).
     if (typeof prev?.value === 'string' && prev.value.includes('"hexPetRenames"')) {
@@ -992,8 +1001,7 @@ async function onRequestBruto({ request, env }) {
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
     }
     const f = firstSeenMeta(prev?.metadata).f ?? Date.now();
-    // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO OBSERVAÇÃO: só mede e registra; `state`/`serialized` não são
-    // tocados aqui. Engolir a falha é o correto: é instrumentação, e um erro dela (KV, `ent:` ilegível) não pode custar o save do
+    // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO 'cortar' (S-01): mede, registra e o POST grava o saldo cortado (`corte`). Engolir a falha é o correto: é instrumentação, e um erro dela (KV, `ent:` ilegível) não pode custar o save do
     // jogador. Sem medida, o metadata sai sem `g`/`ob`/`ot` e a conta recomeça cheia na próxima gravação.
     let orcamento = null;
     try {
@@ -1003,6 +1011,11 @@ async function onRequestBruto({ request, env }) {
       });
     } catch (err) {
       console.warn('save: orçamento de Bits não medido, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+    }
+    if (orcamento?.corte != null) {
+      // S-01 (modo 'cortar'): o saldo que passou da folga do orçamento não é gravado. Depois de `h` (o hash é o do pedido).
+      state.gamePoints = orcamento.corte;
+      serialized = JSON.stringify(state);
     }
     await kvOrThrow(env).put(saveId, serialized, {
       expirationTtl: SAVE_TTL_SECONDS,
@@ -1019,7 +1032,7 @@ async function onRequestBruto({ request, env }) {
       }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
     }
     if (orcamento?.observacao) {
-      console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
+      console.warn('save: crescimento de Bits acima do orçamento (cortado)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
       // Mesmo motivo do `try` acima: o save já está gravado, e o registro é só para a decisão de 28/11/2026.
       await registrarObservacao(env, saveId, orcamento.observacao).catch((err) => {
         console.warn('save: registro do orçamento de Bits falhou, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });

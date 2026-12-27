@@ -8,6 +8,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { COSMETICOS_PLANEJADOS, COSMETICOS_NOVOS, DECOR_ART_SCALE } from '../utils/cosmeticosNovos';
 import { DECOR_ART } from '../utils/decorArt';
+import { MATERIAL_IDS } from '../utils/buildingQuests';
+import { MATERIAL_COPY } from '../utils/materialCopy';
 import { materialIconSrc } from '../utils/materialIcons';
 import { ALL_SHOP_ITEMS } from '../utils/shop';
 
@@ -49,10 +51,10 @@ describe('20 decorações novas, lanterna refeita e prism', () => {
     expect(total).toBeLessThanOrEqual(700 * 1024); // ~0,43 MB hoje
   }, 60_000);
 
-  it('slots seguem o código: asfalto é tapete (13:2), fiação é parede, elementos alternam esquerdo/direito', () => {
+  it('slots seguem o código: asfalto é tapete (13:2), fiação é canto esquerdo, elementos alternam esquerdo/direito', () => {
     const slot = (id: string) => COSMETICOS_PLANEJADOS.find(p => p.id === id)!.slot;
     expect(slot('furn-ruinas-asfalto-rachado')).toBe('rug');
-    expect(slot('furn-ruinas-fiacao-com-musgo')).toBe('wall');
+    expect(slot('furn-ruinas-fiacao-com-musgo')).toBe('floor-left');
     expect(slot('furn-ruinas-carro-engolido')).toBe('floor-left');
     expect(slot('furn-ruinas-placa-torta')).toBe('floor-right');
   });
@@ -80,12 +82,14 @@ describe('20 decorações novas, lanterna refeita e prism', () => {
     expect(COSMETICOS_PLANEJADOS.find(c => c.id === 'furn-el-luz')!.price).toBe(500);
   });
 
-  it('prism: 128×128 com alfa real e o material resolve a imagem em vez do emoji', async () => {
-    const arq = path.resolve(__dirname, 'soulmon/icons/materiais/prism.webp');
-    const m = await sharp(arq).metadata();
-    expect([m.format, m.width, m.height, m.hasAlpha]).toEqual(['webp', 128, 128, true]);
-    expect(kb(arq)).toBeLessThanOrEqual(30 * 1024);
-    expect(materialIconSrc('prism')).toBeTruthy();
+  it('os 6 materiais: PNG 64×64 com alfa real, e a tela resolve a imagem em vez do emoji', async () => {
+    for (const id of MATERIAL_IDS) {
+      const arq = path.resolve(__dirname, `soulmon/materiais/${MATERIAL_COPY[id].art}.png`);
+      const m = await sharp(arq).metadata();
+      expect([m.format, m.width, m.height, m.hasAlpha], id).toEqual(['png', 64, 64, true]);
+      expect(materialIconSrc(id), id).toBeTruthy();
+    }
+    expect(fs.readdirSync(path.resolve(__dirname, 'soulmon/materiais'))).toHaveLength(MATERIAL_IDS.length);
   });
 
   it('o instalador é idempotente: lê só o PNG canônico da origem, nunca o arquivo já instalado', () => {

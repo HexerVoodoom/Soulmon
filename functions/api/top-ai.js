@@ -11,7 +11,7 @@
 import { kv, kvOrThrow } from './_kv.js';
 import { METRICS_KEY_HEADER, secretEquals, serverDay } from './metrics.js';
 import { AI_LIMITS } from './_aiGuard.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 export const BUCKETS = ['chat', 'sprite', 'transcribe', 'suggest'];
 export const TOP_N = 20;
@@ -30,7 +30,7 @@ export function ranking(bucket, entradas, limites = AI_LIMITS) {
 
 export async function onRequestGet({ request, env }) {
   if (!env?.METRICS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
-  const gate = takeToken('top-ai', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'top-ai', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!secretEquals(request.headers.get(METRICS_KEY_HEADER) ?? '', env.METRICS_ADMIN_KEY)) return json({ error: 'Unauthorized' }, 401);
   const day = new URL(request.url).searchParams.get('day') ?? serverDay();

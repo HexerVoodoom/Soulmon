@@ -1,13 +1,14 @@
 import { UNIQUE_FOODS } from '../constants/labels';
-import { MATERIAL_CAP, MATERIAL_IDS, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { addMaterial, materialCapOf, stockOf, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { MATERIAL_COPY } from './materialCopy';
 
 export const FOCUS_ENVIRONMENTS = [
-  { id: 'forest', pt: 'Floresta', en: 'Forest', icon: 'park', materials: ['moss', 'laurel', 'down', 'fang'] },
-  { id: 'shore', pt: 'Costa', en: 'Shore', icon: 'water_drop', materials: ['pebble', 'prism', 'essence', 'keepsake'] },
-  { id: 'cavern', pt: 'Caverna', en: 'Cavern', icon: 'diamond', materials: ['ore', 'spark', 'cipher', 'crest'] },
-  { id: 'garden', pt: 'Jardim', en: 'Garden', icon: 'eco', materials: ['moss', 'essence', 'page', 'prism'] },
-  { id: 'workshop', pt: 'Oficina', en: 'Workshop', icon: 'tune', materials: ['gear', 'ink', 'spark', 'ribbon'] },
-  { id: 'observatory', pt: 'Observatório', en: 'Observatory', icon: 'visibility', materials: ['cipher', 'down', 'page', 'laurel'] },
+  { id: 'forest', pt: 'Floresta', en: 'Forest', icon: 'park', materials: ['fang', 'cipher'] },
+  { id: 'shore', pt: 'Costa', en: 'Shore', icon: 'water_drop', materials: ['ore', 'fang'] },
+  { id: 'cavern', pt: 'Caverna', en: 'Cavern', icon: 'diamond', materials: ['ore', 'crest'] },
+  { id: 'garden', pt: 'Jardim', en: 'Garden', icon: 'eco', materials: ['cipher', 'spark'] },
+  { id: 'workshop', pt: 'Oficina', en: 'Workshop', icon: 'tune', materials: ['ink', 'spark'] },
+  { id: 'observatory', pt: 'Observatório', en: 'Observatory', icon: 'visibility', materials: ['cipher', 'crest'] },
 ] as const satisfies ReadonlyArray<{ id: string; pt: string; en: string; icon: string; materials: readonly MaterialId[] }>;
 
 export type FocusEnvironmentId = typeof FOCUS_ENVIRONMENTS[number]['id'];
@@ -30,16 +31,6 @@ export const FOCUS_EXTRA_BASE_CHANCE = 0.05;
 export const FOCUS_EXTRA_CHANCE_PER_CYCLE = 0.05;
 export const FOCUS_EXTRA_MAX_CHANCE = 0.25;
 
-const MATERIAL_COPY: Record<MaterialId, { pt: string; en: string; icon: string }> = {
-  spark: { pt: 'Faísca', en: 'Spark', icon: '✨' }, moss: { pt: 'Musgo', en: 'Moss', icon: '🌿' },
-  prism: { pt: 'Prisma', en: 'Prism', icon: '🔷' }, pebble: { pt: 'Seixo', en: 'Pebble', icon: '🗿' },
-  ore: { pt: 'Minério', en: 'Ore', icon: '⛏️' }, ink: { pt: 'Tinta', en: 'Ink', icon: '🖋️' },
-  gear: { pt: 'Engrenagem', en: 'Gear', icon: '⚙️' }, fang: { pt: 'Presa', en: 'Fang', icon: '🦷' },
-  laurel: { pt: 'Louro', en: 'Laurel', icon: '🍃' }, ribbon: { pt: 'Fita', en: 'Ribbon', icon: '🎀' },
-  essence: { pt: 'Essência', en: 'Essence', icon: '🧬' }, down: { pt: 'Penugem', en: 'Down', icon: '☁️' },
-  cipher: { pt: 'Cifra', en: 'Cipher', icon: '🔣' }, page: { pt: 'Página', en: 'Page', icon: '📜' },
-  keepsake: { pt: 'Lembrança', en: 'Keepsake', icon: '🎁' }, crest: { pt: 'Brasão', en: 'Crest', icon: '🛡️' },
-};
 const FOOD_ITEMS: FocusLootItem[] = UNIQUE_FOODS.map(food => ({
   kind: 'food', id: food.emoji, icon: food.emoji,
   namePt: ({ '🥩': 'Proteína', '🥗': 'Salada', '🍎': 'Maçã', '☕': 'Café', '🧃': 'Suco', '🍚': 'Arroz', '🍕': 'Pizza', '🍭': 'Doce', '🥜': 'Castanhas', '🍯': 'Mel' } as Record<string, string>)[food.emoji] ?? food.name,
@@ -54,14 +45,14 @@ export function focusExtraChance(completedCycles: number): number {
   return Math.min(FOCUS_EXTRA_MAX_CHANCE, FOCUS_EXTRA_BASE_CHANCE + Math.max(0, Math.floor(completedCycles)) * FOCUS_EXTRA_CHANCE_PER_CYCLE);
 }
 
-/** Each environment contributes four materials and one equally weighted food slot (food type is random). */
+/** 4/5 material (dos dois do ambiente), 1/5 comida sorteada: a mesma chance de antes da fusão (20/12/2026). */
 export function rollFocusLoot(environmentId: FocusEnvironmentId, completedCycles: number, random: () => number = Math.random): FocusLootRoll {
   const environment = FOCUS_ENVIRONMENTS.find(item => item.id === environmentId)!;
   const availableMaterials = environment.materials.map(id => {
     const copy = MATERIAL_COPY[id];
-    return { kind: 'material' as const, id, icon: copy.icon, namePt: copy.pt, nameEn: copy.en };
+    return { kind: 'material' as const, id, icon: copy.icon, namePt: copy.namePt, nameEn: copy.nameEn };
   });
-  const pool = [...availableMaterials, null];
+  const pool = [...availableMaterials, ...availableMaterials, null];
   const pick = () => {
     const index = Math.min(pool.length - 1, Math.floor(Math.max(0, Math.min(0.999999999, random())) * pool.length));
     if (pool[index]) return pool[index]!;
@@ -100,16 +91,16 @@ export function applyFocusLoot(state: FocusLootState, request: FocusLootRequest,
   const allowedMaterials = FOCUS_ENVIRONMENTS.find(environment => environment.id === request.environment)?.materials as readonly MaterialId[];
   const items = [roll.primary, ...(roll.extra ? [roll.extra] : [])].slice(0, remaining).map(item => {
     if (item.kind !== 'material') return item;
-    if (!MATERIAL_IDS.includes(item.id as MaterialId) || !allowedMaterials.includes(item.id as MaterialId) || (state.buildingQuests?.materials?.[item.id as MaterialId] ?? 0) >= MATERIAL_CAP) return FOOD_ITEMS[0];
+    const id = item.id as MaterialId;
+    if (!allowedMaterials.includes(id) || stockOf(state.buildingQuests, id) >= materialCapOf(id)) return FOOD_ITEMS[0];
     return item;
   });
   if (!items.length) return { state, accepted: false, items: [] };
-  const materials = { ...(state.buildingQuests?.materials ?? {}) };
+  let materials = state.buildingQuests?.materials ?? {};
   const foodInventory = { ...state.foodInventory };
   for (const item of items) {
-    if (item.kind === 'material' && MATERIAL_IDS.includes(item.id as MaterialId)) {
-      const id = item.id as MaterialId;
-      materials[id] = Math.min(MATERIAL_CAP, (materials[id] ?? 0) + 1);
+    if (item.kind === 'material') {
+      materials = addMaterial(materials, item.id as MaterialId, 1);
     } else if (item.kind === 'food' && FOOD_ITEMS.some(food => food.id === item.id)) {
       foodInventory[item.id] = (foodInventory[item.id] ?? 0) + 1;
     }

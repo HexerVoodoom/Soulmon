@@ -54,6 +54,9 @@ describe('TopStatusBar: ordem, abreviação e rótulos', () => {
     expect(abreviar(1234, 'en-US')).toBe('1.2k');
     expect(abreviar(1000, 'en-US')).toBe('1k');
     expect(abreviar(999, 'en-US')).toBe('999');
+    expect(abreviar(1000000, 'en-US')).toBe('1M'); // 1000k estourava o slot de 60 px
+    expect(abreviar(1250000, 'pt-BR')).toBe('1,2M');
+    expect(abreviar(25300000, 'en-US')).toBe('25M');
     expect(abreviar(5000, 'pt-BR', 10000)).toBe('5.000'); // `de` ainda existe, mas a barra abreviar Bits desde 1.000 (slot de 70 px a 14 px)
     expect(abreviar(12000, 'pt-BR', 10000)).toBe('12k');
   });

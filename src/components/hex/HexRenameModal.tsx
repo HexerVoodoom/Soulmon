@@ -3,6 +3,7 @@
  * A troca é do SERVIDOR (`cloudHexRename`): ele valida o nome, debita e grava; o cliente só aplica o que ele confirmou.
  * O `ModalSheet` cuida de modalDepth (a tela de trás esmaece) e do Voltar.
  */
+import { ravenName } from '../../utils/petName';
 import { useState } from 'react';
 import { useBackLayer } from '../../utils/backStack';
 import type { Language } from '../../utils/i18n';
@@ -26,7 +27,7 @@ export function HexRenameModal({ kind, language, gs, atual, aviso, ocupado, onCl
   const [restaurando, setRestaurando] = useState(false);
   const pet = kind === 'pet';
   const diamantes = pet ? petRenameDiamonds(gs) : 0;
-  const original = gs.soulmonMeta?.baseName ?? '';
+  const original = ravenName(gs.soulmonMeta?.baseName ?? '');
   const podeRestaurar = pet && !!onRestore && !!original && !!atual && atual !== original;
   const C = HEX_RENAME_COPY[kind];
   const recusa = hexRenameRefusal(gs, kind, texto);

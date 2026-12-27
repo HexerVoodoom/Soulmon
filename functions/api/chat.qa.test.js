@@ -16,6 +16,6 @@ describe('L07-03: chat autentica antes do balde por minuto', () => {
       const res = await chat({ request: req, env });
       expect(res.status).toBe(401);
     }
-    expect(perMinuteGate('chat', vitima)).toBeNull();
+    expect(await perMinuteGate('chat', vitima)).toBeNull();
   });
 });

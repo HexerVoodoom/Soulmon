@@ -1,8 +1,8 @@
 import { isDesktopStore } from '../../utils/desktopStore';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { sheetCard, sheetCardTitle } from '../nav/sheetKit';
-import { isSafeSpriteSrc } from '../../utils/spriteLibrary';
+import { isSafeSpriteUrl } from '../../utils/spriteLibrary';
 import { SPRITE_REGEN_COST_CREDITS } from '../../utils/spriteRegen';
 import type { RegenAparencia as RegenState, RegenNotice } from '../../hooks/useRegenAparencia';
 import type { Language } from '../../utils/i18n';
@@ -11,7 +11,7 @@ import { tx } from '../../utils/i18n';
 /**
  * "GERAR DE NOVO" A APARÊNCIA (Laboratório › Centro de Evolução; nasceu no Perfil na rodada 5, Lane B, e mudou para cá em 27/10/2026, pedido do dono; REGISTRO §34b).
  *
- * Um sorteio PAGO da imagem da forma atual, com o mesmo prompt: 50 Créditos, 1 por forma por mês, só conta paga. A cópia diz a verdade antes do
+ * Um sorteio PAGO da imagem da forma atual, com o mesmo prompt: 50 Créditos, sem limite, só conta paga. A cópia diz a verdade antes do
  * toque (é um novo sorteio, sem garantia de resultado; cobra antes; devolve se não sair) e depois dele (a nova aparece ao lado da atual e a
  * pessoa escolhe). Voz de produto, sem cobrança nem culpa (`docs/NARRATIVA-E-UNIVERSO.md`): a frase nunca tem a pessoa como sujeito de um
  * veredito, e "manter a atual" é uma saída tão boa quanto a outra. Inglês primeiro, português ao lado.
@@ -32,8 +32,8 @@ const T = {
     pt: 'Um novo desenho desta forma, a partir do mesmo prompt. É um novo sorteio: o resultado não tem garantia de ser melhor, nem parecido.',
   },
   rules: {
-    en: `${SPRITE_REGEN_COST_CREDITS} Diamonds, charged up front and returned automatically if the drawing doesn't come out. One per form each month.`,
-    pt: `${SPRITE_REGEN_COST_CREDITS} Diamantes, cobrados antes e devolvidos sozinhos se o desenho não sair. Um por forma a cada mês.`,
+    en: `${SPRITE_REGEN_COST_CREDITS} Diamonds, charged up front and returned automatically if the drawing doesn't come out.`,
+    pt: `${SPRITE_REGEN_COST_CREDITS} Diamantes, cobrados antes e devolvidos sozinhos se o desenho não sair.`,
   },
   cta: { en: 'Generate again', pt: 'Gerar de novo' },
   ctaNoCredits: { en: 'Get Diamonds', pt: 'Ver os Diamantes' },
@@ -55,6 +55,8 @@ const T = {
   fresh: { en: 'New', pt: 'Nova' },
   keep: { en: 'Keep current', pt: 'Manter a atual' },
   use: { en: 'Use the new one', pt: 'Usar a nova' },
+  imgFail: { en: "Couldn't load this image.", pt: 'Não deu para carregar esta imagem.' },
+  imgRetry: { en: 'Try again', pt: 'Tentar de novo' },
 } as const;
 
 function noticeText(n: RegenNotice, isPt: boolean): string {
@@ -77,6 +79,25 @@ const pairStyle: CSSProperties = { display: 'flex', gap: 12 };
 const figStyle: CSSProperties = { flex: 1, minWidth: 0, margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 };
 const imgStyle: CSSProperties = { width: '100%', maxWidth: 140, aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated', borderRadius: 'var(--sm2-radius-md)', backgroundColor: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)' };
 
+/**
+ * Um quadro da escolha. A URL vem do acervo do próprio jogador (já passou por `isSafeSpriteUrl`) e a que o servidor devolve é ABSOLUTA no
+ * host do Worker (`guardarBlob`), que a allowlist do diretório público (`isSafeSpriteSrc`) recusava: os dois quadros ficavam vazios.
+ * Falha de carga nunca vira quadro vazio: mostra o erro e deixa tentar de novo.
+ */
+function Quadro({ url, alt, isPt }: { url?: string; alt: string; isPt: boolean }) {
+  const [tentativa, setTentativa] = useState(0);
+  const [falhou, setFalhou] = useState(false);
+  if (falhou || !isSafeSpriteUrl(url)) {
+    return (
+      <div style={{ ...imgStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 8, textAlign: 'center' }} role="alert">
+        <span style={{ ...sm2Hint, margin: 0 }}>{isPt ? T.imgFail.pt : T.imgFail.en}</span>
+        <button type="button" data-regen-img-retry style={sm2Button('outline')} onClick={() => { setFalhou(false); setTentativa(n => n + 1); }}>{isPt ? T.imgRetry.pt : T.imgRetry.en}</button>
+      </div>
+    );
+  }
+  return <img key={tentativa} src={url} alt={alt} style={imgStyle} onError={() => setFalhou(true)} />;
+}
+
 export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenAparenciaProps) {
   const isPt = language === 'pt-BR';
   const L = (x: { en: string; pt: string }) => (isPt ? x.pt : x.en);
@@ -90,7 +111,7 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
         <div style={pairStyle}>
           {([[T.current, currentUrl], [T.fresh, newUrl]] as const).map(([label, url]) => (
             <figure key={label.en} style={figStyle}>
-              {isSafeSpriteSrc(url) ? <img src={url} alt={L(label)} style={imgStyle} /> : <div style={imgStyle} aria-hidden />}
+              <Quadro url={url} alt={L(label)} isPt={isPt} />
               <figcaption style={{ ...sm2Hint, margin: 0 }}>{L(label)}</figcaption>
             </figure>
           ))}

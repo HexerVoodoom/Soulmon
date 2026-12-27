@@ -7,6 +7,7 @@ import type { Language } from '../../utils/i18n';
 import type { JourneyItem } from '../../utils/focusJourney';
 import { journeyItemInfo } from '../../utils/journeyItemInfo';
 import { ItemIcon } from './FocusBag';
+import { CtaButton } from '../ui/CtaButton';
 import { tx } from '../../utils/i18n';
 
 export interface FocusSummaryData { taskName?: string; items: readonly JourneyItem[]; cycles: number; key: boolean }
@@ -20,7 +21,7 @@ export function FocusSummary({ language, data, onClose }: { language: Language; 
   const focos = isPt ? `${data.cycles} ${data.cycles === 1 ? 'foco concluído' : 'focos concluídos'}` : `${data.cycles} ${data.cycles === 1 ? 'focus done' : 'focuses done'}`;
   return (
     <ModalSheet open placement="center" titulo="inline" sobreTelas title={tx('Resumo da jornada', 'Journey summary')} onClose={onClose} language={language} maxWidth={328}
-      footer={<button type="button" data-focus-summary-close className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={onClose}>{tx('Fechar', 'Close')}</button>}>
+      footer={<CtaButton data-focus-summary-close onClick={onClose}>{tx('Fechar', 'Close')}</CtaButton>}>
       <div data-focus-summary style={{ display: 'grid', gap: 10 }}>
         {data.taskName && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{data.taskName}</p>}
         <p data-focus-summary-cycles style={{ ...sm2Text, margin: 0 }}>{focos}</p>

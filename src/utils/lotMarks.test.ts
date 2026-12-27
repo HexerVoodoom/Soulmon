@@ -6,14 +6,14 @@ import { playerDayIso } from './playerDay';
 import { maxEnergyOf } from './hunger';
 
 const day = '2026-11-04';
-const base = { passeio: null, weekly: null, conquistas: null, dailyMissions: undefined, day, bondLevel: 5 } as const;
+const base = { passeio: null, weekly: null, dailyMissions: undefined, day, bondLevel: 5 } as const;
 
 describe('lotMissionMarks', () => {
-  it('"!" em TODO prédio com missão: Passeio, Torneio (semana), Conquistas e o Caderno', () => {
-    const m = lotMissionMarks({ ...base, passeio: 'available', weekly: 'available', conquistas: 'ready', buildings: { 'forja.caderno': 'available' } });
+  it('"!" em TODO prédio com missão: Passeio, Torneio (semana) e o Caderno; a Medra não marca (resgate é em Missões)', () => {
+    const m = lotMissionMarks({ ...base, passeio: 'available', weekly: 'available', buildings: { 'forja.caderno': 'available' } });
     expect(m['exploracao.passeio']).toBe('available');
     expect(m['arena.torneio']).toBe('available');
-    expect(m['mercado.conquistas']).toBe('ready');
+    expect(m['mercado.conquistas']).toBeUndefined();
     expect(m['forja.caderno']).toBe('available');
   });
   it('as missões do dia acendem o prédio do jogo; "?" vence "!"; paga some', () => {

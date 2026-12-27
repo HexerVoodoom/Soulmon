@@ -25,6 +25,12 @@ describe('ListaSheet', () => {
     expect(document.querySelectorAll('[data-lista-item]')).toHaveLength(1);
     expect((q('[data-lista-novo]') as HTMLInputElement).value).toBe('');
   });
+  it('mesma moldura e papel da agenda (capa do caderno)', () => {
+    render(<Host />);
+    expect(q('[role="dialog"]').className).toContain('sm2-capa');
+    expect(q('.sm2-caderno [data-lista]')).toBeTruthy();
+    expect(q('[data-caderno-espiral]')).toBeTruthy();
+  });
   it('marcar risca, desmarcar tira o risco', () => {
     render(<Host inicial={[{ id: 'a', name: 'Leite', done: false }]} />);
     const cb = () => q('[data-lista-item="a"] input[type="checkbox"]') as HTMLInputElement;

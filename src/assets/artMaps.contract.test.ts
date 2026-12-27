@@ -33,9 +33,10 @@ import { RESET_POINTS_EMOJI } from '../utils/betaResetGrant';
 import { LINE_FULL_ART, lineFullSprite } from '../utils/lineFullArt';
 import { DUELO_OPONENTE_ART, dueloOponenteArt } from '../utils/dueloArt';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
-import { CHIP_EMOJI, BIG_CHIP_EMOJI, PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, REDUCE_CHIP_EMOJI, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, ALL_SHOP_ITEMS } from '../utils/shop';
-import { ITEM_ART, BOSS_SHARD_KEY } from '../utils/itemArt';
+import { FOOD_BY_CATEGORY, FRUIT_FOOD, fruitKey, type FruitSpecies } from '../constants/labels';
+import { CHIP_EMOJI, BIG_CHIP_EMOJI, PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, REDUCE_CHIP_EMOJI, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, ALL_SHOP_ITEMS, isDreamReward } from '../utils/shop';
+import { ITEM_ART, BOSS_SHARD_KEY, EXTRA_MATERIAL_ART } from '../utils/itemArt';
+import { EXTRA_MATERIALS } from '../utils/materialGuide';
 import { DREAM_CATALOG } from '../utils/restWindow';
 import { DREAM_ART } from '../utils/dreamArt';
 import { ADVENTURE_CATALOG } from '../utils/adventure';
@@ -106,6 +107,13 @@ describe('miniaturas da loja — PET_BACKGROUNDS ↔ assets/backgrounds/thumbs',
   });
 });
 
+describe('recursos extras da aba Materiais ↔ EXTRA_MATERIAL_ART', () => {
+  it('todo EXTRA_MATERIALS tem arte, e nenhuma arte sobra', () => {
+    const ids = EXTRA_MATERIALS.map(x => x.id).sort();
+    expect(Object.keys(EXTRA_MATERIAL_ART).sort()).toEqual(ids);
+  });
+});
+
 describe('itens — comidas e especiais ↔ ITEM_ART', () => {
   it('(a) toda comida de FOOD_BY_CATEGORY e todo especial tem arte', () => {
     const emojis = [
@@ -122,6 +130,7 @@ describe('itens — comidas e especiais ↔ ITEM_ART', () => {
       ...Object.values(FOOD_BY_CATEGORY).map(f => premiumKey(f.emoji)), // comida premium (★) reusa a arte da base
       ...POTION_ELEMENT_IDS.map(potionKey), // Poção de Elemento: a arte é o ícone do elemento
       FLASK_KEY, // Frasco de Alma (30/11/2026): ingrediente de poção
+      ...Object.keys(FRUIT_FOOD).flatMap(e => [1, 2, 3].map(t => fruitKey(e as FruitSpecies, t))), // fruto do Grove (14/12/2026)
       NEUTRAL_FOOD_EMOJI, // D-33: comida neutra do dia atípico (fora do FOOD_BY_CATEGORY)
       BOSS_SHARD_KEY, // Fragmento de Boss (moeda do save, não item de mochila): ícone da linha de resultado
       ...Object.keys(DISH_SPECIAL_ITEMS), // prato do Restaurante (`dish:<id>`, §455): item da pastinha com arte própria
@@ -154,7 +163,8 @@ describe('achados da aventura — ADVENTURE_CATALOG (+ postais das Travessias) �
 describe('mobílias — SHOP_ITEMS kind=furniture ↔ DECOR_ART ↔ assets/decor', () => {
   const furn = ALL_SHOP_ITEMS.filter(i => i.kind === 'furniture').map(i => i.id).sort();
   it('(a) toda mobília da loja tem arte', () => {
-    const sem = furn.filter(id => !DECOR_ART[id]);
+    // as 9 decorações dos sonhos lendários esperam o PNG do ChatGPT (`dream-items/`); até lá o palco usa o ícone
+    const sem = furn.filter(id => !DECOR_ART[id] && !isDreamReward({ id }));
     expect(sem, `mobílias sem arte: ${sem.join(', ')}`).toEqual([]);
   });
   it('(b) nenhuma arte de mobília sem item na loja', () => {

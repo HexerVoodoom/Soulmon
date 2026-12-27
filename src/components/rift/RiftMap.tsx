@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ModalSheet, sm2Button, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Text } from '../form/FormKit';
 import { BackCircleButton } from '../ui/BackCircleButton';
 import { BotaoEspecial } from '../ui/BotaoEspecial';
 import { RankingPanel } from '../RankingPanel';
@@ -136,7 +136,7 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
       </header>
       <style>{`[data-rift-node] button:focus-visible,button[data-rift-portal]:focus-visible{outline:3px solid #fff;outline-offset:4px}@keyframes rift-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@keyframes rift-glow{0%,100%{opacity:.75}50%{opacity:1}}@media (prefers-reduced-motion:no-preference){[data-rift-node][data-state="current"] button{animation:rift-pulse 2.4s ease-in-out infinite}[data-rift-portal-glow]{animation:rift-glow 1.8s ease-in-out infinite}}`}</style>
       <div ref={scroller} data-rift-map-scroll style={{ position: 'relative', flex: 1, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain' }}>
-        <div data-rift-map-canvas style={{
+        <div data-rift-map-canvas className="sm2-mapa-fundo" style={{
           position: 'relative', height: RIFT_MAP_HEIGHT, width: '100%',
           background: TILE_URL ? `url(${TILE_URL}) 0 0 / 100% ${tileH}px repeat-y, ${FALLBACK_BG}` : FALLBACK_BG,
         }}>
@@ -243,7 +243,7 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
         footer={sureNode && (
           <div className="sm2-acoes">
             <button type="button" data-rift-sure-yes onClick={() => { onRewind(sureNode.index); setSure(null); setNote(t.doneNote(sureNode.floors[0])); }} style={sm2Button('danger')}>{t.sureYes}</button>
-            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Button('outline')}>{t.sureNo}</button>
+            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Cancelar()}>{t.sureNo}</button>
           </div>
         )}>
         <p style={{ ...sm2Text, margin: 0 }}>{t.sureBody}</p>

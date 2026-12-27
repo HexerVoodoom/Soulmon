@@ -12,6 +12,7 @@ import { STORAGE_KEYS } from './utils/storageKeys';
 import { buildConsentRecord } from './utils/consent';
 import { emptySpriteLibrary, recordSprite } from './utils/spriteLibrary';
 import { applyPotionForm } from './utils/potionForm';
+import { SpriteGenError } from './utils/spriteGen';
 import { playerDayKey } from './utils/playerDay';
 
 const requestSprite = vi.fn(async () => ({ image: 'https://x.test/mega.png', provider: 'p' }));
@@ -68,5 +69,66 @@ describe('Ultimate → Mega com poção', () => {
     expect(salvo().potionElement).toBeUndefined();
     expect(Object.values(salvo().spriteLibrary.sprites as Record<string, { url: string }>).some(e => e.url.includes('mega'))).toBe(true);
     expect(salvo().formasAlt['ultimate-harmony']).toContain('fogo');
+  }, 60_000);
+});
+
+// Sem `waitFor`: ele repete o callback a cada mutação do DOM, e o `continuar()` dentro dele pode virar laço sem fim.
+const ate = async (ok: () => boolean) => {
+  for (let i = 0; i < 100 && !ok(); i++) await act(async () => { continuar(); await new Promise(r => setTimeout(r, 250)); });
+  expect(ok()).toBe(true);
+};
+
+const bootComPocao = () => {
+  let spriteLibrary = emptySpriteLibrary();
+  for (const id of ['rookie', 'champion-harmony', 'ultimate-harmony']) spriteLibrary = recordSprite(spriteLibrary, arte(id), { adopt: 'now' });
+  localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({
+    evolutionStage: 'ultimate-harmony', accountTier: 'paid', currentBranch: 'harmony',
+    unlockedEvolutions: ['rookie', 'champion-harmony', 'ultimate-harmony'],
+    soulmonStages: [forma('rookie'), forma('champion', 'harmonia'), forma('ultimate', 'harmonia'), forma('mega', 'harmonia')],
+    soulmonMeta: { seed: 7, dominantElement: 'agua' },
+    foodInventory: { 'potion:fogo': 1 }, spriteLibrary,
+    pocaoEmCurso: { formKey: 'ultimate-harmony@fogo', element: 'fogo', formId: 'ultimate-harmony', since: '2026-12-09T10:00:00.000Z' },
+    coachSeen: ['abertura:geral'], consent: buildConsentRecord(),
+  }));
+  localStorage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETE, 'true');
+  localStorage.setItem(STORAGE_KEYS.TUTORIAL_COMPLETE, 'true');
+  localStorage.setItem(STORAGE_KEYS.DAY_WOKE, playerDayKey(new Date(), undefined));
+  render(<ThemeProvider><UiSkinProvider><GameStateProvider><App /></GameStateProvider></UiSkinProvider></ThemeProvider>);
+};
+
+describe('Poção no cristal (retomada no boot)', () => {
+  it('desenho em andamento: cristal na Home sem cerimônia; Cancelar sai e a poção fica', async () => {
+    requestSprite.mockImplementationOnce(() => new Promise(() => {}));
+    bootComPocao();
+    await ate(() => !!document.querySelector('[data-cristal-cancelar]'));
+    expect(!!document.querySelector('[data-pet-cristal]')).toBe(true);
+    expect(!!document.querySelector('[data-evolution-ceremony]')).toBe(false);
+    await act(async () => { document.querySelector<HTMLElement>('[data-cristal-cancelar]')!.click(); });
+    await ate(() => salvo().pocaoEmCurso === undefined);
+    expect(salvo().foodInventory['potion:fogo']).toBe(1);
+  }, 60_000);
+
+  it('arte chega: a cerimônia toca e só então a poção é consumida', async () => {
+    bootComPocao();
+    await ate(() => salvo().formaAltEquipada?.['ultimate-harmony'] === 'fogo');
+    expect(salvo().pocaoEmCurso).toBeUndefined();
+    expect(salvo().foodInventory['potion:fogo']).toBeUndefined();
+  }, 60_000);
+
+  it('falha passageira: o cristal fica, insiste e só consome no commit', async () => {
+    requestSprite.mockClear();
+    for (let i = 0; i < 3; i++) requestSprite.mockImplementationOnce(async () => { throw new Error('offline'); });
+    bootComPocao();
+    await ate(() => salvo().pocaoEmCurso?.fails === 1);
+    expect(salvo().foodInventory['potion:fogo']).toBe(1);
+    await ate(() => salvo().formaAltEquipada?.['ultimate-harmony'] === 'fogo');
+    expect(requestSprite.mock.calls.length).toBeGreaterThanOrEqual(4);
+  }, 60_000);
+
+  it('falha definitiva (conta não paga): desfaz o cristal e a poção fica', async () => {
+    requestSprite.mockImplementationOnce(async () => { throw new SpriteGenError('paid-required', 402, 'x'); });
+    bootComPocao();
+    await ate(() => salvo().pocaoEmCurso === undefined);
+    expect(salvo().foodInventory['potion:fogo']).toBe(1);
   }, 60_000);
 });

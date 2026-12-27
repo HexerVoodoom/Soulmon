@@ -34,8 +34,8 @@ describe('balanço da jornada (§247)', () => {
     expect(sem1.itens).toBeCloseTo(5.24, 1);
     expect(sem1.ess).toBeGreaterThan(7.9);
   });
-  it('teto por sessão: itens (fora essência) de uma sessão nunca passam de 1 por baú (6 no p25, 10 no p50)', () => {
-    for (const mode of ['p25', 'p50'] as const) for (let s = 0; s < 500; s++) {
+  it('teto por sessão: itens (fora essência) de uma sessão nunca passam de 1 por baú (3, 6, 10 ou 15 por ritmo)', () => {
+    for (const mode of ['p15', 'p25', 'p50', 'p90'] as const) for (let s = 0; s < 500; s++) {
       const n = journeyChests(s, mode).reduce((a, ch) => a + chestLoot(s, ch, JOURNEY_KEYS, 'forest').filter(i => i.kind !== 'essence').reduce((q, i) => q + i.qty, 0), 0);
       expect(n).toBeLessThanOrEqual(JOURNEY_SESSION_ITEMS_CAP[mode]);
     }

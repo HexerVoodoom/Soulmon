@@ -1257,3 +1257,10 @@ body:has(.ciclo.foco) .topo { visibility: hidden; }
 .lingua-ops .botao { display: inline-flex; align-items: center; gap: 10px; }
 .idioma-bandeira { display: inline-flex; align-items: center; margin-right: 6px; }
 .idioma-bandeira .bandeira, .lingua-ops .bandeira { border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
+/* D-143: varios idiomas nas paginas de imprensa e privacidade */
+.idiomas { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; }
+.idiomas .idioma { margin-left: 0; }
+.lingua-ops { max-width: 560px; }
+/* D-143: com 7 idiomas o gate passa da altura em tela baixa; rola em vez de cortar */
+.lingua-gate { overflow-y: auto; align-content: safe center; }

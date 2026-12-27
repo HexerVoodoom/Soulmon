@@ -10,7 +10,7 @@
 // listado no include default.
 //
 // Mede C1 (cobertura: 17 elementos, 79 classes, 65 talentos, 11 profissões,
-// 32 companheiros, 194 criaturas, 72 famílias visuais), C2 nos 4 eixos
+// 32 companheiros, 194 criaturas, 71 famílias visuais), C2 nos 4 eixos
 // (elemento/caminho/PAPEL/REINO — os dois últimos não tinham número antes
 // desta auditoria), C3 escola dominante, C4 grupos/famílias, C7 linhagem,
 // C8 unicidade de tupla + colisão de NOME DA CRIATURA (excluindo
@@ -282,7 +282,7 @@ it('auditoria do oráculo — C1/C2/C3/C4/C7/C8, N>=800, seeds de validação', 
     }
   }
 
-  // ---- C4 ESTRUTURAL (Fase 1 B3): 72 famílias visuais em N=800 dão ~11 por
+  // ---- C4 ESTRUTURAL (Fase 1 B3): 71 famílias visuais em N=800 dão ~11 por
   // caixa e piso de ruído ~4,75× — a razão topo/piso ali mede a roleta. Aqui
   // N=2400 extra (população mista, seeds de validação +29), só grupo/família.
   const c4e = { grupo: {} as Record<string, number>, familia: {} as Record<string, number>, n: 0 };
@@ -323,7 +323,7 @@ it('auditoria do oráculo — C1/C2/C3/C4/C7/C8, N>=800, seeds de validação', 
       classesVistas: Object.keys(M.classe).length, classesEsperadas: 79, classesNuncaSaidas,
       companheirosVistos: Object.keys(M.companheiro).length, companheirosEsperados: 32,
       especiesVistas: Object.keys(M.especie).length, criaturasEsperadas: 194,
-      familiasVisuaisVistas: Object.keys(M.familiaVisual).length, familiasVisuaisEsperadas: 72,
+      familiasVisuaisVistas: Object.keys(M.familiaVisual).length, familiasVisuaisEsperadas: 71,
       nuncaEscolhidasBestiario,
     },
     c3_escolaDominante: { ...razao(M.escola, n), fatia: M.escola },

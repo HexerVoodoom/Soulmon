@@ -6,12 +6,12 @@ import { bearerToken, emailToSaveId, verifyIdToken } from './_auth.js';
 import { verifiedAdmin } from './_admin.js';
 import { kv } from './_kv.js';
 import { enqueueMail } from './_mensageiro.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 
 export async function onRequestPost({ request, env }) {
-  const g = takeToken('gm-carta-teste', clientKey(request), { limit: 10, windowMs: 60_000 });
+  const g = await takeTokenShared(env, 'gm-carta-teste', clientKey(request), { limit: 10, windowMs: 60_000 });
   if (!g.ok) return tooManyRequests(g.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return Response.json({ error: 'forbidden' }, { status: 403, headers });
   const store = kv(env);

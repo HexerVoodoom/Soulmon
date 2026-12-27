@@ -306,7 +306,8 @@ export const NIGHTMARE_KNOBS: NightmareKnobs = {
 
 /** One fight of the Nightmare: `dungeonFight` + the shadow rules above. `cheers()` = discharges collected so far. */
 export function nightmareFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, cheers: () => number, k: NightmareKnobs = NIGHTMARE_KNOBS, foeTipo?: BranchType | null): DungeonFight & { options: { foeOpeningDelay: number; ataqueExtra: true } } {
-  const f = dungeonFight({ ...p, ring: k.ring }, foe, seed, true, foeTipo);
+  // dono, 26/12/2026: no Pesadelo o especial do Soulmon é sempre dano direto (a ficha e o nome não mudam)
+  const f = dungeonFight({ ...p, family: 'direct', efeitoElemento: undefined, ring: k.ring }, foe, seed, true, foeTipo);
   return {
     ...f,
     options: { foeOpeningDelay: NIGHTMARE_OPENING_WINDOW_S, ataqueExtra: true },

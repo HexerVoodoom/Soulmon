@@ -2,7 +2,7 @@
  * O QUADRO DA OFICINA (§247): critério de cada chave, chaves da sessão no aparelho e o crédito idempotente do que a jornada pagou.
  * Puro, exceto `loadBoardKeys`/`saveBoardKeys` (storage do aparelho). A regra da jornada é de `focusJourney.ts`.
  */
-import { MATERIAL_CAP, MATERIAL_IDS, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { addMaterial, currentMaterialId, type BuildingQuestState } from './buildingQuests';
 import { applyEssences } from './essences';
 import { JOURNEY_FOODS, isJourneyKey, type JourneyGrants, type JourneyKeyId } from './focusJourney';
 import type { SessionDraft } from './focoSessao';
@@ -72,12 +72,13 @@ export function applyJourneyGrants<T extends JourneyCreditState>(prev: T, day: s
   const novos = registro ? Object.keys(grants).filter(id => !registro.cur.includes(id)) : [];
   const comChave = dungeonKeyDay && prev.dungeonKeyDay !== dungeonKeyDay ? { dungeonKeyDay } : {};
   if (!registro || !novos.length) return Object.keys(comChave).length ? { ...prev, ...comChave } : prev;
-  const materials = { ...(prev.buildingQuests?.materials ?? {}) };
+  let materials = prev.buildingQuests?.materials ?? {};
   const foodInventory = { ...prev.foodInventory };
   const essencias: Array<{ id: string; qty: number }> = [];
   for (const id of novos) for (const it of grants[id] ?? []) {
     const qty = Math.max(0, Math.floor(it.qty));
-    if (it.kind === 'material' && MATERIAL_IDS.includes(it.id as MaterialId)) materials[it.id as MaterialId] = Math.min(MATERIAL_CAP, (materials[it.id as MaterialId] ?? 0) + qty);
+    const mat = it.kind === 'material' ? currentMaterialId(it.id) : undefined; // recibo de antes da fusão traz o id antigo
+    if (mat) materials = addMaterial(materials, mat, qty);
     else if (it.kind === 'food' && JOURNEY_FOODS.includes(it.id)) foodInventory[it.id] = (foodInventory[it.id] ?? 0) + qty;
     else if (it.kind === 'essence') essencias.push({ id: it.id, qty });
   }

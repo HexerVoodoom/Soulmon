@@ -4,7 +4,7 @@
  * (`DISHES`), as expedições do Foco (`FOCUS_ENVIRONMENTS`), o prédio dono de cada material (`MATERIAL_BUILDING`) e as constantes de custo.
  * Só a Mochila (lazy, aba Materiais) importa este módulo — fora do chunk de entrada.
  *
- * Além dos 16 materiais de prédio (`buildingQuests.materials`), a aba lista os OUTROS recursos que o jogo concede e que antes não tinham
+ * Além dos 6 materiais de prédio (`buildingQuests.materials`), a aba lista os OUTROS recursos que o jogo concede e que antes não tinham
  * lugar no inventário: Fragmento do Soulsmith (`equipment.fragments`) e Fragmento de Boss (`bossShards`). Material sem uso HOJE diz isso com franqueza (`usoAinda`), em vez de inventar um.
  */
 import { MATERIAL_BUILDING, type MaterialId } from './buildingQuests';
@@ -80,14 +80,14 @@ export function usePlacesOfMaterial(id: MaterialId, isPt: boolean): string[] {
   return out;
 }
 
-/** O guia de um material de prédio. `buildingName` é o nome do prédio dono (o mesmo que o Mapa mostra). */
-export function guideOfMaterial(id: MaterialId, isPt: boolean, buildingName: string): MaterialGuide {
+/** O guia de um material de prédio. `areaName` é o nome do sub-mapa: todo prédio dele paga o material. */
+export function guideOfMaterial(id: MaterialId, isPt: boolean, areaName: string): MaterialGuide {
   const exp = expeditionsOf(id).map(e => (isPt ? e.pt : e.en));
   /* Prédio LISTADO (hoje o Caderno): a missão NÃO conclui ao entrar — pede a ação real (um registro) e o "Resgatar" na Home
      (`applyBuildingEntry`). Os outros pagam na própria entrada. A frase tem que dizer o que de fato acontece. */
   /* ENXUTO (pedido do dono, 12/11/2026): só os LUGARES, "Encontrado em A, B" / "Found at A, B". O "como" detalhado (1 por dia, ao entrar etc.)
      continua no botão "Ir lá" e na própria missão do prédio. */
-  const lugares = [buildingName, ...(exp.length ? [isPt ? 'Expedições do Foco' : 'Focus expeditions'] : [])];
+  const lugares = [areaName, ...(exp.length ? [isPt ? 'Expedições do Foco' : 'Focus expeditions'] : [])];
   const sources = lugares.join(', ');
   return {
     sources,

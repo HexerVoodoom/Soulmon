@@ -34,6 +34,7 @@ type Hand = 0 | 1 | 2; // Poder (pedra), Benevolência (papel), Harmonia (tesour
 import { BrasaoAtributo } from './games/BrasaoAtributo';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
+import { playPptDerrota, playPptEscolha, playPptVitoria, prepararSonsDoJogo } from '../utils/sounds';
 import placaWin from '../assets/soulmon/ui/rps-resultado-win.webp';
 import placaDraw from '../assets/soulmon/ui/rps-resultado-draw.webp';
 import placaDefeat from '../assets/soulmon/ui/rps-resultado-defeat.webp';
@@ -100,10 +101,12 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
   const [petInv, setPetInv] = useState<RpsInventory>(freshInventory);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+  useEffect(() => { prepararSonsDoJogo('ppt'); }, []);
 
   const play = (hand: Hand) => {
     if (thinking || matchOver || !level) return;
     if (level === 2 && youInv[hand] <= 0) return;
+    playPptEscolha();
     setPlayerHand(hand);
     setPetHand(null);
     setThinking(true);
@@ -139,6 +142,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
         try { navigator.vibrate?.(15); } catch { /* noop */ }
       }
       if (challenge && (pw >= need || ew >= need)) {
+        if (pw >= need) playPptVitoria(); else playPptDerrota();
         challenge.onResult(pw >= need);
       } else if (pw >= WINS_NEEDED || (exhausted && pw > ew)) {
         // C-11 (30/09/2026): vencer a partida não é concluir tarefa (R-CAT) — mudo.
@@ -146,11 +150,13 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
         setEarned(onEarnPoints(pedido) ?? pedido);
         if (level === 2) emitFeat('pptNormalWins');
         onMatchEnd?.();
+        playPptVitoria();
         setMatchOver('won');
       } else if (ew >= WINS_NEEDED || (exhausted && ew > pw)) {
         // C-6 (run `som-01`): derrota de minijogo nao usa o som da perda
         // estrutural. A tela de fim de partida ja diz que perdeu.
         onMatchEnd?.();
+        playPptDerrota();
         setMatchOver('lost');
       } else if (exhausted) {
         onMatchEnd?.();

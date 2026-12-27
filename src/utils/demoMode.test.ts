@@ -18,7 +18,7 @@ import {
 } from './monetization';
 import {
   STARTER_IDS, STARTER_NAMES, STARTER_SPRITES, LEGACY_PREMADE_IDS, DEMO_CHARACTER_IDS,
-  DUNGEON_LINE_SPRITES, getSpriteForStage, resolveLineForStage, isStarterId, isRetiredLineId, RETIRED_LINE_STAND_IN,
+  DUNGEON_LINE_SPRITES, getSpriteForStage, resolveLineForStage, isStarterId, isRetiredLineId, RETIRED_LINE_STAND_IN, BOSS_LINE_STAND_IN,
 } from './sprites';
 import { DERIVED_ELEMENT_PAIRS, BASE_ELEMENT_LABELS } from './soulProfile/derivedElements';
 import { essenceEn } from './soulProfile/essenceLabels';
@@ -213,20 +213,13 @@ describe('os 5 personagens iniciais', () => {
 });
 
 describe('saves antigos com `demoCharacterId` de um dos seis de antes', () => {
-  it('seguem resolvendo o MESMO sprite de sempre, estágio a estágio', () => {
+  it('seguem válidos e desenham um inicial, nunca arte de boss (26/12/2026)', () => {
     for (const id of LEGACY_PREMADE_IDS) {
-      if (isRetiredLineId(id)) {
-        // D-78: `orrin`/`nautilu` seguem VÁLIDOS no save, mas a arte exibida é o inicial de reserva.
-        for (const stage of ['rookie', 'champion', 'ultimate', 'mega'] as const) {
-          expect(getSpriteForStage(stage, id)).toBe(STARTER_SPRITES[RETIRED_LINE_STAND_IN[id]]);
-        }
-        expect(resolveLineForStage('rookie', id)).toBeNull();
-        continue;
-      }
+      const reserva = isRetiredLineId(id) ? RETIRED_LINE_STAND_IN[id] : BOSS_LINE_STAND_IN[id];
       for (const stage of ['rookie', 'champion', 'ultimate', 'mega'] as const) {
-        expect(getSpriteForStage(stage, id)).toBe(DUNGEON_LINE_SPRITES[id][stage]);
+        expect(getSpriteForStage(stage, id)).toBe(STARTER_SPRITES[reserva]);
       }
-      expect(resolveLineForStage('rookie', id)).toEqual({ line: id, tier: 'rookie' });
+      expect(resolveLineForStage('rookie', id)).toBeNull();
       expect(isStarterId(id)).toBe(false);
     }
   });

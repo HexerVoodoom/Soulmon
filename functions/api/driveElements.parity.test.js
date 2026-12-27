@@ -13,7 +13,7 @@ describe('Drive: paridade servidor/cliente', () => {
   it('triplos e quádruplos são os curados de 3 e 4 componentes', () => {
     const n = id => new Set(curatedComponents(id) ?? []).size;
     expect(DRIVE_TRIPLOS).toEqual(CURATED_ELEMENT_IDS.filter(id => n(id) === 3));
-    expect(DRIVE_QUADRUPLOS).toEqual(CURATED_ELEMENT_IDS.filter(id => n(id) === 4));
+    expect(DRIVE_QUADRUPLOS).toEqual(CURATED_ELEMENT_IDS.filter(id => n(id) >= 4));
   });
   it('todo id passa no sanitizador do save (senão o degrau nunca abriria)', () => {
     const todos = [...DRIVE_BASE, ...DRIVE_DUPLOS, ...DRIVE_TRIPLOS, ...DRIVE_QUADRUPLOS];

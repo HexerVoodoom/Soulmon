@@ -50,6 +50,12 @@ function passarReceptaculo() {
   fireEvent.click(btn('OK'));
 }
 
+/** Quem é dos 100: o pop-up de parabéns segura a entrada até o OK (dono, 14/12/2026). */
+async function passarBrinde() {
+  await vi.waitFor(() => expect(document.querySelector('[data-brinde]')?.textContent).toContain('free exclusive generation'), { timeout: 45_000 });
+  await act(async () => { fireEvent.click(document.querySelector('[data-brinde-ok]')!); });
+}
+
 function passarTermos(pt = false) {
   fireEvent.click(screen.getByText(pt
     ? 'Li e concordo com os Termos de Uso e a Política de Privacidade'
@@ -234,10 +240,11 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     if (!vaga) passarReceptaculo();
     vi.useRealTimers(); // a leitura do oráculo é real
     fireEvent.click(btn('Enter'));
+    if (vaga) await passarBrinde(); else expect(document.querySelector('[data-brinde]')).toBeNull();
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
     const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
     expect(!!d.rookieExclusivo?.imagePrompt).toBe(vaga);
-    expect(!!d.receptaculo).toBe(!vaga); // quem tem o brinde não é receptáculo
+    expect(d.receptaculo?.elemento).toBeTruthy(); // todo grátis nasce do elemento das respostas, com ou sem brinde
   }, 60_000);
 
   it('reserva em voo: "Agora não" e "Entrar" não perdem a vaga confirmada depois', async () => {
@@ -250,6 +257,7 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     vi.useRealTimers();
     fireEvent.click(btn('Enter'));
     await act(async () => { responder(true); });
+    await passarBrinde();
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
     expect(onComplete.mock.calls[0][0].rookieExclusivo?.imagePrompt).toBeTruthy();
   }, 60_000);
@@ -265,6 +273,7 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     fireEvent.click(btn('Not now'));
     vi.useRealTimers();
     fireEvent.click(btn('Enter'));
+    await passarBrinde();
     await vi.waitFor(() => expect(screen.getByRole('alert')).toBeTruthy(), { timeout: 45_000 });
     expect(onComplete).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(btn('Enter')); });
@@ -277,6 +286,7 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     await vi.waitFor(() => expect(btn('Not now')).toBeTruthy(), { timeout: 10_000 });
     fireEvent.click(btn('Not now'));
     await act(async () => { fireEvent.click(btn('Enter')); });
+    await passarBrinde();
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
     expect(reload).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].rookieExclusivo).toBeUndefined();

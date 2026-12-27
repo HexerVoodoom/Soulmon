@@ -148,6 +148,24 @@ describe('R-3 — a falha do cloud save deixa de ser silenciosa', () => {
   });
 });
 
+describe('Q-01 — 409 regression oferece restaurar a nuvem', () => {
+  it('dispara o evento do aviso UMA vez por sessão, sem toast, mesmo com várias recusas', async () => {
+    const disparos: Event[] = [];
+    const ouvir = (e: Event) => { disparos.push(e); };
+    window.addEventListener('soulmon:cloud-regression', ouvir);
+    abrir();
+    resultado.atual = { ok: false, kind: 'regression', status: 409, retentavel: false, avisaJogador: false };
+    for (let i = 0; i < 3; i += 1) {
+      gesto();
+      await act(async () => { await vi.advanceTimersByTimeAsync(CLOUD_SAVE_DEBOUNCE_MS + 10); });
+    }
+    window.removeEventListener('soulmon:cloud-regression', ouvir);
+    expect(chamadas.length).toBeGreaterThan(1);
+    expect(disparos).toHaveLength(1);
+    expect(avisos).toHaveLength(0);
+  });
+});
+
 // ─────────────────────────────────────────── R-1: sem auto-alimentação
 
 describe('R-1 — o caminho de erro não pode passar por setGameState', () => {
@@ -242,5 +260,32 @@ describe('R-4 — invariante: o debounce não pode ser adiado para sempre', () =
     }
     await act(async () => { await vi.advanceTimersByTimeAsync(CLOUD_SAVE_DEBOUNCE_MS + 10); });
     expect(chamadas).toHaveLength(1);
+  });
+});
+
+describe('Q-03 — ir para segundo plano envia o save pendente sem esperar o debounce', () => {
+  const eventos: Array<[string, () => void]> = [
+    ['visibilitychange hidden', () => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }],
+    ['pagehide', () => { window.dispatchEvent(new Event('pagehide')); }],
+    ['pause (Capacitor)', () => { document.dispatchEvent(new Event('pause')); }],
+  ];
+  it.each(eventos)('%s: um POST na hora, e nenhum repetido depois', async (_nome, sair) => {
+    vi.useFakeTimers();
+    try {
+      abrir();
+      gesto();
+      const antes = chamadas.length;
+      await act(async () => { sair(); });
+      expect(chamadas.length).toBe(antes + 1);
+      await act(async () => { sair(); await vi.advanceTimersByTimeAsync(CLOUD_SAVE_MAX_WAIT_MS); });
+      expect(chamadas.length).toBe(antes + 1);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).visibilityState;
+      vi.useRealTimers();
+      cleanup();
+    }
   });
 });

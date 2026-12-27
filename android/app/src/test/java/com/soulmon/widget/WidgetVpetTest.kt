@@ -26,6 +26,14 @@ class WidgetVpetTest {
         assertTrue(inside(WidgetVpet.iconRow))
     }
 
+    @Test fun clockLandsInsideTheLcdAndAboveTheSpeech() {
+        // Bitmap shown at half size, centred in a taller box: the 50dp of slack goes above and below.
+        val c = WidgetVpet.clock(WidgetVpet.CAGE, 288f, 292f, true)
+        assertEquals((576 - WidgetVpet.SCREEN_R + WidgetVpet.PAD) * 0.5f, c.rightDp, 0.01f)
+        assertEquals(50f + (WidgetVpet.SCREEN_T + 2) * 0.5f, c.topDp, 0.01f)
+        assertTrue(WidgetVpet.text.t >= WidgetVpet.SCREEN_T + WidgetVpet.CLOCK_H)
+    }
+
     @Test fun textDoesNotOverlapIconsOrSprite() {
         assertTrue(WidgetVpet.text.b <= WidgetVpet.iconRow.t)
         assertTrue(WidgetVpet.text.l >= WidgetVpet.sprite.r)

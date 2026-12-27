@@ -7,13 +7,13 @@
  */
 
 import { sanitizeEquipment, discounted, equipPriceDiscount, type EquipmentState } from './equipment';
-import { stockOf, MATERIAL_CAP, LISTED_QUEST_BUILDINGS, visitBuilding, claimBuildingQuest, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { stockOf, spendMaterial, LISTED_QUEST_BUILDINGS, visitBuilding, claimBuildingQuest, type BuildingQuestState, type MaterialId } from './buildingQuests';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 import { bondLevelFor } from './bond';
 import type { BuildingId } from './gates';
 import { bumpDailyIn } from './dailyMissions';
 import {
-  FORGE_MAX_LEVEL, FORGE_SCHEMA, LEVEL_MIN_BOND, PIECE_BY_BUILDING, PIECE_BY_ID, REDO_BITS, upgradeBitsCost, REDO_FRAGMENTS, UPGRADE_COST, pieceChoices, pieceLevel, sanitizeForge,
+  FORGE_MAX_LEVEL, FORGE_SCHEMA, LEVEL_MIN_BOND, PIECE_BY_BUILDING, PIECE_BY_ID, REDO_BITS, upgradeBitsCost, REDO_FRAGMENTS, UPGRADE_COST, MATERIAL_COST_FACTOR, pieceChoices, pieceLevel, sanitizeForge,
   type ForgeChoice, type ForgePiece, type ForgeState,
 } from './forge';
 
@@ -34,7 +34,7 @@ export type RedoPay = 'bits' | 'fragments';
 export function upgradeCost(piece: ForgePiece, to: number): { material: MaterialId; n: number }[] {
   const c = UPGRADE_COST[to];
   if (!c) return [];
-  return piece.mats.map((material, i) => ({ material, n: c[i] })).filter((x) => x.n > 0);
+  return piece.mats.map((material, i) => ({ material, n: Math.round(c[i] * MATERIAL_COST_FACTOR[material]) })).filter((x) => x.n > 0);
 }
 
 /** A peça possuída e seu nível atual (`forge` + migração derivada). */
@@ -72,11 +72,8 @@ export function applyUpgrade<T extends ForgeGameState>(prev: T, id: string, choi
   const level = levelNow(prev, id);
   const to = level + 1;
   const bq = prev.buildingQuests!;
-  const materials = { ...bq.materials };
-  for (const c of upgradeCost(piece, to)) {
-    const left = Math.min(MATERIAL_CAP, Math.max(0, (materials[c.material] ?? 0) - c.n));
-    if (left > 0) materials[c.material] = left; else delete materials[c.material];
-  }
+  let materials = bq.materials;
+  for (const c of upgradeCost(piece, to)) materials = spendMaterial(materials, c.material, c.n);
   const f = sanitizeForge(prev.forge);
   const picks = [...pieceChoices(id, level, prev.forge), choice];
   const forge: ForgeState = { v: FORGE_SCHEMA, levels: { ...f.levels, [id]: to }, picks: { ...f.picks, [id]: picks } };

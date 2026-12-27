@@ -43,8 +43,8 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('sprite: os três tetos', () => {
-  it('o valor VIGENTE é o de produção (dono, 30/11/2026: acabou a liberação dos testes iniciais)', () => {
-    expect(SPRITE_VIGENTE).toEqual(SPRITE_PRODUCAO);
+  it('o valor VIGENTE não trava por conta (dono, 14/12/2026); os globais ficam', () => {
+    expect(SPRITE_VIGENTE).toEqual({ ...SPRITE_PRODUCAO, perAccount: Infinity, perAccountLifetime: Infinity, perFormLifetime: Infinity });
   });
 
   it('quem passou do teto na liberação só deixa de gerar mais: recusa sem mexer no que já foi contado', async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BackArrow } from '../ui/BackArrow';
 import { CreditIcon } from '../ui/CreditIcon';
 import { ElementIcon } from '../ElementBaseSlots';
@@ -85,7 +85,7 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
             <button type="button" data-purchase-ok disabled={blocked || !!busy} onClick={() => onConfirm(n)} style={{ ...sm2Button('primary', blocked || !!busy) }}>
               {blocked ? reasonText : (isPt ? `Comprar ${n} · ${diamondsText(total)}` : `Buy ${n} · ${diamondsText(total)}`)}
             </button>
-            <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>{tx('Cancelar', 'Cancel')}</button>
+            <button type="button" data-purchase-cancel onClick={onCancel} style={sm2Cancelar()}>{tx('Cancelar', 'Cancel')}</button>
           </div>
         </div>
       )}

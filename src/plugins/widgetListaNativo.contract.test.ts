@@ -19,9 +19,12 @@ describe('aba List: contrato TS <-> Kotlin', () => {
   it('a aba tem texto nos dois idiomas e botão nos dois layouts', () => {
     for (const f of ['values', 'values-pt']) {
       const s = ler(`android/app/src/main/res/${f}/strings.xml`);
-      for (const k of ['widget_home_tab_list', 'widget_home_list_empty', 'widget_home_list_mark', 'widget_home_list_unmark']) expect(s).toContain(`name="${k}"`);
+      for (const k of ['widget_home_tab_list', 'widget_home_list_empty', 'widget_home_list_mark', 'widget_home_list_unmark', 'widget_home_list_edit']) expect(s).toContain(`name="${k}"`);
     }
     for (const l of ['widget_soulmon_home', 'widget_soulmon_home_compact']) expect(ler(`android/app/src/main/res/layout/${l}.xml`)).toContain('@+id/widget_home_tab_list');
+  });
+  it('a aba List tem o botão Editar embaixo, que abre a Lista no jogo', () => {
+    expect(ler(`${W}WidgetRenderer.kt`)).toContain('setOnClickPendingIntent(R.id.widget_home_footer, abre)');
   });
   it('tocar na linha da lista marca E desmarca (não só itens abertos)', () => {
     expect(ler(`${W}WidgetHomeTasksService.kt`)).toMatch(/item\.checkable \|\| lista/);

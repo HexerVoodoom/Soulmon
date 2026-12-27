@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { StrollFind } from './play/StrollFind';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { useGroundDrop } from '../hooks/usePetScale';
@@ -8,6 +9,8 @@ import { dexElementName } from './ElementDex';
 import type { AdventureFind } from '../utils/adventure';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { spriteUrlFacesLeft } from '../utils/sprites';
+import { mirrorSprite } from '../utils/spritePose';
 
 /**
  * A CENA DO PASSEIO em tela cheia (pedido do dono, 05/11/2026). Substitui a folha "Da aventura de ontem" quando houve Passeio:
@@ -56,15 +59,17 @@ const topCard: CSSProperties = {
 };
 
 /** Um Soulmon pisando na linha de chão do panorama: o pé VISÍVEL cai na linha (`useGroundDrop`), com a sombra de contato. */
-export function ScenePet({ src, xPct, size, trackH, label, 'data-scene-pet': tag }: { src?: string | null; xPct: number; size: number; trackH: number; label: string; 'data-scene-pet': string }) {
+/** `facing` = para onde ele anda/olha; a arte de perfil esquerdo é espelhada. Sem `facing`, a arte fica como nasceu. */
+export function ScenePet({ src, xPct, size, trackH, label, facing, 'data-scene-pet': tag }: { src?: string | null; xPct: number; size: number; trackH: number; label: string; facing?: 'left' | 'right'; 'data-scene-pet': string }) {
   const drop = useGroundDrop(src ?? undefined, 1, size);
   if (!src) return null;
+  const mirror = !!facing && mirrorSprite(facing === 'left', spriteUrlFacesLeft(src), false);
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);
   return (
     <div data-scene-pet={tag} style={{ position: 'absolute', left: `${xPct}%`, top: groundPx - size, width: size, height: size, transform: 'translateX(-50%)', pointerEvents: 'none' }}>
       <span aria-hidden="true" className="sm2-pet-shadow"
         style={{ position: 'absolute', left: '50%', bottom: -Math.round(size * 0.05), transform: 'translateX(-50%)', width: Math.round(size * 0.6), height: Math.round(size * 0.12) }} />
-      <img src={src} alt={label} draggable={false} style={{ position: 'relative', top: drop, width: size, height: size, objectFit: 'contain', imageRendering: 'pixelated' }} />
+      <img src={src} alt={label} draggable={false} style={{ position: 'relative', top: drop, width: size, height: size, objectFit: 'contain', imageRendering: 'pixelated', ...(mirror ? { transform: 'scaleX(-1)' } : null) }} />
     </div>
   );
 }
@@ -74,6 +79,8 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
   const reduced = prefersReducedMotion();
   const [phase, setPhase] = useState<Phase>('intro');
   const [vp, setVp] = useState({ w: 390, h: 844 });
+  // Foco preso e fundo inerte; Esc não fecha (a cena não tem "Pular").
+  const dialogRef = useDialogA11y<HTMLDivElement>(true, () => {}, { closeOnEscape: false });
   const discovered = useRef(false);
   useLayoutEffect(() => {
     const measure = () => setVp({ w: window.innerWidth || 390, h: window.innerHeight || 844 });
@@ -112,7 +119,7 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
   const title = tx('Passeio', 'Stroll');
 
   return (
-    <div data-stroll-scene data-phase={phase} data-region={regionId} data-scene-art={art ? 'painted' : 'fallback'}
+    <div ref={dialogRef} data-stroll-scene data-phase={phase} data-region={regionId} data-scene-art={art ? 'painted' : 'fallback'}
       role="dialog" aria-modal="true" aria-label={title}
       style={{ position: 'fixed', inset: 0, zIndex: 200, overflow: 'hidden', backgroundColor: '#071413' }}>
       <div data-scene-track style={trackStyle}>
@@ -123,7 +130,7 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
             <div style={{ position: 'absolute', left: '50%', top: 0, width: '50%', height: '100%', background: `${fallback} center bottom / cover no-repeat`, transform: 'scaleX(-1)' }} />
           </>
         )}
-        <ScenePet src={playerSprite} xPct={SCENE_PLAYER_X} size={petSize} trackH={trackH} label={tx('Seu Soulmon', 'Your Soulmon')} data-scene-pet="player" />
+        <ScenePet facing="right" src={playerSprite} xPct={SCENE_PLAYER_X} size={petSize} trackH={trackH} label={tx('Seu Soulmon', 'Your Soulmon')} data-scene-pet="player" />
         {discovery && <ScenePet src={discovery.sprite} xPct={SCENE_FOUND_X} size={petSize} trackH={trackH} label={discovery.name} data-scene-pet="found" />}
       </div>
 

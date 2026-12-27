@@ -1,5 +1,6 @@
 import { sanitizeGlitchtamaBuy } from '../utils/glitchtamaTeste';
 import { sanitizeBonusTask, type BonusTaskState } from '../utils/bonusTask';
+import { avisarRegressao } from '../utils/cloudRegression';
 import { sanitizeCuidado, type CuidadoState } from '../utils/cuidado';
 import { sanitizeWeeklyBonus, sanitizeStageByWeek, type WeeklyBonusState, type StageWeekEntry } from '../utils/weeklyRetro';
 import { sanitizeGlitchtamaUsadoEm, sanitizeGlitchtamaCarry } from '../utils/glitchtamaBuff';
@@ -12,6 +13,7 @@ import { sanitizeFunSession } from '../utils/funSession';
 import { sanitizeFunTickets, type FunTickets } from '../utils/funTickets';
 import { normalizeGuildMission } from '../utils/guildMission';
 import { sanitizeCrystal } from '../utils/evolutionCrystal';
+import { sanitizePocaoEmCurso } from '../utils/potionForm';
 import { sanitizeFormaSnapshots, forcarOriginal } from '../utils/formaSnapshot';
 import { sanitizeFormasAlt, sanitizeFormaAltEquipada, spriteVisorOf } from '../utils/formasAlternativas';
 import { sanitizeRogueRun, type RogueRun } from '../utils/rogueDungeonSave';
@@ -72,13 +74,13 @@ import { spriteDoPerfilUrl } from '../utils/spriteDoPerfil';
 import { mergeCareCaps, type CareCaps } from '../utils/careCaps';
 import type { BondDailyLedger, BondDailyXP } from '../utils/bond';
 import { meetsPvpBond, bondLevelFor } from '../utils/bond';
-import { sanitizeCelebratedLevel } from '../utils/levelUp';
+import { sanitizeCelebratedLevel, curarCelebradoAposReset } from '../utils/levelUp';
 import { sanitizeTalentPicks } from '../utils/talents';
 import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
 import { sanitizeHexsmith, type HexsmithState } from '../utils/hexsmith';
 import { sanitizeBitsOrigin, type BitsOrigin } from '../utils/bitsOrigin';
-import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistasExtrasPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementKey, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
 import {
   resolvePlayerDayAnchor, sanitizePlayerDayAnchor, deviceOffsetMs, playerDayKey,
   type PlayerDayAnchor,
@@ -429,6 +431,8 @@ export interface GameState {
   incubation?: import('../utils/spriteTrigger').Incubation;
   /** O CRISTAL da evolução (31/10/2026, `utils/evolutionCrystal.ts`): o jogador tocou Evoluir e a forma nova está sendo desenhada. */
   evolutionCrystal?: import('../utils/evolutionCrystal').EvolutionCrystal;
+  /** Poção de elemento confirmada, no cristal até a arte chegar (`utils/potionForm.ts`). */
+  pocaoEmCurso?: import('../utils/potionForm').PocaoEmCurso;
   /** FORMAS ALTERNATIVAS (05/11/2026, `utils/formasAlternativas.ts`): por forma, os elementos já desbloqueados (o 1º é a original). */
   formasAlt?: import('../utils/formasAlternativas').FormasAlt;
   /** Qual forma alternativa está equipada em cada forma (ausente = a original). Cosmético. */
@@ -861,6 +865,8 @@ export interface GameState {
   conquistasPagas?: AchievementId[];
   /** Níveis 2 e 3 (`id@2`) já pagos. Campo à parte porque o app antigo apaga ids com `@` de `conquistasPagas`. Ausente = semear sem Bits. */
   conquistasNiveisPagas?: AchievementLevelKey[];
+  /** Os 3 níveis das conquistas de 20/12/2026 (`id`, `id@2`, `id@3`). Campo à parte pelo mesmo motivo. Ausente = `acertarConquistas` decide. */
+  conquistasExtrasPagas?: AchievementKey[];
   /** Foto dos contadores no reset geral de 01/12: as conquistas contam a partir daqui. Ausente = contam desde zero. */
   conquistaBase?: ConquistaBase;
   /** Evoluções, chegadas à mega e elementos vencidos desde o reset (o que a foto não permite derivar). */
@@ -1260,6 +1266,11 @@ function hydrateDecor(v: unknown): Partial<Record<SlotId, string>> {
   for (const [slot, id] of Object.entries(obj<unknown>(v))) {
     if (typeof id === 'string') out[slot as SlotId] = id;
   }
+  // 14/12/2026: a Fiação com Musgo saiu da parede para o canto esquerdo.
+  if (out.wall === 'furn-ruinas-fiacao-com-musgo') {
+    delete out.wall;
+    out['floor-left'] ??= 'furn-ruinas-fiacao-com-musgo';
+  }
   return out;
 }
 
@@ -1416,7 +1427,7 @@ function hydrateSteps(v: unknown): StepsRecord | undefined {
 function carregarSave(rawState: Partial<GameState>): GameState {
   const s = hydrateSave(rawState);
   // Reset geral de 01/12/2026 (uma vez; mesma regra do servidor). Cobre quem não tem nuvem.
-  return forcarOriginal(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined));
+  return forcarOriginal(curarCelebradoAposReset(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined)));
 }
 
 export function hidratarNuvem(nuvem: Partial<GameState>, atual?: GameState): GameState {
@@ -1748,11 +1759,11 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           },
         ),
         friends: strArr(loadedState.friends),
-        // 'bg-room' is free — always owned, even for saves from before it existed.
+        // 'bg-room' e o Cherry Grove são grátis — sempre na posse, mesmo em save antigo.
         // `arr()` e não `?? []`: um `ownedBackgrounds` NÃO-array fazia o spread
         // LANÇAR, o try/catch do inicializador caía para `freshGameState()` e o
         // jogador perdia o save inteiro em silêncio.
-        ownedBackgrounds: Array.from(new Set([...strArr(loadedState.ownedBackgrounds), 'bg-room'])),
+        ownedBackgrounds: Array.from(new Set([...strArr(loadedState.ownedBackgrounds), 'bg-room', 'bg-cerejeira-bosque-de-cerejeiras'])),
         equippedBackground: str(loadedState.equippedBackground) ?? null,
         ownedFurniture: strArr(loadedState.ownedFurniture),
         // `migrateDecor` devolve `loaded.equippedDecor` CRU quando ele existe —
@@ -1819,6 +1830,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         hexPetRenames: typeof loadedState.hexPetRenames === 'number' && Number.isFinite(loadedState.hexPetRenames) ? loadedState.hexPetRenames : undefined,
         evolutionLocked: loadedState.evolutionLocked === true,
         evolutionCrystal: sanitizeCrystal(loadedState.evolutionCrystal),
+        pocaoEmCurso: sanitizePocaoEmCurso(loadedState.pocaoEmCurso),
         formasAlt: sanitizeFormasAlt(loadedState.formasAlt),
         formaAltEquipada: sanitizeFormaAltEquipada(loadedState.formaAltEquipada),
         formaSnapshots: sanitizeFormaSnapshots(loadedState.formaSnapshots),
@@ -1936,6 +1948,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           : (gatilhoAntigoTasks100(loadedState) ? ['dias-completos-30'] : []),
         conquistasPagas: sanitizeConquistasPagas(loadedState.conquistasPagas), // ausente/lixo = undefined (o App semeia)
         conquistasNiveisPagas: sanitizeConquistasNiveisPagas(loadedState.conquistasNiveisPagas),
+        conquistasExtrasPagas: sanitizeConquistasExtrasPagas<AchievementKey>(loadedState.conquistasExtrasPagas),
         conquistaBase: sanitizeConquistaBase(loadedState.conquistaBase),
         conquistaContagem: sanitizeConquistaContagem(loadedState.conquistaContagem),
         mercMission: sanitizeMercMission(loadedState.mercMission),
@@ -2100,7 +2113,7 @@ function freshGameState(): GameState {
       pvpEnabled: true,
       trophies: [],
       friends: [],
-      ownedBackgrounds: ['bg-room'],
+      ownedBackgrounds: ['bg-room', 'bg-cerejeira-bosque-de-cerejeiras'],
       equippedBackground: null,
       ownedFurniture: [],
       equippedDecor: {},
@@ -2277,6 +2290,21 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
    * É o que impede a inanição do debounce (ver a constante abaixo).
    */
   const rajadaComecouEm = useRef<number | null>(null);
+  /** Q-03 — envia JÁ o POST que ainda espera o debounce. `null` = nada pendente. */
+  const enviarPendente = useRef<(() => void) | null>(null);
+  // Q-03: ir para segundo plano pode matar o processo antes dos 3 s. `pause` é o do Capacitor (evento do documento).
+  useEffect(() => {
+    const enviar = () => enviarPendente.current?.();
+    const aoMudar = () => { if (document.visibilityState === 'hidden') enviar(); };
+    document.addEventListener('visibilitychange', aoMudar);
+    document.addEventListener('pause', enviar);
+    window.addEventListener('pagehide', enviar);
+    return () => {
+      document.removeEventListener('visibilitychange', aoMudar);
+      document.removeEventListener('pause', enviar);
+      window.removeEventListener('pagehide', enviar);
+    };
+  }, []);
   /**
    * R-3 — a última classe de falha já avisada ao jogador. Um 403 permanente
    * dispara a cada gesto; avisar a cada gesto vira ruído que ensina a ignorar
@@ -2500,6 +2528,7 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
         return;
       }
       rajadaComecouEm.current = null;
+      enviarPendente.current = null;
       if (sessaoEncerrando()) return;
       if (cargaDegradada.current) return;
       // R-3 — o retorno é LIDO. Antes este `false` era jogado fora: o servidor
@@ -2528,6 +2557,14 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
           if (!reconciliando.current) {
             reconciliando.current = true;
             setPedidoReconciliar(n => n + 1);
+          }
+          return;
+        }
+        // Q-01: regressão recusada pelo servidor → oferece restaurar a nuvem (modal em App). 1x por sessão; pendência em módulo, não estado (R-1).
+        if (resultado.kind === 'regression') {
+          if (!isDemoMode(gameState) && falhaJaAvisada.current !== 'regression') {
+            falhaJaAvisada.current = 'regression';
+            avisarRegressao();
           }
           return;
         }
@@ -2618,7 +2655,8 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
       }
     };
     timer = setTimeout(disparar, espera);
-    return () => clearTimeout(timer);
+    enviarPendente.current = () => { clearTimeout(timer); disparar(); };
+    return () => { clearTimeout(timer); enviarPendente.current = null; };
   }, [gameState]);
 
   // `applySpritePose` (utils/spritePose.ts, único dono de escrita) escreve por aqui.

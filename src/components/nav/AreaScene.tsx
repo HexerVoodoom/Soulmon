@@ -9,7 +9,7 @@ import { LotIndicator } from './LotIndicator';
 import type { LotIndicatorId } from '../../utils/lotIndicators';
 import type { QuestMark as MissionMarkKind } from '../../utils/questMarks';
 import { Icon } from '../ui/Icon';
-import { lotIconArt, lotIconName } from '../../utils/lotIcons';
+import { lotPillArt, lotIconName } from '../../utils/lotIcons';
 import { LockBadge, LockNotice, lockLabel } from '../ui/LockBadge';
 import { tx } from '../../utils/i18n';
 import clockIcon from '../../assets/soulmon/icons/icon-clock.png';
@@ -109,6 +109,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
   return (
     <div
       data-area-scene={areaId}
+      className="sm2-mapa-fundo"
       /* A cena NÃO rola (nem por foco): um lote cujo botão passa da borda (o Passeio, `left 76% + width 56%` = 104%) fazia
          o foco (abrir a folha, devolver o foco ao lote) empurrar a cena 16px para a esquerda — a folha inteira saía
          junto: sem margem à esquerda, cortada à direita, ✕ fora do lugar. `overflow: hidden` ainda é um scroll container. */
@@ -237,8 +238,8 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
               textAlign: 'center',
             }}
           >
-            {lotIconArt(areaId, lot.id)
-              ? <img src={lotIconArt(areaId, lot.id)} alt="" aria-hidden="true" draggable={false} width={20} height={20} data-lot-icon-art style={{ width: 20, height: 20, display: 'block', flex: 'none' }} />
+            {lotPillArt(areaId, lot.id)
+              ? <img src={lotPillArt(areaId, lot.id)} alt="" aria-hidden="true" draggable={false} width={20} height={20} data-lot-icon-art style={{ width: 20, height: 20, display: 'block', flex: 'none' }} />
               : <Icon name={lotIconName(areaId, lot.id)} size={20} tone="gold" />}
             {lot.label}
           </span>
@@ -291,8 +292,8 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
                       color: '#E9F5F2', textAlign: 'center',
                     }}
                   >
-                    {lotIconArt(areaId, lot.id)
-                      ? <img src={lotIconArt(areaId, lot.id)} alt="" aria-hidden="true" draggable={false} width={20} height={20} data-lot-icon-art style={{ width: 20, height: 20, display: 'block', flex: 'none' }} />
+                    {lotPillArt(areaId, lot.id)
+                      ? <img src={lotPillArt(areaId, lot.id)} alt="" aria-hidden="true" draggable={false} width={20} height={20} data-lot-icon-art style={{ width: 20, height: 20, display: 'block', flex: 'none' }} />
                       : <Icon name={lotIconName(areaId, lot.id)} size={20} tone="gold" />}
                     {lot.label}
                   </span>

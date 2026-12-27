@@ -39,6 +39,7 @@ import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
+import { playDinoBatida, playDinoPulo, prepararSonsDoJogo } from '../utils/sounds';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -340,6 +341,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     if (s.h <= 0 || s.floor > 0) {
       s.floor = 0;
       s.vy = JUMP_VY;
+      playDinoPulo();
       try { navigator.vibrate?.(8); } catch { /* noop */ }
     }
   }, []);
@@ -350,6 +352,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     setEarned(0);
     setPhase('playing');
   };
+  useEffect(() => { prepararSonsDoJogo('dino'); }, []);
   const autoStarted = useRef(false);
   useEffect(() => {
     if (!autoStart || autoStarted.current) return;
@@ -476,6 +479,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       const ch = challengeRef.current;
       const reached = !dead && !!ch && s.score >= ch.goal; // morrer no mesmo frame da meta NÃO é vitória
       if (!dead && !reached) { raf = requestAnimationFrame(tick); return; }
+      if (dead) playDinoBatida();
       if (ch) { ch.onResult(reached); return; }
 
       // Game over

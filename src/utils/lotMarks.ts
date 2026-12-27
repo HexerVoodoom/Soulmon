@@ -2,7 +2,7 @@
  * MARCAS SOBRE OS PRÉDIOS DO MAPA (pedido do dono, 04/11/2026).
  *
  *  · "!" / "?" (`lotMissionMarks`): TODO prédio com missão a fazer recebe a marca, não só o Caderno. Fontes: o Passeio, as missões da
- *    semana (Torneio), as Conquistas (Mercado), as missões do dia dos jogos/atividades (mapa evento → prédio abaixo) e as missões de
+ *    semana (Torneio), as missões do dia dos jogos/atividades (mapa evento → prédio abaixo) e as missões de
  *    prédio listadas. Vale a mais urgente por prédio ("?" vence "!"), como em `questMarks`.
  *  · MOEDA DE RECURSO (`lotCoins`): o prédio que tem uma recompensa-recurso DISPONÍVEL agora mostra uma moeda (raio da energia em
  *    amarelo num círculo escuro). É só um indicador: usado ou no limite, some. A lista `LOT_COIN_RULES` é pequena e tipada.
@@ -25,7 +25,7 @@ export const DAILY_EVENT_BUILDING: Readonly<Record<DailyEvent, BuildingId | null
   mercado: 'mercado.itens', amigo: 'laboratorio.amigos', presente: 'laboratorio.amigos',
   banho: null, carinho: null, comida: null, humor: null, sono: null,
   // Missões dos NPCs (12/11/2026): cada uma marca o prédio de quem a passa (`m.building`); o mapa de evento cobre o tipo.
-  essencia: 'laboratorio.evolucao', hex: 'forja.hexsmith', melhoria: 'forja.ferreiro', compra: 'mercado.itens', conquista: 'mercado.conquistas',
+  essencia: 'laboratorio.evolucao', hex: 'forja.hexsmith', melhoria: 'forja.ferreiro', compra: 'mercado.itens', conquista: null, // resgate é em Missões: nenhum prédio marca
   prato: 'mercado.itens', feira: 'hall.feira', cla: 'hall.guilda', passeio: 'exploracao.passeio',
   salao: 'jogos.salao', mente: 'jogos.mente', journal: 'forja.caderno',
 };
@@ -37,8 +37,6 @@ export interface LotMarkInput {
   passeio: QuestMark;
   /** As missões da semana (`questMarks().torneio`) moram no Torneio. */
   weekly: QuestMark;
-  /** As Conquistas (`questMarks().conquistas`) moram no Mercado. */
-  conquistas: QuestMark;
   dailyMissions: DailyMissionsState | undefined;
   /** §242: há convite de amizade recebido ou presente novo (o servidor decide; `App` só repassa). Marca "!" no prédio Amigos. */
   friendsAlert?: boolean;
@@ -52,7 +50,6 @@ export function lotMissionMarks(i: LotMarkInput): Partial<Record<BuildingId, Que
   for (const [id, m] of Object.entries(i.buildings ?? {}) as [BuildingId, QuestMark][]) put(id, m);
   put('exploracao.passeio', i.passeio);
   put('arena.torneio', i.weekly);
-  put('mercado.conquistas', i.conquistas);
   if (i.friendsAlert) put('laboratorio.amigos', 'available');
   for (const m of dailyMissionsFor(i.day, i.bondLevel)) {
     const b = m.npc ? m.building : DAILY_EVENT_BUILDING[m.event];

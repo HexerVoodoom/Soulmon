@@ -1,16 +1,18 @@
 import { readFlag, writeFlag } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
-import { tocarNa } from './audioBus';
+import { garantirBarramento, tocarNa } from './audioBus';
 import { CATEGORIA_DO_SOM, OFFSET_POR_SOM_DB, db2lin } from './loudness';
 
 /** Ganho-base do `beep` de 0,12 × a calibração medida do som (hoje só o level up; o combate é de `sfxCombate.ts`). */
 const GANHO_BASE_COMBATE = 0.12;
 const GANHO_LEVELUP = GANHO_BASE_COMBATE * db2lin(OFFSET_POR_SOM_DB.playLevelUp);
-import { assetPronto, prepararAssets, prepararSfxLivres, sfxLivrePronto, tocarBuffer, type NomeDeAsset } from './sonsAssets';
+import { ASSETS_DE_SOM, assetPronto, prepararAssets, prepararGrupo, prepararSfxLivres, sfxLivrePronto, tocarBuffer, type GrupoDeJogo, type NomeDeAsset } from './sonsAssets';
 import { aoGestoSonoro } from './trilha';
 import type { NomeSfxCombate } from './sfxCombate';
 import { prepararSfxCombate, sfxCombatePronto } from './sfxCombateCarga';
-import { ATAQUE_S, PISO, duracaoDe, parciaisDing, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
+import { prepararSonsInterface, sonsInterfaceProntos } from './sonsInterfaceCarga';
+import type { NomeSomInterface } from './sonsInterface';
+import { ATAQUE_S, PISO, duracaoDe, parciaisAvisoPesadelo, parciaisDing, parciaisImpactoEspecial, parciaisPop, parciaisSinoDeVento, parciaisTique, type Parcial } from './sonsRecompensa';
 
 const MUTED_KEY = STORAGE_KEYS.SOUND_MUTED;
 
@@ -58,6 +60,8 @@ function playComAsset(
 ): void {
   play(nomeDoSom, (ctx, destino) => {
     prepararAssets(ctx);
+    const grupo = (ASSETS_DE_SOM[nomeDoSom] as { grupo?: GrupoDeJogo }).grupo;
+    if (grupo) prepararGrupo(ctx, grupo);
     const buf = assetPronto(nomeDoSom);
     return buf ? tocarBuffer(ctx, destino, buf) : procedural(ctx, destino);
   });
@@ -107,6 +111,14 @@ export function playPresence(): void {
   });
 }
 
+/** Ronrom do carinho (decisão do dono em 22/12, revê a S11). Uma vez por gesto, quem guarda é o `CompanionHUD`. */
+export function playCarinho(): void {
+  playComAsset('playCarinho', (ctx, destino) => {
+    for (let i = 0; i < 18; i++) beep(ctx, destino, 70, i * 0.048, 0.035, 'sawtooth', 0.35);
+    return 0.86;
+  });
+}
+
 /** Short ascending 3-note arpeggio (C–E–G) */
 export function playTaskComplete(): void {
   playComAsset('playTaskComplete', (ctx, destino) => {
@@ -119,7 +131,7 @@ export function playTaskComplete(): void {
 
 /** Quick 2-note munch */
 export function playFeed(): void {
-  play('playFeed', (ctx, destino) => {
+  playComAsset('playFeed', (ctx, destino) => {
     beep(ctx, destino, 440, 0,    0.06, 'square', 0.250427);
     beep(ctx, destino, 330, 0.07, 0.09, 'square', 0.250427);
     return 0.16;
@@ -128,7 +140,7 @@ export function playFeed(): void {
 
 /** Water-drip bursts */
 export function playShower(): void {
-  play('playShower', (ctx, destino) => {
+  playComAsset('playShower', (ctx, destino) => {
     const pitches = [600, 750, 520, 680, 580, 720];
     pitches.forEach((freq, i) => {
       beep(ctx, destino, freq, i * 0.09, 0.06, 'sine', 0.232594);
@@ -239,14 +251,44 @@ export function playAttackRanged(): void { playSfx('playAttackRanged'); }
 /** D-89 — CARREGANDO o especial: energia subindo em crescendo (até ~0,95 s). */
 export function playCharge(): void { playSfx('playCharge'); }
 
-/** D-90 — SOLTANDO o especial: o estouro (sub-grave + estalo + varredura + acorde que cintila). */
-export function playSpecial(): void { playSfx('playSpecial'); }
+/* ── OS SONS DE INTERFACE (dono, 22/12/2026) ─────────────────────────────────────────────────────────────────
+   Síntese própria de `sonsInterface.ts`, aprovada em prévia. Chunk sob demanda, pedido pelo App ao montar; se ainda não
+   chegou, este toque sai mudo e o próximo toca. */
+function tocarInterface(nome: NomeSomInterface): void {
+  const mod = sonsInterfaceProntos();
+  if (!mod && !isMuted()) void prepararSonsInterface();
+  play(nome, (ctx, destino) => {
+    if (!mod) return 0;
+    const canais = mod.canaisDoSom(nome);
+    const buffer = ctx.createBuffer(canais.length, canais[0].length, mod.SR);
+    canais.forEach((c, i) => buffer.getChannelData(i).set(c));
+    const fonte = ctx.createBufferSource();
+    const vol = ctx.createGain();
+    vol.gain.value = db2lin(OFFSET_POR_SOM_DB[nome]);
+    fonte.buffer = buffer;
+    fonte.connect(vol);
+    vol.connect(destino);
+    fonte.start(ctx.currentTime);
+    return buffer.length / mod.SR;
+  });
+}
 
-/** D-91 — VITÓRIA (curta): corrida pentatônica que cai num acorde de dó maior. */
-export function playVictory(): void { playSfx('playVictory'); }
+/** O especial ANUNCIADO (a entrada da faixa com o nome). O impacto é `playImpactoEspecial`. */
+export function playSpecial(): void { tocarInterface('playSpecial'); }
+/** Compra que passou (Transação). */
+export function playCompra(): void { tocarInterface('playCompra'); }
+/** Compra recusada ou toque em botão bloqueado. */
+export function playErro(): void { tocarInterface('playErro'); }
+/** Botão principal dos componentes padrão. */
+export function playBotaoPrincipal(): void { tocarInterface('playBotaoPrincipal'); }
+/** Botão cancelar dos componentes padrão. */
+export function playBotaoCancelar(): void { tocarInterface('playBotaoCancelar'); }
 
-/** D-92 — DERROTA (curta, tom NEUTRO): três notas suaves descendo, consonantes. Sem culpa nem escárnio (C-6). */
-export function playDefeat(): void { playSfx('playDefeat'); }
+/** VITÓRIA ("criatura digital", `sonsInterface.ts`). */
+export function playVictory(): void { tocarInterface('playVictory'); }
+
+/** DERROTA (`sonsInterface.ts`): duas notas que descem e um lamento curto. */
+export function playDefeat(): void { tocarInterface('playDefeat'); }
 
 /* ── O SOM DO LEVEL UP (pedido do dono, 11/10/2026) ───────────────────────
    Subir de Vínculo é um MARCO (categoria `marco`, por `CATEGORIA_DO_SOM` — o EVENTO decide, R-CAT).
@@ -384,7 +426,7 @@ export function playVisorTune(): void {
    **D11 mora no CHAMADOR** (`useRewardReveal`): aba visível + áudio já liberado por um gesto da sessão. Os parciais vêm de
    `sonsRecompensa.ts` — a mesma lista que o teste de loudness renderiza e mede. NÃO OUVIDOS (sem escuta humana ainda — S8). */
 function tocarParciais(
-  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime',
+  nomeDoSom: 'playRewardPop' | 'playCoinRoll' | 'playCoinLand' | 'playWindChime' | 'playImpactoEspecial' | 'playAvisoPesadelo',
   parciais: readonly Parcial[],
 ): void {
   play(nomeDoSom, (ctx, destino) => {
@@ -421,3 +463,65 @@ export function playCoinLand(): void { tocarParciais('playCoinLand', parciaisDin
 
 /** Sino de vento da decoração (`variacao` escolhe uma das badaladas). D11 mora no chamador (`useWindChime`). */
 export function playWindChime(variacao = 0): void { tocarParciais('playWindChime', parciaisSinoDeVento(variacao)); }
+
+/** Baque do golpe especial que ACERTA (junto do tremor e do clarão da cena de combate). D11 mora no chamador (`BattleStage`). */
+export function playImpactoEspecial(): void { tocarParciais('playImpactoEspecial', parciaisImpactoEspecial()); }
+/** Aviso do Pesadelo ao "Encarar" (tropeço digital). D11: sai de um toque do jogador (`NightmareBattle`). */
+export function playAvisoPesadelo(): void { tocarParciais('playAvisoPesadelo', parciaisAvisoPesadelo()); }
+
+/* ── OS SONS DOS MINIJOGOS (dono, 23/12/2026: "Tudo A") ─────────────────────────────────────────────────────────────
+   Síntese própria (`docs/Attributions.md`), um WebM por evento em `public/sounds/`, categoria `arcade` (R-CAT: o evento é de
+   minijogo e repete), já no alvo: toca a ganho 1. **Carga por jogo**: a tela do jogo chama `prepararSonsDoJogo(grupo)` ao montar
+   (só com o áudio ligado); nada sai da rede na abertura do app. Se o arquivo ainda não chegou, toca um tique de 30 ms no lugar.
+   **A R-EX (120 ms, uma fonte por gesto) vale sem exceção**: quem chama é que não pode disparar mais de um som por passo. */
+export function prepararSonsDoJogo(grupo: GrupoDeJogo): void {
+  if (isMuted()) return;
+  const b = garantirBarramento();
+  if (b) prepararGrupo(b.ctx, grupo);
+}
+
+/** O reserva de enquanto o arquivo do jogo não chegou: um tique curto e baixo, só para a chamada nunca ficar sem resposta. */
+function tique(ctx: AudioContext, destino: AudioNode): number {
+  beep(ctx, destino, 660, 0, 0.03, 'sine', 0.05);
+  return 0.03;
+}
+function somDeJogo(nome: NomeDeAsset): void { playComAsset(nome, tique); }
+
+/** Match 3 — o tabuleiro. Quem escolhe QUAL toca é `Match3Game.tsx` (e `match3Sons.ts`, o ponto único dos passos). */
+export function playM3Selecionar(): void { somDeJogo('playM3Selecionar'); }
+export function playM3Trocar(): void { somDeJogo('playM3Trocar'); }
+export function playM3TrocaInvalida(): void { somDeJogo('playM3TrocaInvalida'); }
+export function playM3Comb3(): void { somDeJogo('playM3Comb3'); }
+export function playM3Comb4(): void { somDeJogo('playM3Comb4'); }
+export function playM3Comb5(): void { somDeJogo('playM3Comb5'); }
+export function playM3CascataX2(): void { somDeJogo('playM3CascataX2'); }
+export function playM3CascataX3(): void { somDeJogo('playM3CascataX3'); }
+export function playM3CascataX4(): void { somDeJogo('playM3CascataX4'); }
+export function playM3CascataX5(): void { somDeJogo('playM3CascataX5'); }
+export function playM3GemasCaindo(): void { somDeJogo('playM3GemasCaindo'); }
+export function playM3EspecialCriada(): void { somDeJogo('playM3EspecialCriada'); }
+export function playM3EspecialExplode(): void { somDeJogo('playM3EspecialExplode'); }
+export function playM3Embaralhar(): void { somDeJogo('playM3Embaralhar'); }
+export function playM3Dica(): void { somDeJogo('playM3Dica'); }
+export function playM3TurnoExtra(): void { somDeJogo('playM3TurnoExtra'); }
+/** Os dois tiques dos últimos segundos do relógio do Boss do Match 3 (único relógio do app com aviso de "acabando"). */
+export function playTempoAcabando(): void { somDeJogo('playTempoAcabando'); }
+
+/** Puzzles da Mente. */
+export function playMenteMarcar(): void { somDeJogo('playMenteMarcar'); }
+export function playMenteDesmarcar(): void { somDeJogo('playMenteDesmarcar'); }
+export function playMenteErrada(): void { somDeJogo('playMenteErrada'); }
+export function playMenteResolvido(): void { somDeJogo('playMenteResolvido'); }
+/** As quatro notas do Eco (marimba: dó, mi, sol, dó agudo). `pedra` 0..3 é o índice da pedra. */
+export function playMenteEco1(): void { somDeJogo('playMenteEco1'); }
+export function playMenteEco2(): void { somDeJogo('playMenteEco2'); }
+export function playMenteEco3(): void { somDeJogo('playMenteEco3'); }
+export function playMenteEco4(): void { somDeJogo('playMenteEco4'); }
+export function playMenteBolha(): void { somDeJogo('playMenteBolha'); }
+
+/** Dino e Pedra, papel, tesoura. */
+export function playDinoPulo(): void { somDeJogo('playDinoPulo'); }
+export function playDinoBatida(): void { somDeJogo('playDinoBatida'); }
+export function playPptEscolha(): void { somDeJogo('playPptEscolha'); }
+export function playPptVitoria(): void { somDeJogo('playPptVitoria'); }
+export function playPptDerrota(): void { somDeJogo('playPptDerrota'); }

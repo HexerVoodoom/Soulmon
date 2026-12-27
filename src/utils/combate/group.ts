@@ -87,6 +87,13 @@ export interface GroupOptions {
    * (`null` = sem escolha). Escolhido morto ou inválido cai no 1º vivo (`combate/alvo.ts`). Sem a opção, nada muda.
    */
   readonly target?: () => number | null;
+  /**
+   * LUTA DE DEMONSTRAÇÃO (simulação do Drive): ninguém perde HP e a luta não termina sozinha (quem joga é que encerra). O golpe
+   * segue valendo para a ENERGIA (como se tivesse doído) e o evento leva em `potencial` a fração que teria saído. Ausente = nada muda.
+   */
+  readonly semDano?: boolean;
+  /** Fator sobre TODO ganho de energia (tempo, dano dado/levado, torcida). Padrão 1. */
+  readonly energiaX?: number;
 }
 
 export type GroupWinner = 'player' | 'foes' | 'draw';
@@ -110,6 +117,8 @@ export interface GroupEvent {
   readonly comp?: true;
   /** O ESCUDO do alvo engoliu o golpe inteiro. `frac` 0 sem isto = o golpe ERROU. */
   readonly absorbed?: true;
+  /** Só com `GroupOptions.semDano`: a fração que o golpe teria tirado (`frac` vai 0). */
+  readonly potencial?: number;
   readonly t: number;
   /** 0 = player, 1+i = foe i. */
   readonly who: number;
@@ -182,6 +191,8 @@ export function* groupFightSteps(
 ): Generator<GroupEvent, GroupResult, number | undefined> {
   const seed = opts.seed | 0;
   const hpS = opts.hpScale ?? 1;
+  const ex = opts.energiaX ?? 1;
+  const porSegundo = ENERGY.perSecond * ex;
   const variance = opts.variance === undefined ? VARIANCE : opts.variance;
   const wl = opts.windowLevel ?? Math.max(player.combatant.level, ...foes.map((f) => f.combatant.level));
   const win = windowSeconds(wl);
@@ -212,7 +223,7 @@ export function* groupFightSteps(
   const timed: { t: number; fn: () => void }[] = [];
   for (const ch of opts.cheer ?? []) {
     if (ch.side !== 0) continue;
-    timed.push({ t: ch.t, fn: () => { if (pl.sp && pl.dead === Infinity) pl.en += CHEER.energyPerDischarge; } });
+    timed.push({ t: ch.t, fn: () => { if (pl.sp && pl.dead === Infinity) pl.en += CHEER.energyPerDischarge * ex; } });
   }
   let t = 0;
   let tPrev = 0;
@@ -243,7 +254,7 @@ export function* groupFightSteps(
       : { kind, t, who, n, frac, hp: pl.hp, foesHp: E.map((f) => f.hp), energy: pl.en }
   );
   const gain = (f: G, x: number, per: number) => {
-    if (f.sp && f.dead === Infinity) f.en += per * x;
+    if (f.sp && f.dead === Infinity) f.en += per * ex * x;
   };
   let compDano = 0;
   const hit = (src: G, v: G, frac: number, kind: 'attack' | 'tick', from: ShieldSource, comp = false) => {
@@ -260,11 +271,12 @@ export function* groupFightSteps(
     }
     const hp0 = Math.round(v.hp * v.pts);
     lose = Math.min(lose, hp0);
-    v.hp = (hp0 - lose) / v.pts;
+    if (!opts.semDano) v.hp = (hp0 - lose) / v.pts;
     gain(src, d / v.pts, ENERGY.perDealt);
     gain(v, d / v.pts, ENERGY.perReceived);
-    const e = ev(kind, src.who, lose / v.pts);
+    const e = ev(kind, src.who, opts.semDano ? 0 : lose / v.pts);
     if (ab > 0 && lose === 0) (e as { absorbed?: true }).absorbed = true;
+    if (opts.semDano) (e as { potencial?: number }).potencial = lose / v.pts;
     if (comp) { if (src === pl) compDano += lose / v.pts; (e as { comp?: true }).comp = true; }
     pending.push(e);
   };
@@ -422,17 +434,17 @@ export function* groupFightSteps(
     for (const e of timed) if (e.t < tt) tt = e.t;
     if (opts.cheerDrain && pl.sp && pl.dead === Infinity) {
       const n = Math.max(0, Math.floor(opts.cheerDrain()));
-      if (n > 0) pl.en += CHEER.energyPerDischarge * n;
+      if (n > 0) pl.en += CHEER.energyPerDischarge * ex * n;
     }
     let tEn = Infinity;
     for (const f of all) {
       // §228: silenciado não acorda o relógio (com a barra cheia o tempo pararia); a energia segue guardada e sai no primeiro instante livre
-      if (f.sp && f.dead === Infinity && f.nSil <= EPS) tEn = Math.min(tEn, t + Math.max(0, ENERGY_TRIGGER - f.en) / ENERGY.perSecond);
+      if (f.sp && f.dead === Infinity && f.nSil <= EPS) tEn = Math.min(tEn, t + Math.max(0, ENERGY_TRIGGER - f.en) / porSegundo);
     }
     let tN = Infinity;
     for (const f of all) if (f.dead === Infinity) tN = Math.min(tN, f.next);
     t = Math.min(tN, tt, tEn);
-    for (const f of all) if (f.sp && f.dead === Infinity) f.en += ENERGY.perSecond * (t - tPrev);
+    for (const f of all) if (f.sp && f.dead === Infinity) f.en += porSegundo * (t - tPrev);
     tPrev = t;
     for (let i = timed.length - 1; i >= 0; i--) if (timed[i].t - t < EPS) timed.splice(i, 1)[0].fn();
     for (const me of all) {

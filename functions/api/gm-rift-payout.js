@@ -10,14 +10,14 @@
 import { comEntitlementLegivel } from './_entitlements.js';
 import { kv } from './_kv.js';
 import { verifiedAdmin } from './_admin.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { approveRiftPrize, rejectRiftPrize, listRiftPrizes } from './_riftPayout.js';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const forbidden = () => Response.json({ error: 'forbidden' }, { status: 403, headers });
 
 async function gate(request, env) {
-  const g = takeToken('gm-rift-payout', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const g = await takeTokenShared(env, 'gm-rift-payout', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!g.ok) return tooManyRequests(g.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return forbidden();
   if (!kv(env)) return Response.json({ error: 'Unavailable' }, { status: 503, headers });

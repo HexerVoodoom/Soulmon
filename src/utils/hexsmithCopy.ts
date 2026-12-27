@@ -126,6 +126,7 @@ export const HEX_UI = {
   forging: p('Forging…', 'Forjando…'),
   forgeOffline: p('No connection. The HEX is forged on the server; nothing was charged. Try again when you are online.', 'Sem conexão. O HEX é forjado no servidor; nada foi cobrado. Tente de novo quando estiver online.'),
   forgeFailed: p('The forge did not answer. Nothing was charged; try again.', 'A forja não respondeu. Nada foi cobrado; tente de novo.'),
+  forgeAuth: p('Sign in again with your email to continue. Nothing was charged.', 'Entre de novo com seu e-mail para continuar. Nada foi cobrado.'),
   forgeNoFunds: p('The server did not find the balance for this HEX. Nothing was charged.', 'O servidor não encontrou saldo para este HEX. Nada foi cobrado.'),
   close: p('Back to the Ports', 'Voltar às Portas'),
   noMatch: p('No unlocked element has all these bases yet. Elements unlock in the Drive.', 'Nenhum elemento desbloqueado tem todas essas bases ainda. Os elementos se desbloqueiam no Drive.'),

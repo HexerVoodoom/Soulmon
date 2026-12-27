@@ -8,7 +8,7 @@
 
 import { kv, kvOrThrow } from './_kv.js';
 import { verifiedAdmin } from './_admin.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, tooManyRequests } from './_rateLimit.js';
 import { REVIEW_PREFIX, REPORT_ID_RE, readReport, referenciaDoReport, decidirReport, cleanNote, DECISOES, MAX_INSTRUCAO } from './_spriteReview.js';
 
 const PAGE = 30;
@@ -31,7 +31,7 @@ export function gmView(r, referenceKey = null) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const gate = takeToken('gm-reviews', clientKey(request), { limit: 30, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'gm-reviews', clientKey(request), { limit: 30, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return forbidden();
   if (!kv(env)) return Response.json({ error: 'Unavailable' }, { status: 503, headers });
@@ -50,7 +50,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const gate = takeToken('gm-reviews-post', clientKey(request), { limit: 20, windowMs: 60_000 });
+  const gate = await takeTokenShared(env, 'gm-reviews-post', clientKey(request), { limit: 20, windowMs: 60_000 });
   if (!gate.ok) return tooManyRequests(gate.retryAfter);
   if (!(await verifiedAdmin(env, request)).admin) return forbidden();
   if (!kv(env)) return Response.json({ error: 'Unavailable' }, { status: 503, headers });

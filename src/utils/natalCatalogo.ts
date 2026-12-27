@@ -20,8 +20,8 @@ import { NATAL_ARVORE_ID, NATAL_CAIXA_ID, NATAL_CAIXAS_ID, NATAL_GUIRLANDA_ID, N
 
 export const NATAL_FUNDO: ShopItem = {
   id: NATAL_FUNDO_ID, kind: 'bg', icon: '🎄',
-  namePt: 'Fundo de Natal', nameEn: 'Christmas Background',
-  descPt: 'Ganho no evento de Natal de 2026', descEn: 'Earned in the 2026 Christmas event',
+  namePt: 'Fundo Winterveil', nameEn: 'Winterveil Background',
+  descPt: 'Ganho no evento Winterveil de 2026', descEn: 'Earned in the 2026 Winterveil event',
   price: 0, unlock: { kind: 'mission', missionId: 'natal-fundo-grant' },
 };
 export const NATAL_FUNDO_CENARIO = {
@@ -29,26 +29,26 @@ export const NATAL_FUNDO_CENARIO = {
 };
 export const NATAL_MOLDURA: AvatarFrame = {
   id: NATAL_MOLDURA_ID, namePt: 'Moldura Guirlanda', nameEn: 'Garland Frame', origin: 'event',
-  howPt: 'Dada no evento de Natal de 2026.', howEn: 'Given in the 2026 Christmas event.',
+  howPt: 'Dada no evento Winterveil de 2026.', howEn: 'Given in the 2026 Winterveil event.',
   look: { ring: '#2F7D4A', accent: '#D6453D', line: 'double', width: 3 },
 };
 const peca = (id: string, namePt: string, nameEn: string): ShopItem => ({
   id, kind: 'furniture', icon: '🎁', slot: 'floor-right', slotsPermitidos: 'chao', fits: 'any', namePt, nameEn,
-  descPt: 'Ganho presenteando amigos no Natal de 2026', descEn: 'Earned by gifting friends during Christmas 2026',
+  descPt: 'Ganho presenteando amigos no Winterveil de 2026', descEn: 'Earned by gifting friends during Winterveil 2026',
   price: 0, unlock: { kind: 'mission', missionId: `${id}-grant` },
 });
 export const NATAL_CAIXA = peca(NATAL_CAIXA_ID, 'Caixa de presente', 'Gift Box');
 export const NATAL_CAIXAS = peca(NATAL_CAIXAS_ID, 'Pilha de presentes', 'Gift Stack');
 export const NATAL_GUIRLANDA: ShopItem = {
-  id: NATAL_GUIRLANDA_ID, kind: 'furniture', icon: '🎄', slot: 'wall', fits: 'any', namePt: 'Guirlanda de Natal', nameEn: 'Christmas Garland',
+  id: NATAL_GUIRLANDA_ID, kind: 'furniture', icon: '🎄', slot: 'wall', fits: 'any', namePt: 'Guirlanda Winterveil', nameEn: 'Winterveil Garland',
   price: 0, unlock: { kind: 'mission', missionId: `${NATAL_GUIRLANDA_ID}-grant` },
-  descPt: 'Ganha convidando amigos no Natal de 2026', descEn: 'Earned by inviting friends in Christmas 2026',
+  descPt: 'Ganha convidando amigos no Winterveil de 2026', descEn: 'Earned by inviting friends in Winterveil 2026',
 };
 
-const PREMIUM = { descPt: 'Premium do Natal de 2026 (assinantes)', descEn: 'Christmas 2026 premium (members)', price: 0 };
+const PREMIUM = { descPt: 'Premium do Winterveil de 2026 (assinantes)', descEn: 'Winterveil 2026 premium (members)', price: 0 };
 export const NATAL_ARVORE: ShopItem = {
   ...PREMIUM, id: NATAL_ARVORE_ID, kind: 'furniture', icon: '🎄', slot: 'floor-left', slotsPermitidos: 'chao', fits: 'any',
-  namePt: 'Árvore de Natal', nameEn: 'Christmas Tree', unlock: { kind: 'mission', missionId: `${NATAL_ARVORE_ID}-grant` },
+  namePt: 'Árvore Winterveil', nameEn: 'Winterveil Tree', unlock: { kind: 'mission', missionId: `${NATAL_ARVORE_ID}-grant` },
 };
 export const NATAL_PISCA: ShopItem = {
   ...PREMIUM, id: NATAL_PISCA_ID, kind: 'furniture', icon: '✨', slot: 'wall', fits: 'any',
@@ -56,7 +56,7 @@ export const NATAL_PISCA: ShopItem = {
 };
 export const NATAL_NEVE: ShopItem = {
   ...PREMIUM, id: NATAL_NEVE_ID, kind: 'bg', icon: '❄️',
-  namePt: 'Natal com neve', nameEn: 'Snowy Christmas', unlock: { kind: 'mission', missionId: `${NATAL_NEVE_ID}-grant` },
+  namePt: 'Winterveil com neve', nameEn: 'Snowy Winterveil', unlock: { kind: 'mission', missionId: `${NATAL_NEVE_ID}-grant` },
 };
 export const NATAL_NEVE_CENARIO = {
   id: NATAL_NEVE_ID, namePt: NATAL_NEVE.namePt, nameEn: NATAL_NEVE.nameEn, css: `url(${fundoNeve})`, baseColor: '#0b1630', fx: neve,

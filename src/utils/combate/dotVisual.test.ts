@@ -18,8 +18,8 @@ describe('dano contínuo: um dos 4 visuais por elemento', () => {
     for (const [el, efeito] of base) expect(efeitoDoEspecial('dot', el), el).toBe(efeito);
   });
 
-  it('os 273: todo elemento tem visual, e o composto herda do 1º componente', () => {
-    expect(ESSENCE_ELEMENT_IDS).toHaveLength(273);
+  it('os 289: todo elemento tem visual, e o composto herda do 1º componente', () => {
+    expect(ESSENCE_ELEMENT_IDS).toHaveLength(289);
     const excecoes = ['veneno', 'acido'];
     for (const el of ESSENCE_ELEMENT_IDS) {
       const efeito = efeitoDoEspecial('dot', el);

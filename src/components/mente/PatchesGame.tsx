@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { MindTutorialScreen, MindTutorialLink, useMindTutorial } from './MindTutorial';
@@ -15,6 +15,7 @@ import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
 import { tx } from '../../utils/i18n';
+import { playMenteDesmarcar, playMenteMarcar, playMenteResolvido, prepararSonsDoJogo } from '../../utils/sounds';
 import {
   PATCHES_MAX_BITS, patchesBits, patchesForLevel, placeRect, rectBetween, rectHas, validatePatches,
   type PatchesPuzzle, type Rect,
@@ -29,7 +30,7 @@ const PET_SCALE_MINIGAME = 1;
  *
  * Arraste de uma casa a outra para desenhar um retângulo (o que ele cobre
  * sai); tocar numa casa já coberta desfaz aquele retângulo. Sem relógio,
- * sem penalidade. Nasce MUDO.
+ * sem penalidade. Som só dos eventos de `docs/SOM.md` §18 (23/12/2026).
  */
 
 const GRID_MAX_W = 348;
@@ -84,15 +85,19 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     return v == null ? null : Number(v);
   };
 
-  const commit = (next: Rect[]) => {
+  // `desfez`: tirou um retângulo (desmarcar); senão pôs um (marcar). Fechar a colcha toca só o "resolvido" (R-EX: um som por gesto).
+  useEffect(() => { prepararSonsDoJogo('mente'); }, []);
+  const commit = (next: Rect[], desfez = false) => {
     setRects(next);
     if (validatePatches(puzzle, next)) {
+      playMenteResolvido();
       setSolved(true);
       setSolveMs(t0.current != null ? Math.max(0, Date.now() - t0.current) : 0);
       const bits = patchesBits(size);
       setEarned(bits);
       if (!paid.current) { paid.current = true; if (challenge) challenge.onResult(true); else setEarned(onEarnPoints(bits) ?? bits); }
-    }
+    } else if (desfez) playMenteDesmarcar();
+    else playMenteMarcar();
   };
 
   const onDown = (e: ReactPointerEvent) => {
@@ -119,7 +124,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     const existing = rects.find(rc => rectHas(rc, anchor, size));
     setAnchor(null);
     setHover(null);
-    if (!drew && existing) { commit(rects.filter(rc => rc !== existing)); return; }
+    if (!drew && existing) { commit(rects.filter(rc => rc !== existing), true); return; }
     commit(placeRect(rects, rectBetween(anchor, c, size)));
   };
   const cancel = () => { setAnchor(null); setHover(null); };
@@ -142,7 +147,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
       if (cursor == null) { setCursor(0); return; }
       if (kbAnchor == null) {
         const existing = rects.find(rc => rectHas(rc, cur, size));
-        if (existing) { commit(rects.filter(rc => rc !== existing)); return; }
+        if (existing) { commit(rects.filter(rc => rc !== existing), true); return; }
         setKbAnchor(cur);
       } else {
         const from = kbAnchor;
@@ -156,7 +161,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     } else if ((e.key === 'Backspace' || e.key === 'Delete') && cursor != null) {
       e.preventDefault();
       const existing = rects.find(rc => rectHas(rc, cur, size));
-      if (existing) commit(rects.filter(rc => rc !== existing));
+      if (existing) commit(rects.filter(rc => rc !== existing), true);
     }
   };
 

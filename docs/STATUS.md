@@ -1,5 +1,65 @@
 # Status do Soulmon — registro vivo
 
+> ## 24/12/2026 — frutos do Grove mais fortes
+> - **Feito (pedido do dono):** todo fruto enche a comida (3/3) e a energia (100%); antes eram 1,5/3 e +1 a +3 conforme o nível da árvore. Atributos, teto por hora e 1 fruto/espécie/semana não mudaram.
+> - **Efeito colateral:** o nível da árvore não muda mais o que o fruto dá.
+> - **Não verificado:** no app ou aparelho.
+
+> ## 24/12/2026 — pet maior na celebração de nível do hábito
+> - **Feito:** o bicho na frente do cristal passou de 88 para 128 px.
+> - **Não verificado:** no app ou aparelho.
+
+> ## 24/12/2026 — Eco do Pet sem a caixa do pet
+> - **Feito:** o bicho do Eco do Pet fica direto no cenário, na mesma posição (`GameVisor bare`). Na celebração de hábito subindo de nível, o bicho passou para a frente do cristal.
+> - **Não verificado:** visual em navegador ou aparelho.
+
+> ## 24/12/2026 — sonho mais lento e com a música de dormir
+> - **Feito:** caminhada da `DreamScene` de 2,6 s para 6 s; a cena passa a consentir a música (o toque em "Entrar no sonho" é o gesto). Com a Música desligada nas Configurações continua muda.
+> - **Não verificado:** visual e escuta em aparelho.
+
+> ## 24/12/2026 — ronrom do carinho mais alto (`claude/peaceful-wozniak-0fiqm2`)
+> - **Feito:** `purr.webm` +4,8 dB (LUFS-M −16,5 → −11,7; pico −1,3 dBTP) e o reserva sintetizado junto. Fica acima do alvo `presenca` a pedido do dono.
+> - **Não verificado:** escuta em aparelho. O ronrom é grave; alto-falante de celular pode continuar reproduzindo pouco.
+
+> ## 24/12/2026 — simulação do Drive vira demonstração (`claude/peaceful-wozniak-0fiqm2`)
+> - **Feito:** no "Try" do Drive ninguém sofre dano e a energia enche 3x mais rápido (`semDano`/`energiaX` em `combate/group.ts`, só a simulação liga). Sem dano a luta não termina: saiu o aviso de vitória/derrota e fecha só por "End simulation".
+> - **Não verificado:** visual em navegador ou aparelho (só testes em jsdom).
+> - **Depois:** tocar em "Testar" agora fecha o pop do Soulmon; ao encerrar, volta à tela de trás.
+
+> ## 14/12/2026 — fruto do Grove vira alimento (`feat/frutos-grove-alimento`)
+> - **Feito:** ver `§FRUTO-ALIMENTO` (Mochila, atributo, energia por tier, colheita sem Bits).
+> - **Não verificado:** visual na Mochila, aparelho, colheita contra o servidor real. Cliente antigo colhendo recebe só a decoração.
+
+> ## 15/12/2026 — evento Winterveil vira aba nas Missões (`feat/winterveil-evento-aba`)
+> - **Feito:** o botão vermelho "Natal" saiu do Mapa; o conteúdo (metas, progresso, convite de amigo) é a aba **Evento**, à esquerda de Diárias, no modal de Missões da Ambra, só na janela de 15/12 a 05/01. O evento passa a se chamar **Winterveil** (aba, catálogo, popup de prêmio).
+> - **Não verificado:** visual em aparelho. Os ids internos (`natal-*`) seguem iguais (saves). As traduções es/ja/ru/zh dos nomes antigos ("Christmas ...") não casam mais e caem no inglês até serem refeitas.
+
+> ## 14/12/2026 — compra estornada liberada para recompra (`fix/liberar-compra-estornada`)
+> - **Feito:** `soulmon.unlock.full` estornado (Google `purchaseState` 1, ou `orders.get` = `REFUNDED`) e não concedido: o servidor devolve `releaseToken` e o app consome (`consume` já existe no APK; **sem AAB**). Pendente, compra válida, reembolso parcial, sem permissão ou sem rede: nada.
+> - **Não verificado:** nada em aparelho nem na Google real. Depende de a conta de serviço poder ler `orders` (ver financeiro no Console); sem isso o log mostra `billing.orders.unreadable`. Se a Play não listar a compra no aparelho (pendente/cache), não há o que consumir.
+
+> ## 14/12/2026 — Site em todos os idiomas do app (D-143, `feat/d-143-site-idiomas`)
+> - **Feito:** site-beta com `/es/`, `/ja/`, `/zh-hans/`, `/zh-hant/`, `/ru/` (home, imprensa, privacidade), seletor e sitemap (PR #1797).
+> - **Sem revisão nativa:** os textos ja/zh/ru (e es) entraram **sem revisão nativa**, por decisão do dono em modal (14/12/2026).
+> - **Depende:** o site só publica com deploy manual; prints/vídeos das línguas novas usam os de EN; analytics (`site-analytics`, `langFromPath`) ainda não conta os prefixos novos.
+
+> ## 14/12/2026 — widget: botão Editar na aba Lista (`feat/widget-lista-edit`)
+> - **Feito:** aba List do widget grande ganhou o botão Editar/Edit embaixo (abre `soulmon://lista`, onde se adiciona e remove); a Lista no jogo usa a mesma capa de couro e papel da Agenda (`CadernoCapa.tsx`).
+> - **Não verificado:** em aparelho; o botão exige APK novo. O widget em si não ganhou papel (a aba Agenda dele também não tem).
+
+
+
+> ## 14/12/2026 — Poção de elemento no cristal (`feat/pocao-crisalida`)
+> - **Feito:** ver `§POCAO-CRISTAL`.
+> - **Não verificado:** visual na Home, geração real, aparelho.
+>
+> ## 14/12/2026 — Geração sem teto por conta + Cotton Candy/Cherry Grove/Fiação (`feat/gen-sem-teto-cherry`)
+> - **Feito:** ver `§GEN-SEM-TETO`.
+> - **Não verificado:** geração real em produção; aparelho.
+> ## 14/12/2026 — grátis sempre nasce (`fix/nascimento-gratis`)
+> - **Feito:** "onboarding concluído" só é gravado junto do save do nascimento (antes: fechar o app no meio abria a Home com rookie pronto e o modal de metas); save preso nesse estado volta ao onboarding; BB sem arte = bebê genérico, nunca o inicial; todo grátis nasce do elemento das respostas; quem é dos 100 recebe o pop-up de parabéns (brinde mantido, decisão do dono).
+> - **Não verificado:** em aparelho. Conta que já usou o save preso (XP > 0) não volta sozinha. DEMO do portão (desligado) e guia (`VITE_INICIO_BB=false`) ainda entregam rookie pronto.
+
 > ## 10/12/2026 — D-115: sapo OU grilos, ingredientes e pratos (`feat/d115-sapo-grilo`)
 > - **Feito:** 1 sapo ou até 3 grilos (quadro abaixo da lista do "Hoje"); concluir o marcado dá o ingrediente (`markKitchen` no save, espelho `functions/api/_markKitchen.js`); Sapo Assado e Espetinho de Grilo no Restaurante, usados por Arquivos, 12 h.
 > - **Em aberto:** o dono APROVA A RECEITA antes do merge (`MARK_DISHES` em `utils/restaurantMenu.ts`); manual não sincronizado; sem teste em aparelho.
@@ -5981,3 +6041,6 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 
 ## 09/12/2026 — D-110 vantagem por tipo no combate (branch `feat/d110-tipo`)
 - `src/utils/typeAdvantage.ts` + PvP (cliente `duel.ts`, servidor `_elementoBase.js`/`_duel.js`, paridade) + Arena, Combina 3 e `dungeonFight`. 2ª rodada (dono): em todo PvP tipo e elemento valem 0,09 golpe cada (revoga parte do §177), `dungeonAway`, ícone do tipo no inimigo PvE e traduções. Registro: `REGISTRO-DE-DECISOES.md` §D110.
+
+## 14/12/2026 — Login Google sem Credential Manager + motivo real do Restaurar (branch `fix/login-credential-manager-e-restore`)
+- `entrarComGoogleNativo` repete 1x com `useCredentialManager:false`; sem sucesso vira `E-G-CM` (atualizar Play Services / suporte). `restorePurchases` devolve o 1º motivo recusado do servidor e as UIs mostram texto por motivo (`restoreReasonText`). `verifyPlayPurchase` intacto.

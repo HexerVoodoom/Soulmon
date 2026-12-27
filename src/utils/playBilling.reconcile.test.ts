@@ -97,3 +97,20 @@ describe('Restaurar compras (botão mantido) não recredita', () => {
     expect(p.consume).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('restorePurchases: motivo real da recusa', () => {
+  it('devolve o 1º motivo não-ok do servidor (account-mismatch), não "nothing-to-restore"', async () => {
+    plugin([{ productId: 'soulmon.unlock.full', purchaseToken: 'tok-a' }]);
+    verify.fn.mockResolvedValue({ ok: false, reason: 'account-mismatch' });
+    expect(await restorePurchases()).toEqual({ ok: false, reason: 'account-mismatch' });
+  });
+  it('order-in-use tem prioridade sobre outro motivo', async () => {
+    plugin([{ productId: 'a', purchaseToken: '1' }, { productId: 'b', purchaseToken: '2' }]);
+    verify.fn.mockResolvedValueOnce({ ok: false, reason: 'not-purchased' }).mockResolvedValueOnce({ ok: false, reason: 'order-in-use' });
+    expect(await restorePurchases()).toEqual({ ok: false, reason: 'order-in-use' });
+  });
+  it('lista vazia da Play segue nothing-to-restore', async () => {
+    plugin([]);
+    expect(await restorePurchases()).toEqual({ ok: false, reason: 'nothing-to-restore' });
+  });
+});

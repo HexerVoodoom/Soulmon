@@ -19,15 +19,15 @@ tela: `src/components/mercado/RestauranteSheet.tsx`). Régua: `src/utils/restaur
 | Snapjaw | Salada Viva | 🥗2 🧃1 | 2 essência Planta | 20 | regen +25% 24 h |
 | Snapjaw | Chá de Orvalho | ☕1 🧃1 | 2 essência Água | 23 (era 15) | +2 energia |
 | Snapjaw | Tigela do Bosque | 🍚2 🍎1 | 3 essência Vida | 30 | regen +40% 24 h |
-| Snapjaw | Espetinho de Vinha | 🥩2 🥗1 | 1 Presa | 30 | +2% ATK 24 h |
-| Snapjaw | Sopa de Raiz | 🥗1 🍚1 🥩1 | 1 Musgo | 30 | +2% DEF 24 h |
-| Snapjaw | Mordida da Flor | 🍭1 🍎1 🥗1 | 1 Louro | 35 | +2% SPD 24 h |
+| Snapjaw | Espetinho de Vinha | 🥩2 🥗1 | 2 Osso de titã | 30 | +2% ATK 24 h |
+| Snapjaw | Sopa de Raiz | 🥗1 🍚1 🥩1 | 2 Raiz de laço | 30 | +2% DEF 24 h |
+| Snapjaw | Mordida da Flor | 🍭1 🍎1 🥗1 | 2 Riso-de-chapéu | 35 | +2% SPD 24 h |
 | Caldo | Pão de Faísca | 🍚1 ☕1 | 2 essência Eletricidade | 23 (era 15) | +2 energia |
 | Caldo | Ensopado do Caldeirão | 🥩1 🥗1 🍚1 | 3 essência Arcano | 60 (era 40) | +3 energia |
 | Caldo | Torta de Mel Lunar | 🍭2 🍎1 | 2 essência Luz | 20 | regen +25% 24 h |
-| Caldo | Caldo de Brasa | 🥩2 🍚1 | 1 Faísca | 30 | +2% ATK 24 h |
-| Caldo | Pizza Casca de Ferro | 🍕2 🥩1 | 1 Minério | 30 | +2% DEF 24 h |
-| Caldo | Pudim de Névoa | 🍭1 🧃1 🍎1 | 1 Penugem | 35 | +2% SPD 24 h |
+| Caldo | Caldo de Brasa | 🥩2 🍚1 | 2 Vidro de fenda | 30 | +2% ATK 24 h |
+| Caldo | Pizza Casca de Ferro | 🍕2 🥩1 | 3 Cobre-memória | 30 | +2% DEF 24 h |
+| Caldo | Pudim de Névoa | 🍭1 🧃1 🍎1 | 5 Orvalho de forma | 35 | +2% SPD 24 h |
 
 ## Save e rollback
 Campo novo `GameState.restaurant {buff?, day?, count?}` — leitura tolerante (`sanitizeRestaurant` no `hydrateSave`, idempotente).

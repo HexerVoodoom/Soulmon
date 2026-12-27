@@ -30,7 +30,7 @@ export const ELEMENTOS_DA_MASMORRA: readonly string[] = (() => {
     vistos.add(id);
     return COMPONENTES.has(id);
   });
-  const ordem = [1, 2, 3, 4];
+  const ordem = [1, 2, 3, 4, 5, BASE_ELEMENT_IDS.length]; // 5 = Primordial, 20 = Nulo
   return ordem.flatMap(n => todos.filter(id => COMPONENTES.get(id) === n));
 })();
 

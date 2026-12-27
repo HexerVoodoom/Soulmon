@@ -27,6 +27,18 @@ function tocarAteRachar() {
 }
 
 describe('ChocarBB', () => {
+  it('foco entra no cristal, Tab não escapa e Esc não pula a cena (U-04)', () => {
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    const onDone = vi.fn();
+    renderWithCss(<ChocarBB language="en-US" spriteUrl="blob:bb" nome="Bolid" falas={falas} onDone={onDone} />);
+    const cristal = document.querySelector('[data-chocar-cristal]');
+    expect(document.activeElement).toBe(cristal);
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.querySelector('[data-chocar-bb]')!.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onDone).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
   it('EN: convida a tocar; cada toque racha mais; sem apresentação antes de rachar', () => {
     renderWithCss(<ChocarBB language="en-US" spriteUrl="blob:bb" nome="Bolid" falas={falas} onDone={() => {}} />);
     expect(screen.getByText('Your Soulmon wants out. Tap the crystal.')).toBeTruthy();

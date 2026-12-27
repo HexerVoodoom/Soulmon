@@ -321,6 +321,21 @@ export function isSafeSpriteSrc(url: unknown): url is string {
   return limpa.toLowerCase().startsWith('https:') ? hostDeSpritePermitido(limpa) : true;
 }
 
+/**
+ * A imagem abre? Só `false` quando o navegador DISSE que falhou (`error`); sem resposta em `ms` (ou sem `Image`) vale `true`, para a
+ * checagem nunca travar quem não consegue medir. Usada antes de a adoção automática trocar o rosto do bicho (§2.3.1).
+ */
+export function imagemCarrega(url: string, ms = 5000): Promise<boolean> {
+  if (typeof Image === 'undefined') return Promise.resolve(true);
+  return new Promise(resolve => {
+    const img = new Image();
+    const t = setTimeout(() => resolve(true), ms);
+    img.onload = () => { clearTimeout(t); resolve(true); };
+    img.onerror = () => { clearTimeout(t); resolve(false); };
+    img.src = url;
+  });
+}
+
 export function emptySpriteLibrary(): SpriteLibrary {
   return { sprites: {}, failures: {}, pendingTune: null, reverted: [], tunedUnseen: [] };
 }
@@ -370,6 +385,8 @@ export function normalizeSpriteLibrary(raw: unknown): SpriteLibrary {
     for (const [formId, f] of Object.entries(r.failures)) {
       if (!f || typeof f !== 'object') continue;
       const v = f as SpriteFormFailure;
+      // 14/12/2026: os tetos por conta saíram; a recusa terminal gravada antes não pode continuar travando (o bb mantém o 409 dele).
+      if (v.terminal === 'lifetime-cap' || (v.terminal === 'form-cap' && formId !== 'bb')) continue;
       lib.failures[formId] = {
         attempts: Number.isFinite(v.attempts) ? Math.max(0, v.attempts) : 0,
         manual: Number.isFinite(v.manual) ? Math.max(0, v.manual) : 0,

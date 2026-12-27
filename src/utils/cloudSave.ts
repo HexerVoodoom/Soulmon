@@ -270,10 +270,13 @@ async function enviarSerializado(saveId: string, state: unknown, opts: CloudSave
 async function postar(saveId: string, state: unknown, base: number | null, opts: CloudSaveOpts = {}): Promise<CloudSaveOutcome> {
   try {
     const intencao = opts.allowRegression ? `&allowRegression=${opts.allowRegression}` : '';
+    const corpoDoPost = JSON.stringify(base === null ? { state } : { state, baseRevision: base });
     const res = await fetch(`/api/save?id=${saveId}${intencao}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-      body: JSON.stringify(base === null ? { state } : { state, baseRevision: base }),
+      body: corpoDoPost,
+      // Q-03: escondido, o envio sobrevive ao fechamento. shortcut: keepalive só até 64 KB (20 mil chars no pior UTF-8); save maior vai sem ele.
+      ...(typeof document !== 'undefined' && document.visibilityState === 'hidden' && corpoDoPost.length < 20_000 ? { keepalive: true } : {}),
     });
     enviosEmDuvida.delete(saveId); // o servidor respondeu: não há mais dúvida
     if (!res.ok) {
@@ -320,7 +323,16 @@ async function postar(saveId: string, state: unknown, base: number | null, opts:
 /** Resultado da forja de HEX no servidor (REGISTRO §216). `already` = já era seu (nada cobrado). */
 export type HexForgeOutcome =
   | { ok: true; already: boolean }
-  | { ok: false; kind: 'offline' | 'saldo' | 'conflict' | 'server' };
+  | { ok: false; kind: 'offline' | 'saldo' | 'conflict' | 'server' | 'auth' };
+
+/** Q-04 — recusa de CONTA na forja/Feira: 401/403 pede login; 410 (excluída) também dispara a saída de `reagirContaExcluida`. */
+function recusaDeConta(kind: CloudSaveFailureKind, corpo?: unknown): boolean {
+  if (kind === 'deleted') {
+    const em = (corpo as { deletedAt?: unknown } | null | undefined)?.deletedAt;
+    void reagirContaExcluida(typeof em === 'number' ? { excluidaEm: em } : {});
+  }
+  return kind === 'auth' || kind === 'identity' || kind === 'deleted';
+}
 
 /**
  * FORJA DE HEX pelo SERVIDOR (REGISTRO §216): o servidor lê o save gravado, confere o saldo, debita e entrega o item numa escrita só.
@@ -332,7 +344,7 @@ export async function cloudHexForge(saveId: string, state: unknown, itemId: stri
   const anterior = filaDePosts.get(saveId) ?? Promise.resolve();
   const minha = anterior.then(async (): Promise<HexForgeOutcome> => {
     const sync = await enviarSerializado(saveId, state);
-    if (!sync.ok) return { ok: false, kind: sync.kind === 'offline' ? 'offline' : sync.kind === 'conflict' ? 'conflict' : 'server' };
+    if (!sync.ok) return { ok: false, kind: recusaDeConta(sync.kind) ? 'auth' : sync.kind === 'offline' ? 'offline' : sync.kind === 'conflict' ? 'conflict' : 'server' };
     try {
       const base = lerRevisao(saveId);
       const res = await fetch(`/api/save?id=${saveId}&action=hexForge`, {
@@ -341,7 +353,7 @@ export async function cloudHexForge(saveId: string, state: unknown, itemId: stri
         body: JSON.stringify(base === null ? { itemId } : { itemId, baseRevision: base }),
       });
       const data: unknown = await res.json().catch(() => null);
-      if (!res.ok) return { ok: false, kind: res.status === 402 ? 'saldo' : res.status === 409 ? 'conflict' : 'server' };
+      if (!res.ok) return { ok: false, kind: recusaDeConta(classifyCloudSaveStatus(res.status), data) ? 'auth' : res.status === 402 ? 'saldo' : res.status === 409 ? 'conflict' : 'server' };
       const r = revisaoDoCorpo(data);
       if (r !== undefined && r >= (lerRevisao(saveId) ?? 0)) gravarRevisao(saveId, r);
       return { ok: true, already: !!(data as { already?: unknown } | null)?.already };
@@ -358,7 +370,7 @@ export async function cloudHexForge(saveId: string, state: unknown, itemId: stri
 /** Resultado da compra de um item da Hexsmith na FEIRA DE VERDADE (`_feiraLoja.js`). `price` = o que o servidor cobrou (o da oferta). */
 export type HexFairOutcome =
   | { ok: true; already: boolean; price: number }
-  | { ok: false; kind: 'offline' | 'saldo' | 'conflict' | 'server' | 'gone' };
+  | { ok: false; kind: 'offline' | 'saldo' | 'conflict' | 'server' | 'gone' | 'auth' };
 
 /**
  * ITEM DA HEXSMITH NA FEIRA DE VERDADE (10/11/2026): a posse de HEX é do servidor (§216), então o item com desconto também é pago e
@@ -370,7 +382,7 @@ export async function cloudHexFair(saveId: string, state: unknown, itemId: strin
   const anterior = filaDePosts.get(saveId) ?? Promise.resolve();
   const minha = anterior.then(async (): Promise<HexFairOutcome> => {
     const sync = await enviarSerializado(saveId, state);
-    if (!sync.ok) return { ok: false, kind: sync.kind === 'offline' ? 'offline' : sync.kind === 'conflict' ? 'conflict' : 'server' };
+    if (!sync.ok) return { ok: false, kind: recusaDeConta(sync.kind) ? 'auth' : sync.kind === 'offline' ? 'offline' : sync.kind === 'conflict' ? 'conflict' : 'server' };
     try {
       const base = lerRevisao(saveId);
       const res = await fetch(`/api/save?id=${saveId}&action=hexFair`, {
@@ -379,7 +391,7 @@ export async function cloudHexFair(saveId: string, state: unknown, itemId: strin
         body: JSON.stringify(base === null ? { itemId, dayKey } : { itemId, dayKey, baseRevision: base }),
       });
       const data: unknown = await res.json().catch(() => null);
-      if (!res.ok) return { ok: false, kind: res.status === 402 ? 'saldo' : res.status === 404 ? 'gone' : res.status === 409 ? 'conflict' : 'server' };
+      if (!res.ok) return { ok: false, kind: recusaDeConta(classifyCloudSaveStatus(res.status), data) ? 'auth' : res.status === 402 ? 'saldo' : res.status === 404 ? 'gone' : res.status === 409 ? 'conflict' : 'server' };
       const r = revisaoDoCorpo(data);
       if (r !== undefined && r >= (lerRevisao(saveId) ?? 0)) gravarRevisao(saveId, r);
       const d = data as { already?: unknown; price?: unknown } | null;
@@ -728,8 +740,13 @@ export async function restaurarContaNoLogin(email: string): Promise<RestauracaoN
     registrarRestauracao('nao-chamada', id);
     const r = await lerNuvem(id);
     if (r.estado === 'indeterminado' || r.estado === 'excluida') resultado = 'indeterminado';
-    else if (r.estado === 'vazio') resultado = 'sem-save';
-    else resultado = adoptCloudSave(id, r.state, norm, { revision: r.revision }) === 'ok' ? 'restaurada' : 'storage';
+    else if (r.estado === 'vazio') {
+      resultado = 'sem-save';
+      // Conta nova passa JÁ para o id do e-mail: comprar no meio do onboarding com o UUID aleatório amarrava o recibo a um id
+      // abandonado (`account-mismatch` para sempre, 14/12/2026). Com save local de OUTRA conta não mexe (D-23).
+      const dono = readLocal(STORAGE_KEYS.USER_EMAIL)?.trim().toLowerCase();
+      if ((!dono || dono === norm) && !writeLocal(STORAGE_KEYS.SAVE_ID, id)) resultado = 'storage';
+    } else resultado = adoptCloudSave(id, r.state, norm, { revision: r.revision }) === 'ok' ? 'restaurada' : 'storage';
   } catch {
     resultado = 'indeterminado';
   }

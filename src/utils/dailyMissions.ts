@@ -14,7 +14,7 @@
 //   - NÃO oferece o que a pessoa não abriu: cada missão cita o PRÉDIO que a abriga e só entra na lista com o Vínculo que o abre
 //     (`buildingGateFor`, a mesma tabela única);
 //   - NÃO cria moeda: a recompensa é 1 MATERIAL (`MATERIAL_PER_QUEST`), a mesma que a missão do Caderno já paga, com o teto de
-//     estoque de sempre (`MATERIAL_CAP`). Sem XP, sem Créditos, sem Bits, sem Emblemas.
+//     estoque de sempre (até o teto do material). Sem XP, sem Créditos, sem Bits, sem Emblemas.
 //
 // Anti-abuso: a contagem é por EVENTO REAL (1 por rodada/ciclo/banho que de fato aconteceu), o alvo é baixo, cada missão paga
 // UMA vez por dia (`claimed`), e reabrir a folha só LÊ o estado — o resgate é idempotente sobre o `prev` do updater.
@@ -25,7 +25,7 @@
 
 import { hashString, mulberry32 } from './oracle/base';
 import { BUILDING_GATES, buildingGateFor, currentBuildingId, type BuildingId } from './gates';
-import { MATERIAL_CAP, MATERIAL_PER_QUEST, materialOf, forDay as buildingForDay, type BuildingQuestState, type MaterialId } from './buildingQuests';
+import { MATERIAL_PER_QUEST, addMaterial, materialOf, forDay as buildingForDay, type BuildingQuestState, type MaterialId } from './buildingQuests';
 import type { QuestMark } from './questMarks';
 import { NPC_MISSIONS, NPC_MISSIONS_RODIZIO, NPCS_POR_SEMANA } from './npcMissions';
 import type { PlayerDayAnchor } from './playerDay';
@@ -68,30 +68,30 @@ const POOL: readonly DailyMission[] = [
   { id: 'd-dino', event: 'dino', target: 1, building: 'jogos.salao', material: 'spark', descPt: 'Dê uma corrida na Corrida com obstáculos', descEn: 'Take a run in the obstacle course' },
   { id: 'd-ppt', event: 'ppt', target: 1, building: 'jogos.salao', material: 'spark', descPt: 'Jogue uma partida de Pedra, papel e tesoura', descEn: 'Play a match of Rock, paper, scissors' },
   { id: 'd-match3', event: 'match3', target: 1, building: 'jogos.salao', material: 'spark', descPt: 'Jogue uma rodada de Elemental Fusion', descEn: 'Play a round of Elemental Fusion' },
-  { id: 'd-foco', event: 'foco', target: 1, building: 'forja.oficina', material: 'gear', descPt: 'Faça um ciclo de foco (Pomodoro) na Oficina', descEn: 'Do one focus cycle (Pomodoro) in the Workshop', retired: true },
+  { id: 'd-foco', event: 'foco', target: 1, building: 'forja.oficina', material: 'ink', descPt: 'Faça um ciclo de foco (Pomodoro) na Oficina', descEn: 'Do one focus cycle (Pomodoro) in the Workshop', retired: true },
   { id: 'd-masmorra', event: 'masmorra', target: 1, building: 'exploracao.fenda', material: 'ore', descPt: 'Limpe uma camada da Fenda', descEn: 'Clear an Endless Rift layer' },
-  { id: 'd-banho', event: 'banho', target: 1, building: 'forja.refugio', material: 'moss', descPt: 'Dê um banho no seu Soulmon', descEn: 'Give your Soulmon a bath' },
-  { id: 'd-carinho', event: 'carinho', target: 1, building: 'forja.refugio', material: 'moss', descPt: 'Faça carinho no seu Soulmon', descEn: 'Pet your Soulmon' },
-  { id: 'd-comida', event: 'comida', target: 1, building: 'forja.refugio', material: 'moss', descPt: 'Dê uma comidinha ao seu Soulmon', descEn: 'Give your Soulmon a snack' },
-  { id: 'd-humor', event: 'humor', target: 1, building: 'forja.refugio', material: 'moss', descPt: 'Conte como você está se sentindo hoje', descEn: 'Tell how you are feeling today' },
+  { id: 'd-banho', event: 'banho', target: 1, building: 'forja.refugio', material: 'ink', descPt: 'Dê um banho no seu Soulmon', descEn: 'Give your Soulmon a bath' },
+  { id: 'd-carinho', event: 'carinho', target: 1, building: 'forja.refugio', material: 'ink', descPt: 'Faça carinho no seu Soulmon', descEn: 'Pet your Soulmon' },
+  { id: 'd-comida', event: 'comida', target: 1, building: 'forja.refugio', material: 'ink', descPt: 'Dê uma comidinha ao seu Soulmon', descEn: 'Give your Soulmon a snack' },
+  { id: 'd-humor', event: 'humor', target: 1, building: 'forja.refugio', material: 'ink', descPt: 'Conte como você está se sentindo hoje', descEn: 'Tell how you are feeling today' },
   // ^ 11/11/2026: ao tocar, leva à CONVERSA com o Soulmon (`dailyTarget` → 'chat'); QUALQUER mensagem enviada a ele conta (`contarDiaria('humor')`).
-  { id: 'd-sono', event: 'sono', target: 1, building: 'forja.refugio', material: 'moss', descPt: 'Deixe o seu Soulmon descansar', descEn: 'Let your Soulmon get some rest' },
-  { id: 'd-mercado', event: 'mercado', target: 1, building: 'mercado.itens', material: 'ribbon', descPt: 'Dê uma passadinha no Mercado', descEn: 'Stop by the Market', retired: true },
+  { id: 'd-sono', event: 'sono', target: 1, building: 'forja.refugio', material: 'ink', descPt: 'Deixe o seu Soulmon descansar', descEn: 'Let your Soulmon get some rest' },
+  { id: 'd-mercado', event: 'mercado', target: 1, building: 'mercado.itens', material: 'crest', descPt: 'Dê uma passadinha no Mercado', descEn: 'Stop by the Market', retired: true },
   // 11/11/2026: "Visite a criatura de um amigo" ninguém sabia cumprir; vira ENVIAR UM PRESENTE (mesma tela dos amigos, mesmo prédio, mesmo material,
   // alvo 1). Mesma posição no catálogo = mesmo sorteio do dia. O id/evento antigo (`d-amigo`/`amigo`) fica aposentado no fim, só para o save.
-  { id: 'd-presente', event: 'presente', target: 1, building: 'laboratorio.amigos', material: 'keepsake', descPt: 'Envie um presente a um amigo', descEn: 'Send a friend a gift' },
+  { id: 'd-presente', event: 'presente', target: 1, building: 'laboratorio.amigos', material: 'cipher', descPt: 'Envie um presente a um amigo', descEn: 'Send a friend a gift' },
   { id: 'd-arena', event: 'arena', target: 1, building: 'arena.duelo', material: 'fang', descPt: 'Faça um Duelo na Arena', descEn: 'Have a Duel in the Arena' },
-  { id: 'd-torneio', event: 'torneio', target: 1, building: 'arena.torneio', material: 'laurel', descPt: 'Dispute uma partida do Torneio', descEn: 'Play a Tournament match' },
+  { id: 'd-torneio', event: 'torneio', target: 1, building: 'arena.torneio', material: 'fang', descPt: 'Dispute uma partida do Torneio', descEn: 'Play a Tournament match' },
   // Rodada 6 (L4): Chuva de Almas no rodízio do Salão; Eco/Trilha/Colcha no rodízio do Ateliê; Calabouço sempre. O Calabouço não tem material
   // próprio (prédio sem lote de missão): paga o minério, o mesmo do ambiente de masmorra (a Fenda).
   { id: 'd-barrage', event: 'barrage', target: 1, building: 'jogos.salao', material: 'spark', descPt: 'Encare uma Chuva de Almas', descEn: 'Face a Soul Barrage' },
-  { id: 'd-eco', event: 'eco', target: 1, building: 'jogos.mente', material: 'prism', descPt: 'Jogue uma rodada do Eco do Pet', descEn: 'Play a round of Pet Echo' },
-  { id: 'd-zip', event: 'zip', target: 1, building: 'jogos.mente', material: 'prism', descPt: 'Resolva uma Trilha do Pet', descEn: 'Solve a Pet Trail' },
-  { id: 'd-patches', event: 'patches', target: 1, building: 'jogos.mente', material: 'prism', descPt: 'Monte uma Colcha', descEn: 'Piece together a Patchwork', retired: true },
+  { id: 'd-eco', event: 'eco', target: 1, building: 'jogos.mente', material: 'spark', descPt: 'Jogue uma rodada do Eco do Pet', descEn: 'Play a round of Pet Echo' },
+  { id: 'd-zip', event: 'zip', target: 1, building: 'jogos.mente', material: 'spark', descPt: 'Resolva uma Trilha do Pet', descEn: 'Solve a Pet Trail' },
+  { id: 'd-patches', event: 'patches', target: 1, building: 'jogos.mente', material: 'spark', descPt: 'Monte uma Colcha', descEn: 'Piece together a Patchwork', retired: true },
   { id: 'd-calabouco', event: 'calabouco', target: 1, building: 'exploracao.dungeon', material: 'ore', descPt: 'Conclua um andar do Calabouço', descEn: 'Finish a Dungeon floor' },
   // 04/11/2026: o Selo Faltante substitui a Colcha no rodízio do Ateliê (a Colcha fica aposentada acima).
-  { id: 'd-selo', event: 'selo', target: 1, building: 'jogos.mente', material: 'prism', descPt: 'Complete uma rodada do Selo Faltante', descEn: 'Finish a round of Missing Seal' },
-  { id: 'd-amigo', event: 'amigo', target: 1, building: 'laboratorio.amigos', material: 'keepsake', descPt: 'Visite a criatura de um amigo', descEn: 'Visit a friend’s creature', retired: true },
+  { id: 'd-selo', event: 'selo', target: 1, building: 'jogos.mente', material: 'spark', descPt: 'Complete uma rodada do Selo Faltante', descEn: 'Finish a round of Missing Seal' },
+  { id: 'd-amigo', event: 'amigo', target: 1, building: 'laboratorio.amigos', material: 'cipher', descPt: 'Visite a criatura de um amigo', descEn: 'Visit a friend’s creature', retired: true },
   // 12/11/2026 (REGISTRO §314/§318): uma missão por NPC, em rodízio SEMANAL (`npcsOfWeek`) + a fixa do Trilho; nunca entram no sorteio comum.
   ...NPC_MISSIONS.map((n): DailyMission => ({ id: n.id, event: n.event, target: n.target, building: n.building, material: n.material, descPt: n.descPt, descEn: n.descEn, namePt: n.namePt, nameEn: n.nameEn, npc: n.npc, retired: n.retired })),
 ];
@@ -234,7 +234,7 @@ export interface DailyClaimable {
 
 /**
  * Resgata UMA missão do dia: só se ela está na lista de hoje (aberta pelo Vínculo) e `ready`. Marca como paga e soma 1 do
- * material (até `MATERIAL_CAP`). PURA e idempotente: fora de `ready` devolve o MESMO `prev` e `paid: null` (o updater do React
+ * material (até o teto). PURA e idempotente: fora de `ready` devolve o MESMO `prev` e `paid: null` (o updater do React
  * roda 2×; reabrir a folha ou tocar duas vezes não paga duas).
  */
 export function claimDaily<T extends DailyClaimable>(prev: T, day: string, bondLevel: unknown, id: string): { state: T; paid: MaterialId | null } {
@@ -242,8 +242,7 @@ export function claimDaily<T extends DailyClaimable>(prev: T, day: string, bondL
   if (!m || dailyStatus(prev.dailyMissions, day, m) !== 'ready') return { state: prev, paid: null };
   const cur = dailyForDay(prev.dailyMissions, day);
   const bq = buildingForDay(prev.buildingQuests, day);
-  const had = bq.materials[m.material] ?? 0;
-  const materials = { ...bq.materials, [m.material]: Math.min(MATERIAL_CAP, had + MATERIAL_PER_QUEST) };
+  const materials = addMaterial(bq.materials, m.material, MATERIAL_PER_QUEST);
   return {
     state: { ...prev, dailyMissions: { ...cur, claimed: [...cur.claimed, m.id] }, buildingQuests: { ...bq, materials } },
     paid: m.material,
@@ -300,12 +299,12 @@ const NO_VISIT: readonly BuildingId[] = ['laboratorio.perfil', 'arena.guerra', '
 
 const VISITS: readonly FirstTime[] = (Object.keys(BUILDING_GATES) as BuildingId[])
   .filter(b => !NO_VISIT.includes(b))
-  .map(b => ({ id: `visit:${b}`, building: b, material: materialOf(b) ?? 'moss' }));
+  .map(b => ({ id: `visit:${b}`, building: b, material: materialOf(b) ?? 'ink' }));
 
 const FIRST_EVENTS: readonly (FirstTime & { from: readonly DailyEvent[] })[] = [
   { id: 'first-minigame', building: 'jogos.salao', material: 'spark', from: ['dino', 'ppt', 'match3', 'barrage'], descPt: 'Estreie o seu primeiro minijogo', descEn: 'Try your first mini-game' },
-  { id: 'first-focus', building: 'forja.oficina', material: 'gear', from: ['foco'], descPt: 'Faça o seu primeiro ciclo de foco (Pomodoro)', descEn: 'Do your first focus cycle (Pomodoro)' },
-  { id: 'first-stroll', building: 'exploracao.passeio', material: 'pebble', from: [], descPt: 'Conclua o seu primeiro passeio', descEn: 'Finish your first stroll' },
+  { id: 'first-focus', building: 'forja.oficina', material: 'ink', from: ['foco'], descPt: 'Faça o seu primeiro ciclo de foco (Pomodoro)', descEn: 'Do your first focus cycle (Pomodoro)' },
+  { id: 'first-stroll', building: 'exploracao.passeio', material: 'ore', from: [], descPt: 'Conclua o seu primeiro passeio', descEn: 'Finish your first stroll' },
   { id: 'first-dungeon', building: 'exploracao.fenda', material: 'ore', from: ['masmorra'], descPt: 'Limpe a sua primeira camada da Fenda', descEn: 'Clear your first Endless Rift layer' },
 ];
 
@@ -350,7 +349,7 @@ export function claimFirst<T extends { firstTimes?: FirstTimesState; buildingQue
   if (!f || firstStatus(prev.firstTimes, id) !== 'ready') return { state: prev, paid: null };
   const cur = prev.firstTimes ?? FIRST_TIMES_EMPTY;
   const bq = buildingForDay(prev.buildingQuests, day);
-  const materials = { ...bq.materials, [f.material]: Math.min(MATERIAL_CAP, (bq.materials[f.material] ?? 0) + MATERIAL_PER_QUEST) };
+  const materials = addMaterial(bq.materials, f.material, MATERIAL_PER_QUEST);
   return { state: { ...prev, firstTimes: { ...cur, claimed: [...cur.claimed, id] }, buildingQuests: { ...bq, materials } }, paid: f.material };
 }
 

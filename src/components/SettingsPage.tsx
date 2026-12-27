@@ -118,7 +118,7 @@ interface SettingsPageProps {
     /** Elemento do Soulmon (molduras exclusivas de elemento). */
     petElement?: string;
     saveId: string; email?: string | null; avatarId: string | null; equippedFrame: string | null; ownedFrames: string[]; fundadorPremios?: string[];
-    petStage: string; totalXP?: number; onChangeAvatar: (id: string) => void; onChangeFrame: (id: string | null) => void;
+    petStage: string; petLine?: string; totalXP?: number; onChangeAvatar: (id: string) => void; onChangeFrame: (id: string | null) => void;
     userName?: string; onChangeName?: (name: string) => void;
     petName?: string;
     /** Nome do especial (Editar perfil, só leitura: a troca é na Hexsmith). */
@@ -332,7 +332,7 @@ export function SettingsPage({
     if (!ok) restoreTimer.current = setTimeout(() => setRestoreStatus('idle'), 3000);
   };
 
-  const petImg = profile ? getSpriteForStage(profile.petStage) : '';
+  const petImg = profile ? getSpriteForStage(profile.petStage, profile.petLine) : '';
 
   return (
     <>
@@ -391,6 +391,7 @@ export function SettingsPage({
             ownedFrames={profile.ownedFrames}
             fundadorPremios={profile.fundadorPremios}
             petStage={profile.petStage}
+            petLine={profile.petLine}
             petElement={profile.petElement}
             onChangeAvatar={profile.onChangeAvatar}
             onChangeFrame={profile.onChangeFrame}

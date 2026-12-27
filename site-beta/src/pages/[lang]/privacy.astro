@@ -1,0 +1,7 @@
+---
+import Privacidade from '../../components/Privacidade.astro';
+import { NOVAS } from '../../i18n/langs';
+export const getStaticPaths = () => NOVAS.map((lang) => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props;
+---
+<Privacidade lang={lang} />

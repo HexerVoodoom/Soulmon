@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { ModalSheet, sm2Cancelar, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BackArrow } from '../ui/BackArrow';
 import { Icon } from '../ui/Icon';
 import { PetStageDecor } from '../PetStageDecor';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { PET_BACKGROUNDS, visibleBackground } from '../../utils/backgrounds';
-import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, type SlotId } from '../../utils/petStage';
+import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, slotParaItem, type SlotId } from '../../utils/petStage';
 import { DECOR_ART } from '../../utils/decorArt';
 import {
   decorEqual, decorOptionsForSlot, editableSlots, ownedBackgroundOptions, ownedFittingCount, pickDecor, slotHoldsDrawnItem, type DecorMap,
@@ -129,8 +129,9 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
             }} />
           </button>
           {slots.map(slotId => {
-            const slot = DECOR_SLOTS[slotId];
             const filled = slotHoldsDrawnItem(slotId, draft, equippedBackground);
+            // Peça com caixa própria (caixa de presente do Natal) usa a mesma do palco: o toque e o marcador acompanham a arte.
+            const slot = filled ? slotParaItem(ALL_SHOP_ITEMS.find(i => i.id === draft[slotId]) ?? {}, slotId) : DECOR_SLOTS[slotId];
             const box = slotBoxStyle(slot);
             const rb = decorRenderBox(slot);
             // Centro visual da caixa do espaço (a caixa já vem ancorada ao chão/parede).
@@ -209,7 +210,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={sm2Button('primary', !dirty)}>
             {tx('Salvar', 'Save')}
           </button>
-          <button type="button" data-edit-home-cancel onClick={onClose} style={sm2Button('outline')}>
+          <button type="button" data-edit-home-cancel onClick={onClose} style={sm2Cancelar()}>
             {tx('Cancelar', 'Cancel')}
           </button>
         </div>

@@ -144,7 +144,7 @@ export const GUILD_COPY = {
   // Plantio
   'guild.plantio.titulo': ['Plantio', 'Garden'],
   'guild.plantio.aria': ['O plantio do clã: {nome}', 'The clan’s garden: {nome}'],
-  'guild.plantio.regra': ['O clã cuida de uma planta por vez, uma por estação, e a próxima só começa quando a atual amadurece. Ela cresce nos dias em que boa parte do clã rega e alguém a defende. Dia sem cuidado só atrasa; a planta nunca morre. Madura, rende um fruto por pessoa por semana.', 'The clan tends one plant at a time, one per season, and the next one only starts when the current one is ripe. It grows on days when a good part of the clan waters it and someone defends it. A day without care only delays it; the plant never dies. Once ripe, it gives one fruit per person a week.'],
+  'guild.plantio.regra': ['O clã cuida de uma planta por vez, uma por estação, e a próxima só começa quando a atual amadurece. Ela cresce nos dias em que boa parte do clã rega e alguém a defende. Dia sem cuidado só atrasa; a planta nunca morre. Madura, rende um fruto por pessoa por semana: comida para a Mochila, que alimenta e devolve energia.', 'The clan tends one plant at a time, one per season, and the next one only starts when the current one is ripe. It grows on days when a good part of the clan waters it and someone defends it. A day without care only delays it; the plant never dies. Once ripe, it gives one fruit per person a week: food for your bag that feeds and gives back energy.'],
   'guild.plantio.estacao.primavera': ['Primavera', 'Spring'],
   'guild.plantio.estacao.verao': ['Verão', 'Summer'],
   'guild.plantio.estacao.outono': ['Outono', 'Autumn'],

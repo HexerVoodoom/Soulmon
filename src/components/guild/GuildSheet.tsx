@@ -43,6 +43,7 @@ import {
   GuildError, type GuildErrorKind, type GuildView, type FeiraEvento, type GuildGoal, type GuildRaid, type GuildRewards, type GuildClaim,
   getGuildWarReplay, type GuildWarReplay as WarReplayData,
 } from '../../utils/community';
+import type { CloudSaveOutcome } from '../../utils/cloudSave';
 import { playerDayKey, type PlayerDayAnchor } from '../../utils/playerDay';
 import {
   guildText, guildInviteRoom, GUILD_ERROR_KEY, 
@@ -149,6 +150,8 @@ interface GuildSheetProps {
     donatedItem: string | null;
     onSpend: (bits: number) => void;
     onSlot: (item: string | null) => void;
+    /** Sobe o save pendente antes de doar: o servidor confere o saldo GRAVADO. */
+    sincronizar?: () => Promise<CloudSaveOutcome>;
   };
   /** A MISSÃO (PR3, ex-Feira): o estado da ida do Soulmon (no save) e o gesto de mandá-lo. */
   missao?: { state: GuildMissionState | null; onSend: () => void; /** Reabre o que a volta achou (guardado em `utils/feiraVolta.ts`). */ onVerAchado?: () => void };
@@ -832,6 +835,8 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
               ocupado={ocupado}
               casa={casa}
               onDoar={(bits) => void agir(async () => {
+                const sync = await casaRef.current?.sincronizar?.();
+                if (sync && !sync.ok) throw new GuildError('server', sync.status);
                 const r = await donateToGuild(saveId, bits, tz.current);
                 if (r.accepted > 0) casaRef.current?.onSpend(r.accepted);
                 return r.guild;

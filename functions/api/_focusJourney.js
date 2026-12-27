@@ -3,12 +3,12 @@
 import { ESSENCE_COMBOS } from './_essenceCombos.js';
 
 export const JOURNEY_KEYS = ['bancada', 'relampago', 'quadrantes', 'brejo', 'elo', 'pena'];
-export const JOURNEY_MODES = { p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 } };
+export const JOURNEY_MODES = { p15: { focusMin: 15, chests: 3 }, p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 }, p90: { focusMin: 90, chests: 15 } };
 export const SPECIAL_CHANCE = 0.4;
 export const JOURNEY_ITEMS_DAILY_CAP = 28;
 export const JOURNEY_ESSENCES_DAILY_CAP = 24;
 export const JOURNEY_SESSION_ESSENCES_CAP = 8;
-export const JOURNEY_SESSION_ITEMS_CAP = { p25: 6, p50: 10 };
+export const JOURNEY_SESSION_ITEMS_CAP = { p15: 3, p25: 6, p50: 10, p90: 15 };
 export const ESSENCE_BY_ELEMENTS = {
   1: { common: 0.10, special: 1 }, 2: { common: 0.15, special: 1 }, 3: { common: 0.20, special: 2 }, 4: { common: 0.25, special: 2 },
 };
@@ -38,8 +38,8 @@ export function pickEssence(env, rng) {
 }
 /** Espelho de `FOCUS_ENVIRONMENTS[].materials` (`src/utils/focusExpedition.ts`). */
 export const ENV_MATERIALS = {
-  forest: ['moss', 'laurel', 'down', 'fang'], shore: ['pebble', 'prism', 'essence', 'keepsake'], cavern: ['ore', 'spark', 'cipher', 'crest'],
-  garden: ['moss', 'essence', 'page', 'prism'], workshop: ['gear', 'ink', 'spark', 'ribbon'], observatory: ['cipher', 'down', 'page', 'laurel'],
+  forest: ['fang', 'cipher'], shore: ['ore', 'fang'], cavern: ['ore', 'crest'],
+  garden: ['cipher', 'spark'], workshop: ['ink', 'spark'], observatory: ['cipher', 'crest'],
 };
 /** Espelho de `FOOD_BY_CATEGORY` (`src/constants/labels.ts`), na mesma ordem. */
 export const JOURNEY_FOODS = ['🥩', '🥗', '🍎', '☕', '🧃', '🍚', '🍕', '🍭'];

@@ -52,12 +52,13 @@ import { adminSaveIds } from './_rankAdmin.js';
 import { rankVale, carimbarRank, rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
 import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
-import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { bondLevelOf } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
 import { ehViolacaoDeChave, readEntitlement } from './_entitlements.js';
 import { kv, kvOrThrow } from './_kv.js';
+import { saldoGravadoDe } from './_bitsOrcamento.js';
 import {
   PID_PREFIX, legacyPidFor, newPid, ensurePid, indexPublicId,
   getProfile, putProfile, pidSoLeitura, nickKey, claimNick, saveIdForPublicId, nickFoldPrefix, foldNome, saveIdDaChaveDobrada,
@@ -81,7 +82,7 @@ import { HONRA_PONTOS_VITORIA, HONRA_PONTOS_DEFESA, ganhoDePontos, ganhoPorRank 
 import { sanitizarNomeDeGuilda, coopOfKey, renovarCartao } from './_coop.js';
 import { nomeEspecialValido, ESPECIAL_NOME_COOLDOWN_MS } from './_especialNomeRegra.js';
 import { pickRankedOpponents } from './_rankedPick.js';
-import { fixarTzTreino, pickSparOpponents, bondELevelOf, grantSparHonor, readSparHonorUsed, readSparTicket, buySparTicket, spendSparMatch, sparTicketStatus, sparPendingKey, sparDoneKey, SPAR_PICKS, SPAR_SCAN_MAX, SPAR_PENDING_TTL_S, TREINO_TICKET_MATCHES } from './_treino.js';
+import { fixarTzTreino, pickSparOpponents, bondELevelOf, grantSparHonor, readSparHonorUsed, readSparTicket, buySparTicket, spendSparMatch, sparTicketStatus, sparPendingKey, sparDoneKey, SPAR_PICKS, SPAR_SCAN_MAX, SPAR_PENDING_TTL_S, TREINO_TICKET_MATCHES, TREINO_EXTRA_TICKET_BITS } from './_treino.js';
 import { loadDuelSide as loadDuelSideShared, loadDuelSideWithSprite } from './_duelLoad.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { artLineOrNull, spriteUrlOrNull } from './_artLine.js';
@@ -390,8 +391,8 @@ export async function onRequest(context) {
   // QUALQUER tipo no minuto": abrir a aba Amigos (estado social, perfil e formas de cada amigo) já passava de 20 chamadas leves,
   // e a busca por apelido do "Convidar" respondia 429 — a tela mostrava "Não deu para adicionar agora" quase sempre.
   const pesada = !hit && HEAVY_ACTIONS.has(action);
-  let gate = takeToken('community', ip, LIGHT_LIMIT);
-  if (gate.ok && pesada) gate = takeToken('community-heavy', ip, HEAVY_LIMIT);
+  let gate = await takeTokenShared(env, 'community', ip, LIGHT_LIMIT);
+  if (gate.ok && pesada) gate = await takeTokenShared(env, 'community-heavy', ip, HEAVY_LIMIT);
   if (!gate.ok) {
     console.warn('[community] rate limited', { action, cached: !!hit, retryAfter: gate.retryAfter });
     return tooManyRequests(gate.retryAfter, CORS);
@@ -833,7 +834,7 @@ async function handleCommunity(context) {
     if (denied) return denied;
     const termo = Array.from(foldNome(String(url.searchParams.get('q') || '').slice(0, 80))).slice(0, PLAYER_SEARCH_Q_MAX).join('');
     if (Array.from(termo).length < PLAYER_SEARCH_MIN) return json({ error: 'query too short', min: PLAYER_SEARCH_MIN }, 400);
-    const gate = takeToken('player-search', id, PLAYER_SEARCH_LIMIT);
+    const gate = await takeTokenShared(env, 'player-search', id, PLAYER_SEARCH_LIMIT);
     if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
     const prefixo = nickFoldPrefix(termo);
     if (!prefixo) return json({ error: 'query too short', min: PLAYER_SEARCH_MIN }, 400);
@@ -1449,6 +1450,11 @@ async function handleCommunity(context) {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
     const phase = body.phase === 'reserve' || body.phase === 'confirm' ? body.phase : undefined;
+    // S-01: o app cobra os Bits ANTES do `confirm`, então o saldo gravado só vale conferir ao reservar (ou na compra direta).
+    if (phase !== 'confirm') {
+      const saldo = await saldoGravadoDe(env, id);
+      if (saldo === null || saldo < TREINO_EXTRA_TICKET_BITS) return json({ error: 'not enough bits' }, 409);
+    }
     const r = await buySparTicket(env, id, diaDe(await fixarTzTreino(env, id, tzDe(body.zone, body.off))), phase);
     if (!r.ok) return json({ error: r.reason === 'no-reserve' ? 'no reserve' : 'extra limit', tickets: r.status }, 409);
     return json({ tickets: r.status, ...(r.reserved ? { reserved: true } : {}) });
