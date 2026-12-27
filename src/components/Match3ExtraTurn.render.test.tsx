@@ -22,13 +22,20 @@ describe('Match3ExtraTurn', () => {
     expect(document.querySelector('[data-m3-extra]')).toBeNull();
   });
 
-  it('português = título em texto; movimento reduzido = versão calma', () => {
+  it('português = a arte em português; movimento reduzido = versão calma', () => {
     render(<Match3ExtraTurn n={2} isPt reduced />);
     const el = document.querySelector('[data-m3-extra]')!;
     expect(el.getAttribute('aria-label')).toBe('Rodada extra');
-    expect(el.textContent).toBe('Turno extra');
-    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('img')!.getAttribute('src')).toContain('extra-turn-pt');
     expect(el.className).toContain('calmo');
+  });
+
+  it('inimigo em português: arte própria e "Inimigo" em cima', () => {
+    render(<Match3ExtraTurn n={1} isPt reduced={false} enemy />);
+    const el = document.querySelector('[data-m3-enemy-extra]')!;
+    expect(el.getAttribute('aria-label')).toBe('Rodada extra do inimigo');
+    expect(el.textContent).toBe('Inimigo');
+    expect(el.querySelector('img')!.getAttribute('src')).toContain('extra-turn-enemy-pt');
   });
 
   it('inimigo: a mesma faixa com a arte de contorno vermelho e "Enemy" em cima; sem o marcador do jogador', () => {
