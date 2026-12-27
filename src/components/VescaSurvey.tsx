@@ -13,7 +13,7 @@ import { marcarSurveyAckPendente } from '../utils/surveyAck';
 import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
 import { lotNpcArt } from '../assets/soulmon/npcs';
-import { SURVEY_GRANT, SURVEY_TEXT_MAX, applySurveyPotion, surveyAnswers, surveyComplete, surveyQuestions, toggleSurveyPick, type SurveyPicks } from '../utils/vescaSurvey';
+import { SURVEY_GRANT, SURVEY_TEXT_MAX, applySurveyPotion, surveyAnswers, surveyComplete, surveyQuestions, type SurveyPicks } from '../utils/vescaSurvey';
 import { tx, type Language } from '../utils/i18n';
 
 /** `onAutoClose` = abertura automática (fila do App): sem porta, o modal já nasce aberto. */
@@ -42,7 +42,7 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
   }, [pending, inSave, setGameState]);
 
   const done = status?.ok === true && status.done;
-  // Só beta (o servidor decide) vê algo; respondida, a porta some. A abertura automática que não tem o que mostrar devolve a vez à fila.
+  // Sem `eligible` do servidor, nada; respondida, a porta some. A abertura automática que não tem o que mostrar devolve a vez à fila.
   const eligible = status?.ok === true && status.eligible === true;
   const useless = auto && !!status && (!eligible || (done && !open) || (status.ok === true && status.hasSave === false));
   useEffect(() => { if (useless) onAutoClose?.(); }, [useless, onAutoClose]);
@@ -84,16 +84,14 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
             <form className="sm2-nova-corpo sm2-survey" onSubmit={e => e.preventDefault()}>
               <p style={sm2Text}>{tx('Responda as perguntas e escolha uma poção de presente. Vale uma vez por conta.', 'Answer the questions and pick a potion as a gift. Once per account.')}</p>
               {surveyQuestions().map((q, n) => {
-                const picked = picks[q.id] ?? [];
                 return (
                   <fieldset key={q.id} data-survey-q={q.id}>
-                    <legend style={sm2Text}>{n + 1}. {q.title}{q.max ? ` ${tx('(até 2)', '(up to 2)')}` : ''}</legend>
+                    <legend style={sm2Text}>{n + 1}. {q.title}</legend>
                     <div className={q.id === 'nps' ? 'sm2-survey-scale' : 'sm2-survey-options'}>
                       {q.options.map(o => (
                         <label key={o.id} style={sm2Text}>
-                          <input type={q.max ? 'checkbox' : 'radio'} name={`survey-${q.id}`} value={o.id} checked={picked.includes(o.id)}
-                            disabled={!!q.max && picked.length >= q.max && !picked.includes(o.id) && o.id !== q.solo}
-                            onChange={() => setPicks(p => ({ ...p, [q.id]: toggleSurveyPick(q, p[q.id] ?? [], o.id) }))} />
+                          <input type="radio" name={`survey-${q.id}`} value={o.id} checked={picks[q.id] === o.id}
+                            onChange={() => setPicks(p => ({ ...p, [q.id]: o.id }))} />
                           <span>{o.label}</span>
                         </label>
                       ))}
@@ -102,7 +100,7 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
                 );
               })}
               <label className="sm2-survey-text">
-                <span style={sm2Text}>7. {tx('Quer contar mais alguma coisa? (opcional)', 'Anything else you want to tell us? (optional)')}</span>
+                <span style={sm2Text}>5. {tx('Quer contar mais alguma coisa? (opcional)', 'Anything else you want to tell us? (optional)')}</span>
                 <textarea value={text} maxLength={SURVEY_TEXT_MAX} rows={4} onChange={e => setText(e.target.value)} aria-describedby="survey-text-hint" />
                 <span id="survey-text-hint" style={sm2Hint}>{tx('Não escreva dados pessoais.', 'Do not include personal data.')} {text.length}/{SURVEY_TEXT_MAX}</span>
               </label>

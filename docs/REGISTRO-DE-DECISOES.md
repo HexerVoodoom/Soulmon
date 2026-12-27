@@ -7342,6 +7342,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
 - Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
 
+## §P3-QUESTIONARIO-2 — 2ª rodada da pesquisa da Vesca (27/12/2026, dono)
+
+- **Dono:** para toda conta (revê o "só beta"), abrindo sozinha 1 vez; perguntas: ajuda nas tarefas, atividades extras, indicaria a um amigo, visuais e campo aberto; prêmio: 1 poção à escolha entre os 20 elementos base.
+- **Da implementação:** rodada nova = chave e marca novas (`survey2:`, `ent.survey2`, `grants.pesquisaVesca2_2026_12`), então quem respondeu a 1ª responde e ganha de novo; app antigo não manda `v=2` e não vê nada; a resposta grava se a conta é beta, para separar na análise.
+- **Falsifica:** duas poções na mesma conta nesta rodada, ou a pesquisa abrindo no primeiro dia.
+
 **§P5-BB-DEMORA, decisões finais do dono (01/12/2026; revê as anteriores):** voltam as 2 entregas por conta (reposição se a arte se perder). Toda conta completa que aceita o genérico recebe o Golden (1 por conta), na mesma escrita da aceitação; a oferta segue só após falha ou 180 s e nunca com a arte entregue guardada. O `save` zera 🌟 sem a concessão e limita a 1. Selo do Golden no Centro de Evolução.
 
 ## §P-DOT-4-VISUAIS — Dano contínuo do especial com um visual por elemento (01/12/2026, dono)

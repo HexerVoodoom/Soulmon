@@ -62,7 +62,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  ── FORA do início de dia ──
  * 11a'. `formaCoach` — a Vesca ensina a trocar de forma (`components/coach/VescaCoach`), UMA vez, quando há outra forma no mesmo nível (26/12/2026): depois do início de dia e das celebrações, sem gastar o teto; o Soulmon dormindo o segura;
  * 11a''. `pocaoCoach` — a Vesca ensina a usar a primeira poção elemental (mesmo componente e mesma classe do `formaCoach`);
- * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez (só beta; 01/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
+ * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez por rodada (27/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
  * 11c. `diaAtipico` — "Foi um dia atípico?" (SPEC-v5 §4.2): à noite, desde 2 h antes da janela de sono, sem nada marcado e com uso na semana; "Agora não" adia sem gastar;
  * 12. `catalogLevelInvite`, 13. (o antigo `restSetup` virou passo do onboarding), convite: só numa abertura sem nada do início de dia;
  * 13b. `stepsInvite` — o convite curto da contagem de passos (só no app Android com contador e SÓ depois do onboarding; REGISTRO §283): na PRIMEIRA entrada,

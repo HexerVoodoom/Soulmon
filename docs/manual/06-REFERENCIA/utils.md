@@ -7597,13 +7597,13 @@ Uso da poção (30/11/2026): `planPotionForm` (recusas antes de consumir, chave 
 
 ### `src/utils/vescaSurvey.ts`
 
-Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com `functions/api/_survey.js`), `toggleSurveyPick` (máximo 2, "Nada" exclusivo), `surveyAnswers`, `surveyComplete` e `applySurveyPotion` (1x por save, flag `grants.pesquisaVesca_2026_12`; não consome Frasco nem essências). Chamada de rede: `entitlements.ts › surveyCall`.
+Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com `functions/api/_survey.js`), `surveyAnswers`, `surveyComplete` e `applySurveyPotion` (1x por save, flag `grants.pesquisaVesca2_2026_12`; não consome Frasco nem essências). Chamada de rede: `entitlements.ts › surveyCall`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
-- `const SURVEY_GRANT = 'pesquisaVesca_2026_12';` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
-- `const SURVEY_AUTO_GRANT = 'pesquisaVescaAuto_2026_12';` — constante. A abertura automática já aconteceu (vale uma vez; depois só pela porta na Vesca).
+- `const SURVEY_GRANT = 'pesquisaVesca2_2026_12';` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
+- `const SURVEY_AUTO_GRANT = 'pesquisaVescaAuto2_2026_12';` — constante. A abertura automática já aconteceu (vale uma vez; depois só pela porta na Vesca).
 - `const SURVEY_TEXT_MAX = 500;` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
-- `interface SurveyQuestion { id: string; title: string; options: { id: string; label: string }[]; max?: number; solo?: string }` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
-- `type SurveyPicks = Record<string, string[]>;` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
+- `interface SurveyQuestion { id: string; title: string; options: { id: string; label: string }[] }` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
+- `type SurveyPicks = Record<string, string>;` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
 
 ### `src/utils/genFailReport.ts`
 **Dono de:** o relato interno de geração demorando (protocolo aprovado 06/12/2026, `docs/design/PROTOCOLO-FALHA-GERACAO.md`): melhor esforço, nunca lança, nunca atrasa o jogo, nunca mostra nada ao jogador, só metadado (sem prompt, imagem ou e-mail).

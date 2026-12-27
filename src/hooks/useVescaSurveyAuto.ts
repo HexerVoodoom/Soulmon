@@ -1,5 +1,5 @@
 /**
- * Abertura automática da pesquisa da Vesca (01/12/2026, dono): uma vez, só beta (o servidor confirma), quando o app já abriu.
+ * Abertura automática da pesquisa da Vesca (01/12/2026, dono): uma vez por rodada, para toda conta com save na nuvem (o servidor confirma), quando o app já abriu.
  * Quem decide a hora na tela é a fila de apresentação (`vescaSurvey`); a marca de "já abriu" é do App, ao MOSTRAR.
  */
 import { useEffect, useState } from 'react';

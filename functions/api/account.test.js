@@ -318,16 +318,16 @@ describe('_auth.js — requireVerifiedOwner (módulo real, sem rede)', () => {
 
 describe('account.js — questionário da Vesca', () => {
   it('exporta e apaga as respostas (chave com o hash) e a marca do entitlement', async () => {
-    const { surveyKey } = await import('./_survey.js');
+    const { surveyKey, SURVEY_PREFIX_V1 } = await import('./_survey.js');
     const { e } = await seededEnv();
-    const key = await surveyKey(ID);
-    e.DIGIAPP_SAVES.store.set(key, JSON.stringify({ answers: { text: 'oi' } }));
-    e.DIGIAPP_SAVES.store.set(`ent:${ID}`, JSON.stringify({ tier: 'demo', credits: 0, survey: { element: 'fogo' } }));
+    const keys = [await surveyKey(ID, SURVEY_PREFIX_V1), await surveyKey(ID)]; // as duas rodadas
+    for (const key of keys) e.DIGIAPP_SAVES.store.set(key, JSON.stringify({ answers: { text: 'oi' } }));
+    e.DIGIAPP_SAVES.store.set(`ent:${ID}`, JSON.stringify({ tier: 'demo', credits: 0, survey: { element: 'fogo' }, survey2: { element: 'agua' } }));
     const exp = await (await onRequest({ request: get(`action=export&id=${ID}`), env: e })).json();
-    expect(exp.data[key].answers.text).toBe('oi');
+    for (const key of keys) expect(exp.data[key].answers.text).toBe('oi');
     const { confirmToken } = await (await onRequest({ request: post(`action=delete-request&id=${ID}`), env: e })).json();
     await onRequest({ request: post(`action=delete-confirm&id=${ID}`, { confirmToken }), env: e });
-    expect(e.DIGIAPP_SAVES.store.has(key)).toBe(false);
+    for (const key of keys) expect(e.DIGIAPP_SAVES.store.has(key)).toBe(false);
     expect(e.DIGIAPP_SAVES.store.get(`ent:${ID}`)).not.toContain('survey');
   });
 });
