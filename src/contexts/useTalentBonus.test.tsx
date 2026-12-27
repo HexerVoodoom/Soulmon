@@ -36,7 +36,7 @@ describe('useTalentBonus', () => {
     const wrapper = com({ totalXP: xpForLevel(20), talentPicks: [...g('com-ataque', 2), ...g('com-defesa', 2), ...g('com-veloc', 2), ...g('sor-desconto', 3)] });
     expect(renderHook(() => useTalentBonus(), { wrapper }).result.current).toBeCloseTo(0.03, 12);
     expect(renderHook(() => usePvpTalents(), { wrapper }).result.current.bonus).toEqual({ atk: 0.01, def: 0.01, spd: 0.01 });
-    expect(renderHook(() => useBitsPrice()(100), { wrapper }).result.current).toBe(88);
+    expect(renderHook(() => useBitsPrice()(100), { wrapper }).result.current).toBe(94);
     expect(renderHook(() => useBitsPrice()(100)).result.current).toBe(100); // sem Provider
   });
   it('picks acima dos pontos do Vínculo (save hostil) valem 0', () => {

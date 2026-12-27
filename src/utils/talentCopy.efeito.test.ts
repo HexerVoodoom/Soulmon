@@ -24,7 +24,7 @@ describe('talentEffectLine', () => {
     expect(talentEffectLine('com-cura', 1)).toBe('Agora: +0,5% do HP máximo na cura entre camadas. No grau máximo: +1,5% do HP máximo na cura entre camadas.');
     setTxLanguage('en-US');
     expect(talentEffectLine('tar-bits', 1)).toBe('Now: +5 Bits on a complete day. At top rank: +15 Bits on a complete day.');
-    expect(talentEffectLine('sor-desconto', 3)).toBe('Now: 12% off Bits prices. At top rank: 12% off Bits prices.');
+    expect(talentEffectLine('sor-desconto', 3)).toBe('Now: 6% off Bits prices. At top rank: 6% off Bits prices.');
     expect(talentEffectLine('sor-essencia', 1)).toBe('Now: 1 bonus essence every 12 foes, up to 34 a day on automatic runs. At top rank: 1 bonus essence every 4 foes, up to 42 a day on automatic runs.');
   });
 });

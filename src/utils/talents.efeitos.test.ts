@@ -103,7 +103,7 @@ describe('cada talento, em cada grau, muda o que o jogo consome', () => {
   });
   it('desconto: a compra cobra o preço da tela; Honra e a oferta da Feira não mudam', () => {
     const item = { id: 'x', type: 'decor', price: 300, namePt: 'x', nameEn: 'x' } as never as Parameters<typeof shopItemPriced>[1];
-    expect(serie('bitsDiscount', (s) => shopItemPriced(s, item).price)).toEqual([300, 288, 276, 264]);
+    expect(serie('bitsDiscount', (s) => shopItemPriced(s, item).price)).toEqual([300, 294, 288, 282]);
     expect(shopItemPriced(com('bitsDiscount', 3), { ...item, currency: 'emblems' }).price).toBe(300);
     const r = applyShopBuy({ ...com('bitsDiscount', 3), gamePoints: 1000 } as never, item); // a Feira passa o preço do servidor direto
     if (!r.refused) expect((r.state as { gamePoints: number }).gamePoints).toBe(700);
@@ -115,7 +115,7 @@ describe('cada talento, em cada grau, muda o que o jogo consome', () => {
       expect(r.refused).toBeUndefined();
       return 500 - r.state.gamePoints;
     };
-    expect([cobra(com('bitsDiscount', 0)), cobra(com('bitsDiscount', 3))]).toEqual([prato.bits, Math.ceil(prato.bits * 0.88)]);
+    expect([cobra(com('bitsDiscount', 0)), cobra(com('bitsDiscount', 3))]).toEqual([prato.bits, Math.ceil(prato.bits * 0.94)]);
   });
   it('corações: a chance sobe (5% para 8%) e o limite do dia vai de 2 para 3', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.06);

@@ -31,7 +31,7 @@ export const PICKABLE = {
   'tar-seiva': { maxRank: 2, kind: 'clanSap', perRank: 1, requires: [req('tar-presente')] },
   'tar-honra': { maxRank: 1, kind: 'honorLoss', perRank: 1, requiresAny: [req('tar-energia'), req('tar-seiva')] },
   'tar-dia': { maxRank: 2, kind: 'dayXp', perRank: 5, requires: [req('tar-honra')] },
-  'sor-desconto': { maxRank: 3, kind: 'bitsDiscount', perRank: 0.04 },
+  'sor-desconto': { maxRank: 3, kind: 'bitsDiscount', perRank: 0.02 },
   'sor-coracao': { maxRank: 1, kind: 'heartChance', perRank: 0.03, requires: [req('sor-desconto')] },
   'sor-essencia': { maxRank: 3, kind: 'essence', perRank: 1, requires: [req('sor-desconto')] },
   'sor-chefe': { maxRank: 3, kind: 'bossChance', perRank: 0.01, requires: [req('sor-coracao')] },

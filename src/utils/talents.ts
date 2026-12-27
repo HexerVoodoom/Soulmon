@@ -87,7 +87,7 @@ export const TALENT_TREE: readonly TalentNode[] = [
   { id: 'tar-honra', path: 'tarefas', maxRank: 1, kind: 'honorLoss', perRank: 1, requiresAny: [req('tar-energia'), req('tar-seiva')] },
   { id: 'tar-dia', path: 'tarefas', maxRank: 2, kind: 'dayXp', perRank: 5, requires: [req('tar-honra')] },
   // ── Sorte ──
-  { id: 'sor-desconto', path: 'sorte', maxRank: 3, kind: 'bitsDiscount', perRank: 0.04 },
+  { id: 'sor-desconto', path: 'sorte', maxRank: 3, kind: 'bitsDiscount', perRank: 0.02 },
   { id: 'sor-coracao', path: 'sorte', maxRank: 1, kind: 'heartChance', perRank: 0.03, requires: [req('sor-desconto')] },
   { id: 'sor-essencia', path: 'sorte', maxRank: 3, kind: 'essence', perRank: 1, requires: [req('sor-desconto')] },
   { id: 'sor-chefe', path: 'sorte', maxRank: 3, kind: 'bossChance', perRank: 0.01, requires: [req('sor-coracao')] },

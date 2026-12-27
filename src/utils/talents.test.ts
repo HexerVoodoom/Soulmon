@@ -3,6 +3,8 @@
  * troca de talentos sempre paga e volta dos pontos da árvore antiga.
  */
 import { describe, it, expect } from 'vitest';
+import { BITS_PER_COMPLETE_DAY } from './dailyReset';
+import { MINIGAME_BITS_PER_DAY } from './currencies';
 import {
   TALENT_TREE, TALENT_POINTS_MAX, RESPEC_COST_PER_POINT, RESPEC_COST_MAX, talentAttrBonus, applyRespecOne, hydrateTalentPicks, isRetiredTalent,
   talentPointsFor, isValidPicks, sanitizeTalentPicks, canPick, pickTalent, pointsLeft, talentBonus, talentOf, talentPrice, respecCost, applyRespec,
@@ -173,12 +175,19 @@ describe('5. troca de talentos: SEMPRE paga, em Bits', () => {
 
 describe('6. desconto em Bits', () => {
   const s = (n: number) => ({ talentPicks: rep('sor-desconto', n), totalXP: xpForLevel(5) });
-  it('4%, 8% e 12%, inteiro para cima, nunca de graça e nunca aumenta', () => {
-    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 500))).toEqual([500, 480, 460, 440]);
-    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 20))).toEqual([20, 20, 19, 18]);
+  it('2%, 4% e 6%, inteiro para cima, nunca de graça e nunca aumenta', () => {
+    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 500))).toEqual([500, 490, 480, 470]);
+    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 20))).toEqual([20, 20, 20, 19]);
     expect(talentPrice(s(3), 1)).toBe(1);
     expect(talentPrice(s(3), 0)).toBe(0);
     expect(talentPrice({ ...s(3), totalXP: 0 }, 500)).toBe(500); // pontos a mais para o Vínculo
+  });
+  it('com a árvore cheia o poder de compra sobe no máximo 25% (REGISTRO §26): Bits do dia cheio ÷ preço', () => {
+    const max = (kind: string) => { const n = TALENT_TREE.find((t) => t.kind === kind)!; return n.perRank * n.maxRank; };
+    const base = BITS_PER_COMPLETE_DAY + MINIGAME_BITS_PER_DAY;
+    const ganho = (base + max('dayBits') + max('riftBitsCap')) / base / (1 - max('bitsDiscount'));
+    expect(ganho).toBeCloseTo(1.235, 3);
+    expect(ganho).toBeLessThanOrEqual(1.25);
   });
 });
 
