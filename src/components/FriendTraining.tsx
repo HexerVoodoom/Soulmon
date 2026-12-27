@@ -64,7 +64,6 @@ export function FriendTraining({ friend, friendSide, trainer, isPt, onClose }: {
     const minhaCriatura = companheiroDoEstado(gs);
     const me: DuelSide = {
       combatant: soulCombatant(estado, talentos.bonus),
-      cheerScale: talentos.cheerScale,
       startEnergy: talentos.startEnergy,
       dotResist: talentos.dotResist,
       special: specialOf(hexFamily(familyOfSkill(par?.especial), hx), hx.specialEffect),

@@ -1,12 +1,13 @@
 /**
- * Combate v3 / PR7 — a árvore de talentos do usuário (o Vínculo é o level dele).
- * Critérios 1, 2, 3 da story: pontos = level, árvore que nunca fecha, teto de 5% que não empilha.
+ * A árvore de talentos do usuário (o Vínculo é o level dele): pontos = Vínculo até 48, a árvore fecha com 48, teto de 5% que não empilha,
+ * troca de talentos sempre paga e volta dos pontos da árvore antiga.
  */
 import { describe, it, expect } from 'vitest';
+import { BITS_PER_COMPLETE_DAY } from './dailyReset';
+import { MINIGAME_BITS_PER_DAY } from './currencies';
 import {
-  TALENT_TREE, TALENT_BY_ID, TALENT_POINTS_MAX, RESPEC_COST_PER_POINT, CHEER_STEP, talentAttrBonus, talentCheerScale, canRespecOne, respecOneCost, applyRespecOne,
-  talentPointsFor, isValidPicks, sanitizeTalentPicks, canPick, pickTalent, pointsLeft, talentBonus, pickableTreeCost, fullTreeCost,
-  isPickable, respecCost, respecDiscount, applyRespec,
+  TALENT_TREE, TALENT_POINTS_MAX, RESPEC_COST_PER_POINT, RESPEC_COST_MAX, talentAttrBonus, applyRespecOne, hydrateTalentPicks, isRetiredTalent,
+  talentPointsFor, isValidPicks, sanitizeTalentPicks, canPick, pickTalent, pointsLeft, talentBonus, talentOf, talentPrice, respecCost, applyRespec,
 } from './talents';
 import { bondLevelFor, xpForLevel, BOND_MAX_LEVEL } from './bond';
 import { combinedBonus, combinedAttrBonus, COMBAT_BONUS_CAP } from './combate/bonus';
@@ -14,214 +15,80 @@ import { combatantAt, REFERENCE_BUILDS, RULER_LEVELS } from './combate/level';
 import { fight, PVP_HP_SCALE } from './combate/fight';
 import { hitsToKnockOut, attacksPerWindow } from './combate/curve';
 import { specialOf, cleanCheerScale, CHEER_SCALE_MAX } from './combate/specials';
-import { simulatePvp, duelCheerEvents } from './combate/duel';
+import { duelCheerEvents } from './combate/duel';
 import type { Combatant } from './combate/curve';
 
-const PVP_IDS = ['tal-pvp-01', 'tal-pvp-02', 'tal-pvp-03'];
-const todosPvp = () => PVP_IDS.flatMap((id) => Array(TALENT_BY_ID.get(id)!.maxRank).fill(id) as string[]);
-/** Pré-requisitos do grafo (PR B1): a torcida pede ATK 2 + DEF 2; a Balança pede Comércio 01 x2 + 03 x2. */
-const ATE_TORCIDA = ['tal-pvp-01', 'tal-pvp-01', 'tal-pvp-02', 'tal-pvp-02'];
-const torcidaCom = (n: number) => [...ATE_TORCIDA, ...Array(n).fill('tal-pvp-05')] as string[];
-const todosPve = () => ['tal-pve-01', 'tal-pve-02'].flatMap((id) => Array(TALENT_BY_ID.get(id)!.maxRank).fill(id) as string[]);
+const rep = (id: string, n: number) => Array<string>(n).fill(id);
+const LUTA = [...rep('com-ataque', 2), ...rep('com-defesa', 2), ...rep('com-veloc', 2)];
+const TUDO = TALENT_TREE.flatMap((n) => rep(n.id, n.maxRank));
 
-describe('1. pontos = level do Vínculo; vetor inválido é DESCARTADO', () => {
-  it('1 ponto por Vínculo, até o teto declarado', () => {
-    expect(talentPointsFor(1)).toBe(1);
-    expect(talentPointsFor(7)).toBe(7);
-    expect(talentPointsFor(TALENT_POINTS_MAX)).toBe(TALENT_POINTS_MAX);
+describe('1. pontos = Vínculo até 48; vetor inválido é DESCARTADO', () => {
+  it('1 ponto por Vínculo até o teto, e o teto compra a árvore inteira', () => {
+    for (const l of [1, 7, 20, 21, 47, 48]) expect(talentPointsFor(l)).toBe(l);
+    expect(talentPointsFor(49)).toBe(48);
     expect(talentPointsFor(BOND_MAX_LEVEL)).toBe(TALENT_POINTS_MAX);
     for (const lixo of [NaN, -3, 0, null, undefined, 'x', Infinity]) expect(talentPointsFor(lixo), String(lixo)).toBe(1);
+    expect(TUDO).toHaveLength(48);
+    expect(sanitizeTalentPicks(TUDO, 48)).toEqual(TUDO);
+    expect(pointsLeft(TUDO, 60)).toBe(0);
   });
-
-  it('o ponto vem do Vínculo derivado: cada degrau de XP dá o ponto do level', () => {
-    for (let L = 1; L <= 15; L++) expect(talentPointsFor(bondLevelFor(xpForLevel(L)))).toBe(L);
+  it('o ponto vem do XP: cada degrau dá o ponto do Vínculo', () => {
+    for (let L = 1; L <= 48; L++) expect(talentPointsFor(bondLevelFor(xpForLevel(L)))).toBe(L);
   });
-
-  it('com exatamente os pontos do level o vetor vale; com 1 a mais é descartado inteiro', () => {
-    const pvp = todosPvp(); // 12 graus
-    expect(isValidPicks(pvp.slice(0, 5), 5)).toBe(true);
-    expect(sanitizeTalentPicks(pvp.slice(0, 5), 5)).toEqual(pvp.slice(0, 5));
-    // PROVA DE VERMELHO: 1 pick a mais que os pontos reprova (e some tudo, não só o excedente)
-    expect(isValidPicks(pvp.slice(0, 6), 5)).toBe(false);
-    expect(sanitizeTalentPicks(pvp.slice(0, 6), 5)).toEqual([]);
+  it('com exatamente os pontos o vetor vale; com 1 a mais é descartado inteiro', () => {
+    expect(sanitizeTalentPicks(LUTA, 6)).toEqual(LUTA);
+    expect(isValidPicks(LUTA, 5)).toBe(false);
+    expect(sanitizeTalentPicks(LUTA, 5)).toEqual([]);
   });
-
-  it('id desconhecido, nó sem efeito ligado, grau a mais, tipo errado: tudo descartado', () => {
-    expect(sanitizeTalentPicks(['tal-xxx-01'], 20)).toEqual([]);
-    expect(sanitizeTalentPicks(['tal-pvp-04'], 20)).toEqual([]); // sem pré-requisito: podado
-    expect(sanitizeTalentPicks(Array(5).fill('tal-pvp-01'), 20)).toEqual([]); // maxRank 4
-    expect(sanitizeTalentPicks(['tal-pvp-01', 7], 20)).toEqual([]);
-    expect(sanitizeTalentPicks('tal-pvp-01', 20)).toEqual([]);
-    expect(sanitizeTalentPicks({ 0: 'tal-pvp-01', length: 1 }, 20)).toEqual([]);
-    expect(sanitizeTalentPicks(['__proto__'], 20)).toEqual([]);
-    expect(sanitizeTalentPicks(['constructor'], 20)).toEqual([]);
-    expect(sanitizeTalentPicks(null, 20)).toEqual([]);
+  it('id desconhecido, grau a mais, tipo errado: tudo descartado', () => {
+    for (const lixo of [['xxx'], rep('com-ataque', 3), ['com-ataque', 7], 'com-ataque', { 0: 'com-ataque', length: 1 }, ['__proto__'], ['constructor'], null]) {
+      expect(sanitizeTalentPicks(lixo, 48), JSON.stringify(lixo)).toEqual([]);
+    }
   });
-
   it('pickTalent respeita ponto e grau e nunca lança', () => {
     let picks: readonly string[] = [];
-    for (let i = 0; i < 9; i++) picks = pickTalent(picks, 'tal-pvp-01', 20);
-    expect(picks.length).toBe(4);
-    expect(canPick(picks, 'tal-pvp-01', 20)).toBe(false);
-    expect(pointsLeft(picks, 20)).toBe(16);
-    expect(pickTalent([], 'tal-pvp-01', 1)).toEqual(['tal-pvp-01']);
-    expect(pickTalent(['tal-pvp-01'], 'tal-pvp-02', 1)).toEqual(['tal-pvp-01']); // sem ponto
+    for (let i = 0; i < 9; i++) picks = pickTalent(picks, 'com-ataque', 20);
+    expect(picks).toHaveLength(2);
+    expect(canPick(picks, 'com-ataque', 20)).toBe(false);
+    expect(pointsLeft(picks, 20)).toBe(18);
+    expect(pickTalent(['com-ataque'], 'com-defesa', 1)).toEqual(['com-ataque']); // sem ponto
   });
 });
 
-describe('2. a árvore nunca fecha', () => {
-  it('o custo do que dá para comprar passa dos pontos do Vínculo máximo (lidos do módulo)', () => {
-    const maxPontos = talentPointsFor(BOND_MAX_LEVEL);
-    expect(maxPontos).toBe(TALENT_POINTS_MAX);
-    expect(pickableTreeCost()).toBeGreaterThan(maxPontos);
-    expect(fullTreeCost()).toBeGreaterThanOrEqual(pickableTreeCost()); // hoje todos os nós se compram (Tarefa B)
+describe('2. a árvore antiga: os pontos voltam livres, sem cobrar', () => {
+  const antiga = ['tal-pvp-01', 'tal-pvp-01', 'tal-com-05', 'tal-pve-07'];
+  it('todo id antigo é reconhecido e some no saneamento; o que for novo no mesmo vetor fica', () => {
+    expect(antiga.every(isRetiredTalent)).toBe(true);
+    for (const n of TALENT_TREE) expect(isRetiredTalent(n.id)).toBe(false);
+    expect(sanitizeTalentPicks(antiga, 20)).toEqual([]);
+    expect(pointsLeft(sanitizeTalentPicks(antiga, 20), 20)).toBe(20);
+    expect(sanitizeTalentPicks([...antiga, 'com-ataque'], 20)).toEqual(['com-ataque']);
   });
-
-  it('os três caminhos existem, cada um com algo comprável; todo id é de um dos 3 caminhos', () => {
-    for (const path of ['pvp', 'pve', 'comercio'] as const) {
-      expect(TALENT_TREE.some((n) => n.path === path && isPickable(n)), path).toBe(true);
-    }
-    for (const n of TALENT_TREE) expect(n.id.startsWith(`tal-${n.path === 'comercio' ? 'com' : n.path}-`)).toBe(true);
-  });
-
-  it('as escolhas importam: PvP cheio e PvE cheio não cabem juntos', () => {
-    expect(todosPvp().length + todosPve().length).toBeGreaterThan(TALENT_POINTS_MAX - 1);
-    expect(isValidPicks([...todosPvp(), ...todosPve()], BOND_MAX_LEVEL)).toBe(true); // 20 graus: cabe...
-    expect(isValidPicks([...todosPvp(), ...todosPve(), 'tal-com-03'], BOND_MAX_LEVEL)).toBe(false); // ...e o 21º, não
-  });
-
-  it('PR7b: tal-pvp-05 e tal-com-05 foram REDESENHADOS e entram na árvore, com efeito ligado e dentro das linhas vermelhas', () => {
-    const torcida = TALENT_BY_ID.get('tal-pvp-05')!;
-    const balanca = TALENT_BY_ID.get('tal-com-05')!;
-    expect(torcida.effect).toEqual({ kind: 'cheerBoost', perRank: CHEER_STEP });
-    expect(balanca.effect).toEqual({ kind: 'respecOne' });
-    expect(isPickable(torcida) && isPickable(balanca)).toBe(true);
-    // 3 graus de torcida = exatamente o teto do núcleo (CHEER_SCALE_MAX): o talento nunca passa dele
-    expect(talentCheerScale(torcidaCom(3), 20)).toBeCloseTo(CHEER_SCALE_MAX, 12);
-  });
-
-  it('o Comércio nunca dá % de combate nem rendimento de torcida', () => {
-    for (const n of TALENT_TREE.filter((x) => x.path === 'comercio')) expect(['combatBonus', 'cheerBoost'], n.id).not.toContain(n.effect.kind);
-  });
-
-  it('o caminho PvP tem escolhas que importam: três canais de atributo e a torcida, e não cabem todos', () => {
-    const efeitos = TALENT_TREE.filter((n) => n.path === 'pvp' && isPickable(n)).map((n) => (n.effect.kind === 'combatBonus' ? `bonus:${n.effect.attr}` : n.effect.kind));
-    expect(efeitos.sort()).toEqual(['allAttr', 'bonus:atk', 'bonus:def', 'bonus:spd', 'cheerBoost', 'dotResist', 'startEnergy']);
-    const todo = TALENT_TREE.filter((n) => n.path === 'pvp' && isPickable(n)).reduce((s, n) => s + n.maxRank, 0);
-    expect(todo).toBeGreaterThan(TALENT_POINTS_MAX * 0.7); // o caminho sozinho já pede mais de 70% dos pontos do teto
+  it('na carga o save antigo fica marcado (para o aviso), vale 0, e o primeiro ponto novo limpa a marca', () => {
+    expect(hydrateTalentPicks(antiga, 20)).toEqual(antiga);
+    expect(talentAttrBonus(antiga, 20)).toEqual({ atk: 0, def: 0, spd: 0 });
+    expect(talentOf({ talentPicks: antiga, totalXP: xpForLevel(20) }, 'bitsDiscount')).toBe(0);
+    expect(pickTalent(sanitizeTalentPicks(antiga, 20), 'com-ataque', 20)).toEqual(['com-ataque']);
+    expect(hydrateTalentPicks([...antiga, 'com-ataque'], 20)).toEqual(['com-ataque']);
+    expect(hydrateTalentPicks(['lixo'], 20)).toEqual([]);
+    expect(hydrateTalentPicks(rep('tal-pvp-01', 999), 20)).toEqual([]);
   });
 });
 
 describe('3. teto de 5% NÃO empilhável (régua: razão das médias, HP×3)', () => {
-  const N = 60;
-  /** Vantagem média de A sobre B: Σ tA / Σ tB − 1 (tX = quando X cai), HP×3, mesma semente dos dois lados. */
-  function adv(a: Combatant, b: Combatant): number {
-    let ta = 0, tb = 0;
-    for (let s = 1; s <= N; s++) {
-      const r = fight({ combatant: a, special: null }, { combatant: b, special: null }, { seed: s * 104729 + a.level, hpScale: 3 });
-      ta += r.timeA; tb += r.timeB;
-    }
-    return ta / tb - 1;
-  }
-  const niveis = [RULER_LEVELS[0], RULER_LEVELS[Math.floor(RULER_LEVELS.length / 2)], RULER_LEVELS[RULER_LEVELS.length - 1]];
-
-  it('o talento sozinho nunca passa de 5% e o PvP cheio fica perto do teto', () => {
-    expect(talentBonus(todosPvp(), BOND_MAX_LEVEL, 'pvp')).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
-    expect(talentBonus(todosPvp(), BOND_MAX_LEVEL, 'pvp')).toBeGreaterThan(0.04);
-    expect(talentBonus(todosPve(), BOND_MAX_LEVEL, 'pve')).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
+  it('o talento sozinho dá 3% (1% por canal); Duelo, Fenda, Arena e Pesadelo leem o mesmo', () => {
+    const b = talentAttrBonus(TUDO, 48);
+    for (const k of ['atk', 'def', 'spd'] as const) expect(b[k]).toBeCloseTo(0.01, 12);
+    expect(talentBonus(TUDO, 48)).toBeCloseTo(0.03, 12);
+    expect(talentAttrBonus(rep('com-defesa', 2), 20)).toEqual({ atk: 0, def: 0, spd: 0 }); // sem o pré-requisito: vetor inválido
+    expect(talentBonus(LUTA, 5)).toBe(0); // 6 graus com 5 pontos
   });
-
-  it('PvP: só conta o caminho PvP (PvE cheio vale 0 no duelo) e vice-versa', () => {
-    expect(talentBonus(todosPve(), BOND_MAX_LEVEL, 'pvp')).toBe(0);
-    expect(talentBonus(todosPvp(), BOND_MAX_LEVEL, 'pve')).toBe(0);
-  });
-
-  it('vetor inválido para o Vínculo vale 0 (o servidor nunca confia)', () => {
-    expect(talentBonus(todosPvp(), 5, 'pvp')).toBe(0); // 12 graus com 5 pontos
-    expect(talentBonus(['tal-pvp-01', 'lixo'], 20, 'pvp')).toBe(0);
-  });
-
-  it('todos os picks + equipamento e Renascimento fictícios: o bônus fica ≤ 5% e a vantagem medida ≤ ~5,5%', () => {
-    const talent = talentBonus(todosPvp(), BOND_MAX_LEVEL, 'pvp');
-    const bonus = combinedBonus({ talent, equipment: 0.2, commerce: 0.1, rebirth: 0.1 });
-    expect(bonus).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
-    let pior = -Infinity;
-    for (const L of niveis) {
-      const base = combatantAt(L, REFERENCE_BUILDS.balanced);
-      const forte = combatantAt(L, REFERENCE_BUILDS.balanced, bonus);
-      pior = Math.max(pior, adv(forte, base) - adv(base, base));
-    }
-    expect(pior).toBeLessThanOrEqual(0.055);
-    expect(pior).toBeGreaterThan(0.03);
-  });
-
-  it('PROVA DE VERMELHO: sem o teto (soma crua) a vantagem passa de +20%', () => {
-    const talent = talentBonus(todosPvp(), BOND_MAX_LEVEL, 'pvp');
-    const semTeto = talent + 0.2 + 0.1 + 0.1;
-    const L = niveis[1];
-    const base = combatantAt(L, REFERENCE_BUILDS.balanced);
-    const cru = combatantAt(L, REFERENCE_BUILDS.balanced, semTeto);
-    expect(adv(cru, base) - adv(base, base)).toBeGreaterThan(0.2);
+  it('com equipamento e outras fontes no talo, a soma para em 5%', () => {
+    expect(combinedBonus({ talent: talentBonus(TUDO, 48), equipment: 0.2, commerce: 0.1, rebirth: 0.1 })).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
   });
 });
 
-describe('respec: SEMPRE pago, em moeda ganha', () => {
-  it('sem picks não há o que refazer (e não cobra)', () => {
-    expect(respecCost([])).toBe(0);
-    expect(applyRespec({ talentPicks: [], gamePoints: 999 })).toEqual({ ok: false, reason: 'nothing', cost: 0 });
-  });
-
-  it('com picks custa Bits por ponto gasto, nunca de graça', () => {
-    const picks = ['tal-pvp-01', 'tal-pvp-01', 'tal-pve-01'];
-    expect(respecCost(picks)).toBe(3 * RESPEC_COST_PER_POINT);
-    expect(respecCost(['tal-pvp-01'])).toBeGreaterThan(0);
-  });
-
-  it('sem Bits suficientes nada muda; com Bits, limpa a árvore e debita', () => {
-    const picks = ['tal-pvp-01', 'tal-pvp-02'];
-    const pobre = applyRespec({ talentPicks: picks, gamePoints: 10 });
-    expect(pobre).toEqual({ ok: false, reason: 'no-bits', cost: 2 * RESPEC_COST_PER_POINT });
-    const r = applyRespec({ talentPicks: picks, gamePoints: 80, outro: 'x' });
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      expect(r.state.talentPicks).toEqual([]);
-      expect(r.state.gamePoints).toBe(80 - 2 * RESPEC_COST_PER_POINT);
-      expect(r.state.outro).toBe('x');
-    }
-  });
-
-  it('a ampulheta do Comércio barateia o respec, mas nunca o zera', () => {
-    const base = Array(8).fill('tal-pvp-01').slice(0, 4).concat(Array(4).fill('tal-pvp-02'));
-    const com = [...base, ...Array(4).fill('tal-com-03')];
-    expect(respecDiscount(com)).toBeCloseTo(0.4);
-    expect(respecCost(com)).toBeLessThan(com.length * RESPEC_COST_PER_POINT);
-    expect(respecCost(com)).toBeGreaterThan(0);
-  });
-
-  it('Bits NaN no estado nunca viram saldo (cobra como 0 Bits e recusa)', () => {
-    expect(applyRespec({ talentPicks: ['tal-pvp-01'], gamePoints: NaN }).ok).toBe(false);
-  });
-});
-
-describe('os talentos sobrevivem à degeneração', () => {
-  it('o bônus depende só dos picks e do Vínculo (nunca de estágio, perfectDays ou HP)', () => {
-    const picks = todosPvp();
-    const a = talentBonus(picks, 20, 'pvp');
-    // a assinatura não recebe estado do Soulmon: nada que a degeneração mude entra na conta
-    expect(talentBonus(picks, 20, 'pvp')).toBe(a);
-    expect(talentBonus.length).toBe(3);
-  });
-});
-
-describe('todo nó da árvore tem texto nas duas línguas (talentCopy.ts)', () => {
-  it('sem nó órfão e sem texto vazio', async () => {
-    const { TALENT_COPY } = await import('./talentCopy');
-    expect(Object.keys(TALENT_COPY).sort()).toEqual(TALENT_TREE.map((n) => n.id).sort());
-    for (const [id, c] of Object.entries(TALENT_COPY)) for (const t of [c.namePt, c.nameEn, c.descPt, c.descEn]) expect(t.length, id).toBeGreaterThan(3);
-  });
-});
-
-describe('PR7b: o canal de PvP é POR ATRIBUTO, com UM teto de 5% na soma', () => {
+describe('4. o canal é POR ATRIBUTO, com UM teto de 5% na soma', () => {
   const N = 60;
   const niveis = [RULER_LEVELS[0], RULER_LEVELS[Math.floor(RULER_LEVELS.length / 2)], RULER_LEVELS[RULER_LEVELS.length - 1]];
   /** Vantagem média de A sobre B: Σ tA / Σ tB − 1, HP×3, mesma semente (a régua do §2.25: razão das médias). */
@@ -234,22 +101,11 @@ describe('PR7b: o canal de PvP é POR ATRIBUTO, com UM teto de 5% na soma', () =
     return ta / tb - 1;
   };
 
-  it('cada nó de PvP cai no SEU canal (ATK/DEF/SPD distintos)', () => {
-    const um = Array(4).fill('tal-pvp-01') as string[];
-    expect(talentAttrBonus(um, 20)).toEqual({ atk: 4 * 0.004, def: 0, spd: 0 });
-    expect(talentAttrBonus([...um, ...Array(4).fill('tal-pvp-02')], 20)).toEqual({ atk: 4 * 0.004, def: 4 * 0.004, spd: 0 });
-    expect(talentAttrBonus([...um, ...Array(4).fill('tal-pvp-03')], 20)).toEqual({ atk: 4 * 0.004, def: 0, spd: 4 * 0.004 });
-    // sem o pré-requisito o nó não vale nada: DEF sozinho é vetor inválido
-    expect(talentAttrBonus(Array(4).fill('tal-pvp-02'), 20)).toEqual({ atk: 0, def: 0, spd: 0 });
-    expect(talentAttrBonus(todosPve(), 20)).toEqual({ atk: 0, def: 0, spd: 0 });
-    expect(talentAttrBonus(todosPvp(), 5)).toEqual({ atk: 0, def: 0, spd: 0 }); // inválido para o Vínculo vale 0
-  });
-
   it('a SOMA dos três canais passa pelo teto único: nunca mais que 5%, e o formato da build fica', () => {
-    const t = talentAttrBonus(todosPvp(), 20);
+    const t = talentAttrBonus(LUTA, 20);
     const c = combinedAttrBonus({ talent: t, equipment: { atk: 0.2 }, commerce: { def: 0.1 }, rebirth: { spd: 0.1 } });
     expect(c.atk + c.def + c.spd).toBeCloseTo(COMBAT_BONUS_CAP, 12);
-    expect(c.atk / c.def).toBeCloseTo((0.016 + 0.2) / (0.016 + 0.1), 9); // a proporção das fontes se mantém
+    expect(c.atk / c.def).toBeCloseTo((0.01 + 0.2) / (0.01 + 0.1), 9); // a proporção das fontes se mantém
     expect(combinedAttrBonus({ talent: { atk: 0.01 } })).toEqual({ atk: 0.01, def: 0, spd: 0 }); // abaixo do teto: intacto
     expect(combinedAttrBonus({ talent: { atk: -1, def: NaN, spd: Infinity } })).toEqual({ atk: 0, def: 0, spd: 0 });
   });
@@ -269,7 +125,7 @@ describe('PR7b: o canal de PvP é POR ATRIBUTO, com UM teto de 5% na soma', () =
   });
 
   it('o canal MISTO (ATK+DEF+SPD), com todas as outras fontes fictícias, também fica ≤ 5,5%', () => {
-    const c = combinedAttrBonus({ talent: talentAttrBonus(todosPvp(), 20), equipment: { atk: 0.2, def: 0.2, spd: 0.2 }, commerce: { atk: 0.1 }, rebirth: { def: 0.1 } });
+    const c = combinedAttrBonus({ talent: talentAttrBonus(LUTA, 20), equipment: { atk: 0.2, def: 0.2, spd: 0.2 }, commerce: { atk: 0.1 }, rebirth: { def: 0.1 } });
     let pior = -Infinity;
     for (const L of niveis) {
       const base = combatantAt(L, REFERENCE_BUILDS.balanced);
@@ -297,74 +153,54 @@ describe('PR7b: o canal de PvP é POR ATRIBUTO, com UM teto de 5% na soma', () =
   });
 });
 
-describe('PR7b: tal-pvp-05, a torcida do Duelo (redesenhado)', () => {
-  const TETO = Array(20).fill(16);
-  it('sem o nó vale 1; 3 graus = +15%, o teto do núcleo; inválido para o Vínculo vale 1', () => {
-    expect(talentCheerScale([], 20)).toBe(1);
-    expect(talentCheerScale(torcidaCom(2), 20)).toBeCloseTo(1.1, 12);
-    expect(talentCheerScale(torcidaCom(3), 20)).toBeCloseTo(1.15, 12);
-    expect(talentCheerScale(torcidaCom(3), 2)).toBe(1);
+describe('5. troca de talentos: SEMPRE paga, em Bits', () => {
+  it('custa Bits por ponto gasto, com teto; sem nada a refazer não cobra', () => {
+    expect(respecCost([])).toBe(0);
+    expect(respecCost(LUTA)).toBe(6 * RESPEC_COST_PER_POINT);
+    expect(respecCost(TUDO)).toBe(RESPEC_COST_MAX);
+    expect(applyRespec({ talentPicks: [], gamePoints: 999 })).toEqual({ ok: false, reason: 'nothing', cost: 0 });
   });
-  it('só rende quando você torce: sem toques o talento não muda nada', () => {
-    const a = { combatant: combatantAt(10, REFERENCE_BUILDS.balanced), special: specialOf('direct') };
-    for (let s = 0; s < 40; s++) {
-      expect(simulatePvp({ me: { ...a, cheerScale: 1.15 }, opp: a, seed: s, taps: [] })).toEqual(simulatePvp({ me: a, opp: a, seed: s, taps: [] }));
-    }
+  it('sem Bits suficientes (ou Bits NaN) nada muda; com Bits, limpa a árvore e debita', () => {
+    expect(applyRespec({ talentPicks: LUTA, gamePoints: 10 })).toEqual({ ok: false, reason: 'no-bits', cost: 150 });
+    expect(applyRespec({ talentPicks: LUTA, gamePoints: NaN }).ok).toBe(false);
+    expect(applyRespec({ talentPicks: LUTA, gamePoints: 200, outro: 'x' })).toEqual({ ok: true, cost: 150, state: { talentPicks: [], gamePoints: 50, outro: 'x' } });
   });
-  it('dentro da régua: no teto de torcida o inimigo cai ≤ 5% mais cedo (medido ~1%) e o nó nunca é desvantagem', () => {
-    let t1 = 0, t2 = 0, perdeu = 0, ganhou = 0;
-    for (const L of RULER_LEVELS) for (const fam of ['direct', 'atkBuff', 'dot'] as const) for (let s = 0; s < 30; s++) {
-      const c = combatantAt(L, REFERENCE_BUILDS.balanced);
-      const me = { combatant: c, special: specialOf(fam) };
-      const opp = { combatant: c, special: specialOf('direct') };
-      const r1 = simulatePvp({ me, opp, seed: s * 31 + L, taps: TETO });
-      const r2 = simulatePvp({ me: { ...me, cheerScale: 1.15 }, opp, seed: s * 31 + L, taps: TETO });
-      t1 += r1.timeOpp; t2 += r2.timeOpp;
-      if (r1.winner === 'me' && r2.winner !== 'me') perdeu++;
-      if (r1.winner !== 'me' && r2.winner === 'me') ganhou++;
-    }
-    expect(t1 / t2 - 1).toBeLessThanOrEqual(0.05);
-    expect(t1 / t2 - 1).toBeGreaterThan(0);
-    expect(ganhou).toBeGreaterThan(perdeu);
-  });
-  it('PROVA DE VERMELHO: um multiplicador sem teto não passa; o núcleo corta em CHEER_SCALE_MAX', () => {
-    expect(cleanCheerScale(3)).toBe(CHEER_SCALE_MAX);
-    expect(cleanCheerScale(NaN)).toBe(1);
-    expect(cleanCheerScale(0.2)).toBe(1); // nunca piora a torcida de ninguém
-    const c = combatantAt(20, REFERENCE_BUILDS.balanced);
-    const lado = { combatant: c, special: specialOf('direct') };
-    let t15 = 0, t3 = 0;
-    for (let s = 0; s < 30; s++) {
-      t15 += fight(lado, lado, { seed: s, hpScale: PVP_HP_SCALE, cheer: duelCheerEvents(TETO, 0, 1.15) }).timeB;
-      t3 += fight(lado, lado, { seed: s, hpScale: PVP_HP_SCALE, cheer: duelCheerEvents(TETO, 0, 3) }).timeB;
-    }
-    expect(t3).toBe(t15); // ×3 vale o mesmo que ×1,15
+  it('tirar UM ponto custa um ponto; sem o grau ou sem Bits nada muda; o desconto da sorte não vale aqui', () => {
+    expect(applyRespecOne({ talentPicks: LUTA, gamePoints: 100 }, 'com-veloc')).toEqual({ ok: true, cost: 25, state: { talentPicks: LUTA.slice(0, 5), gamePoints: 75 } });
+    expect(applyRespecOne({ talentPicks: LUTA, gamePoints: 5 }, 'com-veloc')).toMatchObject({ ok: false, reason: 'no-bits' });
+    expect(applyRespecOne({ talentPicks: LUTA, gamePoints: 100 }, 'tar-xp')).toMatchObject({ ok: false, reason: 'not-picked' });
+    expect(applyRespecOne({ talentPicks: rep('sor-desconto', 3), gamePoints: 25 }, 'sor-desconto')).toMatchObject({ ok: true, cost: 25 });
   });
 });
 
-describe('PR7b: tal-com-05, a Balança (refazer UM ponto)', () => {
-  const picks = ['tal-pvp-01', 'tal-pvp-01', 'tal-pve-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05'];
-  it('sem o nó não existe (e não cobra): a única saída é refazer tudo', () => {
-    expect(canRespecOne(['tal-pvp-01'])).toBe(false);
-    expect(applyRespecOne({ talentPicks: ['tal-pvp-01'], gamePoints: 999 }, 'tal-pvp-01')).toEqual({ ok: false, reason: 'locked', cost: RESPEC_COST_PER_POINT });
+describe('6. desconto em Bits', () => {
+  const s = (n: number) => ({ talentPicks: rep('sor-desconto', n), totalXP: xpForLevel(5) });
+  it('2%, 4% e 6%, inteiro para cima, nunca de graça e nunca aumenta', () => {
+    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 500))).toEqual([500, 490, 480, 470]);
+    expect([0, 1, 2, 3].map((n) => talentPrice(s(n), 20))).toEqual([20, 20, 20, 19]);
+    expect(talentPrice(s(3), 1)).toBe(1);
+    expect(talentPrice(s(3), 0)).toBe(0);
+    expect(talentPrice({ ...s(3), totalXP: 0 }, 500)).toBe(500); // pontos a mais para o Vínculo
   });
-  it('com o nó: tira o ÚLTIMO grau escolhido, cobra o preço de UM ponto em Bits e devolve só esse ponto', () => {
-    const r = applyRespecOne({ talentPicks: picks, gamePoints: 100, x: 1 }, 'tal-pvp-01');
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      expect(r.cost).toBe(respecOneCost(picks)); // a ampulheta (com-03 x2) já barateia
-      expect(r.state.talentPicks).toEqual(['tal-pvp-01', 'tal-pve-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05']);
-      expect(r.state.gamePoints).toBe(100 - respecOneCost(picks));
-      expect(r.state.x).toBe(1);
+  it('com a árvore cheia o poder de compra sobe no máximo 25% (REGISTRO §26): Bits do dia cheio ÷ preço', () => {
+    const max = (kind: string) => { const n = TALENT_TREE.find((t) => t.kind === kind)!; return n.perRank * n.maxRank; };
+    const base = BITS_PER_COMPLETE_DAY + MINIGAME_BITS_PER_DAY;
+    const ganho = (base + max('dayBits') + max('riftBitsCap')) / base / (1 - max('bitsDiscount'));
+    expect(ganho).toBeCloseTo(1.235, 3);
+    expect(ganho).toBeLessThanOrEqual(1.25);
+  });
+});
+
+describe('o núcleo da torcida continua com teto (nenhum talento mexe nele)', () => {
+  it('um multiplicador sem teto não passa: corta em CHEER_SCALE_MAX', () => {
+    const TETO = Array(20).fill(16);
+    expect(cleanCheerScale(3)).toBe(CHEER_SCALE_MAX);
+    expect(cleanCheerScale(NaN)).toBe(1);
+    expect(cleanCheerScale(0.2)).toBe(1);
+    const lado = { combatant: combatantAt(20, REFERENCE_BUILDS.balanced), special: specialOf('direct') };
+    for (let s = 0; s < 30; s++) {
+      expect(fight(lado, lado, { seed: s, hpScale: PVP_HP_SCALE, cheer: duelCheerEvents(TETO, 0, 3) }).timeB)
+        .toBe(fight(lado, lado, { seed: s, hpScale: PVP_HP_SCALE, cheer: duelCheerEvents(TETO, 0, 1.15) }).timeB);
     }
-    expect(respecOneCost(picks)).toBeLessThan(respecCost(picks)); // um ponto sai mais barato que a árvore
-  });
-  it('a ampulheta do Comércio barateia, o preço nunca zera, e sem Bits ou sem o grau nada muda', () => {
-    const com = [...picks, ...Array(2).fill('tal-com-03')];
-    expect(respecOneCost(com)).toBeLessThan(RESPEC_COST_PER_POINT);
-    expect(respecOneCost(com)).toBeGreaterThan(0);
-    expect(applyRespecOne({ talentPicks: picks, gamePoints: 5 }, 'tal-pvp-01')).toEqual({ ok: false, reason: 'no-bits', cost: respecOneCost(picks) });
-    expect(applyRespecOne({ talentPicks: picks, gamePoints: 100 }, 'tal-pvp-02')).toEqual({ ok: false, reason: 'not-picked', cost: respecOneCost(picks) });
-    expect(applyRespecOne({ talentPicks: picks, gamePoints: NaN }, 'tal-pvp-01').ok).toBe(false);
   });
 });

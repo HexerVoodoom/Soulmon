@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 27/12/2026 — árvore de talentos do Vínculo com 48 pontos (`feat/bond-talentos-v2`, PR em rascunho)
+> - **Feito:** ver REGISTRO `§TALENTOS-48`. Três ramos (Combate, Tarefas e amigos, Sorte), curva do Vínculo mais longa depois do 20, pontos antigos devolvidos, resumo na tela cheia.
+> - **Não verificado:** em aparelho; se alguém em produção está acima do Vínculo 20.
+
 > ## 27/12/2026 — desktop/Steam: mapa 3D flutuante como casca padrão (`claude/dazzling-volta-4y6uwg`)
 > - **Feito (pedido do dono, `§DESKTOP-MAPA-3D`):** o desktop abre o Mapa em 3D (blocos grandes provisórios até os modelos 3D, WebGL2 sem biblioteca) numa janela transparente; a interface de antes vira "clássica" e alterna pela barra do mapa, bandeja, menu e moldura. Clicar num distrito entra no mapa interno dele (os sete existem); clicar num prédio abre o app completo nele (`soulmonDesktopNav` → `useDesktopNav`, aditivo; fora do Electron não faz nada). Desktop `0.2.0`. Detalhe em `desktop/README.md`.
 > - **Verificado:** Chromium headless e Electron real sob Xvfb (Linux), overlay e modo app: abrir, alternar e voltar, abrir prédio, menu, posição gravada; clique nos 7 distritos e nos 25 prédios.

@@ -112,7 +112,7 @@ describe('o duelo usa o equipamento pelo canal de bonus POR ATRIBUTO, no teto un
     expect(duelSide(base).combatant).toEqual(b0);
   });
   it('equipamento cheio + talento cheio: a SOMA dos tres canais corta nos 5%', () => {
-    const talent = [...Array(4).fill('tal-pvp-01'), ...Array(4).fill('tal-pvp-02'), ...Array(4).fill('tal-pvp-03')];
+    const talent = ['com-ataque', 'com-ataque', 'com-defesa', 'com-defesa', 'com-veloc', 'com-veloc'];
     const c = canais(duelSide({ ...base, totalXP: xpForLevel(20), talentPicks: talent, equipment: cheio }).combatant);
     expect(c.atk + c.def + c.spd).toBeCloseTo(COMBAT_BONUS_CAP, 9);
     const so = canais(duelSide({ ...base, equipment: cheio }).combatant);

@@ -817,15 +817,11 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Régua:** `functions/api/talents.parity.test.js`.
 
 **Exports adicionais (cobertura 09/12/2026):**
-- `HEAL_BOOST_MAX` (const) — 0,015: teto do nó de cura (`tal-pve-03`).
-- `RIFT_BITS_CAP_MAX` (const) — 30: teto de Bits a mais no teto diário da fenda (`tal-pve-04`).
-- `START_SHIELD_MAX` (const) — 0,01: teto do escudo inicial (`tal-pve-07`).
-- `talentPveAttrBonus` (function) — bônus PvE por atributo (só a Masmorra lê): `tal-pve-01` ATK, `tal-pve-02` DEF, `tal-pve-06` SPD; sem `attr` vale ATK.
-- `talentStartEnergy` (function) — `tal-pvp-04`: energia inicial do Duelo (até `START_ENERGY_MAX`).
-- `talentDotResist` (function) — `tal-pvp-06`: fração do dano contínuo que não chega (até `DOT_RESIST_MAX`).
-- `talentHealBoost` (function) — `tal-pve-03`: reforço de cura.
-- `talentRiftBitsCap` (function) — `tal-pve-04`: Bits a mais no teto diário da fenda (0/10/20/30).
-- `talentStartShield` (function) — `tal-pve-07`: escudo inicial.
+- `PICKABLE` (const) — a árvore espelhada: id → grau máximo, `kind`, valor por grau e pré-requisitos (REGISTRO §TALENTOS-48).
+- `talentValue(picks, bondLevel, kind)` (function) — valor do talento, igual ao do cliente.
+- `talentOf(save, kind)` (function) — o mesmo, com o Vínculo saindo do `totalXP` do save.
+- `talentAttrBonus` (function) — a parcela do talento em ATK/DEF/SPD.
+- `talentoDe(env, saveId, kind)` (function) — lê o save do KV e devolve o talento; qualquer falha vale 0. Usado no presente (`community.js`) e na Seiva (`guild.js`).
 
 ### `functions/api/_fichaJornada.js`
 **Dono de:** o ESPELHO no servidor da parte pura do registro `fichaJornada` (PR15c): sanea a forma, recalcula o `plano` dos `galhos` (o enviado é ignorado), faz cumprir a imutabilidade por estágio contra o save gravado e dá a família gravada que o duelo lê (`_duel.js › duelSide`: vale mais que o cache editável `soulmonSkills`, e só na lista fechada). Não recalcula a família (depende de seed e Oráculo fora do save — risco aceito, REGISTRO §2.33). Nunca rejeita o save.

@@ -15,5 +15,5 @@ export function useEnergyStatus(state: HungerState, everyMs = 15_000): EnergySta
   }, [everyMs, state.energyPoints, state.hunger, state.energyClock, state.evolutionStage]);
   // Memoizado: `CompanionHUD` é `memo()` e um objeto novo por render anularia o memo.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => energyStatus(state, now), [now, state.energyPoints, state.hunger, state.energyClock, state.evolutionStage]);
+  return useMemo(() => energyStatus(state, now), [now, state.energyPoints, state.hunger, state.energyClock, state.evolutionStage, state.talentPicks]);
 }

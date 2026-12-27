@@ -47,11 +47,11 @@ export function duelCheerEvents(rawTaps: unknown, side: 0 | 1 = 0, scale = 1): {
 export interface DuelSide {
   readonly combatant: Combatant;
   readonly special: Special;
-  /** PR7b (`tal-pvp-05`): rendimento da torcida deste lado (1 sem o talento; o servidor calcula e limita). */
+  /** PR7b : rendimento da torcida deste lado (1 = normal; nenhum talento usa desde 27/12/2026). */
   readonly cheerScale?: number;
-  /** Tarefa B (`tal-pvp-04`): energy (of 100) this side opens the fight with. */
+  /** Tarefa B (`com-energia`): energy (of 100) this side opens the fight with. */
   readonly startEnergy?: number;
-  /** Tarefa B (`tal-pvp-06`): fraction of the DoT damage this side receives that never lands. */
+  /** Tarefa B (`com-resist`): fraction of the DoT damage this side receives that never lands. */
   readonly dotResist?: number;
   /** COMPANHEIRO INVOCADO (PR 2): o SERVIDOR decidiu (pelo save/tabela) que o especial deste lado invoca; ausente = não. O cliente só repassa ao núcleo. */
   readonly invoca?: boolean;

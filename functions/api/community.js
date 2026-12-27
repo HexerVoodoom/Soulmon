@@ -54,6 +54,7 @@ import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { bondLevelOf } from './_bond.js';
+import { talentoDe } from './_talents.js';
 import { gateFor } from './_gates.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
 import { ehViolacaoDeChave, readEntitlement } from './_entitlements.js';
@@ -2055,11 +2056,13 @@ async function handleCommunity(context) {
       // M11: presente para um simulado é aceito SEM efeito — nada é gravado e ninguém é debitado ou creditado (a resposta
       // é a mesma de um presente real; o limite diário acima já valeu).
       const alvo = await getProfile(env, friendSave);
-      if (alvo?.simulated === true) return json({ ok: true, credited: GIFT_BITS });
+      // Talento `tar-presente` de quem ENVIA, lido do save no servidor: o amigo recebe ate 6 Bits a mais (o teto do dia dele nao muda).
+      const presente = GIFT_BITS + await talentoDe(env, id, 'giftBits');
+      if (alvo?.simulated === true) return json({ ok: true, credited: presente });
 
       // Teto de recebimento por dia do destinatário: o excedente não credita (a fila só leva o que vale de verdade).
       return await withDuelLock(`gcap:${friendSave}`, async () => {
-        const credited = await reservarRecebimento(env, friendSave, GIFT_BITS);
+        const credited = await reservarRecebimento(env, friendSave, presente);
         const quem = isHidden(me) ? '' : me.name;
         // O presente chega por CARTA do Papus, com "Resgatar" (§288). Caixa sem espaço (30 cartas, todas com prêmio): cai na fila antiga `gifts:`,
         // que o cliente ainda resgata, então nenhum presente se perde. Presentes já pendentes na fila antiga continuam sendo entregues por ela.

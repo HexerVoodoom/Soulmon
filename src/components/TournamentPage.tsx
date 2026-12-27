@@ -87,7 +87,7 @@ import { simulatePvp, type DuelSide } from '../utils/combate/duel';
 import { specialOf } from '../utils/combate/specials';
 import { soulCombatant, type SoulXPState } from '../utils/soulXP';
 import { familyOfSkill } from '../utils/arena';
-import { usePvpTalents } from '../contexts/useTalentBonus';
+import { usePvpTalents, useTalent } from '../contexts/useTalentBonus';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { cloudSave } from '../utils/cloudSave';
 import { isDemoMode } from '../utils/demoMode';
@@ -421,6 +421,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   const ctx = useGameStateOptional();
   const hx = useHexOverrides(); // 🔣 Hexsmith: o treino usa o mesmo código reescrito que o servidor aplica no duelo
   const gs = ctx?.gameState;
+  const honraDaDerrota = EMBLEMS_PER_LOSS + useTalent('honorLoss');
   const talentosPvp = usePvpTalents(); // o MESMO canal por atributo que o servidor aplica no duelo (teto 5% na soma dos três), PR7b
   /** `npc` (R8): o desafiante NPC do Torneio vazio — o MESMO treino, com o retrato e o nome dele; nada de rede, partida ou ganho. */
   const startTraining = (npc?: TournamentNpc, stray?: RosterEntry) => {
@@ -436,7 +437,6 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     const criaturaNpc = npc ? companheiroDoNpc(npc.id, DESAFIANTE_ELEMENT[npc.id]) : null;
     const me: DuelSide = {
       combatant,
-      cheerScale: talentosPvp.cheerScale,
       startEnergy: talentosPvp.startEnergy,
       dotResist: talentosPvp.dotResist,
       special: specialOf(hexFamily(familyOfSkill(par?.especial), hx), hx.specialEffect),
@@ -572,7 +572,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       // ou o mesmo oponente de novo no dia rende menos). Derrota rende como sempre.
       if (!r.draw) {
         const fator = typeof r.honorFactor === 'number' && Number.isFinite(r.honorFactor) ? Math.min(1, Math.max(0, r.honorFactor)) : 1;
-        onEarnEmblems(r.won ? Math.round(EMBLEMS_PER_WIN * fator) : EMBLEMS_PER_LOSS);
+        onEarnEmblems(r.won ? Math.round(EMBLEMS_PER_WIN * fator) : honraDaDerrota);
       }
       // 🔗 Vínculo: a partida rende XP dos dois lados do placar (`bondXP`), sob
       // o teto diário suave do torneio. Perder rende menos, nunca zero — falha
@@ -1400,6 +1400,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
  */
 function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: MatchResult; isPt: boolean; petStage: string; petLine?: string; onClose: () => void }) {
   const draw = result.draw === true;
+  const honraDaDerrota = EMBLEMS_PER_LOSS + useTalent('honorLoss');
   const petSpriteSrc = getSpriteForStage(petStage, petLine, 256);
   const petScale = usePetScale(petStage, petSpriteSrc);
   /* Vitória que rendeu 0 (ou menos que o cheio) de ponto de faixa: diz o porquê (só leitura; a regra é do servidor). */
@@ -1424,7 +1425,7 @@ function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: Ma
         ...(typeof result.gain === 'number' && result.won ? [{ key: 'tier', label: tx('Pontos da faixa', 'Tier points'), value: `+${result.gain}` }] : []),
       ]}
       ledger={draw ? [] : [
-        { key: 'honor', kind: 'honor', value: result.won ? EMBLEMS_PER_WIN : EMBLEMS_PER_LOSS },
+        { key: 'honor', kind: 'honor', value: result.won ? EMBLEMS_PER_WIN : honraDaDerrota },
         { key: 'xp', kind: 'xp', value: bondXP({ kind: 'tournamentMatch', won: result.won }) },
       ]}
       petSrc={petSpriteSrc}

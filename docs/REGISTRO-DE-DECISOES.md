@@ -1949,6 +1949,8 @@ Decisões do dono no run SQUAD-Alpha `combate-v3-01` (Discovery reaberta). Plano
 
 ### 24.4 Tarefa B — árvore de talentos com pré-requisitos (07/10/2026, decisão do dono, contexto §2.37)
 
+> ⚰️ **Mudou em 27/12/2026 (§TALENTOS-48):** a árvore descrita aqui foi trocada pela de 48 pontos, que fecha. Continuam valendo os pré-requisitos, a poda em vez do descarte e o especial intocado.
+
 - **Pré-requisitos no grafo** (`requires` ALL-OF, `requiresAny` ANY-OF em `src/utils/talents.ts`, espelho `_talents.js`, desenho em `talentLayout.ts`): centro, 3 caminhos, bifurcação e reencontro. Só se acrescentou o que abre cada nó; ids, graus e efeitos não mudaram.
 - **O que só viola pré-requisito é PODADO, não descartado** (decisão do dono): cliente e servidor mantêm os graus que se compram (replay em ponto fixo) e os pontos dos outros VOLTAM, sem cobrar respec. **Vetor malformado** (id inventado, grau/ponto a mais, tipo errado) segue DESCARTADO inteiro.
   - Perdeu: descartar o vetor inteiro também por pré-requisito (castigaria o save de antes dos ramos por um dado que a pessoa não jogou).
@@ -5653,6 +5655,8 @@ Cruzamento em `E:/Soulmon-assets/_lote-13-11/CRUZAMENTO.md`. **Instalado:** (1) 
 
 ## §393 — Agulha de bússola (`tal-pve-04`) passa a elevar o TETO diário de Bits em vez de multiplicar o ganho (15/11/2026, decisão do dono em modal: "tem que aumentar o teto, ao invés de dar bônus em quanto ganha")
 
+> ⚰️ **Mudou em 27/12/2026 (§TALENTOS-48):** o nó `tal-pve-04` saiu; o mesmo efeito (+10 Bits por grau no teto) mora em `sor-teto`.
+
 > ⚰️ **Revoga o efeito `riftBits` da §2.38 / REGISTRO "Os oito nós 'em breve' entraram com efeito" (07/10/2026): "+3% por grau nos Bits da fenda (teto 9%)".** Lápide no código (`utils/talents.ts`, `RIFT_BITS_CAP_STEP`): o multiplicador não volta; o kind `riftBits`, `RIFT_BITS_STEP`/`RIFT_BITS_MAX`, `talentRiftBits` e `riftBitsWith` foram removidos.
 
 **Regra nova:** cada grau soma +10 ao teto diário de Bits de minijogo (`MINIGAME_BITS_PER_DAY` = 150): +10/+20/+30 no grau 3, kind `riftBitsCap` (`perRank: 10`, `RIFT_BITS_CAP_MAX` = 30). Vale SÓ para o crédito de quem joga a Fenda/Masmorra e a Arena (os chamadores que já liam o talento): o teto continua UM só (a soma de todos os jogos, `minigameBitsToday`), e o extra é um parâmetro opcional de `creditMinigameBits`/`minigameBitsGranted`/`remainingMinigameBits` (`utils/currencies.ts`, `minigameBitsCap(extra)`), que só a Fenda/Arena passam. Dino, PPT, Salão e Ateliê seguem parando em 150 e não gastam o que passou de 150. O ganho por luta não muda: o bônus percentual sumiu, a base nunca diminui. Descida fora da tela (`dungeonAway`): o campo do jogador no save passa de `rb` (fração) para `rc` (Bits de teto, 0–30); `rb` antigo é ignorado.
@@ -7807,6 +7811,27 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 **Generalizações para 5 e 20 componentes.** Masmorra/Rift: camadas próprias depois dos de 4. Drive: entram no degrau 4. Sorteio de essência do Foco: entram no degrau de 4 (chances por degrau inalteradas). Arena e dificuldade: contam como 4. Elemento por estágio (§232): o teto segue 4, então Primordial e Nulo não saem na evolução. Nulo não recebe pista visual por componente (teto de 260 caracteres).
 
 **Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.
+
+## §TALENTOS-48 — Árvore de talentos do Vínculo refeita: 48 pontos, três ramos novos, curva mais longa depois do 20 (27/12/2026, dono em modal)
+
+- **Decisão:** a árvore vira três ramos (Combate; Tarefas e amigos; Sorte), 21 nós, **48 graus = 48 pontos**. 1 ponto por Vínculo até 48 (`TALENT_POINTS_MAX`, antes 20): quem chega ao 48 tem tudo. Cai a regra "a árvore nunca fecha" (⚰️ §24.4).
+- **Curva do Vínculo:** igual até o 20 (17.200 XP). A partir do 20 o passo n→n+1 é `2500 + 100 × (n − 20)` (antes 1.900 no 20→21). Vínculo 48 = 125.000 XP. `src/utils/bond.ts` e `functions/api/_bond.js`, com paridade. O nível não é salvo: quem já estivesse acima do 20 (19.100 XP ou mais) cairia 1 nível ou mais; pela conta de XP por dia desde o reset de 01/12/2026 isso não deve existir, mas a produção não foi consultada.
+- **O que cada ramo dá** (por grau × graus):
+  - Combate: ataque, defesa e velocidade 0,5% × 2 cada; energia de largada do Duelo 3 × 3; cura entre camadas 0,5% × 3; resistência a dano contínuo 6% × 3; escudo da 1ª luta 1% × 1.
+  - Tarefas e amigos: XP de Vínculo de tarefa e hábito 10% × 2; Bits do dia completo 5 × 3; presente ao amigo 2 × 3; recuperação de energia 4% × 3; Seiva por missão do clã 1 × 2; Honra na derrota do Torneio 1 × 1; XP do dia completo 5 × 2.
+  - Sorte: desconto em Bits 2% × 3; chance de coração na Fenda 3 pontos × 1 (5% para 8%); essência extra a cada 12, 8 ou 4 inimigos e teto da descida automática 30 para 34, 38 ou 42; chance de chefe raro do Elemental Fusion 1 ponto × 3 (3% para 6%); material extra em 1 ou 2 missões diárias; teto diário de Bits da Fenda e da Arena 10 × 3; mais 1 coração por dia na Fenda (2 para 3).
+- **Limites do dono:** desconto de no máximo 6% (eram 12%; reduzido pelo dono no mesmo dia) e nunca na forja (nem na Feira, no Diamante ou na troca de talentos); dia completo no máximo +15 Bits; coração com 1 grau; a sorte só aumenta chance que já existia; o talento pode acelerar XP de Vínculo; o especial não é tocado; teto único de 5% de combate mantido (`combinedAttrBonus`).
+- **Os 2 graus que faltavam para 48** foram para `tar-dia` (2 × 5 em vez de 1 × 10) e `sor-chefe` (3 × 1 ponto em vez de 2 × 1,5). O máximo dos dois não mudou, então a economia também não.
+- **Migração:** os ids antigos (`tal-pvp-*`, `tal-pve-*`, `tal-com-*`) somem e todos os pontos voltam livres, sem cobrar. A tela avisa "a árvore mudou" até o primeiro ponto novo (`hydrateTalentPicks`). Nenhum campo novo no save.
+- **Trocar pontos:** segue pago, 25 Bits por ponto, com teto de 500 (`RESPEC_COST_MAX`); sem o teto a árvore cheia custaria 1.200. Tirar um ponto (25 Bits) passa a valer para todos: a Balança, que o liberava, saiu.
+- **O que a árvore antiga dava e saiu:** torcida mais forte, fragmentos a mais, espaço na mochila, desconto no respec, bônus só do Pesadelo e desconto de equipamento.
+- **Conta da economia:** com tudo comprado, os Bits de um dia cheio vão de 280 para 325 (+16%); somando o desconto de 6% o poder de compra sobe 23,5%, dentro dos +25% do §26. Com 12% seriam cerca de 32%, e o dono mandou reduzir (modal, 27/12/2026); 7% já seria o limite. Travado em `talents.test.ts`.
+- **Servidor:** `_talents.js` espelha a árvore; presente (`community.js`) e Seiva (`guild.js`) leem o talento do save no KV, nunca do pedido.
+- **Tela:** o resumo "o que a sua árvore dá agora" aparece também na tela cheia; o modal avisa quando o ponto passaria do teto de 5%.
+- **Alternativas que perderam:** curva 2,5 a 6 vezes mais íngreme depois do 20 (o dono escolheu "bem mais suave"); árvore de 20 pontos que não fecha.
+- **O que falsifica:** XP mediano por dia bem acima de 300, ou Bits acumulando sem gasto em quem tem o ramo Sorte cheio.
+- **Forja:** o material extra encurta o tempo até o máximo de 112 para 100 dias (`forge.tempo.test.ts`); segue bem depois do Ultra (59 dias).
+- **Régua:** `utils/talents.efeitos.test.ts` (todo nó, em todo grau, muda o valor final), `talents.test.ts`, `talentLayout.test.ts`, `functions/api/{talents,bond}.parity.test.js`. **Rollback:** reverter o PR; os picks novos são descartados pela árvore antiga e os pontos voltam.
 
 ## §DESKTOP-MAPA-3D — No desktop/Steam a casca padrão é o Mapa em 3D flutuante; a interface de antes fica por alternância (27/12/2026, dono)
 

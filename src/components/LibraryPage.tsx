@@ -21,6 +21,7 @@
  * do Tab — nunca opacidade); `add` ciano, `paid` tinta, remover `muted`; o
  * `role=alert` é âmbar (`danger-ink` saiu); "Try again" em `outline`.
  */
+import { useTalent } from '../contexts/useTalentBonus';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { opponentSprite } from '../utils/opponentArt';
 import { isSafeSpriteSrc } from '../utils/spriteLibrary';
@@ -385,21 +386,23 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
     }
   };
 
+  /** 20 + o talento `tar-presente` (o servidor confere e credita). */
+  const bitsDoPresente = 20 + useTalent('giftBits');
   /** Presente (regressão do M4, decisão do dono 25/10): só no Círculo de Amigos (aba Amigos), nunca na Biblioteca. */
   const gift = async (friendId: string) => {
     setBusyId(friendId);
     setActionError(null);
     try {
       const r = await sendGift(saveId, friendId, playerDayTz);
-      const valeu = typeof r?.credited === 'number' ? r.credited : 20;
+      const valeu = typeof r?.credited === 'number' ? r.credited : bitsDoPresente;
       setGiftedToday(prev => new Set(prev).add(friendId));
       onGiftSent?.(friendId);
       setSocial(prev => (prev ? { ...prev, sentToday: [...prev.sentToday, friendId] } : prev));
       // A tela diz o valor REAL: o teto de 100 Bits/dia de quem recebe pode cortar o presente.
-      setAddMsg(valeu >= 20
-        ? tx('20 Bits enviados!', 'Sent 20 Bits!')
+      setAddMsg(valeu >= bitsDoPresente
+        ? tx('{n} Bits enviados!', 'Sent {n} Bits!').replace('{n}', String(valeu))
         : valeu > 0
-          ? (isPt ? `Presente enviado: ${valeu} de 20 Bits valeram (teto de 100 por dia).` : `Gift sent: ${valeu} of 20 Bits counted (100 a day cap).`)
+          ? (isPt ? `Presente enviado: ${valeu} de ${bitsDoPresente} Bits valeram (teto de 100 por dia).` : `Gift sent: ${valeu} of ${bitsDoPresente} Bits counted (100 a day cap).`)
           : tx('Presente enviado, mas essa pessoa já atingiu o teto de 100 Bits de hoje: 0 Bits valeram.', 'Gift sent, but this person already hit today’s 100 Bits cap: 0 Bits counted.'));
     } catch {
       setActionError(tx('O presente não chegou. Tente de novo daqui a pouco.', "The gift didn't go through. Try again in a bit."));
@@ -890,7 +893,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                   disabled={!canGiftToday}
                   label={!canGiftToday
                     ? tx('Termine as tarefas de hoje para presentear', "Finish today's tasks to send a gift")
-                    : (isPt ? `Enviar 20 Bits para ${p.name}` : `Send 20 Bits to ${p.name}`)}
+                    : (isPt ? `Enviar ${bitsDoPresente} Bits para ${p.name}` : `Send ${bitsDoPresente} Bits to ${p.name}`)}
                   onClick={() => gift(p.id)}
                   onInert={() => setAddMsg(tx('Para presentear, termine as tarefas de hoje (a mesma meta que libera o Bosque).', "To send a gift, finish today's tasks (the same goal that unlocks the Grove)."))}
                 />

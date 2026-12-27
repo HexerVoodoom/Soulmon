@@ -1498,10 +1498,10 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `specialOfPve` (function) — monta o `Special` com o poder do PvE (`SPECIAL_POWER_PVE`); usado por Arena/Masmorra/Pesadelo/inimigos.
 - `PveEngine` (type) — `'arena' | 'dungeon' | 'pesadelo'`: motor PvE para o multiplicador por motor.
 - `CHEER_SCALE_MAX` (const) — 1,15: teto de escala de talento sobre o ganho da torcida do PvP (espelho em `_combate.js`).
-- `START_ENERGY_MAX` (const) — 9: teto da energia inicial do especial dada por talento (`tal-pvp-04`).
-- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT por talento (`tal-pvp-06`).
+- `START_ENERGY_MAX` (const) — 9: teto da energia inicial do especial dada por talento (`com-energia`).
+- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT por talento (`com-resist`).
 - `cleanStartEnergy` (function) — higieniza: número finito clampado em [0, `START_ENERGY_MAX`], senão 0.
-- `START_SHIELD_MAX` (const) — 0,01: fração máxima de HP de escudo inicial por talento (`tal-pve-07`).
+- `START_SHIELD_MAX` (const) — 0,01: fração máxima de HP de escudo inicial por talento (`com-escudo`).
 - `cleanStartShield` (function) — clamp em [0, `START_SHIELD_MAX`], senão 0.
 - `cleanDotResist` (function) — clamp em [0, `DOT_RESIST_MAX`], senão 0.
 - `cleanCheerScale` (function) — clamp em [1, `CHEER_SCALE_MAX`], senão 1 (nunca reduz nem explode o ganho).
@@ -5807,32 +5807,16 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `mapaFolgasAjustadas` (function) — folgas esquerda/direita (fração da largura) depois do ajuste; negativa = sangra para fora.
 
 ### `src/utils/talents.ts`
-**Dono de:** a árvore de talentos do USUÁRIO (Combate v3 / PR7): o Vínculo é o level dele, 1 ponto por Vínculo (até `TALENT_POINTS_MAX` = 20), 3 caminhos (Duelo/PvP, Fenda/PvE, Comércio), árvore que nunca fecha. Persistido SÓ `talentPicks: string[]` (um id por grau; `fuzz2` sobe de 103 para 104). Vetor malformado é DESCARTADO inteiro, nunca corrigido; já o que só viola PRÉ-REQUISITO (Tarefa B, `requires`/`requiresAny`, grafo em `talentLayout.ts`) é PODADO por replay (cliente e servidor), devolvendo os pontos. O bônus de combate entra pelo canal único `combate/bonus.ts` (teto único de 5%); o Comércio só mexe em preço/moeda; respec SEMPRE pago em Bits. PR7b (§2.25): o canal de PvP é POR ATRIBUTO (`attr` ATK/DEF/SPD em `tal-pvp-01/02/03`; `talentAttrBonus`) com o MESMO teto de 5% na SOMA dos três (`combinedAttrBonus`); `tal-pvp-05` (Mão aberta, `cheerBoost`: +5% por grau no rendimento da torcida do Duelo, até `CHEER_SCALE_MAX`) e `tal-com-05` (Balança, `respecOne`: refazer UM ponto por vez, em Bits ganhos) foram REDESENHADOS dentro das linhas vermelhas e entram na árvore.
-**Exports:** `TALENT_TREE`, `TALENT_BY_ID`, `TALENT_POINTS_MAX`, `CHEER_STEP`, `AttrKey`, `talentAttrBonus`, `talentCheerScale`, `canRespecOne`, `respecOneCost`, `applyRespecOne`, `talentPointsFor`, `isValidPicks`, `sanitizeTalentPicks`, `canPick`, `pickTalent`, `pointsLeft`, `talentBonus(picks, bondLevel, scope)`, `respecCost`, `respecDiscount`, `applyRespec`, `pickableTreeCost`, `fullTreeCost`, `prereqsMet`, `missingPrereqs`, `canTakeBack`, `ranksOf`, `talentStartEnergy`, `talentDotResist`, `talentHealBoost`, `talentRiftBits`, `talentStartShield` (os oito nós que estavam "em breve" entraram: largada de energia, resistência a dano contínuo, Coroa nos três canais, cura entre andares, Bits da fenda, Pesadelo, Arco de luz e escudo de largada; tetos e medição em `src/utils/talents.efeitos.test.ts`).
-**Régua:** `src/utils/talents.test.ts` (régua de teto 5% por razão das médias), `functions/api/talents.parity.test.js`, bloco "PR7" de `src/copy.semFomo.contract.test.ts`.
-
-**Exports adicionais (cobertura 09/12/2026):**
-- `TalentPath` (type) — caminho da árvore: `'pvp' | 'pve' | 'comercio'`.
-- `TalentEffect` (type) — união discriminada por `kind` do efeito de um nó: `combatBonus` (scope pvp/pve/nightmare, perRank, attr atk/def/spd), `cheerBoost`, `respecOne`, `equipPrice`, `fragmentGain`, `backpack`, `missionBits`, `respecDiscount`, `startEnergy`, `dotResist`, `allAttr`, `healBoost`, `riftBitsCap`, `startShield`, `pendente` (nó ainda sem efeito ligado).
-- `TalentReq` (type) — pré-requisito: `{id, rank}` (o nó `id` precisa de ao menos `rank` graus).
-- `TalentNode` (type) — nó da árvore: `id`, `path`, `tier` (1–3, só visual), `maxRank`, `effect`, `requires`/`requiresAny` opcionais.
-- `PVP_STEP`, `PVE_STEP`, `NIGHTMARE_STEP`, `ARC_STEP`, `CROWN_STEP` (const) — passo por grau dos nós de combate: 0,004 · 0,006 · 0,004 · 0,004 · 0,002 (fração; PVP_STEP = 0,4%).
-- `RESPEC_STEP` (const) — 0,1; passo do desconto de respec por grau.
-- `START_ENERGY_STEP` (const) — 3 de energia do especial por grau (PvP); teto `START_ENERGY_MAX`.
-- `DOT_RESIST_STEP` (const) — 0,06 de resistência a dano contínuo por grau; teto `DOT_RESIST_MAX`.
-- `HEAL_BOOST_STEP` (const) — 0,005 por grau.
-- `HEAL_BOOST_MAX` (const) — 0,015, o teto da cura.
-- `RIFT_BITS_CAP_STEP`, `RIFT_BITS_CAP_MAX` (const) — +10 Bits por grau no TETO diário de Bits da Fenda/Masmorra/Arena, teto 30 (§393; o antigo multiplicador +3% foi revogado).
-- `START_SHIELD_STEP`, `START_SHIELD_MAX` (const) — 0,01 de escudo inicial (grau único, teto 0,01).
-- `START_ENERGY_MAX`, `DOT_RESIST_MAX` (const) — re-export de `combate/specials` (9 e 0,18), lidos pelo espelho do servidor.
-- `RETIRED_TALENT_ID` (const) — `'tal-com-07'` (Moeda coroada), removido; save que o tinha só perde o ponto.
-- `isPickable(node)` (function) — só nó com efeito ligado (não `pendente`) pode ser comprado.
-- `talentPveAttrBonus(picks, bondLevel)` (function) — bônus PvE por canal ATK/DEF/SPD (`AttrBonus`) para a Masmorra; Pesadelo (`tal-pve-05`) não entra; sem `attr` vale ATK; Vínculo inválido = 0.
-- `talentRiftBitsCap(picks, bondLevel)` (function) — Bits a mais no teto diário da Fenda (`tal-pve-04`): 0, 10, 20 ou 30.
-- `RESPEC_COST_PER_POINT` (const) — 25 Bits por ponto gasto no respec (default da squad; dono não fixou).
-- `RespecState` (interface) — `{talentPicks?, gamePoints}`, o recorte do estado que o respec lê/escreve.
-- `RespecResult<T>` (type) — resultado do respec total: `ok` + novo estado + custo, ou recusa `'nothing' | 'no-bits'`.
-- `RespecOneResult<T>` (type) — resultado de tirar um grau: `ok` ou recusa `'locked' | 'not-picked' | 'needed' | 'no-bits'`.
+**Dono de:** a árvore de talentos do USUÁRIO: o Vínculo é o level dele, 1 ponto por Vínculo (até `TALENT_POINTS_MAX` = 48, o custo da árvore inteira), 3 ramos (`combate`, `tarefas`, `sorte`), 21 nós (REGISTRO §TALENTOS-48). Persistido SÓ `talentPicks: string[]` (um id por grau). Vetor malformado é DESCARTADO; o que só viola pré-requisito é podado; id da árvore antiga some e o ponto volta.
+**Exports:** `TALENT_TREE`, `TALENT_BY_ID`, `TALENT_POINTS_MAX`, `talentPointsFor`, `ranksOf`, `prereqsMet`, `missingPrereqs`, `isValidPicks`, `sanitizeTalentPicks`, `hydrateTalentPicks`, `isRetiredTalent`, `canPick`, `pickTalent`, `pointsLeft`, `talentValue`, `talentOf`, `talentAttrBonus`, `talentBonus`, `talentPrice`, `essenceEvery`, `respecCost`, `applyRespec`, `canTakeBack`, `applyRespecOne`.
+- `TalentPath`, `TalentKind`, `TalentReq`, `TalentNode` (types) — ramo, efeito (um `kind` por nó, com a unidade no fonte), pré-requisito e nó (`perRank`, `maxRank`, `requires`/`requiresAny`).
+- `hydrateTalentPicks(raw, bondLevel)` — a carga do save: um vetor só de ids antigos fica como está (vale 0) até o primeiro ponto novo, para a tela avisar que a árvore mudou.
+- `talentValue(picks, bondLevel, kind)` e `talentOf(state, kind)` — o valor do talento (`perRank × grau`), do vetor ou direto do save.
+- `talentPrice(state, base)` — preço em Bits com o desconto do ramo Sorte; nunca usado na forja.
+- `essenceEvery(rank)` — 0 (nada) ou a cada 12, 8, 4 inimigos.
+- `RESPEC_COST_PER_POINT` (25) e `RESPEC_COST_MAX` (500) — custo de trocar tudo.
+- `TalentState`, `RespecState`, `RespecResult<T>`, `RespecOneResult<T>` (types) — recortes do save e resultados; recusas `'nothing' | 'no-bits'` e `'not-picked' | 'needed' | 'no-bits'`.
+**Régua:** `src/utils/talents.test.ts`, `src/utils/talents.efeitos.test.ts` (todo nó, em todo grau, muda o valor final), `functions/api/talents.parity.test.js`.
 
 ### `src/utils/gates.ts`
 **Dono de:** a tabela ÚNICA de portões do Vínculo (Arena/PvP, Torneio, andares altos da Masmorra, Renascimento). Nenhum outro arquivo compara `bondLevel >= N` (teste de grep em `gates.test.ts`). O Vínculo nunca é pago.
@@ -5882,7 +5866,7 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 ### `src/utils/talentLayout.ts`
 **Dono de:** o DESENHO da árvore de talentos (Tarefa B, §2.37): posição de cada nó (hub, 3 braços a −90/30/150°, raios 120/230/340/450) e as ligações, lidas do grafo `requires`/`requiresAny` de `talents.ts`; vizinho por seta. Não decide regra. Fora do chunk de entrada (só o `TalentTree` lazy o importa).
 **Exports:** `LAYOUT_NODES`, `LAYOUT_EDGES`, `LAYOUT_BY_ID`, `BOARD`, `RINGS`, `NODE_SIZE`, `HUB`, `HUB_POINT`, `ARM_ANGLE`, `pointOf`, `neighborIn`.
-**Régua:** `src/utils/talentLayout.test.ts` (sem ciclo, alcançável, 20 pontos nunca fecham, pré-requisito de 1 e de 2 nós, save legado).
+**Régua:** `src/utils/talentLayout.test.ts` (sem ciclo, alcançável, 48 pontos fecham a árvore, pré-requisito de 1 e de 2 nós, save legado).
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `LayoutNode` (interface) — nó do mapa de talentos `{id, path, x, y}`.
@@ -5890,27 +5874,26 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 ### `src/utils/talentArt.ts`
 **Dono de:** o carregamento sob demanda (`import.meta.glob` lazy) da arte da árvore de talentos; peça ausente devolve `null` e a tela cai no fallback de texto.
-**Exports:** `loadTalentArt`, `talentArtNames`.
+**Exports:** `loadTalentArt`, `talentArtNames`, `NODE_ART` (qual ícone cada nó usa).
 
 ### `src/utils/talentCopy.ts`
 **Dono de:** os TEXTOS (EN/PT-BR) dos nós da árvore de talentos, separados de `talents.ts` para ficar fora do chunk de entrada (só o `TalentTree`, `lazy`, os lê). Neutro (`copy.semFomo`).
-**Exports:** `TALENT_COPY`, `TalentCopy`.
+**Exports:** `TALENT_COPY`, `TalentCopy`, `talentName`, `talentDesc`, `pctText`, `talentAmount(kind, valor)`.
 **Régua:** bloco "PR7" de `src/copy.semFomo.contract.test.ts` e `src/utils/talents.test.ts` (todo nó tem texto).
 
 **Exports adicionais (cobertura 09/12/2026):**
-- `talentEffectLine` (function) — linha PT/EN do que o ponto de talento muda (números das mesmas constantes de `talents.ts`), só para nós de combate/Fenda; `null` sem linha.
+- `talentEffectLine(id, grau)` (function) — "Agora: X. No grau máximo: Y." para todo nó, com os números de `talents.ts`.
 
 ### `src/utils/equipment.ts`
 **Dono de:** o EQUIPAMENTO do Soulmon (Combate v3 / PR8, decisões do dono §2.14 M3 e §2.26): 3 slots (Núcleo=ATK, Carapaça=DEF, Rastro=SPD), 3 tiers (9 itens), bônus PERCENTUAL, aquisição por Bits (desde §373 também os vindos de Crédito) ou fragmentos, SEM sorteio. O bônus entra pelo canal único de 5% (`combate/bonus.ts`: PvP por atributo em `combinedAttrBonus`, fenda como soma em `combinedBonus`). O Comércio só mexe em preço (`tal-com-01`; o desconto semanal `tal-com-07` saiu em 19/10/2026, REGISTRO §122), em ganho de moeda (fragmentos `tal-com-02`; Bits do dia completo `tal-com-06`, até +25%) e na capacidade da mochila (`tal-com-04`, PR12b). Persistido só `equipment: { owned, equipped, fragments }`; slot forjado é descartado peça a peça. Preços e percentuais são defaults da squad. Espelho no servidor: `functions/api/_equipment.js`.
-**Exports:** `EQUIP_CATALOG`, `EQUIP_BY_ID`, `EQUIP_SLOTS`, `SLOT_ATTR`, `TIER_PCT`, `TIER_BITS`, `TIER_FRAGMENTS`, `FRAGMENTS_MAX`, `EMPTY_EQUIPMENT`, `sanitizeEquipment`, `equipAttrBonus`, `equipScalar`, `dungeonAttrBonus`, `backpackCapacity`, `backpackUsed`, `backpackHasRoom`, `missionBitsGain`, `equipPriceDiscount`, `fragmentGain`, `discounted`, `equipPrice`, `equipBuyRefusal`, `applyEquipBuy`, `applyEquip`, `applyUnequip`, `addFragments`, `spendBits`.
+**Exports:** `EQUIP_CATALOG`, `EQUIP_BY_ID`, `EQUIP_SLOTS`, `SLOT_ATTR`, `TIER_PCT`, `TIER_BITS`, `TIER_FRAGMENTS`, `FRAGMENTS_MAX`, `EMPTY_EQUIPMENT`, `sanitizeEquipment`, `equipAttrBonus`, `equipScalar`, `dungeonAttrBonus`, `backpackUsed`, `backpackHasRoom`, `equipPrice`, `equipBuyRefusal`, `applyEquipBuy`, `applyEquip`, `applyUnequip`, `addFragments`, `spendBits`.
 **Régua:** `src/utils/equipment.test.ts`, `functions/api/equipment.parity.test.js`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `EquipSlot` (type) — `'nucleo' | 'carapaca' | 'rastro'`. `EquipAttr` (type) — `'atk' | 'def' | 'spd'` (nucleo=atk, carapaca=def, rastro=spd).
-- `FRAGMENTS_PER_RUN` (const) — 5 fragmentos por run completa da Masmorra, antes do Comércio.
+- `FRAGMENTS_PER_RUN` (const) — 5 fragmentos por run completa da Masmorra.
 - `EquipItem` (interface) — peça: `id`, `slot`, `tier` 1-3, `pct` do atributo, preço em `bits` e `fragments`. `EquipmentState` (interface) — `owned`, `equipped` por slot, `fragments`.
-- `PRICE_STEP` (const) 0,04 — desconto por grau de `tal-com-01`. `FRAGMENT_GAIN_STEP` (const) 0,05 — ganho de fragmento por grau de `tal-com-02`. `COMMERCE_GAIN_CAP` (const) 0,25 — teto do ganho do Comércio.
-- `BACKPACK_BASE` (const) 3 e `BACKPACK_STEP` (const) 1 — mochila: 3 base, +1 por grau de `tal-com-04`. `MISSION_BITS_STEP` (const) 0,05 — Bits do dia completo por grau de `tal-com-06`.
+- `BACKPACK_BASE` (const) 3 — mochila de peças fora dos slots.
 - `EquipBuyState` (interface) — fatia do estado da compra: `gamePoints`, `bitsOrigin`, `equipment`. `EquipRefusal` (type) — `unknown | already-owned | no-funds | no-fragments | backpack-full`. `EquipPay` (type) — `'bits' | 'fragments'`.
 
 ### `src/utils/blockedAction.ts`

@@ -75,7 +75,7 @@ import { mergeCareCaps, type CareCaps } from '../utils/careCaps';
 import type { BondDailyLedger, BondDailyXP } from '../utils/bond';
 import { meetsPvpBond, bondLevelFor } from '../utils/bond';
 import { sanitizeCelebratedLevel, curarCelebradoAposReset } from '../utils/levelUp';
-import { sanitizeTalentPicks } from '../utils/talents';
+import { hydrateTalentPicks } from '../utils/talents';
 import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
 import { sanitizeHexsmith, type HexsmithState } from '../utils/hexsmith';
@@ -1928,7 +1928,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // Foto de perfil: só id bem formado (`utils/avatar.ts`); o catálogo é conferido na tela e no servidor.
         avatarId: sanitizeAvatarId(loadedState.avatarId),
         // Talentos: vetor inválido para o Vínculo do save é DESCARTADO (`utils/talents.ts`), nunca corrigido.
-        talentPicks: sanitizeTalentPicks(loadedState.talentPicks, bondLevelFor(num(loadedState.totalXP, 0))),
+        talentPicks: hydrateTalentPicks(loadedState.talentPicks, bondLevelFor(num(loadedState.totalXP, 0))),
         // Equipamento e procedência dos Bits (PR8): lixo é descartado peça a peça (`utils/equipment.ts`, `utils/bitsOrigin.ts`).
         equipment: sanitizeEquipment(loadedState.equipment),
         forge: sanitizeForge(loadedState.forge),

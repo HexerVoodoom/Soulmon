@@ -335,7 +335,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   const foeMax = enemy ? hpPoints(enemy.foe.combatant.hp) : 1;
 
   const addPoints = (pts: number) => {
-    // Bits ganhos: a Agulha de bússola (`tal-pve-04`) eleva o TETO diário (§393), não o ganho; o funil aplica o teto
+    // Bits ganhos: o talento `sor-teto` eleva o TETO diário (§393), não o ganho; o funil aplica o teto
     const creditado = onEarnPoints(pts, rift.riftBitsCap) ?? pts;
     runScoreRef.current += pts;
     resumoRef.current.bits += creditado; // o que entrou (teto diário), não o pedido
@@ -580,7 +580,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     setMilestoneNow(drop);
     if (runReward || drop) onGlitchtama({ runReward, drop }); // 🌀 (1 uso/dia: `specialItemUse.ts`)
     // A cura entre andares (`curaAndar` do ofício) é fração do HP máximo; fica fora da régua do TTK.
-    const cura = pve.cura + rift.healBoost; // Tarefa B (`tal-pve-03`): a cura entre andares sobe poucos pontos do HP máximo
+    const cura = pve.cura + rift.healBoost; // Tarefa B (`com-cura`): a cura entre andares sobe poucos pontos do HP máximo
     // VIDA INTEIRA (30/10/2026): a cura é em pontos inteiros e o texto mostra exatamente o que a barra subiu
     const ptsNow = Math.round(Math.max(0, hpCarryRef.current) * hpMax);
     const heal = Math.max(0, Math.min(hpMax - ptsNow, Math.round(hpMax * cura)));
@@ -619,7 +619,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
      núcleo. A defesa perfeita não dá dano; o especial do inimigo (o mega) pode ser esquivado. */
   const rodadaDoNucleo = useCallback((): GroupRound => {
     const e = enemiesRef.current[enemyIdxRef.current];
-    const f = dungeonFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), e.slot === 0, tipoDoInimigo(e.stage)); // o escudo de largada (`tal-pve-07`) é só do 1º da escada de cada andar
+    const f = dungeonFight(jogadorRef.current, e.foe, dungeonFightSeed(runSeedRef.current, e.floor, e.slot), e.slot === 0, tipoDoInimigo(e.stage)); // o escudo de largada (`com-escudo`) é só do 1º da escada de cada andar
     const cont = contRef.current; // continuação após o Coraçãozinho: semente derivada, inimigo com o HP da queda
     return {
       player: f.player, foes: f.foes, seed: cont ? reviveSeed(f.seed, cont.n) : f.seed,
