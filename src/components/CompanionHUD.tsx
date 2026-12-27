@@ -31,7 +31,7 @@ import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGH
 import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
-import { FUNDO_HDR_FILTRO, useFundoHdr } from '../utils/fundoHdr';
+import { FUNDO_CRT_FILTRO, FUNDO_CRT_TRAMA, useFundoCrt } from '../utils/fundoCrt';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
 import { isFoodKey } from '../utils/shop';
@@ -564,7 +564,7 @@ export const CompanionHUD = memo(function CompanionHUD({
      então chão, decoração e pés do pet não se desencontram (só o alvo do carinho,
      ancorado na janela, soma a mesma conta). */
   const stageDrop = CENA_DESCE;
-  const hdr = useFundoHdr();
+  const crt = useFundoCrt();
   const arteCaixa = cenaArteCaixa(tela.h * VIEW_SCALE, stageDrop);
   /* C13 — qual dica de leitura está aberta (coração ou energia). Fecha com
      novo toque no mesmo ícone, toque na própria dica, toque fora ou Esc. */
@@ -1484,12 +1484,16 @@ export const CompanionHUD = memo(function CompanionHUD({
                 ...arteCaixa,
                 pointerEvents: 'none',
                 background: `${cenario} center bottom / cover no-repeat`,
-                filter: hdr ? FUNDO_HDR_FILTRO : undefined,
+                filter: crt ? FUNDO_CRT_FILTRO : undefined,
                 imageRendering: 'auto', // arte PINTADA reduzida: suavizada (o pixelated do palco é para os sprites; nearest aqui vira serrilhado)
                 WebkitMaskImage: CENA_ARTE_MASK,
                 maskImage: CENA_ARTE_MASK,
               }}
             />
+          )}
+          {cenarioBase && crt && (
+            <div aria-hidden="true" data-cena-crt
+              style={{ position: 'absolute', left: 0, right: 0, ...arteCaixa, pointerEvents: 'none', background: FUNDO_CRT_TRAMA, WebkitMaskImage: CENA_ARTE_MASK, maskImage: CENA_ARTE_MASK }} />
           )}
           {cenarioBase && PET_BACKGROUNDS[cenarioId]?.fx && (
             <img src={PET_BACKGROUNDS[cenarioId].fx} alt="" aria-hidden="true" data-cena-fx className="sm-cena-fx"

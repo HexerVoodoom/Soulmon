@@ -287,8 +287,8 @@ export const STORAGE_KEYS = {
   /** Preferência da OFICINA DO FOCO: vibração curta ao fim. LIGADA por padrão (decisão do dono,
    *  04/10/2026): só `'false'` desliga. Interruptor em Configurações › Seus dados. */
   FOCO_VIBRATE: 'soulmon-foco-vibrate',
-  /** Filtro HDR do fundo da Home (27/12/2026). Aparelho; só `'true'` liga. Dono: `utils/fundoHdr.ts`. */
-  FUNDO_HDR: 'soulmon-fundo-hdr',
+  /** Filtro de tela anos 90 (CRT) no fundo da Home (27/12/2026). Aparelho; só `'true'` liga. Dono: `utils/fundoCrt.ts`. */
+  FUNDO_CRT: 'soulmon-fundo-crt',
   /** CHAMA (trataka, 04/11/2026): o último dia (`AAAA-MM-DD`) em que a sessão concluída pagou os Bits fixos. Aparelho. Dono: `components/refugio/ChamaGame.tsx`. */
   CHAMA_PAGO: 'soulmon-chama-pago',
   /** CHAMA: o aviso de segurança da 1ª vez já foi visto (`'1'`). Aparelho. */

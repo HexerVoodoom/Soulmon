@@ -19,7 +19,7 @@ const ESPERADO = [
   'soulmon-sound-muted',
   'soulmon-sound-prefs-version', 'soulmon-sound-category-volumes', 'soulmon-sound-track-enabled', 'soulmon-sound-theme-off',
   'soulmon-sound-music-off', 'soulmon-sound-music-version',
-  'soulmon-dungeon-speed', 'soulmon-foco-vibrate', 'soulmon-fundo-hdr', 'soulmon-pwa-install-dismissed',
+  'soulmon-dungeon-speed', 'soulmon-foco-vibrate', 'soulmon-fundo-crt', 'soulmon-pwa-install-dismissed',
   'soulmon-terms-notice-seen', 'soulmon-terms-notice-shown',
   'soulmon-account-deleted-notice', 'soulmon-pending-login-email',
   'soulmon-reconcile-backup', 'soulmon-previous-save-id', 'soulmon-save-quarantine-v1',
