@@ -8456,6 +8456,8 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 .sm2-survey { display: grid; gap: var(--sm2-space-4); text-align: start; }
 .sm2-survey fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 .sm2-survey legend { padding: 0; margin-block-end: var(--sm2-space-2); }
+/* Linha tracejada entre perguntas. No fieldset ela vai na legend: a legend é desenhada sobre a borda do fieldset. */
+.sm2-survey :is(fieldset + fieldset legend, .sm2-survey-text, .sm2-survey-text + fieldset legend) { inline-size: 100%; box-sizing: border-box; padding-block-start: var(--sm2-space-4); border-block-start: 1px dashed color-mix(in srgb, var(--sm2-muted) 50%, transparent); }
 .sm2-survey-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sm2-space-2); }
 .sm2-survey-scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sm2-space-2); }
 .sm2-survey :is(.sm2-survey-options, .sm2-survey-scale) label { display: flex; align-items: center; gap: var(--sm2-space-2); min-block-size: 44px; min-inline-size: 0; overflow-wrap: anywhere; cursor: pointer; }
