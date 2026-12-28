@@ -111,8 +111,10 @@ html[data-servidor="cotton-candy"] .sm2-day-square:disabled { opacity: .65; }
 /* caixa do Soulmon na Home: o cenário vai até a moldura, sem esfumado nem fio branco (dono, 28/12/2026) */
 html[data-servidor="cotton-candy"][data-home-skin] .sm3-cena[data-cena-pintada] .sm3-cena-viewport :is([style*="mask-image"], [data-sleep-veil]) { -webkit-mask-image: none !important; mask-image: none !important; }
 html[data-servidor="cotton-candy"][data-home-skin] .sm3-home-sticky .sm3-cena::after { border: 3px solid #F3B0C7; box-shadow: 0 4px 14px rgba(224, 69, 123, .28); }
-/* estas duas artes trazem uma faixa preta pintada no topo, que o esfumado escondia */
-html[data-servidor="cotton-candy"] [data-cena-arte]:is([style*="bg-lava"], [style*="bg-attic"]) { transform: scale(1.12); transform-origin: 50% 85%; }
+/* artes com faixa lisa pintada no topo ou no pé, que o esfumado escondia: crescem até ela sair da caixa */
+html[data-servidor="cotton-candy"] [data-cena-arte]:is([style*="bg-lava"], [style*="bg-attic"], [style*="bg-toytown"], [style*="bg-library"], [style*="bg-swamp"], [style*="bg-shrine"], [style*="bg-mission-filecity"]) { transform: scale(1.12); transform-origin: 50% 85%; }
+html[data-servidor="cotton-candy"] [data-cena-arte][style*="bg-mission-abyss"] { transform: scale(1.2); transform-origin: 50% 85%; }
+html[data-servidor="cotton-candy"] [data-cena-arte]:is([style*="bg-arcade"], [style*="bg-mission-dinoland"], [style*="bg-mission-corrida"], [style*="bg-mission-meada"], [style*="bg-mission-ouro"]) { transform: scale(1.15); transform-origin: 50% 0; }
 /* apagados que ainda informam (o que falta, quanto custa): no fundo claro a opacidade original some com o texto */
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] { opacity: .85 !important; color: #4A2233 !important; }
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] * { color: inherit !important; }
