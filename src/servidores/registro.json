@@ -28,7 +28,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7931"
+        "src/index.css:7929"
       ]
     },
     {
@@ -41,7 +41,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7897"
+        "src/index.css:7895"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7936"
+        "src/index.css:7934"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7932"
+        "src/index.css:7930"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7946"
+        "src/index.css:7944"
       ]
     },
     {
@@ -93,7 +93,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7896"
+        "src/index.css:7894"
       ]
     },
     {
@@ -106,7 +106,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7902"
+        "src/index.css:7900"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7930"
+        "src/index.css:7928"
       ]
     },
     {
@@ -132,7 +132,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7900"
+        "src/index.css:7898"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7771"
+        "src/index.css:7769"
       ]
     },
     {
@@ -158,7 +158,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7834"
+        "src/index.css:7832"
       ]
     },
     {
@@ -171,7 +171,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7801"
+        "src/index.css:7799"
       ]
     },
     {
@@ -184,7 +184,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7792"
+        "src/index.css:7790"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7915"
+        "src/index.css:7913"
       ]
     },
     {
@@ -210,7 +210,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7853"
+        "src/index.css:7851"
       ]
     },
     {
@@ -1814,7 +1814,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:28",
-        "src/index.css:7628"
+        "src/index.css:7626"
       ]
     },
     {
@@ -1828,7 +1828,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:27",
-        "src/index.css:7662"
+        "src/index.css:7660"
       ]
     },
     {
@@ -1842,7 +1842,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/carta.ts:5",
-        "src/index.css:7745",
+        "src/index.css:7743",
         "src/styles/lazy/MailboxSheet.css:8"
       ]
     },
@@ -4732,7 +4732,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7215"
+        "src/index.css:7213"
       ]
     },
     {
@@ -4745,7 +4745,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7214"
+        "src/index.css:7212"
       ]
     },
     {
@@ -4758,7 +4758,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7213"
+        "src/index.css:7211"
       ]
     },
     {
@@ -4771,7 +4771,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7218"
+        "src/index.css:7216"
       ]
     },
     {
@@ -4784,7 +4784,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7217"
+        "src/index.css:7215"
       ]
     },
     {
@@ -4797,7 +4797,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7216"
+        "src/index.css:7214"
       ]
     },
     {
@@ -4810,7 +4810,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7221"
+        "src/index.css:7219"
       ]
     },
     {
@@ -4823,7 +4823,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7220"
+        "src/index.css:7218"
       ]
     },
     {
@@ -4836,7 +4836,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7219"
+        "src/index.css:7217"
       ]
     },
     {
@@ -4849,7 +4849,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7224"
+        "src/index.css:7222"
       ]
     },
     {
@@ -4862,7 +4862,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7223"
+        "src/index.css:7221"
       ]
     },
     {
@@ -4875,7 +4875,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7222"
+        "src/index.css:7220"
       ]
     },
     {
@@ -4888,7 +4888,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7227"
+        "src/index.css:7225"
       ]
     },
     {
@@ -4901,7 +4901,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7226"
+        "src/index.css:7224"
       ]
     },
     {
@@ -4914,7 +4914,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7230"
+        "src/index.css:7228"
       ]
     },
     {
@@ -4927,7 +4927,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7229"
+        "src/index.css:7227"
       ]
     },
     {
@@ -4940,7 +4940,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7228"
+        "src/index.css:7226"
       ]
     },
     {
@@ -4953,7 +4953,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7225"
+        "src/index.css:7223"
       ]
     },
     {
@@ -5187,7 +5187,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7558"
+        "src/index.css:7556"
       ]
     },
     {
@@ -5200,7 +5200,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7557"
+        "src/index.css:7555"
       ]
     },
     {
@@ -5213,7 +5213,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7551"
+        "src/index.css:7549"
       ]
     },
     {
@@ -5226,7 +5226,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7528"
+        "src/index.css:7526"
       ]
     },
     {
@@ -5239,7 +5239,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7491"
+        "src/index.css:7489"
       ]
     },
     {
@@ -5252,7 +5252,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7488"
+        "src/index.css:7486"
       ]
     },
     {
@@ -5265,7 +5265,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7487"
+        "src/index.css:7485"
       ]
     },
     {
@@ -5278,7 +5278,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7490"
+        "src/index.css:7488"
       ]
     },
     {
@@ -5668,7 +5668,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7449"
+        "src/index.css:7447"
       ]
     },
     {
@@ -5681,7 +5681,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7447"
+        "src/index.css:7445"
       ]
     },
     {
@@ -5694,7 +5694,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7446"
+        "src/index.css:7444"
       ]
     },
     {
@@ -5707,7 +5707,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7448"
+        "src/index.css:7446"
       ]
     },
     {
@@ -5720,7 +5720,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7382"
+        "src/index.css:7380"
       ]
     },
     {
@@ -5733,7 +5733,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7379"
+        "src/index.css:7377"
       ]
     },
     {
@@ -5746,7 +5746,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7378"
+        "src/index.css:7376"
       ]
     },
     {
@@ -5759,7 +5759,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7381"
+        "src/index.css:7379"
       ]
     },
     {

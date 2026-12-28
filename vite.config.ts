@@ -118,6 +118,9 @@ export default defineConfig({
             './src/utils/loudness.ts',
             './src/utils/soulProfile/ficha/nomeEspecial.data.ts',
             './src/data/rookiesSelvagens.ts',
+            // Árvore de 48 talentos (#1919): falas e arte, sem import em runtime. Mesmo critério.
+            './src/utils/talentoVoice.ts',
+            './src/utils/talentArt.ts',
           ],
         },
       },
