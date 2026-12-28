@@ -74,7 +74,7 @@ import { DailyRituals } from './components/DailyRituals';
 import { CATEGORY_ICONS } from './types/category-icons';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Toaster } from './components/ui/sonner';
-import { GamePopups } from './components/GamePopups';
+const FirstTaskCompletedPopup = lazy(() => import('./components/FirstTaskCompletedPopup').then(m => ({ default: m.FirstTaskCompletedPopup })));
 import { useSpriteGeneration, libraryOf, POCAO_TIMEOUT_MS } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
 import { relatarFalhaGeracao, limparFalhaGeracao } from './utils/genFailReport';
@@ -101,7 +101,7 @@ const NotificationManager = lazy(() => import('./components/NotificationManager'
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
 import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
-import { carregarHomeSkin } from './utils/homeSkinCarga';
+import { carregarHomeSkin, carregarServidor } from './utils/homeSkinCarga';
 import { servidorDaSkin } from './servidores';
 import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
@@ -134,7 +134,8 @@ import { stageLevelIndex as playReviewLevelIndex } from './utils/evolutionForeca
 import { SoulmonReview } from './plugins/SoulmonReviewPlugin';
 const PlayReviewModal = lazy(() => import('./components/PlayReviewModal').then(m => ({ default: m.PlayReviewModal })));
 import { AppUpdateGate } from './components/AppUpdateGate';
-import { CloudRegressionPrompt } from './components/CloudRegressionPrompt';
+const CloudRegressionPrompt = lazy(() => import('./components/CloudRegressionPrompt').then(m => ({ default: m.CloudRegressionPrompt })));
+import { CLOUD_REGRESSION_EVENT, regressaoPendente } from './utils/cloudRegression';
 import { buildEvoRecap, parseEvoRecapSnapshot, serializeEvoRecapSnapshot, type EvoRecap } from './utils/evoRecap';
 import { parseRitualOpen, serializeRitualOpen } from './utils/atividadesLista';
 import { isDemoMode, demoRefusalText, isDemoBlockedView, setDemoNetworkOff } from './utils/demoMode';
@@ -179,7 +180,9 @@ import {
 } from './utils/careRules';
 import { feedTimesFor, rubHealFor } from './utils/careCaps';
 import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
-import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
+/** O aviso sai com o chunk dele (bytes de entrada); sem rede, o item vale igual e só o aviso não aparece. */
+const avisarGanhoDoItem = (...args: Parameters<typeof import('./components/avisarGanhoDoItem').avisarGanhoDoItem>) =>
+  void import('./components/avisarGanhoDoItem').then(m => m.avisarGanhoDoItem(...args)).catch(() => {});
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
 import { shouldShowGroveColheitaConvite, lerGroveColheitaConvite, marcarGroveColheitaConvite } from './utils/groveColheitaConvite';
@@ -228,7 +231,7 @@ import { contaCotaDeHabitos } from './utils/atividadesLista';
 import { applyShopBuy, shopBuyRefusal, shopItemPriced } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
 import { soulmonDisplayName, notificationPetName, ravenName } from './utils/petName';
-import { CuidadoModal } from './components/CuidadoModal';
+const CuidadoModal = lazy(() => import('./components/CuidadoModal').then(m => ({ default: m.CuidadoModal })));
 import { concluirSpecial, criarSpecials, cuidadoNome, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, silenciarCuidado, type CuidadoKind } from './utils/cuidado';
 import { rolledRareCheer, setPetVoiceArchetype, dayVoice, type PetVoiceKind, type PetVoiceDayState } from './utils/petVoice';
 import { soulmonCharacterFor, loadBigFive, type SoulmonCharacter, type TraitPoints } from './utils/soulmonCharacter';
@@ -348,7 +351,11 @@ import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
 import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimFrascos, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
-import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
+import type { PurchaseResult } from './utils/playBilling';
+/** Ponte com a Play: baixa só ao comprar ou reconciliar (bytes de entrada). Sem rede para baixá-la, a compra nem começa e a reconciliação fica para a próxima abertura. */
+const cobranca = () => import('./utils/playBilling').catch(() => null);
+const purchase = async (id: string): Promise<PurchaseResult> => { const m = await cobranca(); return m ? m.purchase(id) : { ok: false, reason: 'unavailable' }; };
+const reconcilePurchases = async () => { const m = await cobranca(); return m ? m.reconcilePurchases() : null; };
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
   sanitizeSelectedWidgetFrame, widgetFrameProductId, type WidgetFramePickerData,
@@ -5734,6 +5741,14 @@ export default function App() {
 
   /* CUIDADO (D-101, `utils/cuidado.ts`): ao registrar o humor e ao abrir o app no dia, se os 5 últimos registros são o pior humor.
      No máximo 1 modal por dia (`cuidado.dia` gravado ao abrir). */
+  // Nuvem com mais progresso que o aparelho (409 `regression`): só aí a tela de restaurar baixa e monta.
+  const [regressaoNaNuvem, setRegressaoNaNuvem] = useState(regressaoPendente);
+  useEffect(() => {
+    const abrir = () => setRegressaoNaNuvem(true);
+    if (regressaoPendente()) abrir();
+    window.addEventListener(CLOUD_REGRESSION_EVENT, abrir);
+    return () => window.removeEventListener(CLOUD_REGRESSION_EVENT, abrir);
+  }, []);
   const [cuidadoModal, setCuidadoModal] = useState<null | 'pergunta' | 'orgulho'>(null);
   useEffect(() => {
     if (cuidadoModal || demo || !hasCompletedOnboarding) return;
@@ -5773,7 +5788,8 @@ export default function App() {
     // Reabertura do app / reinstalação / aviso perdido: reconcilia com a Play e o servidor (silencioso).
     if (!saveId || demo) return; // demo não tem conta: o token da Play não sai do aparelho
     let off = false;
-    reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
+    // sem o módulo (offline), não mexe na assinatura já conhecida
+    void cobranca().then(m => m?.reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); }));
     return () => { off = true; };
   }, [saveId, demo]);
 
@@ -6026,9 +6042,13 @@ export default function App() {
     return () => { vivo = false; delete el.dataset.homeSkin; };
   }, [pane, skinDaHome?.id]);
 
-  // SERVIDOR (reskin, `servidores/`): atributo global no <html>, derivado da skin da Home já salva. Soul Flame não tem regra CSS: visual de sempre.
+  // SERVIDOR (reskin, `servidores/`): atributo global no <html>, derivado da skin da Home já salva, ligado depois do CSS chegar. Soul Flame não tem regra CSS: visual de sempre.
   const servidor = servidorDaSkin(gameState.equippedHomeSkin);
-  useEffect(() => { document.documentElement.dataset.servidor = servidor; }, [servidor]);
+  useEffect(() => {
+    let vivo = true;
+    void carregarServidor(servidor).then(ok => { if (vivo && ok) document.documentElement.dataset.servidor = servidor; });
+    return () => { vivo = false; };
+  }, [servidor]);
 
   /** Comprar moldura de LOJA no Perfil/Torneio (B3): o handler único da compra, já equipando. */
 
@@ -11023,12 +11043,12 @@ export default function App() {
         language={language}
       />
 
-      <GamePopups
-        showFirstTaskPopup={showFirstTaskPopup}
-        onCloseFirstTaskPopup={() => setShowFirstTaskPopup(false)}
+      {showFirstTaskPopup && <Suspense fallback={null}><FirstTaskCompletedPopup
+        isOpen
+        onClose={() => setShowFirstTaskPopup(false)}
         language={language}
         spriteUrl={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
-      />
+      /></Suspense>}
 
       {avisoCristal !== null && cristal?.since === avisoCristal && cristalFase === 'gerando' && (
         <Suspense fallback={null}>
@@ -11113,7 +11133,7 @@ export default function App() {
       )}
 
       <AppUpdateGate language={language} />
-      <CloudRegressionPrompt language={language} />
+      {regressaoNaNuvem && <Suspense fallback={null}><CloudRegressionPrompt language={language} /></Suspense>}
 
       {playReviewOpen && <Suspense fallback={null}><PlayReviewModal language={language} onAccept={playReviewAccept} onLater={playReviewLater} /></Suspense>}
 
@@ -11212,7 +11232,7 @@ export default function App() {
         </PresentationSlot>
       )}
       {cuidadoModal && (
-        <CuidadoModal
+        <Suspense fallback={null}><CuidadoModal
           modo={cuidadoModal}
           nick={userName}
           petName={soulmonDisplayName(gameState.soulmonMeta) || 'Soulmon'}
@@ -11222,7 +11242,7 @@ export default function App() {
           onCriar={(kinds) => { setGameState(prev => ({ ...prev, cuidado: criarSpecials(prev.cuidado, kinds, Date.now()) })); setCuidadoModal(null); }}
           onNao={(mudo) => { if (mudo) setGameState(prev => ({ ...prev, cuidado: silenciarCuidado(prev.cuidado, Date.now()) })); setCuidadoModal(null); }}
           onClose={fecharCuidadoModal}
-        />
+        /></Suspense>
       )}
       {interstitial === 'areaIntro' && areaIntroShown !== null && (
         <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>

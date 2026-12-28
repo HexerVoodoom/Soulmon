@@ -25,6 +25,7 @@
  * Som (PR18, pedido do dono): o golpe básico, o especial e a vitória têm som próprio (`docs/SOM.md` §3.1) — o golpe e o
  * especial são disparados AQUI (`playAttack`/`playSpecial`); a torcida e o resto seguem mudos (R-NOVA).
  */
+import '../../styles/lazy/BattleStage.css';
 import { ATTR_LABEL, type BranchType } from '../../types/attributes';
 import { elementIcon } from '../../utils/elementIconArt';
 import { EstagioIcone, formaComIcone } from '../ui/EstagioIcone';

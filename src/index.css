@@ -3787,34 +3787,21 @@ select:focus-visible {
   /* Feira da Guilda: o FX do fenômeno fica parado. */
   .sm2-fair-fx { animation: none !important; }
   /* Duelo fantasma: o número do golpe aparece sem voar. */
-  .sm-duel-dmg { animation: none !important; }
   /* Torcida (02/10/2026): sem movimento, o efeito do toque nem aparece; o gauge é o retorno. */
   .sm-torcida-burst { display: none !important; }
   /* Cena de combate (rodada 5, I10): sem investida, projétil nem pulso — só o flash no alvo. */
   .sm-bs-lunge, .sm-bs-fly, .sm-bs-cast, .sm-bs-hit { animation: none !important; }
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
-  .sm-bs-miss { animation: none !important; }
-  .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
   /* Impacto do especial (21/12/2026): sem tremor e sem clarão — o som e o flash do alvo (`sm-bs-pop`) já dizem que acertou. */
   .sm-bs-shake-a, .sm-bs-shake-b, .sm-bs-shake-bg-a, .sm-bs-shake-bg-b { animation: none !important; }
   .sm-bs-impact-flash { display: none !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
-  .sm-bs-fly.sm-bs-big { display: none !important; }
-  .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
   /* Cena do especial (PR18): o nome só aparece e some (sem crescer); o véu e a pausa continuam. */
   /* A duração volta (o bloco global a zera e o nome nem apareceria): parada, só o fade. Faixa do jogador idem, sem enfeites. */
-  .sm-bs-slam { animation-name: sm-bs-cutdim !important; animation-duration: var(--bs-dur) !important; }
-  .sm-bs-slam-text { animation: none !important; }
-  .sm-bs-streak { animation: none !important; }
-  .sm-bs-stage .sm-bs-slam-text > span { animation: none !important; }
-  .sm-bs-slam-fx { display: none !important; }
   .sm-bs-pop { animation-name: sm-bs-flash !important; }
   /* PR11: o loop de status para; o círculo de cast do especial vira o flash único; o selo de status só aparece. */
-  .sm-bs-sheet { animation: none !important; }
-  .sm-bs-circle { animation-name: sm-bs-flash !important; }
   /* Combate maior, energia e torcida (04/10/2026): sem bouncing, sem brilho em movimento, sem pulo do mascote; o balao so pisca. */
   .sm-bs-bounce, .sm-cheer-jump, .sm-bs-dodge-hint, .sm-bs-charge, .sm-bs-energy-full > i { animation: none !important; }
-  .sm-bs-charged { animation: none !important; filter: drop-shadow(0 0 10px var(--bs-glow, var(--sm2-gold-fill))); }
   .sm-bs-charge { opacity: .6; }
   .sm-bs-energy > i, .sm-bs-energy > b, .sm-art-meter-fill { transition: none !important; }
   /* o balao do mascote so PISCA (sem subir nem crescer) */
@@ -3840,7 +3827,6 @@ select:focus-visible {
      aparece sem subir; a mochila abre e desce por corte, sem deslizar. */
   .sm3-term-cur, .sm3-mais { animation: none !important; }
   .sm3-tudo, .sm3-tudo[data-closing] { animation: none !important; }
-  .sm3-mochila, .sm3-mochila-bg { transition: none !important; }
   /* Onboarding-oráculo (D-Q11/R1): o casulo para de pulsar e continua sendo o
      cristal aceso; o `sync` da espera para de girar — o `role=status` anuncia. */
   .sm2-ora-pulse, .sm2-ora-spin { animation: none !important; }
@@ -6091,70 +6077,8 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
 .sm3-dock .sm2-chat-support { margin: 8px 2px 0; }
 
 /* ── A MOCHILA ──────────────────────────────────────────────────────────── */
-.sm3-mochila-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(4, 18, 20, .55);
-  transition: background-color var(--sm2-dur-tap) var(--sm2-ease);
-}
-.sm3-mochila {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 520px;
-  min-height: 56vh;
-  max-height: 92vh;
-  overflow-y: auto;
-  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
-  background-color: var(--sm2-surface);
-  border-radius: 18px 18px 0 0; /* pele 'minimal': folha lisa, SEM borda (a moldura de `.sm3-files` zera o raio) */
-  transition: transform .2s var(--sm2-ease);
-}
 /* Durante o ARRASTO a folha desce e o véu some — o pet tem de aparecer. O arrasto só arma depois de um toque longo (Mochila.tsx),
    então rolar a lista nunca recolhe (dono, 23/11/2026). */
-.sm3-arrastando { background: transparent; }
-.sm3-arrastando .sm3-mochila { transform: translateY(78%); }
-.sm3-mochila-alca { width: 40px; height: 4px; border-radius: 2px; background-color: var(--sm2-line); margin: 0 auto 10px; }
-.sm3-mochila-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.sm3-mochila-titulo {
-  margin: 0; flex: 1;
-  font-family: var(--sm2-font-display);
-  font-size: var(--sm2-text-md);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--sm2-gold-ink);
-}
-.sm3-mochila-abas { display: flex; border-bottom: 1px solid var(--sm2-line); margin-bottom: 12px; }
-.sm3-mochila-abas button {
-  flex: 1;
-  position: relative;
-  min-height: 44px;
-  background: none;
-  border: 0;
-  padding: 10px 0;
-  color: var(--sm2-muted);
-  font-family: var(--sm2-font-text);
-  font-size: var(--sm2-text-xs);
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.sm3-mochila-abas button[data-on] { color: var(--sm2-primary-ink); }
-.sm3-mochila-abas button[data-on]::after {
-  content: "";
-  position: absolute;
-  left: 25%;
-  right: 25%;
-  bottom: -1px;
-  height: 3px;
-  background-color: var(--sm2-primary-ink);
-}
-.sm3-mochila-abas button:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; }
-.sm3-mochila-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .sm3-item {
   display: flex;
   flex-direction: column;
@@ -6174,47 +6098,15 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-}
-.sm3-item[data-direto] { touch-action: none; } /* onboarding: arrasto direto, o dedo nao rola a lista */
+} /* onboarding: arrasto direto, o dedo nao rola a lista */
 .sm3-item[data-on] { border-color: var(--sm2-primary-ink); }
 .sm3-item:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
 .sm3-item-arte { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .sm3-item-arte img { image-rendering: pixelated; }
-.sm3-item-nome { text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
 /* ".exe" nunca se parte: a quebra só acontece ANTES do ponto (<wbr>). */
-.sm3-item-ext { white-space: nowrap; }
 .sm3-item small { color: var(--sm2-muted); font-size: var(--sm2-text-xs); }
-.sm3-mochila-vazia { margin: 18px 0; text-align: center; color: var(--sm2-muted); font-size: var(--sm2-text-sm); }
-.sm3-mochila-usar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--sm2-line);
-  border-radius: var(--sm2-radius-md);
-  background-color: var(--sm2-surface-2);
-}
-.sm3-mochila-usar-nome { margin: 0; font-weight: 700; font-size: var(--sm2-text-sm); color: var(--sm2-ink); }
 /* os 3 atributos em uma linha a 360 px; se quebrar em tela menor, alinha à esquerda */
-.sm3-mochila-usar .sm2-attr-box { justify-content: flex-start; column-gap: var(--sm2-space-1); padding-inline: 2px; }
-.sm3-mochila-usar .sm2-attr-box > span { gap: 2px !important; white-space: nowrap; }
-.sm3-mochila-usar .sm2-attr-box > [data-points="high"] { padding-inline: 3px !important; }
-.sm3-mochila-usar .sm2-attr-box > span > :first-child { width: 14px !important; height: 14px !important; }
-.sm3-mochila-usar-desc { margin: 2px 0 0; font-size: var(--sm2-text-xs); color: var(--sm2-muted); }
-.sm3-fantasma {
-  position: fixed;
-  z-index: 130;
-  width: 52px;
-  height: 52px;
-  pointer-events: none;
-  transform: translate(-50%, -60%) scale(1.15);
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .5));
-}
-.sm3-fantasma img { image-rendering: pixelated; }
-.sm3-fantasma[data-disquete] { width: 72px; height: auto; }
 /* O terminal já é a caixa: a barra em volta dele perde a placa do `.sm2-chatbar`. */
-.sm3-mochila-painel { min-height: 120px; }
 
 /* ── MODAL DO RANKING (18/11/2026) ───────────────────────────────────────────
    Moldura = a ARTE APROVADA de `assets/soulmon/ui/ranking/` (ouro envelhecido, faixas vermelhas, medalhas) sobre o `ModalFrame`. `--u` = 1% da largura;
@@ -6289,34 +6181,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
    Moldura = a ARTE APROVADA de `assets/soulmon/ui/files/` (LEIA-ME) sobre o `ModalFrame`: `--u` = 1% da largura do modal; as medidas em `u` são
    px do arquivo / 720 * 100. Topo 720×146: a barra opaca começa em y 35 (o resto, cipós e encaixe do cristal, sobra para cima) e vai até y 142;
    os discos (fechar à esquerda, "i" à direita) têm centro em x 56 / 664, y 98 e diâmetro 56. Base 720×29; laterais 25 px (repeat-y). */
-.sm3-mochila.sm3-files {
-  /* ALTURA FIXA, igual nas três abas (Comida, Especiais, Materiais): a área de conteúdo rola por dentro; nunca depende de quantos itens há. */
-  max-width: 520px; height: 72vh; min-height: 56vh; max-height: 90vh; padding: 0; overflow: visible;
-  background-color: var(--sm2-viewport-bg); border: 0; border-radius: 0; color: var(--sm2-viewport-ink);
-  --sm2-moldura-pad-x: calc(var(--u) * 5); --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-b: calc(var(--u) * 8);
-}
-.sm2-moldura-modal--files .sm2-moldura-modal__topo { top: calc(var(--u) * -4.86); height: calc(var(--u) * 20.28); background-image: var(--sv-soulmon-ui-files-files-topo); }
-.sm2-moldura-modal--files .sm2-moldura-modal__base { height: calc(var(--u) * 4.03); background-image: var(--sv-soulmon-ui-files-files-base); }
-.sm2-moldura-modal--files .sm2-moldura-modal__lado { width: calc(var(--u) * 3.47); }
-.sm2-moldura-modal--files .sm2-moldura-modal__lado--e { background-image: var(--sv-soulmon-ui-files-files-lado-e); }
-.sm2-moldura-modal--files .sm2-moldura-modal__lado--d { background-image: var(--sv-soulmon-ui-files-files-lado-d); }
 /* Sem placa de madeira: o título é do cabeçalho do Files. Fundo = a grade da referência (sem pedra com runas). Linhas discretas a 5% da tinta (o dono pediu a grade sutil de volta). */
-.sm2-moldura-modal--files .sm2-moldura-modal__placa { display: none; }
-.sm2-moldura-modal--files.sm2-moldura-modal--pedra .sm2-moldura-modal__fundo {
-  opacity: 1; background-size: calc(var(--u) * 12) calc(var(--u) * 12); background-repeat: repeat; background-position: center top;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--sm2-viewport-ink) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--sm2-viewport-ink) 5%, transparent) 1px, transparent 1px);
-}
 /* O "i": o disco direito do topo é vazio na arte, então o botão (transparente, ≥ 44 px) desenha a letra no centro dele. */
-.sm2-moldura-modal--files .sm2-moldura-modal__info { right: calc(var(--u) * 3.8); top: calc(var(--u) * 4.75); width: calc(var(--u) * 8); height: calc(var(--u) * 8); }
-.sm2-moldura-modal--files .sm2-info-hit::before {
-  content: 'i'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  /* não a display (Cinzel só tem maiúsculas: o "i" virava "I") */
-  font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: var(--sm2-text-lg); font-weight: 700; color: var(--sm2-viewport-ink);
-}
-.sm2-moldura-modal--files .sm2-info-hit:focus-visible { outline-color: var(--sm2-viewport-accent); }
-.sm3-files .sm2-moldura-modal__conteudo { padding: 0 var(--sm2-moldura-pad-x) calc(var(--u) * 4.03 + 10px + env(safe-area-inset-bottom, 0px)); }
 /* ── MOLDURA DE AÇO (18/11/2026, decisão do dono: SÓ a Hexsmith) ─────────────────────────────────────────────────────────────
    A arte do "Files novo" (aço com runas, `assets/soulmon/ui/hex-moldura/`, LEIA-ME) sobre o `ModalFrame`, ligada por `AreaSheet moldura="aco"`.
    `--u` = 1% da largura; medidas = px do arquivo / 720 * 100. Topo 720×164: a faixa opaca começa em y 41 no centro (encaixe do cristal) e vai até
@@ -6371,74 +6237,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
   0%, 100% { filter: drop-shadow(0 0 0 transparent); }
   50% { filter: drop-shadow(0 0 calc(var(--u) * 2) color-mix(in srgb, var(--sm2-viewport-accent, var(--sm2-primary-ink)) 70%, transparent)); }
 }
-.sm3-files-fechar {
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; margin: 0;
-  border: 0; border-radius: 50%; background: transparent; color: var(--sm2-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.sm3-files-fechar:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; }
-.sm3-files .sm3-mochila-head {
-  position: relative; z-index: 3; flex-shrink: 0; display: block; height: calc(var(--u) * 14.9); margin: 0 calc(var(--sm2-moldura-pad-x) * -1);
-}
-.sm3-files .sm3-files-fechar { position: absolute; left: calc(var(--u) * 7.8 - 22px); top: calc(var(--u) * 8.75 - 22px); color: var(--sm2-viewport-ink); }
-.sm3-files .sm3-files-fechar:focus-visible { outline-color: var(--sm2-viewport-accent); }
-.sm3-files .sm3-mochila-titulo {
-  position: absolute; left: 50%; top: calc(var(--u) * 8.75); max-width: calc(var(--u) * 60); transform: translate(-50%, -50%);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .14em; color: var(--sm2-viewport-ink);
-}
 /* Abas: a arte aprovada em 3 fatias horizontais (cantos com folhinhas, miolo liso), desenhada num ::before para o texto usar a largura toda. */
-.sm3-files .sm3-mochila-abas {
-  position: relative; z-index: 3; flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 1.5);
-  margin: calc(var(--u) * 1.5) 0 calc(var(--u) * 3); border-bottom: 0;
-}
-.sm3-files .sm3-mochila-abas button {
-  isolation: isolate; height: 44px; min-height: 44px; padding: 0 6px; line-height: 1.15; letter-spacing: .04em;
-  color: color-mix(in srgb, var(--sm2-viewport-ink) 70%, transparent);
-}
-.sm3-files .sm3-mochila-abas button::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-width: 0 calc(44px * 64 / 107);
-}
-html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button::before { border-image: var(--sv-soulmon-ui-files-files-aba) 0 64 fill / 0 calc(44px * 64 / 107) stretch; }
-.sm3-files .sm3-mochila-abas button[data-on] { color: var(--sm2-viewport-accent); }
-html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button[data-on]::before { border-image-source: var(--sv-soulmon-ui-files-files-aba-ativa); }
-.sm3-files .sm3-mochila-abas button[data-on]::after { display: none; }
-.sm3-files .sm3-mochila-abas button:focus-visible { outline-color: var(--sm2-viewport-accent); }
-.sm3-files .sm3-mochila-painel { position: relative; flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; }
-.sm3-files .sm3-mochila-painel:focus-visible { outline: 2px solid var(--sm2-viewport-accent); outline-offset: -2px; }
-.sm3-files .sm3-mochila-grade, .sm3-files .sm3-materiais-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2.2); }
 /* SLOT (arte aprovada) e DISQUETE (só comida; o rótulo foi escurecido para o painel). O selecionado troca pela versão "-sel" da mesma peça. */
-.sm3-item-slot {
-  position: relative; display: block; width: 100%; aspect-ratio: 256 / 242; flex-shrink: 0;
-  background: center / 100% 100% no-repeat;
-}
-html:not([data-ui="minimal"]) .sm3-item-slot { background-image: var(--sv-soulmon-ui-files-files-slot); }
-html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot { background-image: var(--sv-soulmon-ui-files-files-slot-sel); }
-html:not([data-ui="minimal"]) .sm3-item-slot[data-disquete] { background-image: var(--sv-soulmon-ui-files-files-disquete); }
-html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot[data-disquete] { background-image: var(--sv-soulmon-ui-files-files-disquete-sel); }
-.sm3-files .sm3-item {
-  min-height: 0; gap: 2px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--sm2-viewport-ink);
-  font-family: var(--sm2-font-mono); font-weight: 600;
-}
-.sm3-files .sm3-item:focus-visible { outline-color: var(--sm2-viewport-accent); }
 /* A arte no centro do slot; no disquete, no meio do rótulo (x 13–86 %, y 41–85 % da peça). */
-.sm3-item-slot .sm3-item-arte {
-  position: absolute; left: 50%; top: 50%; width: 52%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); font-size: calc(var(--u) * 7);
-}
-.sm3-item-slot[data-disquete] .sm3-item-arte { left: 49%; top: 63%; width: 42%; }
-.sm3-item-slot .sm3-item-arte img { width: 100%; height: 100%; object-fit: contain; }
-.sm3-files .sm3-item-nome { margin-top: 4px; font-size: var(--sm2-text-xs); }
-.sm3-files .sm3-item small, .sm3-files .sm3-materiais-lista small { color: color-mix(in srgb, var(--sm2-viewport-ink) 68%, transparent); font-family: var(--sm2-font-mono); }
-.sm3-files .sm3-materiais { margin-top: 0; }
-.sm3-files .sm3-materiais-lista li { color: var(--sm2-viewport-ink); }
-.sm3-files .sm3-material-btn:focus-visible { outline-color: var(--sm2-viewport-accent); }
-.sm3-item-slot .sm3-material-icone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.sm3-files .sm3-mochila-vazia { color: color-mix(in srgb, var(--sm2-viewport-ink) 72%, transparent); }
-.sm3-files .sm3-mochila-usar, .sm3-files .sm3-material-pop {
-  background: color-mix(in srgb, var(--sm2-viewport-ink) 7%, var(--sm2-viewport-bg));
-  border-color: color-mix(in srgb, var(--sm2-viewport-accent) 35%, transparent);
-}
-.sm3-files .sm3-mochila-usar { position: sticky; bottom: 0; z-index: 2; }
-.sm3-files .sm3-mochila-usar-nome, .sm3-files .sm3-material-pop-nome { color: var(--sm2-viewport-ink); font-family: var(--sm2-font-mono); }
-.sm3-files .sm3-mochila-usar-desc, .sm3-files .sm3-material-pop-texto { color: color-mix(in srgb, var(--sm2-viewport-ink) 72%, transparent); }
 
 /* ── GUILDA (fatia A, 29/09/2026) ───────────────────────────────────────────
    Composição da folha da Guilda sobre o kit `--sm2-*`. Nenhum token novo.
@@ -6565,7 +6366,6 @@ html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot[data-disquete] {
 /* Duelo fantasma (DuelScreen): o número do golpe sobe e some. Com movimento
    reduzido ele só aparece (regra no bloco canônico) — o número é a leitura. */
 @keyframes sm-duel-dmg { from { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-14px); } }
-.sm-duel-dmg { animation: sm-duel-dmg 850ms ease-out forwards; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    AJUSTES DA NAVEGAÇÃO DO DONO (01/10/2026) — frente HOME (C/D/E do
@@ -6775,7 +6575,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   56% { transform: translate(var(--dx), var(--dy)); }
   100% { transform: translate(0, 0); }
 }
-.sm-bs-lunge { animation: sm-bs-lunge var(--bs-dur, 1000ms) ease-in-out var(--bs-delay, 0ms) 1 both; }
 @keyframes sm-bs-fly {
   0% { opacity: 0; transform: translate(0, 0) scale(.5); }
   12% { opacity: 1; transform: translate(calc(var(--dx) * .08), calc(var(--dy) * .08)) scale(1); }
@@ -6800,7 +6599,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   96% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.28); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.45); }
 }
-.sm-bs-fly.sm-bs-big { animation-name: sm-bs-fly-big; }
 /* Perspectiva (câmera baixa): --s0/--s1 vêm de `utils/combate/projetilEscala.ts` (orb 1→1,1 indo ao inimigo, 1,1→1 vindo; corte à distância nasce pequeno e cresce). */
 @keyframes sm-bs-fly-persp {
   0% { opacity: 0; transform: translate(0, 0) scale(var(--s0, 1)); }
@@ -6808,27 +6606,23 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   96% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--s1, 1)); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s1, 1)); }
 }
-.sm-bs-fly.sm-bs-persp { animation-name: sm-bs-fly-persp; }
 @keyframes sm-bs-pop-big {
   0% { opacity: 0; transform: scale(.4); }
   22% { opacity: 1; transform: scale(1.22); }
   70% { opacity: 1; transform: scale(1.06); }
   100% { opacity: 0; transform: scale(1.3); }
 }
-.sm-bs-pop.sm-bs-big { animation-name: sm-bs-pop-big; }
 @keyframes sm-bs-cast {
   0% { opacity: 0; transform: scale(.5) rotate(0deg); }
   30% { opacity: 1; transform: scale(1) rotate(30deg); }
   100% { opacity: 0; transform: scale(1.15) rotate(80deg); }
 }
-.sm-bs-cast { animation: sm-bs-cast var(--bs-dur, 700ms) ease-out var(--bs-delay, 0ms) 1 both; }
 @keyframes sm-bs-hit {
   0%, 100% { transform: translateX(0); filter: none; }
   20% { transform: translateX(-5px); filter: brightness(1.7); }
   45% { transform: translateX(5px); filter: brightness(1.3); }
   70% { transform: translateX(-2px); filter: none; }
 }
-.sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
 
 /* IMPACTO DO ESPECIAL (21/12/2026, pedido do dono; ref.: trailer, tremor 15 Hz com queda exp. de 90 ms, clarão de 0,3 e 90 ms):
    quando o golpe especial ACERTA, o campo treme ~360 ms (pico 8 px, só translate; o cenário treme junto com scale 1,04 para não
@@ -6855,7 +6649,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   100% { transform: scale(1.04) translate(0, 0); }
 }
 .sm-bs-shake-a { animation: sm-bs-shake-x 360ms linear 1 both; }
-.sm-bs-shake-b { animation: sm-bs-shake-y 360ms linear 1 both; }
 .sm-bs-shake-bg-a { animation: sm-bs-shake-bg-x 360ms linear 1 both; }
 .sm-bs-shake-bg-b { animation: sm-bs-shake-bg-y 360ms linear 1 both; }
 @keyframes sm-bs-impact-flash { 0% { opacity: 0; } 8% { opacity: .3; } 100% { opacity: 0; } }
@@ -6864,14 +6657,12 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 /* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
 /* Elástico, uma vez: direita, esquerda, centro. */
 @keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(28px); } 68% { transform: translateX(-22px); } }
-.sm-bs-miss { animation: sm-bs-miss var(--bs-miss-dur, 460ms) ease-in-out 1; }
 @keyframes sm-bs-miss-text {
   0% { opacity: 0; transform: translate(-50%, 6px); }
   45% { opacity: 1; transform: translate(-50%, -18px); }
   65% { opacity: 1; transform: translate(-50%, -16px); }
   100% { opacity: 0; transform: translate(-50%, 0); }
 }
-.sm-bs-miss-text { animation: sm-bs-miss-text 850ms ease-in-out forwards; }
 @keyframes sm-bs-miss-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
 
 /* FX DE STATUS E CÍRCULO DE CAST (PR11, `components/games/BattleStage.tsx`). Só tokens e a arte de `combate-v3`.
@@ -6888,14 +6679,12 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   83.33% { background-position: 100% 100%; }
   100% { background-position: 100% 100%; }
 }
-.sm-bs-sheet { animation: sm-bs-sheet 900ms step-end infinite; }
 @keyframes sm-bs-circle {
   0% { opacity: 0; transform: scale(.55); }
   25% { opacity: 1; transform: scale(1); }
   80% { opacity: 1; transform: scale(1.04); }
   100% { opacity: 0; transform: scale(1.15); }
 }
-.sm-bs-circle { animation: sm-bs-circle var(--bs-dur, 1200ms) ease-out var(--bs-delay, 0ms) 1 both; }
 
 /* CENA DE COMBATE MAIOR, ENERGIA E TORCIDA (04/10/2026 — REGISTRO §20.10).
    Tudo por token (`--sm2-*`), nenhuma cor solta. O bouncing idle, o brilho do lutador com energia cheia,
@@ -6910,7 +6699,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   0%, 100% { filter: drop-shadow(0 0 3px var(--bs-glow, var(--sm2-gold-fill))); }
   50% { filter: drop-shadow(0 0 14px var(--bs-glow, var(--sm2-gold-fill))); }
 }
-.sm-bs-charged { animation: sm-bs-bounce var(--sm-idle-dur, 1.1s) ease-in-out infinite, sm-bs-glow 800ms ease-in-out infinite; }
 @keyframes sm-bs-pulse { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: .8; transform: scale(1.06); } }
 .sm-bs-charge { background: radial-gradient(circle, color-mix(in srgb, var(--bs-glow2, var(--sm2-gold-fill)) 50%, transparent), transparent 66%); animation: sm-bs-pulse 700ms ease-in-out infinite; }
 @keyframes sm-bs-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--bs-nudge, 4px)); } }
@@ -6920,12 +6708,7 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-ring { border: 4px solid var(--sm2-primary-ink); box-shadow: 0 0 10px color-mix(in srgb, var(--sm2-primary-fill) 60%, transparent); will-change: transform; }
 .sm-bs-ring[data-ring-hot="1"] { border-color: var(--sm2-gold-ink); box-shadow: 0 0 14px var(--sm2-gold-fill); }
 /* A barra de ENERGIA logo abaixo da de HP, EM CIMA do lutador. Cheia, pulsa: o especial e o proximo golpe. */
-.sm-bs-energy { display: flex; height: 6px; box-sizing: border-box; overflow: hidden; border-radius: 3px; background-color: var(--sm2-surface-2); border: 1px solid var(--sm2-muted); }
-.sm-bs-energy > b { display: block; flex: none; height: 100%; background-color: color-mix(in srgb, var(--sm2-gold-fill) 55%, transparent); transition: width var(--sm2-dur-page) var(--sm2-ease); }
-.sm-bs-energy > i { display: block; flex: none; height: 100%; background-color: var(--sm2-ink); transition: width var(--sm2-dur-page) var(--sm2-ease); }
-.sm-bs-energy-full > i { background-color: var(--sm2-gold-fill); animation: sm-bs-glow 800ms ease-in-out infinite; }
 /* Rodada 5 (03/11/2026): dentro da moldura pintada (`ArtMeterFrame`), a energia ocupa o buraco inteiro, sem caixa propria. */
-[data-art-meter] .sm-bs-energy { height: 100%; border: 0; border-radius: 0; background-color: transparent; }
 /* depois de `.sm2-kit-meter` (mesma especificidade): a barra pintada não tem caixa própria */
 /* O mascote da torcida (estilo Digimon 1): pula a cada toque, com o balao ao lado. */
 @keyframes sm-cheer-jump { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-14px) scale(.92, 1.1); } 60% { transform: translateY(0) scale(1.1, .9); } 100% { transform: translateY(0) scale(1, 1); } }
@@ -6947,81 +6730,42 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
    centro, por `SPECIAL_INTRO_MS` (a duração vem inline em `--bs-dur`). O golpe só sai depois (os atrasos somam a
    introdução em JS). Com `prefers-reduced-motion` o nome não cresce nem sobe: só aparece e some (a pausa fica). */
 @keyframes sm-bs-cutdim { 0% { opacity: 0; } 14% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-.sm-bs-cutdim { animation: sm-bs-cutdim var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
 
 /* FAIXA ÉPICA do nome do especial (dono, 21 e 22/12/2026): o nome em Kanit Black Italic sobre um rastro de motion
    blur na cor do elemento (`--bs-glow`), escurecida para o branco ler em AA; sem placa sólida. Entra muito rápido pela esquerda,
    freia forte perto do centro, desliza devagar e some rápido; o rastro estica na velocidade. Cada efeito roda UMA vez.
    O borrão é desenhado com degradês (nada de `filter` em elemento que se move). Movimento reduzido (bloco canônico): parado
    com fade; rastros, faíscas e clarão somem. */
-.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; --bs-glow2: var(--bs-glow); --bs-core: var(--bs-glow); --bs-core2: var(--bs-core); transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
 @keyframes sm-bs-slam {
   0% { transform: translate3d(-108%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .2, 1); }
   17% { transform: translate3d(-3.2%, -50%, 0); opacity: 1; animation-timing-function: linear; }
   84% { transform: translate3d(3%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
   100% { transform: translate3d(22%, -50%, 0); opacity: 0; }
 }
-.sm-bs-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 128px; padding: 0 16px; }
-.sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-core) 36%, #000); --bs-edge: color-mix(in srgb, var(--bs-glow) 50%, #000); --bs-edge2: color-mix(in srgb, var(--bs-glow2) 50%, #000); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
-  -webkit-mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-edge) 55%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-edge2) 55%, transparent) 84%, transparent); }
 /* a textura do arrasto: riscas horizontais irregulares da cor, só nas faixas de cima e de baixo (o miolo, atrás das letras, fica escuro) */
-.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow2) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
 @keyframes sm-bs-streak { 0% { transform: scaleX(2.2) scaleY(.7); animation-timing-function: cubic-bezier(.2, .5, .2, 1); } 22% { transform: scaleX(1) scaleY(1); animation-timing-function: linear; } 84% { transform: scaleX(1.06); animation-timing-function: ease-in; } 100% { transform: scaleX(1.8) scaleY(.55); } }
 /* os fios do borrão: traços longos de ponta difusa, na cor cheia do elemento, nas bordas (nunca atrás das letras) */
-.sm-bs-streak i { position: absolute; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--bs-line, var(--bs-glow)) 40%, var(--bs-line, var(--bs-glow)) 78%, #fff 93%, transparent); }
-.sm-bs-streak i:nth-child(even) { --bs-line: var(--bs-glow2); }
-.sm-bs-streak i:nth-child(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
-.sm-bs-streak i:nth-child(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
-.sm-bs-streak i:nth-child(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
-.sm-bs-streak i:nth-child(4) { bottom: 22%; left: 40%; width: 48%; height: 2px; opacity: .6; }
-.sm-bs-streak i:nth-child(5) { bottom: 13%; left: 12%; width: 66%; height: 6px; }
-.sm-bs-streak i:nth-child(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
-.sm-bs-streak i:nth-child(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
-.sm-bs-streak i:nth-child(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
-.sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #050505; paint-order: stroke fill; text-shadow: 3px 4px 0 #050505, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
 @keyframes sm-bs-slam-text { 0% { transform: translateX(-70px) skewX(-18deg) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) skewX(0deg) scale(1); } 100% { transform: translateX(8px) skewX(0deg) scale(1.05); } }
-.sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }
-.sm-bs-rays i:nth-child(1) { top: -34px; }
-.sm-bs-rays i:nth-child(2) { top: -16px; right: 30%; width: 45%; }
-.sm-bs-rays i:nth-child(3) { top: 50%; right: 88%; width: 90%; height: 10px; }
-.sm-bs-rays i:nth-child(4) { bottom: -18px; right: 44%; }
-.sm-bs-rays i:nth-child(5) { bottom: -38px; right: 70%; width: 50%; }
 @keyframes sm-bs-ray { 0% { opacity: 1; transform: scaleX(1.6); } 17% { opacity: .9; transform: scaleX(1); } 34%, 100% { opacity: 0; transform: translateX(45%) scaleX(.2); } }
-.sm-bs-burst { position: absolute; left: 6%; right: 6%; top: -34px; bottom: -34px; background: radial-gradient(ellipse 50% 50%, rgba(255, 255, 255, .7), color-mix(in srgb, var(--bs-glow) 55%, transparent) 45%, transparent 72%); animation: sm-bs-burst var(--bs-dur, 1500ms) ease-out 1 both; }
 @keyframes sm-bs-burst { 0%, 12% { opacity: 0; transform: scaleX(.4); } 18% { opacity: 1; transform: scaleX(1); } 40%, 100% { opacity: 0; transform: scaleX(1.25) scaleY(.5); } }
-.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, var(--bs-core) 55%, var(--bs-core2)); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
 @keyframes sm-bs-spark { 0%, 14% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 18% { opacity: 1; } 62% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(.3); } }
 /* GLITCH do neutro (dono, 22/12/2026): fatias em preto e branco que saltam na entrada e na freada (primeiros 30%), sobre
    scanlines. Acende e apaga UMA vez (nada pisca); só transform/opacity. */
-.sm-bs-glitch { position: absolute; inset: 0 -8%; pointer-events: none; animation: sm-bs-glitch var(--bs-dur, 1500ms) linear 1 both; }
-.sm-bs-glitch::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, .45) 3px 4px); }
 @keyframes sm-bs-glitch { 0%, 28% { opacity: 1; } 36%, 100% { opacity: 0; } }
-.sm-bs-glitch i { position: absolute; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 9px, #000 9px 13px, #bbb 13px 27px, transparent 27px 34px); animation: sm-bs-slice var(--bs-dur, 1500ms) steps(1, end) 1 both; }
-.sm-bs-glitch i:nth-child(1) { top: 8%; left: 6%; width: 38%; }
-.sm-bs-glitch i:nth-child(2) { top: 24%; left: 58%; width: 30%; height: 11px; --g: -1; }
-.sm-bs-glitch i:nth-child(3) { top: 41%; left: 0; width: 18%; height: 3px; }
-.sm-bs-glitch i:nth-child(4) { top: 58%; left: 76%; width: 22%; height: 4px; --g: -1; }
-.sm-bs-glitch i:nth-child(5) { top: 74%; left: 18%; width: 46%; height: 9px; --g: -1; }
-.sm-bs-glitch i:nth-child(6) { top: 90%; left: 50%; width: 34%; height: 4px; }
 @keyframes sm-bs-slice {
   0% { transform: translateX(calc(var(--g, 1) * -34px)); } 6% { transform: translateX(calc(var(--g, 1) * 22px)); } 12% { transform: translateX(calc(var(--g, 1) * -12px)); }
   18% { transform: translateX(calc(var(--g, 1) * 28px)); } 24% { transform: translateX(calc(var(--g, 1) * -6px)); } 30%, 100% { transform: translateX(0); }
 }
 /* o nome salta junto: `translate` no miolo do texto (o transform da entrada é do pai) */
-.sm-bs-stage:has(.sm-bs-glitch) .sm-bs-slam-text > span { animation: sm-bs-slice-text var(--bs-dur, 1500ms) steps(1, end) 1 both; }
 @keyframes sm-bs-slice-text { 0% { transform: translateX(-9px); } 6% { transform: translateX(7px); } 12% { transform: translateX(-4px); } 18% { transform: translateX(8px); } 24%, 100% { transform: translateX(0); } }
 /* O especial do INIMIGO (dono, 22/12/2026): a mesma faixa espelhada (entra pela direita) e o nome com contorno vermelho.
    Os enfeites usam `scale` (independe do `transform` das animações). Movimento reduzido: o `!important` do bloco canônico vence. */
-.sm-bs-slam-foe { animation-name: sm-bs-slam-foe; }
 @keyframes sm-bs-slam-foe {
   0% { transform: translate3d(108%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .2, 1); }
   17% { transform: translate3d(3.2%, -50%, 0); opacity: 1; animation-timing-function: linear; }
   84% { transform: translate3d(-3%, -50%, 0); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
   100% { transform: translate3d(-22%, -50%, 0); opacity: 0; }
 }
-.sm-bs-slam-foe .sm-bs-rays, .sm-bs-slam-foe .sm-bs-streak { scale: -1 1; }
-.sm-bs-slam-foe .sm-bs-slam-text { -webkit-text-stroke-color: #d4141c; animation-name: sm-bs-slam-text-foe; }
 @keyframes sm-bs-slam-text-foe { 0% { transform: translateX(70px) skewX(18deg) scale(1.3); animation-timing-function: cubic-bezier(.2, .6, .2, 1); } 22% { transform: translateX(0) skewX(0deg) scale(1); } 100% { transform: translateX(-8px) skewX(0deg) scale(1.05); } }
 /* FIM DA FAIXA ÉPICA */
 
@@ -7063,18 +6807,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-talent-backdrop > [role="dialog"] { animation: sm-talent-pop .16s ease-out; }
 
 /* Mochila > Especiais > Materiais: lista só de leitura (sem arrasto, sem "Usar"). */
-.sm3-materiais { margin-top: 14px; }
-.sm3-materiais-titulo { margin: 0 0 8px; font-size: var(--sm2-text-sm); font-weight: 600; color: var(--sm2-muted); }
-.sm3-materiais-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.sm3-materiais-lista li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--sm2-text-xs); font-weight: 600; color: var(--sm2-ink); }
-.sm3-material-icone { font-size: 28px; line-height: 32px; }
-.sm3-material-btn { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sm3-material-btn:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; border-radius: 6px; }
-.sm3-material-btn[aria-expanded="true"] .sm3-item-nome { text-decoration: underline; text-underline-offset: 3px; }
-.sm3-material-pop { position: sticky; bottom: 8px; z-index: 2; margin-top: 10px; padding: 10px 12px; display: grid; gap: 6px; justify-items: start; border: 1px solid var(--sm2-line, currentColor); border-radius: 10px; background: var(--sm2-surface, transparent); }
-.sm3-material-pop-nome { margin: 0; font-weight: 600; font-size: var(--sm2-text-sm); color: var(--sm2-ink); }
-.sm3-material-pop-texto { margin: 0; font-size: var(--sm2-text-xs); color: var(--sm2-muted); }
-.sm3-materiais-lista small { color: var(--sm2-muted); font-size: var(--sm2-text-xs); }
 
 /* Soulsmith (07/10/2026): celebração do aprimoramento — CSS procedural, sem asset; reduced-motion reduz o MOVIMENTO e mantém o selo. */
 @keyframes sm-forge-sweep { from { transform: translateX(-120%) skewX(-18deg); opacity: .9; } to { transform: translateX(260%) skewX(-18deg); opacity: 0; } }
@@ -7086,7 +6818,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 /* Comida premium (utils/premiumFood.ts): a arte da comida de base + uma
    estrelinha discreta no canto superior direito. So CSS: a estrela e marca,
    nao icone interativo, e nao tem animacao. */
-.sm3-item-arte[data-premium] { position: relative; }
 /* Chip de REDUÇÃO (04/11/2026): arte do chip comum + o valor real no canto (`REDUCE_CHIP_BOOST`). */
 .sm3-item-arte[data-reduce] { position: relative; }
 .sm3-item-arte[data-reduce]::after {
@@ -7097,14 +6828,6 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 }
 .sm2-shop-reduce { overflow: visible; }
 .sm2-shop-reduce.sm3-item-arte[data-reduce]::after { top: 2px; right: 3px; }
-.sm3-item-arte[data-premium]::after {
-  content: '\2605';
-  position: absolute; top: -4px; right: -5px;
-  font-size: 12px; line-height: 1;
-  color: var(--sm2-gold-ink, #f2c200);
-  text-shadow: 0 0 2px var(--sm2-bg, #071413);
-  pointer-events: none;
-}
 /* Oficina do Foco (10/10/2026): barra de etapas do planejamento. Sem movimento: regra no bloco canônico de movimento reduzido. */
 .sm-oficina-bar { transition: width 180ms ease; }
 /* LEVEL UP (`LevelUpOverlay`, 11/10/2026): o número entra de grande para o lugar, o banner cai e o pet salta uma vez;
@@ -8412,10 +8135,6 @@ html[data-ui="minimal"] .sm2-especial {
 html[data-ui="minimal"] .sm2-especial:is(:active, [data-especial-state="pressed"]):not(:disabled) { background-color: var(--sm2-primary-deep); }
 html[data-ui="minimal"] .sm2-especial[data-especial-variant="rift-sec"] { background-color: var(--sm2-surface); color: var(--sm2-ink); box-shadow: inset 0 0 0 1px var(--sm2-muted); }
 html[data-ui="minimal"] .sm2-especial:disabled { background-color: var(--sm2-surface-2); color: var(--sm2-muted); box-shadow: none; }
-html[data-ui="minimal"] .sm3-files .sm3-mochila-abas button::before { border: 0; border-radius: var(--sm2-radius-md); background-color: var(--sm2-surface); box-shadow: inset 0 0 0 1px var(--sm2-muted); }
-html[data-ui="minimal"] .sm3-files .sm3-mochila-abas button[data-on]::before { background-color: var(--sm2-primary-soft); box-shadow: inset 0 0 0 2px var(--sm2-primary-ink); }
-html[data-ui="minimal"] .sm3-item-slot { background-color: var(--sm2-surface-2); border-radius: var(--sm2-radius-md); }
-html[data-ui="minimal"] .sm3-item[data-on] .sm3-item-slot { box-shadow: inset 0 0 0 2px var(--sm2-primary-ink); }
 html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-mail-link] [data-mail-icon] > *, [data-missions-link] > span > *, .sm3-cuidado > img, .sm3-cuidado > svg) { visibility: visible !important; }
 /* <<< UI MINIMAL */
 
@@ -8553,43 +8272,6 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 /* Cage da Padrão (dono, 17/12/2026): topo seco; o degradê de baixo de `CENA_ARTE_MASK` fica. */
 [data-theme="dark"]:not([data-home-skin]) .sm3-cena { --sm3-cena-fade-topo: 0px; }
 
-/* >>> SERVIDOR COTTON CANDY (dono, 27/12/2026: rosa CLARO e delicado; o pink forte é da E-girl).
-   Só visual. Paleta única nos dois temas (o servidor é claro por natureza). A arte das peças vem dos tokens `--sv-*` no fim deste arquivo
-   (`scripts/servidores-recolorir.mjs`); como o miolo das peças é claro, aqui o texto sobre elas vira ameixa. Soul Flame não lê nada daqui. */
-/* As folhas com moldura forçam `data-theme="dark"` por dentro (arte noturna na Soul Flame); aqui o miolo é claro, então recebem a mesma paleta. */
-html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data-theme="light"], .sm2-moldura-modal[data-theme]) {
-  --sm2-bg: #FFF7FA; --sm2-home-marfim: #FFF7FA; --sm2-surface: #FFFFFF; --sm2-surface-2: #FFEFF5; --sm2-line: #F7D9E4;
-  --sm2-ink: #4A2233; --sm2-muted: #82506A;
-  --sm2-primary-ink: #A83A66; --sm2-primary-fill: #F8BFD2; --sm2-primary-deep: #F2A6C0; --sm2-primary-soft: #FFE6EF; --sm2-on-primary: #4A2233;
-  --sm2-hex-slot-on: #F2A6C0;
-  --sm2-gold-ink: #8F5534; --sm2-gold-fill: #F0B79F; --sm2-on-gold: #4A2233;
-  --sm2-danger-ink: #B3261E; --sm2-danger-fill: #F2A5B0; --sm2-on-danger: #4A2233; --sm2-rank-faixa: #F2A5B0;
-  --sm2-key-bancada: #9A6B12; --sm2-key-relampago: #0E7C8A; --sm2-key-quadrantes: #5B6B76; --sm2-key-brejo: #4E7330; --sm2-key-elo: #A3532A; --sm2-key-pena: #7A5BA8;
-  --sm2-credit-ink: #087480; --sm2-haunted: #6B5C80;
-  --sm2-viewport-bg: #FFF0F5; --sm2-viewport-ink: #4A2233; --sm2-viewport-ring: #E79DB8; --sm2-viewport-ring-deep: #C9829E;
-  --sm2-viewport-danger: #B3261E; --sm2-viewport-warn: #8F5534; --sm2-viewport-accent: #A83A66; --sm2-topbar-fundo: #FBD9E4;
-  --sm-bg: #FFF7FA; --sm-surface: #FFFFFF; --sm-ink: #4A2233; --sm-muted: #82506A; --sm-line: #F7D9E4;
-  --sm-primary: #A83A66; --sm-primary-deep: #8C2C53; --sm-primary-soft: #FFE6EF; --sm-gold: #8F5534; --sm-gold-soft: #FFEDE4; --sm-btn-text: #FFFFFF;
-}
-html[data-servidor="cotton-candy"] .sm-app-bg { background: linear-gradient(180deg, #FFF9FB 0%, #FFF1F6 55%, #FDF0FA 100%); }
-html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]) {
-  color: #4A2233 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important;
-}
-html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]):is(:disabled, [data-sm2-inativo]) { color: #6F5662 !important; }
-html[data-servidor="cotton-candy"] .sm2-especial .sm2-cta-label, html[data-servidor="cotton-candy"] .sm2-especial [data-energy-cost] { color: inherit; text-shadow: inherit; }
-html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__titulo { color: #6B2A47; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
-html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-info-hit::before { color: #6B2A47; }
-/* fundos de pedra/lote e papel de carta são arte escura: aqui o miolo é liso */
-html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__fundo { background: var(--sm2-viewport-bg); }
-html[data-servidor="cotton-candy"] .sm2-moldura-tela::before { background: var(--sm2-viewport-bg); }
-html[data-servidor="cotton-candy"][data-theme] .sm2-topbar { --sm2-topbar-fundo: #FBD9E4; }
-html[data-servidor="cotton-candy"] .sm2-popup-titulo { color: #6B2A47; text-shadow: none; }
-html[data-servidor="cotton-candy"] .sm2-moldura-modal--cristal::after { border-color: #F3B0C7; box-shadow: inset 0 0 calc(var(--sm2-cristal-linha) * 4) rgba(243, 176, 199, .45); }
-html[data-servidor="cotton-candy"] .sm3-files .sm3-mochila-abas button[data-on] { color: #8C2C53; }
-html[data-servidor="cotton-candy"] .sm2-cristal-chama { filter: hue-rotate(160deg) saturate(.55) brightness(1.25); }
-html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color-scheme: light; }
-/* <<< SERVIDOR COTTON CANDY */
-
 /* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */
 :root {
   --sv-soulmon-icones-ui-barrinha-faixa-fundo: url('./assets/soulmon/icones-ui/barrinha-faixa-fundo.png');
@@ -8661,76 +8343,5 @@ html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color
   --sv-soulmon-ui-sm2-sm2-primary-pressed: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp');
   --sv-soulmon-ui-sm2-sm2-voltar-press: url('./assets/soulmon/ui/sm2/sm2-voltar-press.webp');
   --sv-soulmon-ui-sm2-sm2-voltar: url('./assets/soulmon/ui/sm2/sm2-voltar.webp');
-}
-html[data-servidor="cotton-candy"] {
-  --sv-soulmon-icones-ui-barrinha-faixa-fundo: url('./assets/servidores/cotton-candy/icones-ui/barrinha-faixa-fundo.webp');
-  --sv-soulmon-icones-ui-barrinha-slot-bronze: url('./assets/servidores/cotton-candy/icones-ui/barrinha-slot-bronze.webp');
-  --sv-soulmon-ui-btn-especial-off: url('./assets/servidores/cotton-candy/btn-especial-off.webp');
-  --sv-soulmon-ui-btn-especial-press: url('./assets/servidores/cotton-candy/btn-especial-press.webp');
-  --sv-soulmon-ui-btn-especial: url('./assets/servidores/cotton-candy/btn-especial.webp');
-  --sv-soulmon-ui-btn-pve-off: url('./assets/servidores/cotton-candy/btn-pve-off.webp');
-  --sv-soulmon-ui-btn-pve-press: url('./assets/servidores/cotton-candy/btn-pve-press.webp');
-  --sv-soulmon-ui-btn-pve: url('./assets/servidores/cotton-candy/btn-pve.webp');
-  --sv-soulmon-ui-btn-pvp-off: url('./assets/servidores/cotton-candy/btn-pvp-off.webp');
-  --sv-soulmon-ui-btn-pvp-press: url('./assets/servidores/cotton-candy/btn-pvp-press.webp');
-  --sv-soulmon-ui-btn-pvp: url('./assets/servidores/cotton-candy/btn-pvp.webp');
-  --sv-soulmon-ui-btn-ranking-off: url('./assets/servidores/cotton-candy/btn-ranking-off.webp');
-  --sv-soulmon-ui-btn-ranking-press: url('./assets/servidores/cotton-candy/btn-ranking-press.webp');
-  --sv-soulmon-ui-btn-ranking: url('./assets/servidores/cotton-candy/btn-ranking.webp');
-  --sv-soulmon-ui-btn-rift-off: url('./assets/servidores/cotton-candy/btn-rift-off.webp');
-  --sv-soulmon-ui-btn-rift-press: url('./assets/servidores/cotton-candy/btn-rift-press.webp');
-  --sv-soulmon-ui-btn-rift-sec-off: url('./assets/servidores/cotton-candy/btn-rift-sec-off.webp');
-  --sv-soulmon-ui-btn-rift-sec-press: url('./assets/servidores/cotton-candy/btn-rift-sec-press.webp');
-  --sv-soulmon-ui-btn-rift-sec: url('./assets/servidores/cotton-candy/btn-rift-sec.webp');
-  --sv-soulmon-ui-btn-rift: url('./assets/servidores/cotton-candy/btn-rift.webp');
-  --sv-soulmon-ui-files-files-aba-ativa: url('./assets/servidores/cotton-candy/files/files-aba-ativa.webp');
-  --sv-soulmon-ui-files-files-aba: url('./assets/servidores/cotton-candy/files/files-aba.webp');
-  --sv-soulmon-ui-files-files-base: url('./assets/servidores/cotton-candy/files/files-base.webp');
-  --sv-soulmon-ui-files-files-disquete-sel: url('./assets/servidores/cotton-candy/files/files-disquete-sel.webp');
-  --sv-soulmon-ui-files-files-disquete: url('./assets/servidores/cotton-candy/files/files-disquete.webp');
-  --sv-soulmon-ui-files-files-lado-d: url('./assets/servidores/cotton-candy/files/files-lado-d.webp');
-  --sv-soulmon-ui-files-files-lado-e: url('./assets/servidores/cotton-candy/files/files-lado-e.webp');
-  --sv-soulmon-ui-files-files-slot-sel: url('./assets/servidores/cotton-candy/files/files-slot-sel.webp');
-  --sv-soulmon-ui-files-files-slot: url('./assets/servidores/cotton-candy/files/files-slot.webp');
-  --sv-soulmon-ui-files-files-topo: url('./assets/servidores/cotton-candy/files/files-topo.webp');
-  --sv-soulmon-ui-hex-moldura-aco-base: url('./assets/servidores/cotton-candy/hex-moldura/aco-base.webp');
-  --sv-soulmon-ui-hex-moldura-aco-lado-d: url('./assets/servidores/cotton-candy/hex-moldura/aco-lado-d.webp');
-  --sv-soulmon-ui-hex-moldura-aco-lado-e: url('./assets/servidores/cotton-candy/hex-moldura/aco-lado-e.webp');
-  --sv-soulmon-ui-hex-moldura-aco-topo: url('./assets/servidores/cotton-candy/hex-moldura/aco-topo.webp');
-  --sv-soulmon-ui-moldura-cristal-placa-titulo-dir: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-dir.webp');
-  --sv-soulmon-ui-moldura-cristal-placa-titulo-esq: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-esq.webp');
-  --sv-soulmon-ui-moldura-cristal-placa-titulo-meio: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-meio.webp');
-  --sv-soulmon-ui-moldura-cristal-popup-cristal-1024: url('./assets/servidores/cotton-candy/moldura-cristal/popup-cristal-1024.webp');
-  --sv-soulmon-ui-moldura-card-base: url('./assets/servidores/cotton-candy/moldura/card-base.webp');
-  --sv-soulmon-ui-moldura-card-lado-d: url('./assets/servidores/cotton-candy/moldura/card-lado-d.webp');
-  --sv-soulmon-ui-moldura-card-lado-e: url('./assets/servidores/cotton-candy/moldura/card-lado-e.webp');
-  --sv-soulmon-ui-moldura-card-topo: url('./assets/servidores/cotton-candy/moldura/card-topo.webp');
-  --sv-soulmon-ui-moldura-npc-base: url('./assets/servidores/cotton-candy/moldura/npc-base.webp');
-  --sv-soulmon-ui-moldura-npc-lado-d: url('./assets/servidores/cotton-candy/moldura/npc-lado-d.webp');
-  --sv-soulmon-ui-moldura-npc-lado-e: url('./assets/servidores/cotton-candy/moldura/npc-lado-e.webp');
-  --sv-soulmon-ui-moldura-npc-topo: url('./assets/servidores/cotton-candy/moldura/npc-topo.webp');
-  --sv-soulmon-ui-moldura-painel-base: url('./assets/servidores/cotton-candy/moldura/painel-base.webp');
-  --sv-soulmon-ui-moldura-painel-lado-d: url('./assets/servidores/cotton-candy/moldura/painel-lado-d.webp');
-  --sv-soulmon-ui-moldura-painel-lado-e: url('./assets/servidores/cotton-candy/moldura/painel-lado-e.webp');
-  --sv-soulmon-ui-moldura-painel-topo: url('./assets/servidores/cotton-candy/moldura/painel-topo.webp');
-  --sv-soulmon-ui-ranking-ranking-base: url('./assets/servidores/cotton-candy/ranking/ranking-base.webp');
-  --sv-soulmon-ui-ranking-ranking-lado-d: url('./assets/servidores/cotton-candy/ranking/ranking-lado-d.webp');
-  --sv-soulmon-ui-ranking-ranking-lado-e: url('./assets/servidores/cotton-candy/ranking/ranking-lado-e.webp');
-  --sv-soulmon-ui-ranking-ranking-topo: url('./assets/servidores/cotton-candy/ranking/ranking-topo.webp');
-  --sv-soulmon-ui-sm2-sm2-convite-card: url('./assets/servidores/cotton-candy/sm2/sm2-convite-card.webp');
-  --sv-soulmon-ui-sm2-sm2-danger-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-danger-disabled.webp');
-  --sv-soulmon-ui-sm2-sm2-danger-normal: url('./assets/servidores/cotton-candy/sm2/sm2-danger-normal.webp');
-  --sv-soulmon-ui-sm2-sm2-danger-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-danger-pressed.webp');
-  --sv-soulmon-ui-sm2-sm2-fechar-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-fechar-disabled.webp');
-  --sv-soulmon-ui-sm2-sm2-fechar-press: url('./assets/servidores/cotton-candy/sm2/sm2-fechar-press.webp');
-  --sv-soulmon-ui-sm2-sm2-fechar: url('./assets/servidores/cotton-candy/sm2/sm2-fechar.webp');
-  --sv-soulmon-ui-sm2-sm2-outline-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-outline-disabled.webp');
-  --sv-soulmon-ui-sm2-sm2-outline-normal: url('./assets/servidores/cotton-candy/sm2/sm2-outline-normal.webp');
-  --sv-soulmon-ui-sm2-sm2-outline-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-outline-pressed.webp');
-  --sv-soulmon-ui-sm2-sm2-primary-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-primary-disabled.webp');
-  --sv-soulmon-ui-sm2-sm2-primary-normal: url('./assets/servidores/cotton-candy/sm2/sm2-primary-normal.webp');
-  --sv-soulmon-ui-sm2-sm2-primary-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-primary-pressed.webp');
-  --sv-soulmon-ui-sm2-sm2-voltar-press: url('./assets/servidores/cotton-candy/sm2/sm2-voltar-press.webp');
-  --sv-soulmon-ui-sm2-sm2-voltar: url('./assets/servidores/cotton-candy/sm2/sm2-voltar.webp');
 }
 /* sv:tokens:fim */

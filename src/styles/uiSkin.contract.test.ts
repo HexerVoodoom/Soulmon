@@ -28,8 +28,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { lerCss } from '../servidores/lerCss';
-const css = lerCss(resolve(__dirname, '../index.css'));
+import { expandirTokens } from '../servidores/lerCss';
+// as regras do Files moram em `styles/lazy` (carregam com a tela); vêm antes porque o bloco de tokens fecha o index.css
+const css = expandirTokens(readFileSync(resolve(__dirname, 'lazy/Mochila.css'), 'utf8').replace(/\/\* >>> UI MINIMAL \*\/[\s\S]*?\/\* <<< UI MINIMAL \*\//, '') + readFileSync(resolve(__dirname, '../index.css'), 'utf8'));
 
 const ESCOPOS = ['html:not([data-ui="minimal"])', 'html[data-ui="arte"]'];
 const ARTE_URL = /url\(\s*['"]?([^'")]*assets\/soulmon\/ui\/[^'")]+\.(?:png|webp))['"]?\s*\)/g;

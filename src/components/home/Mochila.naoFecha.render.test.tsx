@@ -143,11 +143,11 @@ describe('Mochila: rolar a lista x arrastar o item (dono, 23/11/2026)', () => {
     act(() => { fireEvent.pointerMove(document, { clientX: 150, clientY: 150, pointerType: 'touch' }); });
     act(() => { fireEvent.pointerUp(document, { clientX: 150, clientY: 150, pointerType: 'touch' }); });
     expect(onUse).toHaveBeenCalledWith('🍎');
-    expect(readFileSync('src/index.css', 'utf8')).toContain('.sm3-item[data-direto] { touch-action: none;');
+    expect((readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/Mochila.css', 'utf8'))).toContain('.sm3-item[data-direto] { touch-action: none;');
   });
 
   it('o item deixa a rolagem vertical passar (touch-action: pan-y no CSS)', () => {
-    const css = readFileSync('src/index.css', 'utf8');
+    const css = (readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/Mochila.css', 'utf8'));
     const i = css.indexOf('.sm3-item {\n  display: flex');
     expect(i).toBeGreaterThan(0);
     expect(css.slice(i, css.indexOf('}', i))).toMatch(/touch-action:\s*pan-y/);

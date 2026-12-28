@@ -36,7 +36,7 @@ function ate(action: StageAction, reduzido = false) {
 const treme = (c: HTMLElement) => /sm-bs-shake-[ab]/.test(c.querySelector('[data-stage-field]')?.className ?? '');
 const clarao = (c: HTMLElement) => c.querySelector('[data-stage-impact-flash]');
 
-const css = () => require('node:fs').readFileSync('src/index.css', 'utf8') as string;
+const css = () => ['src/index.css', 'src/styles/lazy/BattleStage.css'].map(f => require('node:fs').readFileSync(f, 'utf8') as string).join('\n');
 describe('o gatilho (ponto único: especialAcertou)', () => {
   it('só o especial que acerta', () => {
     expect(especialAcertou({ kind: 'special' })).toBe(true);
@@ -75,7 +75,7 @@ describe('o impacto na cena', () => {
     expect(clarao(c)).toBeNull();
   });
   it('o tremor só mexe em transform (nunca em layout) e não cria rolagem', () => {
-    const css = require('node:fs').readFileSync('src/index.css', 'utf8') as string;
+    const css = ['src/index.css', 'src/styles/lazy/BattleStage.css'].map(f => require('node:fs').readFileSync(f, 'utf8') as string).join('\n');
     const bloco = css.slice(css.indexOf('@keyframes sm-bs-shake-x'), css.indexOf('.sm-bs-shake-a'));
     expect(bloco).not.toMatch(/\b(left|top|margin|width|height|padding)\s*:/);
     const picos = [...bloco.matchAll(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/g)].map(m => Math.max(Math.abs(+m[1]), Math.abs(+m[2])));

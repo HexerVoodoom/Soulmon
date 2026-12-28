@@ -1,0 +1,73 @@
+/* Regras que só BattleStage usa: saíram do index.css (bytes de entrada, REGISTRO §P-CORTE-BYTES) e carregam com o chunk do componente. */
+@media (prefers-reduced-motion: reduce) {
+  .sm-duel-dmg { animation: none !important; }
+  .sm-bs-miss { animation: none !important; }
+  .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
+  .sm-bs-fly.sm-bs-big { display: none !important; }
+  .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
+  .sm-bs-slam { animation-name: sm-bs-cutdim !important; animation-duration: var(--bs-dur) !important; }
+  .sm-bs-slam-text { animation: none !important; }
+  .sm-bs-streak { animation: none !important; }
+  .sm-bs-stage .sm-bs-slam-text > span { animation: none !important; }
+  .sm-bs-slam-fx { display: none !important; }
+  .sm-bs-sheet { animation: none !important; }
+  .sm-bs-circle { animation-name: sm-bs-flash !important; }
+  .sm-bs-charged { animation: none !important; filter: drop-shadow(0 0 10px var(--bs-glow, var(--sm2-gold-fill))); }
+}
+.sm-duel-dmg { animation: sm-duel-dmg 850ms ease-out forwards; }
+.sm-bs-lunge { animation: sm-bs-lunge var(--bs-dur, 1000ms) ease-in-out var(--bs-delay, 0ms) 1 both; }
+.sm-bs-fly.sm-bs-big { animation-name: sm-bs-fly-big; }
+.sm-bs-fly.sm-bs-persp { animation-name: sm-bs-fly-persp; }
+.sm-bs-pop.sm-bs-big { animation-name: sm-bs-pop-big; }
+.sm-bs-cast { animation: sm-bs-cast var(--bs-dur, 700ms) ease-out var(--bs-delay, 0ms) 1 both; }
+.sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
+.sm-bs-shake-b { animation: sm-bs-shake-y 360ms linear 1 both; }
+.sm-bs-miss { animation: sm-bs-miss var(--bs-miss-dur, 460ms) ease-in-out 1; }
+.sm-bs-miss-text { animation: sm-bs-miss-text 850ms ease-in-out forwards; }
+.sm-bs-sheet { animation: sm-bs-sheet 900ms step-end infinite; }
+.sm-bs-circle { animation: sm-bs-circle var(--bs-dur, 1200ms) ease-out var(--bs-delay, 0ms) 1 both; }
+.sm-bs-charged { animation: sm-bs-bounce var(--sm-idle-dur, 1.1s) ease-in-out infinite, sm-bs-glow 800ms ease-in-out infinite; }
+.sm-bs-energy { display: flex; height: 6px; box-sizing: border-box; overflow: hidden; border-radius: 3px; background-color: var(--sm2-surface-2); border: 1px solid var(--sm2-muted); }
+.sm-bs-energy > b { display: block; flex: none; height: 100%; background-color: color-mix(in srgb, var(--sm2-gold-fill) 55%, transparent); transition: width var(--sm2-dur-page) var(--sm2-ease); }
+.sm-bs-energy > i { display: block; flex: none; height: 100%; background-color: var(--sm2-ink); transition: width var(--sm2-dur-page) var(--sm2-ease); }
+.sm-bs-energy-full > i { background-color: var(--sm2-gold-fill); animation: sm-bs-glow 800ms ease-in-out infinite; }
+[data-art-meter] .sm-bs-energy { height: 100%; border: 0; border-radius: 0; background-color: transparent; }
+.sm-bs-cutdim { animation: sm-bs-cutdim var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
+.sm-bs-slam { will-change: transform; --bs-glow: #35e0d0; --bs-glow2: var(--bs-glow); --bs-core: var(--bs-glow); --bs-core2: var(--bs-core); transform: translate3d(0, -50%, 0); animation: sm-bs-slam var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 128px; padding: 0 16px; }
+.sm-bs-streak { --bs-ink: color-mix(in srgb, var(--bs-core) 36%, #000); --bs-edge: color-mix(in srgb, var(--bs-glow) 50%, #000); --bs-edge2: color-mix(in srgb, var(--bs-glow2) 50%, #000); position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; transform-origin: 70% 50%; animation: sm-bs-streak var(--bs-dur, 1500ms) linear 1 both;
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .6) 22%, #000 40%, #000 68%, rgba(0, 0, 0, .55) 82%, transparent 94%);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bs-edge) 55%, transparent) 16%, var(--bs-ink) 36%, var(--bs-ink) 64%, color-mix(in srgb, var(--bs-edge2) 55%, transparent) 84%, transparent); }
+.sm-bs-streak::before { content: ''; position: absolute; inset: 4% 0; background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--bs-glow) 38%, transparent) 7px, transparent 9px 13px, color-mix(in srgb, var(--bs-glow2) 20%, transparent) 16px, transparent 19px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, transparent 34%, transparent 66%, #000 86%, transparent); }
+.sm-bs-streak i { position: absolute; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--bs-line, var(--bs-glow)) 40%, var(--bs-line, var(--bs-glow)) 78%, #fff 93%, transparent); }
+.sm-bs-streak i:nth-child(even) { --bs-line: var(--bs-glow2); }
+.sm-bs-streak i:nth-child(1) { top: 6%; left: 8%; width: 58%; opacity: .7; }
+.sm-bs-streak i:nth-child(2) { top: 14%; left: 30%; width: 62%; height: 6px; }
+.sm-bs-streak i:nth-child(3) { top: 22%; left: 4%; width: 40%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(4) { bottom: 22%; left: 40%; width: 48%; height: 2px; opacity: .6; }
+.sm-bs-streak i:nth-child(5) { bottom: 13%; left: 12%; width: 66%; height: 6px; }
+.sm-bs-streak i:nth-child(6) { bottom: 5%; left: 34%; width: 44%; opacity: .7; }
+.sm-bs-streak i:nth-child(7) { top: 10%; left: 2%; width: 50%; height: 4px; }
+.sm-bs-streak i:nth-child(8) { bottom: 9%; left: 46%; width: 50%; height: 4px; }
+.sm-bs-slam-text { position: relative; max-width: 100%; text-wrap: balance; text-align: center; font-family: 'Kanit', 'Rubik', system-ui, sans-serif; font-style: italic; font-weight: 900; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 6px #050505; paint-order: stroke fill; text-shadow: 3px 4px 0 #050505, 0 0 18px var(--bs-glow); animation: sm-bs-slam-text var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-rays i { position: absolute; right: 62%; height: 5px; width: 90%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--bs-glow), #fff); animation: sm-bs-ray var(--bs-dur, 1500ms) ease-out 1 both; }
+.sm-bs-rays i:nth-child(1) { top: -34px; }
+.sm-bs-rays i:nth-child(2) { top: -16px; right: 30%; width: 45%; }
+.sm-bs-rays i:nth-child(3) { top: 50%; right: 88%; width: 90%; height: 10px; }
+.sm-bs-rays i:nth-child(4) { bottom: -18px; right: 44%; }
+.sm-bs-rays i:nth-child(5) { bottom: -38px; right: 70%; width: 50%; }
+.sm-bs-burst { position: absolute; left: 6%; right: 6%; top: -34px; bottom: -34px; background: radial-gradient(ellipse 50% 50%, rgba(255, 255, 255, .7), color-mix(in srgb, var(--bs-glow) 55%, transparent) 45%, transparent 72%); animation: sm-bs-burst var(--bs-dur, 1500ms) ease-out 1 both; }
+.sm-bs-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: linear-gradient(135deg, #fff, var(--bs-core) 55%, var(--bs-core2)); box-shadow: 0 0 8px 3px var(--bs-glow); animation: sm-bs-spark var(--bs-dur, 1500ms) cubic-bezier(.1, .7, .3, 1) 1 both; }
+.sm-bs-glitch { position: absolute; inset: 0 -8%; pointer-events: none; animation: sm-bs-glitch var(--bs-dur, 1500ms) linear 1 both; }
+.sm-bs-glitch::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, .45) 3px 4px); }
+.sm-bs-glitch i { position: absolute; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 9px, #000 9px 13px, #bbb 13px 27px, transparent 27px 34px); animation: sm-bs-slice var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+.sm-bs-glitch i:nth-child(1) { top: 8%; left: 6%; width: 38%; }
+.sm-bs-glitch i:nth-child(2) { top: 24%; left: 58%; width: 30%; height: 11px; --g: -1; }
+.sm-bs-glitch i:nth-child(3) { top: 41%; left: 0; width: 18%; height: 3px; }
+.sm-bs-glitch i:nth-child(4) { top: 58%; left: 76%; width: 22%; height: 4px; --g: -1; }
+.sm-bs-glitch i:nth-child(5) { top: 74%; left: 18%; width: 46%; height: 9px; --g: -1; }
+.sm-bs-glitch i:nth-child(6) { top: 90%; left: 50%; width: 34%; height: 4px; }
+.sm-bs-stage:has(.sm-bs-glitch) .sm-bs-slam-text > span { animation: sm-bs-slice-text var(--bs-dur, 1500ms) steps(1, end) 1 both; }
+.sm-bs-slam-foe { animation-name: sm-bs-slam-foe; }
+.sm-bs-slam-foe .sm-bs-rays, .sm-bs-slam-foe .sm-bs-streak { scale: -1 1; }
+.sm-bs-slam-foe .sm-bs-slam-text { -webkit-text-stroke-color: #d4141c; animation-name: sm-bs-slam-text-foe; }

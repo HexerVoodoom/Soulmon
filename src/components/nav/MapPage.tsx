@@ -6,6 +6,7 @@ import { LockBadge, LockNotice, lockLabel } from '../ui/LockBadge';
 import { areaLockedAt, buildingLockLine } from '../../utils/gates';
 
 import bgMapa from '../../assets/soulmon/mapa/bg-mapa.png';
+import { fundoDoServidor } from '../../servidores/arteMapa';
 import { MAPA_MUNDO_PINTADO, MAPA_PALCO_STYLE, MAPA_AJUSTE_ESCALA } from '../../utils/areaLotGeometry';
 
 /**
@@ -70,6 +71,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
       {/* Vinheta leve no canto superior esquerdo — onde mora o link da Home (B2). */}
       <div
         aria-hidden="true"
+        data-map-vinheta
         style={{
           position: 'absolute', left: 0, top: 0, width: '48%', height: '28%',
           background: 'radial-gradient(circle at 0% 0%, rgba(4,10,10,.55), transparent 70%)',
@@ -86,7 +88,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
         {/* O fundo mora DENTRO do palco: imagem e alvos crescem juntos, ancorados na borda direita (simetria lateral, ver MAPA_AJUSTE_ESCALA). */}
         <div style={{ ...MAPA_PALCO_STYLE, transform: `translate(-50%, -50%) scale(${MAPA_AJUSTE_ESCALA})`, transformOrigin: '100% 50%' }}>
           <img
-            src={bgMapa}
+            src={fundoDoServidor(bgMapa)}
             alt=""
             aria-hidden="true"
             data-map-bg

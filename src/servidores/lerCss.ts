@@ -7,9 +7,8 @@ export function expandirTokens(css: string): string {
   const fim = css.indexOf('/* sv:tokens:fim */');
   if (ini < 0 || fim < 0) return css;
   const bloco = css.slice(ini, fim);
-  const raiz = bloco.split('html[data-servidor')[0];
   const mapa = new Map<string, string>();
-  for (const m of raiz.matchAll(/(--sv-[\w-]+):\s*(url\([^)]*\));/g)) mapa.set(m[1], m[2]);
+  for (const m of bloco.matchAll(/(--sv-[\w-]+):\s*(url\([^)]*\));/g)) mapa.set(m[1], m[2]);
   return css.slice(0, ini).replace(/var\((--sv-[\w-]+)\)/g, (t, n) => mapa.get(n) ?? t);
 }
 

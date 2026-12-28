@@ -11,6 +11,7 @@ import { GLITCHTAMA_TESTE_ON, GLITCHTAMA_TESTE_PRECO_BITS, GLITCHTAMA_TESTE_COMP
 import { arteOnboarding } from '../onboarding/sequencia/assets';
 import { Icon } from '../ui/Icon';
 import bgGuilda from '../../assets/soulmon/mapa/bg-guilda.png';
+import { fundoDoServidor } from '../../servidores/arteMapa';
 import { tx } from '../../utils/i18n';
 
 export type GuildaPredio = MercOrdem | 'remendados' | 'desfeitos';
@@ -60,7 +61,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
     <section
       data-guilda-map className="sm2-mapa-fundo"
       aria-label={tx('Guilda dos Mercenários', 'Mercenary Guild')}
-      style={{ position: 'fixed', inset: 0, zIndex: 30, overflow: 'hidden', containerType: 'size', background: `url(${bgGuilda}) center / cover no-repeat, var(--sm2-bg)` }}
+      style={{ position: 'fixed', inset: 0, zIndex: 30, overflow: 'hidden', containerType: 'size', background: `url(${fundoDoServidor(bgGuilda)}) center / cover no-repeat, var(--sm2-bg)` }}
     >
       <div style={MAPA_PALCO_STYLE}>
         {(Object.keys(GUILDA_PREDIOS) as GuildaPredio[]).map(id => {

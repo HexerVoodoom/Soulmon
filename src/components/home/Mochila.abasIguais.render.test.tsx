@@ -55,7 +55,7 @@ describe('Files: o arrasto da comida leva o DISQUETE inteiro (regressão S40, 06
     expect(document.querySelector('.sm3-fantasma .sm3-item-slot')).toBeNull();
   });
   it('CSS: o fantasma do disquete tem largura própria (não cabe nos 52px da arte solta)', () => {
-    expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.sm3-fantasma\[data-disquete\]\s*\{[^}]*width:\s*72px/);
+    expect((readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/Mochila.css', 'utf8'))).toMatch(/\.sm3-fantasma\[data-disquete\]\s*\{[^}]*width:\s*72px/);
   });
 });
 
@@ -89,7 +89,7 @@ describe('Files: abas iguais', () => {
   });
 
   it('CSS: altura fixa no modal Files e nenhuma regra de layout condicionada à aba', () => {
-    const css = readFileSync('src/index.css', 'utf8');
+    const css = (readFileSync('src/index.css', 'utf8') + readFileSync('src/styles/lazy/Mochila.css', 'utf8'));
     expect(css).toMatch(/\.sm3-mochila\.sm3-files \{[^}]*\bheight: 72vh/);
     expect(css).not.toMatch(/sm3-(files|mochila)[^{]*(data-aba|aria-controls="sm3-painel|#sm3-painel)/);
   });

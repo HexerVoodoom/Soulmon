@@ -17,62 +17,11 @@ import { isSpecialFamily, SPECIAL_FAMILIES, type SpecialFamily } from '../../com
 import type { EscolaSkillId } from './types';
 
 import { elementoConhecido, elementoNomeDe, type TextoPar } from './elementoNome';
+import { SUBSTANTIVOS_ESPECIAL, SUBSTANTIVOS_EFEITO, SUBSTANTIVOS_LEGADO } from './nomeEspecial.data';
 export type { TextoPar };
+export { SUBSTANTIVOS_ESPECIAL, SUBSTANTIVOS_EFEITO, SUBSTANTIVOS_LEGADO };
 
 /** Substantivos por família: PT forma "Substantivo de Elemento", EN "Elemento Substantivo". 8 por família. */
-export const SUBSTANTIVOS_ESPECIAL: Record<SpecialFamily, TextoPar[]> = {
-  direct: [
-    { en: 'Fury', pt: 'Fúria' }, { en: 'Avalanche', pt: 'Avalanche' }, { en: 'Devastation', pt: 'Devastação' },
-    { en: 'Colossus', pt: 'Colosso' }, { en: 'Cataclysm', pt: 'Cataclismo' }, { en: 'Meteor', pt: 'Meteoro' },
-    { en: 'Nova', pt: 'Nova' }, { en: 'Onslaught', pt: 'Investida Total' },
-  ],
-  dot: [
-    { en: 'Erosion', pt: 'Erosão' }, { en: 'Seep', pt: 'Infiltração' }, { en: 'Undertow', pt: 'Correnteza' },
-    { en: 'Drizzle', pt: 'Garoa' }, { en: 'Smolder', pt: 'Brasa Lenta' }, { en: 'Corrosion', pt: 'Corrosão' },
-    { en: 'Ripple', pt: 'Ondulação' }, { en: 'Lingering', pt: 'Persistência' },
-  ],
-  heal: [
-    { en: 'Solace', pt: 'Alento' }, { en: 'Sanctuary', pt: 'Santuário' }, { en: 'Choir', pt: 'Coral' },
-    { en: 'Halo', pt: 'Aurora' }, { en: 'Renewal', pt: 'Renovo' }, { en: 'Bloom', pt: 'Floração' },
-    { en: 'Lullaby', pt: 'Cantiga' }, { en: 'Respite', pt: 'Trégua' },
-  ],
-  shield: [
-    { en: 'Bulwark', pt: 'Baluarte' }, { en: 'Aegis', pt: 'Égide' }, { en: 'Bastion', pt: 'Bastião' },
-    { en: 'Rampart', pt: 'Muralha' }, { en: 'Citadel', pt: 'Cidadela' }, { en: 'Veil', pt: 'Véu' },
-    { en: 'Cocoon', pt: 'Casulo' }, { en: 'Carapace', pt: 'Carapaça' },
-  ],
-  atkBuff: [
-    { en: 'Fervor', pt: 'Fervor' }, { en: 'Zeal', pt: 'Zelo' }, { en: 'Surge', pt: 'Surto' },
-    { en: 'Rally', pt: 'Brado' }, { en: 'Mettle', pt: 'Brio' }, { en: 'Ascendance', pt: 'Ascensão' },
-    { en: 'Valor', pt: 'Bravura' }, { en: 'Crescendo', pt: 'Crescendo' },
-  ],
-  defDebuff: [
-    { en: 'Eclipse', pt: 'Eclipse' }, { en: 'Requiem', pt: 'Réquiem' }, { en: 'Collapse', pt: 'Colapso' },
-    { en: 'Sunder', pt: 'Fissura' }, { en: 'Fracture', pt: 'Fratura' }, { en: 'Sentence', pt: 'Sentença' },
-    { en: 'Ruin', pt: 'Ruína' }, { en: 'Breach', pt: 'Brecha' },
-  ],
-  spdBuff: [
-    { en: 'Slipstream', pt: 'Esteira' }, { en: 'Zephyr', pt: 'Zéfiro' }, { en: 'Quickening', pt: 'Aceleração' },
-    { en: 'Dash', pt: 'Disparada' }, { en: 'Momentum', pt: 'Embalo' }, { en: 'Swiftness', pt: 'Presteza' },
-    { en: 'Rapids', pt: 'Corredeira' }, { en: 'Haste', pt: 'Celeridade' },
-  ],
-  // Hexsmith H2 (famílias só de Coroa): 8 por família, coerentes com o efeito e disjuntos dos das outras (o teste varre)
-  defBuff: [
-    { en: 'Temper', pt: 'Têmpera' }, { en: 'Fortitude', pt: 'Fortitude' }, { en: 'Resolve', pt: 'Resolução' },
-    { en: 'Steadfast', pt: 'Firmeza' }, { en: 'Hardening', pt: 'Endurecimento' }, { en: 'Ironclad', pt: 'Couraça de Ferro' },
-    { en: 'Stoneskin', pt: 'Pele de Pedra' }, { en: 'Unyielding', pt: 'Inflexível' },
-  ],
-  atkDebuff: [
-    { en: 'Wither', pt: 'Definhar' }, { en: 'Languor', pt: 'Langor' }, { en: 'Malaise', pt: 'Mal-estar' },
-    { en: 'Sapping', pt: 'Esgotamento' }, { en: 'Fatigue', pt: 'Fadiga' }, { en: 'Dulling', pt: 'Embotamento' },
-    { en: 'Dread', pt: 'Pavor' }, { en: 'Slump', pt: 'Abatimento' },
-  ],
-  spdDebuff: [
-    { en: 'Creep', pt: 'Rastejo' }, { en: 'Lag', pt: 'Atraso' }, { en: 'Plod', pt: 'Passo Pesado' },
-    { en: 'Mudflat', pt: 'Lodaçal' }, { en: 'Drift', pt: 'Deriva' }, { en: 'Dawdle', pt: 'Demora' },
-    { en: 'Snare', pt: 'Armadilha' }, { en: 'Tether', pt: 'Amarra' },
-  ],
-};
 
 /**
  * Léxico dos EFEITOS das Coroas de efeito (16/11/2026, decisão do dono: nome coerente com o efeito). `hot` (cura contínua) usa o
@@ -80,18 +29,6 @@ export const SUBSTANTIVOS_ESPECIAL: Record<SpecialFamily, TextoPar[]> = {
  * (`nomeEspecialCoerente.test.ts` varre). O índice `lex.n` é o mesmo da ficha (o servidor só valida 0..7).
  */
 export type EfeitoDeNome = 'hot' | 'slow' | 'silence';
-export const SUBSTANTIVOS_EFEITO: Record<'slow' | 'silence', TextoPar[]> = {
-  slow: [
-    { en: 'Mire', pt: 'Lamaçal' }, { en: 'Drag', pt: 'Arrasto' }, { en: 'Tar', pt: 'Piche' },
-    { en: 'Quagmire', pt: 'Atoleiro' }, { en: 'Sludge', pt: 'Lodo' }, { en: 'Stupor', pt: 'Torpor' },
-    { en: 'Ebb', pt: 'Vazante' }, { en: 'Shackles', pt: 'Grilhões' },
-  ],
-  silence: [
-    { en: 'Hush', pt: 'Sossego' }, { en: 'Muzzle', pt: 'Mordaça' }, { en: 'Mutism', pt: 'Mutismo' },
-    { en: 'Stifle', pt: 'Abafo' }, { en: 'Gag', pt: 'Rolha' }, { en: 'Muffle', pt: 'Surdina' },
-    { en: 'Seal', pt: 'Lacre' }, { en: 'Quiet', pt: 'Quietude' },
-  ],
-};
 
 /** O léxico que vale para (família efetiva, efeito): `hot` → cura; `slow`/`silence` → o próprio; sem efeito → o da família. */
 export function lexicoDoEfeito(familia: SpecialFamily, efeito?: string): TextoPar[] {
@@ -105,10 +42,6 @@ export function lexicoDoEfeito(familia: SpecialFamily, efeito?: string): TextoPa
  * segue o mesmo; só o texto exibido foi trocado. Quem lê um nome já gravado com o texto velho o troca pelo atual
  * (`comNomeAtualDoEspecial`), sem migrar dado: "Rapture" (êxtase, não cura) e "Flurry" (saraivada de golpes, não velocidade).
  */
-export const SUBSTANTIVOS_LEGADO: Partial<Record<SpecialFamily, Record<number, TextoPar>>> = {
-  heal: { 4: { en: 'Rapture', pt: 'Êxtase' } },
-  spdBuff: { 7: { en: 'Flurry', pt: 'Torvelinho' } },
-};
 
 interface SkillComNome { nome: TextoPar; familia?: SpecialFamily; lex?: LexNome }
 

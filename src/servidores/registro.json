@@ -28,7 +28,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8208"
+        "src/index.css:7929"
       ]
     },
     {
@@ -41,7 +41,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8174"
+        "src/index.css:7895"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:8213"
+        "src/index.css:7934"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8209"
+        "src/index.css:7930"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8223"
+        "src/index.css:7944"
       ]
     },
     {
@@ -93,7 +93,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8173"
+        "src/index.css:7894"
       ]
     },
     {
@@ -106,7 +106,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8179"
+        "src/index.css:7900"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8207"
+        "src/index.css:7928"
       ]
     },
     {
@@ -132,7 +132,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:8177"
+        "src/index.css:7898"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8048"
+        "src/index.css:7769"
       ]
     },
     {
@@ -158,7 +158,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8111"
+        "src/index.css:7832"
       ]
     },
     {
@@ -171,7 +171,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8078"
+        "src/index.css:7799"
       ]
     },
     {
@@ -184,7 +184,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8069"
+        "src/index.css:7790"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8192"
+        "src/index.css:7913"
       ]
     },
     {
@@ -210,7 +210,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:8130"
+        "src/index.css:7851"
       ]
     },
     {
@@ -438,6 +438,123 @@
       ]
     },
     {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.arena",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-arena.webp",
+      "cottonCandy": null,
+      "dimensoes": "721x1603",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.exploracao",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-exploracao.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.forja",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-forja.webp",
+      "cottonCandy": null,
+      "dimensoes": "641x1425",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.guilda",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-guilda.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.hall",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-hall.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.jogos",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-jogos.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.laboratorio",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-laboratorio.webp",
+      "cottonCandy": null,
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.mapa",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-mapa.webp",
+      "cottonCandy": null,
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
+      "slot": "servidores.cotton.candy.mapa.cc.bg.mercado",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/servidores/cotton-candy/mapa/cc-bg-mercado.webp",
+      "cottonCandy": null,
+      "dimensoes": "741x1648",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/servidores/arteMapa.ts:4"
+      ]
+    },
+    {
       "slot": "soulmon.adventures.adv.mapa.rasgado",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/adventures/adv-mapa-rasgado.png",
@@ -448,6 +565,526 @@
       "prompt": "",
       "referencias": [
         "src/utils/adventureArt.ts:38"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.arena",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-arena.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-arena.webp",
+      "dimensoes": "721x1603",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:13"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.exploracao",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-exploracao.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-exploracao.webp",
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:50"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.forja",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-forja.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-forja.webp",
+      "dimensoes": "641x1425",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.hall",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-hall.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-hall.webp",
+      "dimensoes": "821x1826",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:123"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.jogos",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-jogos.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-jogos.webp",
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:51"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.laboratorio",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-laboratorio.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-laboratorio.webp",
+      "dimensoes": "841x1870",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:124"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.bg.mercado",
+      "categoria": "mapa",
+      "soulFlame": "src/assets/soulmon/areas/bg-mercado.png",
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-mercado.webp",
+      "dimensoes": "741x1648",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:12"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.duelo",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-duelo.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:25"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.feira",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-feira.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:17"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.guerra",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-guerra.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:26"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.arena.torneio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-arena-torneio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:24"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.caderno.v3",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-caderno-v3.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:76"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.endless.rift",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-endless-rift.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:53"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.oficina.v3",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-oficina-v3.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:67"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.exploracao.passeio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-exploracao-passeio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:61"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.caderno",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-caderno.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.ferreiro",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.hexsmith",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-hexsmith.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.oficina",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-oficina.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.forja.refugio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-forja-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.biblioteca",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-biblioteca.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:137"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.grove",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-grove.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:152"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.hall.guilda.luz",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-hall-guilda-luz.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:138"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.dungeon.cripta",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-dungeon-cripta.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:56"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.mente",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-mente.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:81"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.ppt",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-ppt.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:57"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.jogos.refugio",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-jogos-refugio.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:82"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.biblioteca.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-biblioteca-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.evolucao.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-evolucao-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.lab.vinculo.v2",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-lab-vinculo-v2.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:93"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.evolucao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-evolucao.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:133"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.perfil",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-perfil.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:136"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.laboratorio.stats",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-laboratorio-stats.png",
+      "cottonCandy": null,
+      "dimensoes": "512x512",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:134"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.background",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-background.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:16"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.decoracao",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-decoracao.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:15"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.loja.itens",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-loja-itens.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:14"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.cambista",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-cambista.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:22"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.conquistas",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-conquistas.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:18"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.ferreiro",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-ferreiro.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:20"
+      ]
+    },
+    {
+      "slot": "soulmon.areas.lote.mercado.restaurante",
+      "categoria": "predio",
+      "soulFlame": "src/assets/soulmon/areas/lote-mercado-restaurante.png",
+      "cottonCandy": null,
+      "dimensoes": "300x300",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/assets/soulmon/areas/index.ts:23"
       ]
     },
     {
@@ -1177,7 +1814,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:28",
-        "src/index.css:7905"
+        "src/index.css:7626"
       ]
     },
     {
@@ -1191,7 +1828,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/index.ts:27",
-        "src/index.css:7939"
+        "src/index.css:7660"
       ]
     },
     {
@@ -1205,7 +1842,7 @@
       "prompt": "",
       "referencias": [
         "src/assets/soulmon/icones-ui/carta.ts:5",
-        "src/index.css:8022",
+        "src/index.css:7743",
         "src/styles/lazy/MailboxSheet.css:8"
       ]
     },
@@ -2324,7 +2961,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/components/nav/AreaScene.tsx:15"
+        "src/components/nav/AreaScene.tsx:16"
       ]
     },
     {
@@ -2956,7 +3593,7 @@
       "slot": "soulmon.mapa.bg.guilda",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/mapa/bg-guilda.png",
-      "cottonCandy": null,
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-guilda.webp",
       "dimensoes": "841x1870",
       "fatia": "",
       "estados": "normal",
@@ -2969,7 +3606,7 @@
       "slot": "soulmon.mapa.bg.mapa",
       "categoria": "mapa",
       "soulFlame": "src/assets/soulmon/mapa/bg-mapa.png",
-      "cottonCandy": null,
+      "cottonCandy": "src/assets/servidores/cotton-candy/mapa/cc-bg-mapa.webp",
       "dimensoes": "821x1826",
       "fatia": "",
       "estados": "normal",
@@ -4095,7 +4732,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7492"
+        "src/index.css:7213"
       ]
     },
     {
@@ -4108,7 +4745,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7491"
+        "src/index.css:7212"
       ]
     },
     {
@@ -4121,7 +4758,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7490"
+        "src/index.css:7211"
       ]
     },
     {
@@ -4134,7 +4771,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7495"
+        "src/index.css:7216"
       ]
     },
     {
@@ -4147,7 +4784,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7494"
+        "src/index.css:7215"
       ]
     },
     {
@@ -4160,7 +4797,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7493"
+        "src/index.css:7214"
       ]
     },
     {
@@ -4173,7 +4810,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7498"
+        "src/index.css:7219"
       ]
     },
     {
@@ -4186,7 +4823,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7497"
+        "src/index.css:7218"
       ]
     },
     {
@@ -4199,7 +4836,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7496"
+        "src/index.css:7217"
       ]
     },
     {
@@ -4212,7 +4849,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7501"
+        "src/index.css:7222"
       ]
     },
     {
@@ -4225,7 +4862,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7500"
+        "src/index.css:7221"
       ]
     },
     {
@@ -4238,7 +4875,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7499"
+        "src/index.css:7220"
       ]
     },
     {
@@ -4251,7 +4888,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7504"
+        "src/index.css:7225"
       ]
     },
     {
@@ -4264,7 +4901,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7503"
+        "src/index.css:7224"
       ]
     },
     {
@@ -4277,7 +4914,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7507"
+        "src/index.css:7228"
       ]
     },
     {
@@ -4290,7 +4927,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:7506"
+        "src/index.css:7227"
       ]
     },
     {
@@ -4303,7 +4940,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7505"
+        "src/index.css:7226"
       ]
     },
     {
@@ -4316,7 +4953,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7502"
+        "src/index.css:7223"
       ]
     },
     {
@@ -4355,7 +4992,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6402"
+        "src/styles/lazy/Mochila.css:152"
       ]
     },
     {
@@ -4368,7 +5005,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6400"
+        "src/styles/lazy/Mochila.css:150"
       ]
     },
     {
@@ -4381,7 +5018,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6299"
+        "src/styles/lazy/Mochila.css:106"
       ]
     },
     {
@@ -4394,7 +5031,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6416"
+        "src/styles/lazy/Mochila.css:165"
       ]
     },
     {
@@ -4407,7 +5044,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6415"
+        "src/styles/lazy/Mochila.css:164"
       ]
     },
     {
@@ -4420,7 +5057,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6302"
+        "src/styles/lazy/Mochila.css:109"
       ]
     },
     {
@@ -4433,7 +5070,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6301"
+        "src/styles/lazy/Mochila.css:108"
       ]
     },
     {
@@ -4446,7 +5083,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6414"
+        "src/styles/lazy/Mochila.css:163"
       ]
     },
     {
@@ -4459,7 +5096,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6413"
+        "src/styles/lazy/Mochila.css:162"
       ]
     },
     {
@@ -4472,7 +5109,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6298"
+        "src/styles/lazy/Mochila.css:105"
       ]
     },
     {
@@ -4485,7 +5122,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6338"
+        "src/index.css:6204"
       ]
     },
     {
@@ -4498,7 +5135,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6341"
+        "src/index.css:6207"
       ]
     },
     {
@@ -4511,7 +5148,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6340"
+        "src/index.css:6206"
       ]
     },
     {
@@ -4524,7 +5161,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6335"
+        "src/index.css:6201"
       ]
     },
     {
@@ -4550,7 +5187,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7835"
+        "src/index.css:7556"
       ]
     },
     {
@@ -4563,7 +5200,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7834"
+        "src/index.css:7555"
       ]
     },
     {
@@ -4576,7 +5213,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7828"
+        "src/index.css:7549"
       ]
     },
     {
@@ -4589,7 +5226,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7805"
+        "src/index.css:7526"
       ]
     },
     {
@@ -4602,7 +5239,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7768"
+        "src/index.css:7489"
       ]
     },
     {
@@ -4615,7 +5252,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7765"
+        "src/index.css:7486"
       ]
     },
     {
@@ -4628,7 +5265,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7764"
+        "src/index.css:7485"
       ]
     },
     {
@@ -4641,7 +5278,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7767"
+        "src/index.css:7488"
       ]
     },
     {
@@ -5031,7 +5668,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7726"
+        "src/index.css:7447"
       ]
     },
     {
@@ -5044,7 +5681,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7724"
+        "src/index.css:7445"
       ]
     },
     {
@@ -5057,7 +5694,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7723"
+        "src/index.css:7444"
       ]
     },
     {
@@ -5070,7 +5707,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7725"
+        "src/index.css:7446"
       ]
     },
     {
@@ -5083,7 +5720,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7659"
+        "src/index.css:7380"
       ]
     },
     {
@@ -5096,7 +5733,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7656"
+        "src/index.css:7377"
       ]
     },
     {
@@ -5109,7 +5746,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7655"
+        "src/index.css:7376"
       ]
     },
     {
@@ -5122,7 +5759,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:7658"
+        "src/index.css:7379"
       ]
     },
     {
@@ -5161,7 +5798,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6232"
+        "src/index.css:6124"
       ]
     },
     {
@@ -5174,7 +5811,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6235"
+        "src/index.css:6127"
       ]
     },
     {
@@ -5187,7 +5824,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6234"
+        "src/index.css:6126"
       ]
     },
     {
@@ -5200,7 +5837,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:6231"
+        "src/index.css:6123"
       ]
     },
     {
@@ -5252,7 +5889,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4862"
+        "src/index.css:4848"
       ]
     },
     {
@@ -5265,7 +5902,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4825"
+        "src/index.css:4811"
       ]
     },
     {
@@ -5278,7 +5915,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4821"
+        "src/index.css:4807"
       ]
     },
     {
@@ -5291,7 +5928,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4823"
+        "src/index.css:4809"
       ]
     },
     {
@@ -5304,7 +5941,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4919"
+        "src/index.css:4905"
       ]
     },
     {
@@ -5317,7 +5954,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4919"
+        "src/index.css:4905"
       ]
     },
     {
@@ -5330,7 +5967,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4919"
+        "src/index.css:4905"
       ]
     },
     {
@@ -5343,9 +5980,9 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4819",
-        "src/index.css:4872",
-        "src/index.css:4883"
+        "src/index.css:4805",
+        "src/index.css:4858",
+        "src/index.css:4869"
       ]
     },
     {
@@ -5358,8 +5995,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4815",
-        "src/index.css:4881"
+        "src/index.css:4801",
+        "src/index.css:4867"
       ]
     },
     {
@@ -5372,8 +6009,8 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4817",
-        "src/index.css:4882"
+        "src/index.css:4803",
+        "src/index.css:4868"
       ]
     },
     {
@@ -5386,8 +6023,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4813",
-        "src/index.css:4880"
+        "src/index.css:4799",
+        "src/index.css:4866"
       ]
     },
     {
@@ -5400,8 +6037,8 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4809",
-        "src/index.css:4878"
+        "src/index.css:4795",
+        "src/index.css:4864"
       ]
     },
     {
@@ -5414,8 +6051,8 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4811",
-        "src/index.css:4879"
+        "src/index.css:4797",
+        "src/index.css:4865"
       ]
     },
     {
@@ -5428,7 +6065,7 @@
       "estados": "variante",
       "prompt": "",
       "referencias": [
-        "src/index.css:4909"
+        "src/index.css:4895"
       ]
     },
     {
@@ -5441,7 +6078,7 @@
       "estados": "normal",
       "prompt": "",
       "referencias": [
-        "src/index.css:4909"
+        "src/index.css:4895"
       ]
     },
     {

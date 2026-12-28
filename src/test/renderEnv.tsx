@@ -85,7 +85,8 @@ export function loadAppCss(): string {
   if (raw.length < 10_000) {
     throw new Error(`index.css tem ${raw.length} bytes — pequeno demais para ser o CSS do app`);
   }
-  cached = unwrapLayers(raw);
+  // o CSS da tela de itens saiu do index.css e carrega com ela; no app chega depois dele
+  cached = unwrapLayers(raw + fs.readFileSync(path.resolve(process.cwd(), 'src/styles/lazy/Mochila.css'), 'utf8'));
   return cached;
 }
 

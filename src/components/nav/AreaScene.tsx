@@ -1,3 +1,4 @@
+import { fundoDoServidor } from '../../servidores/arteMapa';
 import type { ReactNode } from 'react';
 import type { Language } from '../../utils/i18n';
 import type { AreaId } from '../../navigation';
@@ -131,7 +132,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
         // tokens da própria área faz as vezes de cena até a arte chegar —
         // nunca uma cor inventada fora de `--sm2-*`.
         background: background
-          ? `url(${background}) center / cover no-repeat, var(--sm2-bg)`
+          ? `url(${fundoDoServidor(background)}) center / cover no-repeat, var(--sm2-bg)`
           : 'radial-gradient(circle at 50% 20%, var(--sm2-surface-2), var(--sm2-bg) 75%)',
       }}
     >
