@@ -7156,7 +7156,7 @@ button.sm2-hex-row {
 .sm2-hex-cost-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 40px; }
 .sm2-hex-line .sm2-hex-row-name { white-space: normal; overflow-wrap: anywhere; }
 .sm2-hex-line .sm2-hex-row { min-height: 56px; }
-.sm2-hex-cost-cell[data-have="false"] .sm2-num { color: var(--sm2-muted); opacity: 0.7; }
+.sm2-hex-cost-cell[data-have="false"] .sm2-num { color: var(--sm2-muted); opacity: 0.78; }
 .sm2-hex-cost-cell[data-have="true"] .sm2-num { color: var(--sm2-ink); }
 .sm2-hex-plus { align-self: flex-start; line-height: 32px; }
 .sm2-hex-footer { display: grid; gap: var(--sm2-space-2); justify-items: center; }
@@ -7237,7 +7237,7 @@ html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:di
 .sm2-especial[data-especial-variant="rift-sec"] { border-width: 0 47px; border-image-slice: 0 150 0 150 fill; border-image-width: 0 47px; color: #F2FFFB; }
 .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled) { transform: translateY(2px); }
 /* D-142b (dono, 13/12): miolo turquesa ESCURECIDO na arte (btn-rift*.webp); rótulo, número do custo e ícone de energia BRANCOS. Travado: cinza claro legível sobre a arte -off. */
-.sm2-especial[data-especial-variant="rift"] { color: #F2FFFB; text-shadow: 1px 1px 0 rgba(0, 0, 0, .45); }
+.sm2-especial[data-especial-variant="rift"] { color: #FFFFFF; text-shadow: 1px 1px 0 rgba(0, 0, 0, .45); }
 .sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #fff; }
 .sm2-especial[data-especial-variant="rift"] [data-energy-cost] img { filter: brightness(0) invert(1); }
 .sm2-especial[data-especial-variant="rift"]:disabled { color: #C9D6D3; }
@@ -7359,6 +7359,7 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-moldura-modal { --u: 1vw; }
 .sm2-moldura-modal {
   position: relative; box-sizing: border-box; display: flex; flex-direction: column; isolation: isolate;
+  color: var(--sm-ink); /* o quadro é sempre `data-theme="dark"`: sem isto, texto sem cor própria herdava a tinta clara/escura já computada no body */
   /* MODAL = base turquesa escura SÓLIDA (token do DS) + fundo do lote a ~15% por cima, cobrindo TODA a área. A MOLDURA fica POR CIMA do conteúdo
      (topo, base, laterais: z 2, centro vazado, sem toque) e o conteúdo rola por baixo dela; `--sm2-moldura-pad-*` é o respiro que quem rola usa
      para não ficar escondido sob as peças. */
@@ -7366,6 +7367,10 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
   --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-b: calc(var(--u) * 9); --sm2-moldura-pad-x: calc(var(--u) * 4.8); /* P3/P7 23/11: ornamento (2.1u) + ~10px de respiro (4.8u) */
   --sm2-moldura-pad-x-rodape: calc(var(--u) * 7.2 + 10px); /* cipo/folha dos cantos de baixo (7.2u) + 10px: o rodapé nunca fica sob o ornamento */
 }
+/* Ingrediente que falta no Restaurante e essência trancada no Cambista: apagados, mas AA (o .55/.6 inline dava 3,6 a 3,8:1). A Cotton Candy tem a paleta dela. */
+html:not([data-servidor="cotton-candy"]) :is([data-dish-cost] [style*="opacity: 0.55"], [data-essence-locked]) { opacity: .72 !important; }
+/* Folhas de área, Files e ranking: o vidro da moldura e o realce (tema ou skin da Home) ficam os do app; só o miolo segue o tema escuro. */
+.sm2-moldura-modal:is([data-area-sheet], .sm3-files, .sm3-ranking) { --sm2-viewport-bg: inherit; --sm2-viewport-ring: inherit; --sm2-viewport-ring-deep: inherit; --sm2-viewport-accent: inherit; --sm2-check-fill: var(--hs-accent, var(--sm2-gold-fill)); }
 .sm2-moldura-modal__fundo, .sm2-moldura-modal__lado, .sm2-moldura-modal__topo, .sm2-moldura-modal__base { position: absolute; pointer-events: none; }
 .sm2-moldura-modal__fundo {
   inset: 0; z-index: -2; background: var(--sm2-moldura-fundo, none) center / cover no-repeat; opacity: var(--sm2-moldura-fill-op, .15);

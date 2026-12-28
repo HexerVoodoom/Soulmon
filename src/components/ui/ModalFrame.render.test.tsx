@@ -4,6 +4,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { installDomGlobals } from '../../test/renderEnv';
 import { ModalFrame } from './ModalFrame';
 import { CardFrame } from './CardFrame';
+import { lerCss } from '../../servidores/lerCss';
 
 beforeEach(() => { installDomGlobals(); });
 afterEach(() => cleanup());
@@ -23,6 +24,12 @@ describe('ModalFrame', () => {
     expect(el.hasAttribute('data-area-sheet')).toBe(true);
     expect(el.querySelector('h2')).toBeNull();
     expect(el.style.getPropertyValue('--sm2-moldura-fill-op')).toBe('1');
+  });
+  // Tema claro da Soul Flame (28/12/2026): sem o tema escuro no quadro, Restaurante, Itens, Stroll e Hexsmith saíam com tinta escura sobre a arte escura (1,0 a 2,8:1).
+  it('o quadro é sempre escuro e pinta o próprio texto, mesmo com o app no tema claro', () => {
+    const { container } = render(<ModalFrame data-area-sheet="" fundoVazio>c</ModalFrame>);
+    expect((container.firstElementChild as HTMLElement).dataset.theme).toBe('dark');
+    expect(lerCss('src/index.css')).toMatch(/\n\.sm2-moldura-modal \{\s*position: relative;[^}]*?color: var\(--sm-ink\)/);
   });
 });
 

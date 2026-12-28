@@ -9,6 +9,7 @@ import { ModalInfo, ModalInfoSlotProvider, useModalInfoSlot } from './InfoTip';
  * Por baixo de tudo: base turquesa escura SÓLIDA (`--sm2-viewport-bg`) + o fundo do lote (`fundo`, URL) na opacidade `fillOpacity` (padrão 15%) cobrindo toda a área; sem `fundo`, pedra com runas.
  * A MOLDURA (topo, base, laterais, centro vazado, sem toque) fica POR CIMA e o conteúdo rola por baixo; `--sm2-moldura-pad-t/b/x` é o respiro de quem rola.
  * Dono único do visual: `.sm2-moldura-modal` em `index.css`. O conteúdo vai em `children`; `title` é o texto da placa (serifa dourada).
+ * O quadro é sempre escuro (`data-theme="dark"`): a arte é noturna, então os tokens do miolo seguem o tema escuro mesmo com o app claro.
  * Repassa `data-*`/`aria-*`/`className`/`style`/`ref` ao contêiner, para servir de casca de folhas existentes.
  */
 export interface ModalFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -76,7 +77,7 @@ export const ModalFrame = forwardRef<HTMLDivElement, ModalFrameProps>(function M
     '--sm2-moldura-fundo': fundoVazio ? 'none' : fundo ? `url("${fundo}")` : PEDRA_RUNAS_URL ? `url("${PEDRA_RUNAS_URL}")` : 'none',
   } as CSSProperties;
   return (
-    <div ref={setRef} data-moldura-modal="" data-moldura-fundo={fundoVazio ? 'vazio' : fundo ? 'lote' : 'pedra'} className={['sm2-moldura-modal', variante === 'cristal' ? 'sm2-moldura-modal--cristal' : fundoVazio ? 'sm2-moldura-modal--vazio' : fundo ? '' : 'sm2-moldura-modal--pedra', className].filter(Boolean).join(' ')} style={st} {...rest}>
+    <div ref={setRef} data-theme="dark" data-moldura-modal="" data-moldura-fundo={fundoVazio ? 'vazio' : fundo ? 'lote' : 'pedra'} className={['sm2-moldura-modal', variante === 'cristal' ? 'sm2-moldura-modal--cristal' : fundoVazio ? 'sm2-moldura-modal--vazio' : fundo ? '' : 'sm2-moldura-modal--pedra', className].filter(Boolean).join(' ')} style={st} {...rest}>
       <span className="sm2-moldura-modal__fundo" aria-hidden="true" />
       <span className="sm2-moldura-modal__lado sm2-moldura-modal__lado--e" aria-hidden="true" />
       <span className="sm2-moldura-modal__lado sm2-moldura-modal__lado--d" aria-hidden="true" />
