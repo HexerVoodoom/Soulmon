@@ -7812,6 +7812,30 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 
 **Efeitos.** Vantagem e golpes seguem os 2 primeiros componentes, iguais aos do roster. Sinergias (itens exclusivos, efeitos de especial, peso de corte) passam a ler a receita inteira, como nos promovidos. Os 12 novos trios e o Ciclo entram no sorteio do §232 para formas ainda não registradas. Saves: registro já gravado não muda; sem retroativo na Biblioteca (quem já venceu a criatura destrava o curado na próxima vitória). A inserção no meio do catálogo desloca a ordem das camadas da masmorra/Rift depois dos pares.
 
+## §554 — Match-3: uma família de cor por tabuleiro (rodada 4, 27/12/2026, dono: "muitos ícones muito parecidos, fica confuso")
+
+**Regra nova** em `match3Cores.ts`, por cima das do §400 e §402: dois ícones coloridos do mesmo tabuleiro precisam de 40 graus de matiz entre as cores dominantes (`M3_MIN_MATIZ`); a cor forte da paleta do outro (peso de 30% ou mais) também conta, com 15 graus de folga. Dois ícones sem cor precisam de 25 de diferença de brilho. Mais 7 pares na lista curada, vistos a olho (cristais turquesa claros, cometa/meteoro, carnificina/pira_eterna).
+
+**Relaxamento:** se não fecham 6, cede primeiro SÓ a regra de família (4 graus por rodada); os limiares medidos do §402 só cedem depois, então as garantias antigas não mudaram.
+
+**Medição (4 000 sementes, 289 ícones):** a regra de família cede em 0,4% dos sorteios; todos os 289 ícones aparecem; o menos frequente caiu para 21 vezes (esperado 83), ou seja, alguns ícones ficam mais raros.
+
+**Alternativa que perdeu:** comparar toda cor da paleta a 40 graus: 8% dos sorteios cediam e poucos ícones dominavam os tabuleiros.
+
+**Riscos aceitos:** conferido em pranchas de 24 tabuleiros, não no jogo; só a Aventura usa o sorteio. PvP, Boss e Calabouço ficam com os 6 fixos por decisão do dono (27/12/2026), mesmo com pares de cor próxima (água e eletricidade no PvP; fogo e terra em todos). **Gatilho de revisão:** o dono ver par parecido na tela ou um ícone sumir.
+
+## §FUNDO-DIA-NOITE — Os cenários têm arte de dia e de noite, pelo relógio do aparelho (27/12/2026, dono em modal)
+- **Decisão:** a arte de dia vale das 6h às 18h e a de noite das 18h às 6h, em toda tela que mostra o cenário. A troca é só automática. A loja mostra sempre o original. O céu sem cenário mantém as faixas próprias.
+- **Alternativas que perderam:** opção no menu para escolher dia ou noite; a virada às 5h e 17h, que saiu das faixas do céu e deixava a arte de noite no ar com dia claro.
+- **Onde:** `utils/fundoHorario.ts`; artes em `assets/backgrounds/horario/`. Nada no save. **Régua:** `utils/fundoHorario.test.ts`. **Rollback:** reverter o código; os originais seguem no repo.
+- **Gatilho de revisão:** jogador pedindo para fixar um dos dois, ou reclamação de que comprou um cenário e vê outro.
+
+## §FUNDO-CRT — Filtro de tela anos 90 no fundo da Home (27/12/2026, dono)
+- **Decisão:** interruptor em Configurações, desligado por padrão, só do aparelho. Linhas de varredura, máscara de cor e cantos escuros, só na arte do cenário; o Soulmon e a interface ficam limpos.
+- **Alternativa que perdeu:** o filtro HDR (contraste e saturação), feito primeiro; o dono queria o visual de tela dos anos 90.
+- **Onde:** `utils/fundoCrt.ts`, chave `FUNDO_CRT`. **Régua:** `utils/fundoCrt.test.ts`. **Rollback:** reverter o código; a chave que sobrar é ignorada.
+- **Gatilho de revisão:** queda de quadros em aparelho fraco, ou pedido para o filtro cobrir o Soulmon.
+
 ## §TALENTOS-48 — Árvore de talentos do Vínculo refeita: 48 pontos, três ramos novos, curva mais longa depois do 20 (27/12/2026, dono em modal)
 
 - **Decisão:** a árvore vira três ramos (Combate; Tarefas e amigos; Sorte), 21 nós, **48 graus = 48 pontos**. 1 ponto por Vínculo até 48 (`TALENT_POINTS_MAX`, antes 20): quem chega ao 48 tem tudo. Cai a regra "a árvore nunca fecha" (⚰️ §24.4).

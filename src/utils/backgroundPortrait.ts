@@ -2,6 +2,7 @@
 // Só existe para os que aparecem fora do cenário equipado (Bosque/Casa/Guerra da guilda, postais da
 // Travessia); os equipáveis ficam só em paisagem. Sem retrato, ou com caixa horizontal, vale a paisagem.
 import { PET_BACKGROUNDS } from './backgrounds';
+import { cenaDoHorario, varianteDoHorario, type Cena, type TurnoDaArte } from './fundoHorario';
 
 const PORTRAITS = import.meta.glob('../assets/backgrounds/*-portrait.webp', { eager: true, import: 'default' }) as Record<string, string>;
 
@@ -11,10 +12,15 @@ export function portraitUrl(id: string): string | undefined {
 }
 
 /**
- * `background` CSS (só a arte) do cenário para uma caixa `width × height`: retrato quando a caixa é
- * vertical (altura > largura) e o retrato existe; senão o `css` paisagem de PET_BACKGROUNDS.
+ * A arte e a cor de base do cenário para uma caixa `width × height`: retrato quando a caixa é
+ * vertical (altura > largura) e o retrato existe; senão a paisagem. Os dois seguem a hora (`fundoHorario.ts`).
  */
-export function sceneCss(id: string, width?: number, height?: number): string | undefined {
-  const url = width && height && height > width ? portraitUrl(id) : undefined;
-  return url ? `url(${url})` : PET_BACKGROUNDS[id]?.css;
+export function cenaDaCaixa(id: string, turno: TurnoDaArte, width?: number, height?: number): Cena | undefined {
+  if (width && height && height > width) {
+    const variante = varianteDoHorario(id, turno, true);
+    if (variante) return variante;
+    const url = portraitUrl(id);
+    if (url) return { css: `url(${url})`, baseColor: PET_BACKGROUNDS[id]?.baseColor };
+  }
+  return cenaDoHorario(id, turno);
 }

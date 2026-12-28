@@ -314,10 +314,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:**
 - `PetBackground` (interface) — campos: `namePt`, `nameEn`, `css`, `setting`, `slots`, `baseColor`, `horizonY`.
 - `PET_BACKGROUNDS` — tabela/dado de configuração (ver código; 41+ linhas). Desde 15/09/2026 os 19 cenários que eram gradiente CSS (ou arte 800² antiga) viraram arte PINTADA 1200×648 (`cenarios-20260915`) — `css` agora é sempre `url(...)`, `matrix`/`ocean`/`gameboy` deixaram de ser `'void'` (a arte nova tem chão desenhado em 74%) e passaram a `'outdoor'`/`'indoor'` com `GROUND_SLOTS`.
-- Os cinco cenários do Bosque `bg-guild-clareira`/`-ramagem`/`-copa`/`-mata`/`-bosque-antigo` (29/09/2026): `setting: 'outdoor'`, `horizonY: 66`. ⚰️ Eram PLACEHOLDERS em gradiente; desde 30/09/2026 (fundos-v2, rodada 3) o `css` é `url(<png 1200×648>)` e a `baseColor` vem da faixa de baixo (5%) de cada PNG (`#173537`, `#173739`, `#18373b`, `#19373b`, `#19363b`). Ganhos por conquista (7 dias distintos de fio), FORA de `SHOP_BG_ACCENTS` — nem loja, nem sorteio da masmorra (o mesmo desenho dos `bg-mission-*`).
-- Os postais do Passeio `bg-campina` (`#172a2d`, `GROUND_SLOTS`) e `bg-cavernas` (`#183135`, `FULL_SLOTS`), desde 30/09/2026: `setting: 'outdoor'`, `horizonY: 74`, também fora de `shop.ts`/`SHOP_BG_ACCENTS` (só o postal da região, `data/travessiasCatalog.ts` › `bgId`). `PET_BACKGROUNDS` tem 35 entradas em 01/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`).
+- Os cinco cenários do Bosque `bg-guild-clareira`/`-ramagem`/`-copa`/`-mata`/`-bosque-antigo` (29/09/2026): `setting: 'outdoor'`, `horizonY: 66`. ⚰️ Eram PLACEHOLDERS em gradiente; desde 30/09/2026 (fundos-v2, rodada 3) o `css` é `url(<png 1200×648>)` e a `baseColor` vem da faixa de baixo (5%) de cada PNG (hoje `#123c36`, `#0f4149`, `#173837`, `#24403f`, `#073534`). Ganhos por conquista (7 dias distintos de fio), FORA de `SHOP_BG_ACCENTS` — nem loja, nem sorteio da masmorra (o mesmo desenho dos `bg-mission-*`).
+- Os postais do Passeio `bg-campina` (`#082329`, `GROUND_SLOTS`) e `bg-cavernas` (`#0e2f33`, `FULL_SLOTS`), desde 30/09/2026: `setting: 'outdoor'`, `horizonY: 74`, também fora de `shop.ts`/`SHOP_BG_ACCENTS` (só o postal da região, `data/travessiasCatalog.ts` › `bgId`). `PET_BACKGROUNDS` tem 35 entradas em 01/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`).
 - Desde 30/09/2026 (`3a56de2f`) três `nameEn` mudaram (`namePt` intacto): `bg-forest` → "Old-Growth Forest" (também na recompensa `bond-4-forest` de `bond.ts` e no item de `shop.ts`), `bg-snow` → "Frostlands", `bg-mission-filecity` → "Archive City".
-- `isDarkBackground(id)` — desde `66e32d43` (21/09/2026, R2-4): o cenário equipado é ESCURO? Luminância relativa da `baseColor` < 0,5; sem cenário, ou cenário sem `baseColor` (hex de 6 dígitos), devolve `true` (o que se vê é o `--sm2-viewport-bg`, escuro nos dois temas). Decide qual folha de `anim-sleep-z` a Home usa (`ANIM_ART.sleepZLight` sobre escuro).
+- `isDarkBackground(id)` — desde `66e32d43` (21/09/2026, R2-4): o cenário equipado é ESCURO? Luminância relativa da `baseColor` < 0,5; sem cenário, ou cenário sem `baseColor` (hex de 6 dígitos), devolve `true` (o que se vê é o `--sm2-viewport-bg`, escuro nos dois temas). Decide qual folha de `anim-sleep-z` a Home usa (`ANIM_ART.sleepZLight` sobre escuro) quando a arte no ar é a original; com a do outro horário quem decide é `fundoHorario.ts › cenaEscura`.
 **Chamado por:** `src/components/CompanionHUD.tsx`, `src/components/PetStageDecor.tsx`, `src/components/mercado/ShopShelf.tsx`, `src/utils/dungeonScenes.ts` (`grep -rl "from '.*/backgrounds'" src`, 24/09/2026 — ⚰️ `ShopModal.tsx` apagado em `ac631987`, a prateleira herdou o import — `src/App.tsx` saiu da lista: não importa mais o módulo).
 **Régua:** nenhuma (`ls src/utils/backgrounds*.test.ts` vazio, 21/09/2026).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
@@ -327,6 +327,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `GUILD_SCENES_RETIRED_IDS` (const) — set dos cenários `bg-guild-*` ainda fora do jogo (D-26; os 5 voltaram com arte nova). `GUILD_SCENES_RETIRED` (const) — algum ainda aposentado?
 - `isGuildScene` (const) — id começa com `bg-guild-`. `isGuildSceneRetired` (const) — está no set de aposentados.
 - `visibleBackground` (function) — cenário a desenhar a partir do campo equipado: aposentado = `null`; o save não é tocado.
+
+### `src/utils/fundoCrt.ts`
+Filtro de tela anos 90 (CRT) no fundo da Home: liga/desliga por aparelho (`STORAGE_KEYS.FUNDO_CRT`).
+
+### `src/utils/fundoHorario.ts`
+Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h) escolhe a arte; `periodoDoDia` segue só para o céu sem cenário. `useTurnoDaArte` e `usePeriodoDoDia` trocam a tela aberta na virada (10 min e ao voltar ao app). `cenaDoHorario(id, turno)` e `varianteDoHorario` devolvem `Cena` (`css` + `baseColor`); `cenaEscura` escolhe a folha do Z. Arte do outro horário em `assets/backgrounds/horario/hora-*`; sem arquivo, vale o original. A loja lê sempre `PET_BACKGROUNDS[id].css`. Régua: `src/utils/fundoHorario.test.ts`.
+
+### `src/utils/fundoHorarioCores.ts`
+`FUNDO_HORARIO_CORES`: `baseColor` (média dos 32 px de baixo) de cada arte de `assets/backgrounds/horario/`. GERADO por `node scripts/gen-fundo-horario-cores.mjs`; não editar à mão. No tema claro a Home pinta essa cor no pé da cena.
 
 ### `src/utils/bond.ts`
 **Dono de:** O Nível de Vínculo: a trilha unificadora de XP que soma todos os sistemas de cuidado (`docs/PLANO-PRODUTO.md`, Parte 4). ⚠️ Desde o combate v3 (PR7, 06/10/2026) o Vínculo é também o level do usuário (1 ponto de talento por Vínculo, portões em `gates.ts`): o invariante 3 "recompensas só cosméticas" foi reescrito (REGISTRO §24 item 1); o catálogo `BOND_REWARDS` segue cosmético.
@@ -1915,7 +1924,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 
 ### `src/utils/match3Cores.ts`
 
-**Dono de:** quais ícones de elemento podem dividir o MESMO tabuleiro do Elemental Fusion PVP (REGISTRO §400, pedido do dono de 15/11/2026). **Exports:** `M3_MIN_DELTA_E` (24), `M3_DELTA_E_STEP` (2), `M3_PARES_PROIBIDOS`/`m3ParProibido(a, b)` (lista curada, simétrica, nunca relaxa), `m3DeltaE(a, b)` (o maior entre o CIEDE2000 da cor média e o da dominante; sem assinatura = `Infinity`), `ciede2000`, `pickM3Distinct(order, n, base)` (guloso sobre uma ordem já embaralhada; `base` = ΔE ou `Partial<M3Limiares>`; só os limiares medidos relaxam; devolve `{ elements, limiar, relaxado }`). REGISTRO §402 (3 rodadas a mais): `M3_MIN_DELTA_E_PALETA` (10) e `m3DeltaEPaleta`, `M3_MIN_DELTA_E_DALTONICO` (8) e `m3DeltaEDaltonico`/`simulaDaltonismo`, `M3_MAX_SILHUETA` (0,80) com `m3Silhueta`/`m3DeltaBrilho`/`m3SilhuetaConfunde`, `m3Conflito(a, b, limiares)` e `M3_LIMIARES`. Quem chama: `match3Pvp.ts › pickDistinctPvpElements`. O Normal (6 fixos) não usa. Régua: `utils/match3Cores.test.ts`, `utils/match3PvpDistintos.test.ts`.
+**Dono de:** quais ícones de elemento podem dividir o MESMO tabuleiro do Elemental Fusion PVP (REGISTRO §400, pedido do dono de 15/11/2026). **Exports:** `M3_MIN_DELTA_E` (24), `M3_DELTA_E_STEP` (2), `M3_PARES_PROIBIDOS`/`m3ParProibido(a, b)` (lista curada, simétrica, nunca relaxa), `m3DeltaE(a, b)` (o maior entre o CIEDE2000 da cor média e o da dominante; sem assinatura = `Infinity`), `ciede2000`, `pickM3Distinct(order, n, base)` (guloso sobre uma ordem já embaralhada; `base` = ΔE ou `Partial<M3Limiares>`; só os limiares medidos relaxam; devolve `{ elements, limiar, relaxado }`). REGISTRO §402 (3 rodadas a mais): `M3_MIN_DELTA_E_PALETA` (10) e `m3DeltaEPaleta`, `M3_MIN_DELTA_E_DALTONICO` (8) e `m3DeltaEDaltonico`/`simulaDaltonismo`, `M3_MAX_SILHUETA` (0,80) com `m3Silhueta`/`m3DeltaBrilho`/`m3SilhuetaConfunde`, `m3Conflito(a, b, limiares)` e `M3_LIMIARES`. REGISTRO §554 (uma família de cor por tabuleiro): `M3_MIN_MATIZ` (40 graus) com `m3DeltaMatiz`, `M3_MATIZ_STEP` (4; a regra de família cede antes dos outros limiares), `M3_CROMA_NEUTRO` (15) e `M3_MIN_BRILHO_NEUTRO` (25) para ícone sem cor, `M3_PESO_COR_FORTE` (30) e `M3_FOLGA_PALETA` (15) para a cor forte da paleta; o sorteio devolve também `matiz`. Quem chama: `match3Pvp.ts › pickDistinctPvpElements`. O Normal (6 fixos) não usa. Régua: `utils/match3Cores.test.ts`, `utils/match3PvpDistintos.test.ts`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `M3_COR_PROXIMA_SILHUETA` (const) — 32: ΔE abaixo do qual forma quase igual só conflita se a cor também for próxima (rodada 2).
@@ -6228,9 +6237,9 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Régua:** `src/utils/frameBuy.test.ts`.
 
 ### `src/utils/backgroundPortrait.ts`
-**Dono de:** a variante RETRATO (9:16) dos cenários pintados usados fora do cenário equipado (REGISTRO §95): `portraitUrl(id)` e `sceneCss(id, w, h)` (retrato só se a caixa for vertical e o `bg-<id>-portrait.webp` existir; senão a paisagem de `PET_BACKGROUNDS`).
-**Exports:** `portraitUrl` · `sceneCss`.
-**Chamado por:** `GroveVisor`, `CasaVisor`, `GroveMilestoneCeremony`, `GuerraVisor`, `TravessiaIcon` (`RegionPostal`).
+**Dono de:** a variante RETRATO (9:16) dos cenários pintados usados fora do cenário equipado (REGISTRO §95): `portraitUrl(id)` e `cenaDaCaixa(id, turno, w, h)` (retrato só se a caixa for vertical e existir, primeiro o do horário e depois `bg-<id>-portrait.webp`; senão a paisagem de `cenaDoHorario`).
+**Exports:** `portraitUrl` · `cenaDaCaixa`.
+**Chamado por:** `GroveMilestoneCeremony`, `TravessiaIcon` (`RegionPostal`).
 **Régua:** `src/utils/backgroundPortrait.test.ts`.
 
 ### `src/utils/forgeVisual.ts`

@@ -110,8 +110,7 @@ export function m3DeltaEDaltonico(a: string, b: string): number {
   return pior;
 }
 
-/** Distância entre as paletas de dois ícones: chamfer ponderado (cada cor procura a mais próxima na outra paleta, nos dois sentidos, pelo peso). Sem paleta = `Infinity`. */
-export function m3DeltaEPaleta(a: string, b: string): number {
+function medePaleta(a: string, b: string): number {
   const pa = ELEMENT_PALETA[a], pb = ELEMENT_PALETA[b];
   if (!pa || !pb) return Infinity;
   const lado = (x: typeof pa, y: typeof pa) => {
@@ -120,6 +119,14 @@ export function m3DeltaEPaleta(a: string, b: string): number {
     return soma / peso;
   };
   return (lado(pa, pb) + lado(pb, pa)) / 2;
+}
+const cachePaleta = new Map<string, number>();
+/** Distância entre as paletas de dois ícones: chamfer ponderado (cada cor procura a mais próxima na outra paleta, nos dois sentidos, pelo peso). Sem paleta = `Infinity`. Em cache por par: é a conta mais cara do sorteio. */
+export function m3DeltaEPaleta(a: string, b: string): number {
+  const par = a < b ? `${a}|${b}` : `${b}|${a}`;
+  let v = cachePaleta.get(par);
+  if (v === undefined) cachePaleta.set(par, v = medePaleta(a, b));
+  return v;
 }
 
 /** RODADA 2 (REGISTRO §402): IoU mínimo de silhueta (máscara 16x16) a partir do qual dois ícones têm "forma quase igual". */
@@ -225,8 +232,48 @@ const PARES_POR_OLHO: ReadonlyArray<readonly [string, string]> = [
   ['circulo_feerico', 'fungo'], // os dois são um cogumelo luminoso sobre fundo roxo
   ['semente_estelar', 'tempo'], // cristal turquesa com anel/folhas
   ['florescer', 'frenesi'], // ampulheta turquesa entre folhas
+  // Rodada 4 (27/12/2026), a olho na prancha de 24 tabuleiros: passam na regra de família e ainda se leem como a mesma peça.
+  ['gelo', 'vitalidade'], ['gelo', 'nascente'], ['nascente', 'vitalidade'], ['essencia', 'vitalidade'], ['essencia', 'nascente'], // cristal turquesa claro, com ou sem folhas
+  ['cometa', 'meteoro'], // o mesmo desenho, um azul e um laranja
+  ['carnificina', 'pira_eterna'], // vermelho vivo sobre escuro
   ['flora', 'tita'], // dono 15/11/2026: "muito parecido" (cristal verde-musgo com vegetação, os dois lidos como a mesma pedra verde)
 ];
+
+/**
+ * RODADA 4 (dono, 27/12/2026: "muitos ícones muito parecidos, fica confuso"): no máximo UM ícone por FAMÍLIA de cor no tabuleiro.
+ * As camadas de ΔE deixavam passar dois verdes, dois vermelhos ou dois turquesa de tons diferentes; a 40 px o olho lê a família, não o tom.
+ * Família = matiz (ângulo no plano a,b) da cor DOMINANTE. Dois ícones coloridos precisam de `M3_MIN_MATIZ` graus entre si; dois
+ * sem cor (croma abaixo de `M3_CROMA_NEUTRO`) precisam de `M3_MIN_BRILHO_NEUTRO` de diferença de luminosidade. Colorido com neutro passa.
+ */
+export const M3_MIN_MATIZ = 40;
+export const M3_CROMA_NEUTRO = 15;
+export const M3_MIN_BRILHO_NEUTRO = 25;
+/** Quanto o piso de matiz cai a cada rodada de relaxamento. */
+export const M3_MATIZ_STEP = 4;
+
+/** Distância de matiz (0 a 180 graus) entre as dominantes; `Infinity` sem assinatura ou quando só um dos dois é neutro. Dois neutros: 0 se o brilho é próximo. */
+export function m3DeltaMatiz(a: string, b: string): number {
+  const da = ELEMENT_DOMINANTE[a], db = ELEMENT_DOMINANTE[b];
+  if (!da || !db) return Infinity;
+  const na = Math.hypot(da[1], da[2]) < M3_CROMA_NEUTRO, nb = Math.hypot(db[1], db[2]) < M3_CROMA_NEUTRO;
+  if (na && nb) return Math.abs(da[0] - db[0]) < M3_MIN_BRILHO_NEUTRO ? 0 : Infinity;
+  if (na || nb) return Infinity;
+  // A dominante de um contra a dominante E as cores pesadas da paleta do outro: pega o par "cristal turquesa com folha verde" x "folha verde com cristal turquesa".
+  return Math.min(matizMaisPerto(da, db, ELEMENT_PALETA[b]), matizMaisPerto(db, da, ELEMENT_PALETA[a]));
+}
+/** Peso mínimo (%) para uma cor da paleta contar como "cor do ícone" na regra de família. */
+export const M3_PESO_COR_FORTE = 30;
+/** A cor forte da paleta (não dominante) só conflita bem em cima: precisa estar esta quantidade de graus mais perto que uma dominante. */
+export const M3_FOLGA_PALETA = 15;
+const grausEntre = (p: Lab, q: readonly number[]): number => {
+  const d = Math.abs(Math.atan2(p[2], p[1]) - Math.atan2(q[2], q[1])) * 180 / Math.PI;
+  return d > 180 ? 360 - d : d;
+};
+function matizMaisPerto(dom: Lab, outraDom: Lab, paleta: ReadonlyArray<readonly [number, number, number, number]> | undefined): number {
+  let m = grausEntre(dom, outraDom);
+  for (const c of paleta ?? []) if (c[3] >= M3_PESO_COR_FORTE && Math.hypot(c[1], c[2]) >= M3_CROMA_NEUTRO) m = Math.min(m, grausEntre(dom, c) + M3_FOLGA_PALETA);
+  return m;
+}
 
 /** A lista curada inteira, simétrica (cada par aparece nos dois sentidos). */
 export const M3_PARES_PROIBIDOS: ReadonlySet<string> = new Set(
@@ -237,35 +284,46 @@ export const M3_PARES_PROIBIDOS: ReadonlySet<string> = new Set(
 export const m3ParProibido = (a: string, b: string): boolean => M3_PARES_PROIBIDOS.has(`${a}|${b}`);
 
 /** Os limiares de cada camada medida (a lista curada não tem limiar: não relaxa). */
-export interface M3Limiares { deltaE: number; paleta: number; daltonico: number; silhueta: number }
+export interface M3Limiares { deltaE: number; paleta: number; daltonico: number; silhueta: number; matiz: number }
 /** Os limiares de produção. */
-export const M3_LIMIARES: Readonly<M3Limiares> = { deltaE: M3_MIN_DELTA_E, paleta: M3_MIN_DELTA_E_PALETA, daltonico: M3_MIN_DELTA_E_DALTONICO, silhueta: M3_MAX_SILHUETA };
+export const M3_LIMIARES: Readonly<M3Limiares> = { deltaE: M3_MIN_DELTA_E, paleta: M3_MIN_DELTA_E_PALETA, daltonico: M3_MIN_DELTA_E_DALTONICO, silhueta: M3_MAX_SILHUETA, matiz: M3_MIN_MATIZ };
 
 /** `true` se os dois ícones NÃO podem dividir o tabuleiro com estes limiares: par da lista curada ou abaixo de algum limiar. */
 export function m3Conflito(a: string, b: string, lim: Readonly<M3Limiares> = M3_LIMIARES): boolean {
-  return m3ParProibido(a, b) || m3DeltaE(a, b) < lim.deltaE || m3DeltaEPaleta(a, b) < lim.paleta || m3DeltaEDaltonico(a, b) < lim.daltonico || m3SilhuetaConfunde(a, b, lim.silhueta);
+  // Da conta mais barata à mais cara (a paleta custa ~30x o matiz): o sorteio passa por aqui milhares de vezes.
+  return m3ParProibido(a, b) || m3DeltaMatiz(a, b) < lim.matiz || m3DeltaE(a, b) < lim.deltaE || m3SilhuetaConfunde(a, b, lim.silhueta)
+    || m3DeltaEDaltonico(a, b) < lim.daltonico || m3DeltaEPaleta(a, b) < lim.paleta;
 }
 
-/** Resultado do sorteio: os ícones, o limiar de ΔE com que fechou e se precisou relaxar algum limiar abaixo do de produção. */
-export interface M3Sorteio { elements: string[]; limiar: number; relaxado: boolean }
+/** Resultado do sorteio: os ícones, o limiar de ΔE com que fechou, se precisou relaxar algum limiar MEDIDO (ΔE, paleta, daltonismo, silhueta) e o piso de matiz com que fechou (abaixo de `M3_MIN_MATIZ` = a regra de família cedeu). */
+export interface M3Sorteio { elements: string[]; limiar: number; relaxado: boolean; matiz: number }
 
 /**
  * Sorteio guloso com semente: percorre o `order` (já embaralhado pelo chamador, então determinístico) e aceita um ícone só se
- * `m3Conflito` for falso com TODOS os aceitos. Se não fecha `n`, baixa TODOS os limiares medidos em `M3_DELTA_E_STEP` por rodada e
- * refaz sobre a MESMA ordem; a lista curada não relaxa. No pior caso devolve menos de `n` (pool minúsculo), nunca laço infinito.
+ * `m3Conflito` for falso com TODOS os aceitos. Se não fecha `n`, cede PRIMEIRO só a regra de família (matiz, `M3_MATIZ_STEP` por
+ * rodada, até 0), com os limiares medidos intactos; só depois baixa os medidos em `M3_DELTA_E_STEP` por rodada, como antes da
+ * rodada 4. A lista curada não relaxa. No pior caso devolve menos de `n` (pool minúsculo), nunca laço infinito.
  * `base` aceita só o ΔE (número, como na §400) ou um conjunto parcial de limiares.
  */
 export function pickM3Distinct(order: readonly string[], n: number, base: number | Partial<M3Limiares> = M3_LIMIARES): M3Sorteio {
   const b: M3Limiares = typeof base === 'number' ? { ...M3_LIMIARES, deltaE: base } : { ...M3_LIMIARES, ...base };
-  if (n <= 0) return { elements: [], limiar: b.deltaE, relaxado: false };
-  for (let k = 0; ; k++) {
-    const folga = k * M3_DELTA_E_STEP;
-    const lim: M3Limiares = { deltaE: Math.max(0, b.deltaE - folga), paleta: Math.max(0, b.paleta - folga), daltonico: Math.max(0, b.daltonico - folga), silhueta: b.silhueta + k * M3_SILHUETA_STEP };
+  if (n <= 0) return { elements: [], limiar: b.deltaE, relaxado: false, matiz: b.matiz };
+  const tenta = (lim: M3Limiares): string[] => {
     const out: string[] = [];
     for (const id of order) {
       if (out.every(o => !m3Conflito(o, id, lim))) out.push(id);
-      if (out.length >= n) return { elements: out, limiar: lim.deltaE, relaxado: k > 0 };
+      if (out.length >= n) break;
     }
-    if (lim.deltaE <= 0 && lim.paleta <= 0 && lim.daltonico <= 0 && lim.silhueta > 1) return { elements: out, limiar: 0, relaxado: k > 0 };
+    return out;
+  };
+  for (let matiz = b.matiz; matiz > 0; matiz -= M3_MATIZ_STEP) {
+    const out = tenta({ ...b, matiz });
+    if (out.length >= n) return { elements: out, limiar: b.deltaE, relaxado: false, matiz };
+  }
+  for (let k = 0; ; k++) {
+    const folga = k * M3_DELTA_E_STEP;
+    const lim: M3Limiares = { deltaE: Math.max(0, b.deltaE - folga), paleta: Math.max(0, b.paleta - folga), daltonico: Math.max(0, b.daltonico - folga), silhueta: b.silhueta + k * M3_SILHUETA_STEP, matiz: 0 };
+    const out = tenta(lim);
+    if (out.length >= n || (lim.deltaE <= 0 && lim.paleta <= 0 && lim.daltonico <= 0 && lim.silhueta > 1)) return { elements: out, limiar: out.length >= n ? lim.deltaE : 0, relaxado: k > 0, matiz: 0 };
   }
 }

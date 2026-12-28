@@ -104,6 +104,8 @@ export default defineConfig({
             './src/utils/chatSafety.ts',
             './src/utils/seasons.ts',
             './src/utils/backgrounds.ts',
+            './src/utils/fundoHorario.ts',
+            './src/utils/fundoHorarioCores.ts',
             './src/utils/personality.ts',
             './src/utils/gates.ts',
             './src/utils/forge.ts',

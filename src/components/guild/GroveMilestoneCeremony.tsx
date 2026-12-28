@@ -24,8 +24,9 @@ import { Icon } from '../ui/Icon';
 import { sm2Hint, sm2Text } from '../form/FormKit';
 import { CtaButton } from '../ui/CtaButton';
 import { RitualDialog, RitualGlass, ritualTitle } from '../ritual/RitualKit';
-import { PET_BACKGROUNDS, isGuildSceneRetired } from '../../utils/backgrounds';
-import { sceneCss } from '../../utils/backgroundPortrait';
+import { isGuildSceneRetired } from '../../utils/backgrounds';
+import { cenaDaCaixa } from '../../utils/backgroundPortrait';
+import { useTurnoDaArte } from '../../utils/fundoHorario';
 import { GROUND_Y } from '../../utils/petStage';
 import { groveStageName, groveMarcoText, guildCoreText, type GroveMarcoStage } from '../../utils/guildCopyCore';
 import type { GroveStageId } from '../../utils/guildRules';
@@ -54,7 +55,7 @@ export function GroveMilestoneCeremony({
   // O voltar do sistema (botão do Android, `popstate`) fecha a cerimônia como fecha as outras camadas (QA L3 B6).
   useBackLayer(true, onDone);
   const bgId = `bg-guild-${stage satisfies GroveStageId}`;
-  const bg = PET_BACKGROUNDS[bgId];
+  const cena = cenaDaCaixa(bgId, useTurnoDaArte(), 208, 144);
   const nome = groveStageName(language, stage);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function GroveMilestoneCeremony({
   return (
     <RitualDialog labelledBy="gmc-title" onClose={onDone} zIndex={300} maxWidth={340} veilRole="status"
       style={{ textAlign: 'center', alignItems: 'center' }}>
-      <RitualGlass width={208} height={144} align="end" style={{ position: 'relative', background: bg && `${sceneCss(bgId, 208, 144)} center bottom / cover no-repeat`, backgroundColor: bg?.baseColor }}>
+      <RitualGlass width={208} height={144} align="end" style={{ position: 'relative', background: cena && `${cena.css} center bottom / cover no-repeat`, backgroundColor: cena?.baseColor }}>
         <img
           src={spriteUrl}
           alt=""

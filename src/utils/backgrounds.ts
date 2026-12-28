@@ -126,50 +126,50 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   'bg-arena-champion': {
     namePt: 'Arena dos Campeões',
     nameEn: "Champions' Arena",
-    css: `url(${bgArenaChampionImg})`, baseColor: '#00100f',
+    css: `url(${bgArenaChampionImg})`, baseColor: '#001014',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 58,
   },
   'bg-arena-spotlight': {
     namePt: 'Arena sob Holofotes',
     nameEn: 'Spotlight Arena',
-    css: `url(${bgArenaSpotlightImg})`, baseColor: '#170c12',
+    css: `url(${bgArenaSpotlightImg})`, baseColor: '#150911',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-room': {
     namePt: 'Quarto',
     nameEn: 'Bedroom',
-    css: `url(${bgRoomImg})`, baseColor: '#031716',
+    css: `url(${bgRoomImg})`, baseColor: '#00191b',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-night': {
     namePt: 'Céu Noturno',
     nameEn: 'Night Sky',
-    css: `url(${bgNightImg})`, baseColor: '#12111b',
+    css: `url(${bgNightImg})`, baseColor: '#110f1d',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // céu aberto: nada onde pendurar
   },
   'bg-desert': {
     namePt: 'Deserto Pixel',
     nameEn: 'Pixel Desert',
-    css: `url(${bgDesertImg})`, baseColor: '#051a15',
+    css: `url(${bgDesertImg})`, baseColor: '#001a1b',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 66,   // céu aberto: nada onde pendurar
   },
   'bg-matrix': {
     namePt: 'Matriz Verde',
     nameEn: 'Green Matrix',
-    css: `url(${bgMatrixImg})`, baseColor: '#071d1d',
+    css: `url(${bgMatrixImg})`, baseColor: '#042c2c',
     // 15/09/2026: a arte nova tem chão em 74% — deixou de ser 'void'.
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,
   },
   'bg-forest': {
     namePt: 'Floresta Nativa',
     nameEn: 'Old-Growth Forest',
-    css: `url(${bgForestImg})`, baseColor: '#061414',
+    css: `url(${bgForestImg})`, baseColor: '#021214',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-ocean': {
     namePt: 'Fundo do Mar',
     nameEn: 'Deep Sea',
-    css: `url(${bgOceanImg})`, baseColor: '#2b372b',
+    css: `url(${bgOceanImg})`, baseColor: '#1d3530',
     // 15/09/2026: a arte nova tem chão em 74% — deixou de ser 'void'.
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,
   },
@@ -183,31 +183,31 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   'bg-snow': {
     namePt: 'Terra Gelada',
     nameEn: 'Frostlands',
-    css: `url(${bgSnowImg})`, baseColor: '#12747b',
+    css: `url(${bgSnowImg})`, baseColor: '#035d6a',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // céu aberto: nada onde pendurar
   },
   'bg-lava': {
     namePt: 'Montanha de Lava',
     nameEn: 'Lava Mountain',
-    css: `url(${bgLavaImg})`, baseColor: '#051414',
+    css: `url(${bgLavaImg})`, baseColor: '#001212',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-sakura': {
     namePt: 'Cerejeira',
     nameEn: 'Cherry Blossom',
-    css: `url(${bgSakuraImg})`, baseColor: '#011210',
+    css: `url(${bgSakuraImg})`, baseColor: '#011215',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-toytown': {
     namePt: 'Cidade dos Brinquedos',
     nameEn: 'Toy Town',
-    css: `url(${bgToytownImg})`, baseColor: '#041d21',
+    css: `url(${bgToytownImg})`, baseColor: '#011a21',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-synthwave': {
     namePt: 'Synthwave',
     nameEn: 'Synthwave',
-    css: `url(${bgSynthwaveImg})`, baseColor: '#051316',
+    css: `url(${bgSynthwaveImg})`, baseColor: '#00171c',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // só a grade: nada onde pendurar
   },
   // ── Cenários PINTADOS (kit v1.2) ──────────────────────────────────────────
@@ -231,45 +231,45 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   // gradiente não tem tamanho intrínseco, então `auto` já vira 100%.
   'bg-attic': {
     namePt: 'Sótão na Chuva', nameEn: 'Rainy Attic',
-    css: `url(${bgAtticImg})`, baseColor: '#02120e',
+    css: `url(${bgAtticImg})`, baseColor: '#001214',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 72,
   },
   'bg-arcade': {
     namePt: 'Sala de Fliperama', nameEn: 'Arcade Room',
-    css: `url(${bgArcadeImg})`, baseColor: '#071d1b',
+    css: `url(${bgArcadeImg})`, baseColor: '#001c21',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 62,
   },
   'bg-library': {
     namePt: 'Biblioteca Arcana', nameEn: 'Arcane Library',
-    css: `url(${bgLibraryImg})`, baseColor: '#031615',
+    css: `url(${bgLibraryImg})`, baseColor: '#00181b',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 70,
   },
   'bg-shrine': {
     namePt: 'Santuário de Pedra', nameEn: 'Stone Shrine',
-    css: `url(${bgShrineImg})`, baseColor: '#142f2b',
+    css: `url(${bgShrineImg})`, baseColor: '#042528',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 72,
   },
   'bg-rooftop': {
     namePt: 'Telhado da Cidade', nameEn: 'City Rooftop',
-    css: `url(${bgRooftopImg})`, baseColor: '#031515',
+    css: `url(${bgRooftopImg})`, baseColor: '#00141a',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 70,
   },
   'bg-cloudsea': {
     // Cume acima das nuvens: não há parede, mastro nem galho — só o chão.
     namePt: 'Mar de Nuvens', nameEn: 'Sea of Clouds',
-    css: `url(${bgCloudseaImg})`, baseColor: '#0e2f2a',
+    css: `url(${bgCloudseaImg})`, baseColor: '#0a2526',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 73,
   },
   'bg-observatory': {
     namePt: 'Observatório', nameEn: 'Observatory',
-    css: `url(${bgObservatoryImg})`, baseColor: '#395146',
+    css: `url(${bgObservatoryImg})`, baseColor: '#153e3f',
     setting: 'indoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-swamp': {
     // Pântano: raiz e cipó por toda parte, mas nada que leia como "pendurado
     // de propósito" acima da cabeça do pet.
     namePt: 'Pântano Fosforescente', nameEn: 'Glowing Swamp',
-    css: `url(${bgSwampImg})`, baseColor: '#021513',
+    css: `url(${bgSwampImg})`, baseColor: '#001e1f',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,
   },
   // ── Terceira leva pintada (04/10/2026) — à venda na loja (`shop.ts`) ───────
@@ -308,37 +308,37 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   'bg-mission-filecity': {
     namePt: 'Cidade do Arquivo',
     nameEn: 'Archive City',
-    css: `url(${bgMissionFilecityImg})`, baseColor: '#163a30',
+    css: `url(${bgMissionFilecityImg})`, baseColor: '#013233',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-infinity': {
     namePt: 'Monte Infinito',
     nameEn: 'Mount Infinity',
-    css: `url(${bgMissionInfinityImg})`, baseColor: '#051513',
+    css: `url(${bgMissionInfinityImg})`, baseColor: '#011a1d',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // céu aberto: nada onde pendurar
   },
   'bg-mission-coliseum': {
     namePt: 'Coliseu Digital',
     nameEn: 'Digital Coliseum',
-    css: `url(${bgMissionColiseumImg})`, baseColor: '#053d3d',
+    css: `url(${bgMissionColiseumImg})`, baseColor: '#01373a',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-abyss': {
     namePt: 'Abismo da Masmorra',
     nameEn: 'Dungeon Abyss',
-    css: `url(${bgMissionAbyssImg})`, baseColor: '#041816',
+    css: `url(${bgMissionAbyssImg})`, baseColor: '#001416',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-dinoland': {
     namePt: 'Vale dos Dinos',
     nameEn: 'Dino Valley',
-    css: `url(${bgMissionDinolandImg})`, baseColor: '#12453e',
+    css: `url(${bgMissionDinolandImg})`, baseColor: '#003d43',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-aurora': {
     namePt: 'Aurora Digital',
     nameEn: 'Digital Aurora',
-    css: `url(${bgMissionAuroraImg})`, baseColor: '#041a18',
+    css: `url(${bgMissionAuroraImg})`, baseColor: '#001f22',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // céu aberto: nada onde pendurar
   },
   'bg-mission-chuva': {
@@ -469,12 +469,12 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
   // `bg-mission-*` e os `bg-guild-*`. Chão em ~74%.
   'bg-campina': {
     namePt: 'Campina', nameEn: 'Meadow',
-    css: `url(${bgCampinaImg})`, baseColor: '#172a2d',
+    css: `url(${bgCampinaImg})`, baseColor: '#082329',
     setting: 'outdoor', slots: GROUND_SLOTS, horizonY: 74,   // céu aberto: nada onde pendurar
   },
   'bg-cavernas': {
     namePt: 'Cavernas', nameEn: 'Caves',
-    css: `url(${bgCavernasImg})`, baseColor: '#183135',
+    css: `url(${bgCavernasImg})`, baseColor: '#0e2f33',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
 };

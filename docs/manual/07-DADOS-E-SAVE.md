@@ -570,6 +570,7 @@ de forma é `GAME_STATE`, que usa `_` e versão: `soulmon_state_v1` (era
 | `CADERNO` | `soulmon-caderno` | **Legada** (1ª versão do Caderno, só aparelho): lida UMA vez para migrar as anotações para `GameState.caderno` e apagada em seguida. |
 | `NPC_FALA_VISTA` | `soulmon-npc-fala-vista` | Lista (JSON, até 64) de `area:lote` cujo NPC já digitou a fala uma vez neste aparelho (rodada 7 · J2): depois a fala aparece inteira. Conveniência de aparelho, fora do save. | `NpcSpeech.tsx` |
 | `FOCO_VIBRATE` | `soulmon-foco-vibrate` | A vibração ao fim do foco; ligada por padrão (só `'false'` desliga). Aparelho. |
+| `FUNDO_CRT` | `soulmon-fundo-crt` | Filtro de tela anos 90 no fundo da Home (27/12/2026); só `'true'` liga. Aparelho, sobrevive ao logout, fora do save. Migração: nenhuma, sem a chave fica desligado. Rollback: reverter o código, a chave que sobrar é ignorada. | `utils/fundoCrt.ts`, `SettingsPage.tsx`, `CompanionHUD.tsx` |
 | `FCM_TOKEN` | `soulmon-fcm-token` | O token FCM deste aparelho. | `notifications.ts` |
 | `LAST_CLOUD_SYNC` | `soulmon-last-cloud-sync` | ISO do último save confirmado PELO SERVIDOR. | `cloudSave.ts`, `SettingsPage.tsx` |
 | `ORACLE_FORM` | `soulmon-oracle-form` | Estado do formulário da página do Oráculo (ferramenta de criação). | `OraclePage.tsx` |
