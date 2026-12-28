@@ -17,8 +17,16 @@ describe('Cotton Candy: contraste da paleta', () => {
     ...tintas.flatMap(t => ['bg', 'surface', 'surface-2'].map(f => [t, f])),
     ['on-primary', 'primary-fill'], ['on-primary', 'primary-deep'], ['on-gold', 'gold-fill'], ['on-danger', 'danger-fill'],
     ['viewport-ink', 'viewport-bg'], ['viewport-accent', 'viewport-bg'], ['viewport-danger', 'viewport-bg'], ['ink', 'topbar-fundo'],
+    ['balao-ink', 'balao-fundo'], ['balao-nome', 'balao-fundo'],
   ];
   it.each(pares)('%s sobre %s passa em AA', (t, f) => {
     expect(razao(cor(`--sm2-${t}`), cor(`--sm2-${f}`))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Relato do dono (27/12/2026): folha da Fusão Elemental e resultado do Match 3 pretos, porque o `data-theme="dark"` estava num PAI do quadro.
+  it('a paleta é reaplicada na superfície, mesmo com o tema escuro num pai', () => {
+    const seletor = css.slice(0, css.indexOf(bloco)).split('*/').at(-1) ?? '';
+    for (const s of ['.sm2-topbar,', '.sm2-moldura-modal,', '[data-result-screen]', '[data-drop-notice]', '[data-game-root]']) expect(seletor).toContain(s);
+    expect(bloco).toMatch(/(^|;|\{)\s*color: var\(--sm2-ink\)/); // quadro sem `color` herdava a tinta já computada do body
   });
 });
