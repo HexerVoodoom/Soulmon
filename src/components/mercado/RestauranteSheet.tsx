@@ -31,6 +31,8 @@ import { tx } from '../../utils/i18n';
 /** Lado do ícone de ingrediente (px) e do desenho do prato. */
 const ING = 20;
 const DISH = 52;
+/** Apagado do ingrediente que falta; o valor por servidor mora em `index.css`. */
+const FALTA_OP = 'var(--sm2-falta-op, .55)';
 
 export function RestauranteSheet({ language }: { language: Language }) {
   const isPt = language === 'pt-BR';
@@ -128,7 +130,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
                   {Object.entries(d.foods).map(([emoji, n]) => {
                     const own = gameState.foodInventory?.[emoji] ?? 0;
                     return (
-                      <span key={emoji} data-dish-food={emoji} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, opacity: own >= n ? 1 : 0.55 }}>
+                      <span key={emoji} data-dish-food={emoji} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, opacity: own >= n ? 1 : FALTA_OP }}>
                         {ITEM_ART[emoji]
                           ? <img src={ITEM_ART[emoji]} alt="" aria-hidden="true" width={ING} height={ING} draggable={false} style={{ width: ING, height: ING, imageRendering: 'pixelated' }} />
                           : <span aria-hidden="true">{emoji}</span>}
@@ -137,12 +139,12 @@ export function RestauranteSheet({ language }: { language: Language }) {
                     );
                   })}
                   {d.marks && (
-                    <span data-dish-mark={d.marks.kind} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: (gameState.markKitchen?.[d.marks.kind] ?? 0) >= d.marks.qty ? 1 : 0.55 }}>
+                    <span data-dish-mark={d.marks.kind} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: (gameState.markKitchen?.[d.marks.kind] ?? 0) >= d.marks.qty ? 1 : FALTA_OP }}>
                       <MarkIcon kind={d.marks.kind} size={ING} />
                       {d.marks.kind === 'frog' ? tx('Sapos', 'Frogs') : tx('Grilos', 'Crickets')} <span className="sm2-num">{gameState.markKitchen?.[d.marks.kind] ?? 0}/{d.marks.qty}</span>
                     </span>
                   )}
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: has >= d.extra.qty ? 1 : 0.55 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: has >= d.extra.qty ? 1 : FALTA_OP }}>
                     {extraIcon(d)}
                     {extraName(d)} <span className="sm2-num">{has}/{d.extra.qty}</span>
                   </span>
