@@ -43,6 +43,7 @@
     "gen:cascata-fixtures": "node scripts/gen-cascata-fixtures.mjs",
     "i18n:validar": "node scripts/i18n-validar.mjs",
     "dev": "vite",
+    "homolog": "npm run build && npx wrangler d1 migrations apply soulmon-billing --local && npx wrangler dev --local --port 8788",
     "booklet:pdf": "node scripts/booklet-pdf.mjs",
     "build": "vite build && node scripts/convert-to-webp.mjs && node scripts/build-gm-pages.mjs && node scripts/gerar-prefetch-index.mjs && npx wrangler pages functions build --outdir=./dist/_worker.js/",
     "test": "vitest run",

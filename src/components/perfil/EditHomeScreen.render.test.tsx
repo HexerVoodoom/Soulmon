@@ -142,7 +142,7 @@ describe('Editar Home', () => {
     expect(slides).toHaveLength(HOME_SKINS_VISIVEIS.length); // o carrossel segue o catálogo visível, não um número fixo
     expect(slides).not.toContain('origami'); // reservada para evento: fora do carrossel
     expect(slides).toEqual(['padrao', 'rosa']); // D-73: só as liberadas
-    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Padrão'); // só o nome, embaixo
+    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Soul Flame'); // só o nome, embaixo
     expect(document.querySelector('[data-skin-em-uso]')).not.toBeNull(); // a Padrão é a escolhida
     fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
     expect(onSave).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe('Editar Home', () => {
     expect(document.querySelector('[data-edit-home-save]')).toHaveProperty('disabled', true); // nada mudou
     expect(document.querySelector('[data-skin-seta="prox"]')).toHaveProperty('disabled', true); // abre na Rosa, a última
     fireEvent.click(document.querySelector('[data-skin-seta="ant"]')!);
-    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Padrão');
+    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Soul Flame');
     fireEvent.click(document.querySelector('[data-edit-skin-option="padrao"]')!);
     fireEvent.click(document.querySelector('[data-edit-home-save]')!);
     expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, null);
