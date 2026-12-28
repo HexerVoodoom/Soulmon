@@ -11,7 +11,8 @@ import { cleanup } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { EntradaCombate } from './loading/EntradaCombate';
 
-const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
+import { lerCss } from '../servidores/lerCss';
+const css = lerCss(resolve(__dirname, '../index.css'));
 /** Seletores das regras de uma linha com a arte do botão primário (`sm2Button`) e do `BotaoEspecial`. */
 const seletoresDeArte = css.split(/\r?\n/)
   .filter(l => /btn-especial\.webp'\)|sm2-primary-normal\.webp'\)/.test(l) && l.includes('{') && l.includes(' button') || /^html.*\.sm2-especial \{ border-image: url/.test(l))

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const rd = (f: string) => readFileSync(resolve(process.cwd(), f), 'utf8');
-const css = rd('src/index.css');
+import { lerCss } from '../servidores/lerCss';
+const css = lerCss(resolve(process.cwd(), 'src/index.css'));
 const ini = css.indexOf('Grupo C (fase 4)');
 const bloco = css.slice(css.indexOf('*/', ini) + 2, css.indexOf('Drop-down de categoria do CreateModal'));
 

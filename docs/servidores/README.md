@@ -1,0 +1,35 @@
+# Servidores (reskins completas da UI)
+
+Pedido do dono, 13/12/2026. Um **servidor** é uma reskin completa e SÓ visual: modais, molduras, botões, balões, mapa, prédios, NPCs. Nada de regra, ponto ou progresso lê o servidor.
+
+- **Soul Flame** (`soul-flame`): padrão, o visual de hoje.
+- **Cotton Candy** (`cotton-candy`): o rosa da skin "Algodão-doce" da Home.
+
+## Onde mora
+
+| O quê | Onde |
+|---|---|
+| Registro único slot → arquivo por servidor | `src/servidores/registro.json` |
+| Leitura em runtime (fallback Soul Flame) | `src/servidores/index.ts` (`assetDoSlot`, `servidorDaSkin`) |
+| Atributo global | `<html data-servidor="…">`, ligado no `App.tsx` |
+| Inventário + validação + planilha | `node scripts/servidores.mjs` (regera) · `--check` (só confere; roda no teste `src/servidores/servidores.test.ts`) |
+| Planilha para atualizar em massa | `docs/servidores/slots.csv` (abre no Excel/Sheets) |
+
+A escolha **não tem campo novo no save**: o servidor deriva de `equippedHomeSkin` (Rosa → Cotton Candy). Sem migração, sem chave nova em `STORAGE_KEYS`.
+
+## A planilha
+
+Uma linha por slot: categoria, arquivo da Soul Flame, arquivo do Cotton Candy, status (`existe` / `css` = desenhado em CSS / `falta` / `QUEBRADO`), dimensões lidas do arquivo, corte 9/3-slice, estados, prompt de geração quando falta e onde o asset é referenciado (`arquivo:linha`).
+
+Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `registro.json` e sobrevivem à regeração. O resto vem do código.
+
+## Próximos passos (PRs em sequência)
+
+1. ✅ Registro, inventário, planilha, `data-servidor` (sem mudar visual).
+2. Migrar as referências de molduras/botões/modais para tokens `--sv-*` lidos do registro (prints antes/depois idênticos na Soul Flame).
+3. Cotton Candy fora da Home: tokens e assets rosa nos modais, molduras e botões; o que falta fica marcado na planilha.
+4. Tela de escolha de servidor no lugar do carrossel de skin da Home.
+
+## Tokens `--sv-*` (PR 2)
+
+`node scripts/servidores-tokens.mjs` troca, em `src/index.css`, cada `url()` de moldura, botão e modal por `var(--sv-<slot>)` e escreve o bloco `sv:tokens` no fim do arquivo (`:root` = Soul Flame; `html[data-servidor="cotton-candy"]` só quando o registro tem arquivo próprio). Idempotente; `--check` falha se o CSS divergir. Os guards de contrato leem o CSS por `src/servidores/lerCss.ts`, que devolve os tokens a `url()`. Prova de Soul Flame idêntica: o CSS expandido é igual ao anterior.
