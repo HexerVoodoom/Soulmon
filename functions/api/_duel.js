@@ -38,7 +38,7 @@ import {
   CHEER, PVP_HP_SCALE, cheerEvents, cleanStartEnergy, combinedAttrBonus, fightSteps, soulCombatant, specialOf,
 } from './_combate.js';
 import { bondLevelFor } from './_bond.js';
-import { talentAttrBonus, talentCheerScale, talentStartEnergy, talentDotResist } from './_talents.js';
+import { talentAttrBonus, talentValue } from './_talents.js';
 import { equipAttrBonus } from './_equipment.js';
 import { fichaJornadaFamilia } from './_fichaJornada.js';
 import { aplicarElementosDuelo } from './_elementoBase.js';
@@ -269,8 +269,7 @@ export function duelSide(save, opts = {}) {
   const elBasicaOrig = pet.el ?? elementoDoBasico(skills);
   const elEspecialOrig = pet.el ?? idElemento(skills?.especial?.elementoId);
   const comItemDeIdentidade = Boolean(hx.specialFamily || hx.specialElement || hx.basicElement);
-  // `cheerScale` (PR7b, `tal-pvp-05`): o rendimento da torcida do Duelo do LADO de quem tem o nó (1 sem ele).
-  return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, ...(tipoDoSave(state) ? { tipo: tipoDoSave(state) } : {}), familia: especial ? family : null, ...(hx.specialEffect ? { efeito: hx.specialEffect } : {}), lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...(hx.defenseElement ? { elDefesa: hx.defenseElement } : {}), ...(typeof state.simMagia === 'boolean' ? { magia: state.simMagia } : {}), ...(!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}), ...(comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}), ...(hx.strike ? { golpe: hx.strike } : {}), ...(hx.specialStrike ? { golpeEsp: hx.specialStrike } : {}) } };
+  return { combatant, special: specialOf(family, hx.specialEffect), startEnergy: talentValue(state.talentPicks, bondLvl, 'startEnergy'), dotResist: talentValue(state.talentPicks, bondLvl, 'dotResist'), fx: { basica, especial, ...(tipoDoSave(state) ? { tipo: tipoDoSave(state) } : {}), familia: especial ? family : null, ...(hx.specialEffect ? { efeito: hx.specialEffect } : {}), lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...(hx.defenseElement ? { elDefesa: hx.defenseElement } : {}), ...(typeof state.simMagia === 'boolean' ? { magia: state.simMagia } : {}), ...(!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}), ...(comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}), ...(hx.strike ? { golpe: hx.strike } : {}), ...(hx.specialStrike ? { golpeEsp: hx.specialStrike } : {}) } };
 }
 
 /** Só o combatente (a forma curta de `duelSide`). */

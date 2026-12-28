@@ -10,6 +10,10 @@
 > por estados verificados. A pesquisa de mercado e as decisões que dependem do
 > dono não foram replanejadas — não é isso que estava errado.
 
+> ### 🗺️ 27/12/2026 — a casca padrão mudou
+>
+> O desktop abre agora no **Mapa 3D flutuante**; a faixa do pet e o modo app na moldura viraram a interface "clássica", por alternância. Decisão: `docs/REGISTRO-DE-DECISOES.md` §DESKTOP-MAPA-3D; o que é e o que foi verificado: `desktop/README.md`. O resto deste documento descreve a casca clássica e segue valendo para ela.
+
 **Verificação desta redação:** 26/ago/2026, branch `frente/wt-med`.
 Toda linha marcada ✅ tem `arquivo:linha` ou saída de comando. O que não pôde ser
 executado está marcado **`[não verificado]`** — e isso é diferente de ❌.

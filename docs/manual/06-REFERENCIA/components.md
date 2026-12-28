@@ -1061,7 +1061,7 @@ Brasão de Poder/Harmonia/Benevolência (10/12/2026): arte v6 em PNG 256 px (`sr
 
 ### `src/components/games/RiftResultExtras.tsx`
 
-Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fenda/Masmorra/Arena (150 + o extra da Agulha de bússola, `tal-pve-04`, REGISTRO §393). Só envolve a `ResultScreen` dessas três telas; os outros jogos seguem no teto base.
+Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fenda/Masmorra/Arena (150 + o talento `sor-teto`, REGISTRO §TALENTOS-48). Só envolve a `ResultScreen` dessas três telas; os outros jogos seguem no teto base.
 
 **Exports:** `RiftResultExtras({ extraCap, children })`.
 **Quem chama:** `App.tsx` (Provider) e `ResultScreen`.
@@ -2534,8 +2534,9 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/TalentTree.render.test.tsx` (bloco "Tarefa B").
 
 ### `src/components/TalentTree.tsx`
+**27/12/2026 (REGISTRO §TALENTOS-48):** três ramos novos (Combate, Tarefas e amigos, Sorte), 48 pontos; o resumo "O que a sua árvore dá agora" (`data-talent-now`, recolhível) aparece também na tela cheia; aviso de árvore trocada (`data-talent-changed`) e de teto de 5% no modal (`data-talent-cap`); tirar um ponto vale para todos.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o talento da Fenda vira "teto de Bits +N" (`talentRiftBitsCap`, no lugar de `talentRiftBits`); refazer custa Bits sem a distinção "ganhos"; modal branco pequeno não usa `CtaButton` (§316c).
-**Dono de:** a árvore de talentos DESENHADA como árvore (PR7 + Tarefa B): hub no centro, três caminhos que se bifurcam e se reencontram, nós como botões HTML sobre um SVG só de linhas, sempre a 100% (sem zoom; rolagem nativa, hub centralizado ao abrir), e tocar num nó abre um MODAL (`role=dialog`, `aria-modal`, foco preso e devolvido ao nó, Esc/toque fora cancelam) com descrição, o pré-requisito que falta EM TEXTO, stepper de pontos a atribuir (0 até o espaço = grau máximo, pontos livres e pré-requisitos) e Confirmar/Cancelar (Confirmar aplica N× `pickTalent`), setas/roving tabindex, `aria-label` por nó, movimento reduzido (CSS). Pontos, graus, pré-requisitos e respec vêm de `utils/talents.ts`; o desenho de `utils/talentLayout.ts`; local-first (o servidor valida na sincronia e poda o que viola pré-requisito). Com `tal-com-05` (Balança) o modal ganha "Tirar um ponto" (recusado se outro nó depende do grau).
+**Dono de:** a árvore de talentos DESENHADA como árvore (PR7 + Tarefa B): hub no centro, três caminhos que se bifurcam e se reencontram, nós como botões HTML sobre um SVG só de linhas, sempre a 100% (sem zoom; rolagem nativa, hub centralizado ao abrir), e tocar num nó abre um MODAL (`role=dialog`, `aria-modal`, foco preso e devolvido ao nó, Esc/toque fora cancelam) com descrição, o pré-requisito que falta EM TEXTO, stepper de pontos a atribuir (0 até o espaço = grau máximo, pontos livres e pré-requisitos) e Confirmar/Cancelar (Confirmar aplica N× `pickTalent`), setas/roving tabindex, `aria-label` por nó, movimento reduzido (CSS). Pontos, graus, pré-requisitos e respec vêm de `utils/talents.ts`; o desenho de `utils/talentLayout.ts`; local-first (o servidor valida na sincronia e poda o que viola pré-requisito). O modal tem "Tirar um ponto" (recusado se outro nó depende do grau).
 **Régua:** `src/components/TalentTree.render.test.tsx`.
 
 ### `src/components/ForgeCard.tsx`

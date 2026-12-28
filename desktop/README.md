@@ -10,6 +10,57 @@ estiver embaixo — **exceto** quando o mouse está sobre o pet.
 > `claude/desktop-pet-window-style-ud89ee`, que nunca foi mergeada lá).
 > As diferenças de adaptação estão em `docs/PLANO-DESKTOP-STEAM.md`.
 
+## 🗺️ Mapa 3D flutuante — a casca PADRÃO (27/12/2026)
+
+Desde 27/12/2026 o desktop abre, por padrão, **o Mapa do Soulmon em 3D**: a
+ilha flutuante do mapa do app (a praça do cristal e os sete distritos) numa
+janela transparente sobre a área de trabalho. A faixa do pet descrita acima
+(e, na variante Steam, o app na moldura) continua existindo: é a **interface
+clássica**, e o jogador alterna quando quiser.
+
+- **Por enquanto são BLOCOS GRANDES provisórios** (dono, 27/12/2026: os modelos
+  3D vêm depois). `renderer/src/map/world.ts` monta os mapas em caixas
+  (`blocks.ts`) e `renderer.ts` desenha com WebGL2 cru, sem biblioteca. **Onde
+  entram os modelos:** `DISTRITO` (a construção de cada área na ilha) e `predio`
+  (a de cada prédio no mapa interno); posição, nome, clique e câmera não mudam.
+  O "grão" (1 fino, 2 padrão, 3 grosso; botão na barra, gravado no aparelho) é a
+  resolução do desenho.
+- **A disposição vem dos mapas do app:** os distritos, de
+  `MAPA_MUNDO_PINTADO`; os prédios, de `LOT_PINTADO` (vizinhos apertados são
+  afastados até não se tocarem) (`src/utils/areaLotGeometry.ts`); os nomes, de
+  `areaLabel` e das listas de lotes do app. Nada disso é copiado. O Passeio não
+  aparece (nada fora do app fala dele, R-38).
+- **Interação:** arrastar gira, a roda aproxima, setas giram pelo teclado,
+  `Tab` percorre os lugares. Clicar num distrito **entra no mapa interno** dele
+  (a câmera mergulha); lá, clicar num prédio abre o **Soulmon completo já naquele
+  prédio**. `Esc` ou a seta da barra voltam à ilha. Clicar no Soulmon (que passeia em volta do cristal) abre o
+  menu de cuidado, ao lado da ilha. Fora da ilha o clique atravessa para o que
+  estiver atrás (só no Windows, como a faixa).
+- **Barra** (aparece com o ponteiro na janela): mover a janela, grão, manter
+  por cima, abrir o Soulmon completo, **voltar para a interface clássica**,
+  minimizar, fechar.
+- **Alternar a casca:** barra do mapa, bandeja, Configurações do menu
+  (clássica → mapa) e o botão ◆ da moldura (modo app). A escolha fica em
+  `desktop-prefs.json` (pasta `userData`), junto da posição da janela e do
+  "manter por cima". `SOULMON_DESKTOP_UI=classic|map3d` força uma casca
+  (suporte e teste). Sem WebGL2 o app volta sozinho para a clássica.
+- **Abrir o prédio no app:** o mapa manda `area/predio` (listas fechadas,
+  `AREAS` e `MAPA_LOTES`); o processo principal guarda o pedido e o app web o busca pela ponte
+  `soulmonDesktopNav` (`auth-preload.js` → `src/utils/desktopNav.ts` →
+  `src/hooks/useDesktopNav.ts`). Quem decide se pode navegar é o app: espera
+  estar pronto e sem modal, não arranca ninguém de uma área de atividade, e
+  área trancada pelo Vínculo abre o Mapa.
+- **Sem som** (toda superfície nova nasce muda, `docs/SOM.md`) e respeita
+  "reduzir movimento" (sem giro automático; a troca de mapa é seca).
+- **Próximo passo:** os modelos 3D definitivos no lugar dos blocos.
+
+Verificado em 27/12/2026: Chromium headless (desenho, clique nos sete
+distritos, teclado, barra) e **Electron real sob Xvfb no Linux**, nas duas
+variantes (overlay e modo app): abre no mapa, fixa, move e grava a posição,
+abre a área no app, abre o menu ao lado, alterna para a clássica e volta.
+**Não verificado:** Windows (o clique que atravessa fora da ilha só existe lá),
+GPU real e o app web de produção recebendo a área.
+
 Clicar no pet abre uma **janela separada, ao lado dele** (`menu.html` +
 `menu.css`): cartão flutuante com cantos arredondados e sombra, título flat com
 3 botões (⚙ configurações, `_` minimizar, `✕` fechar o app):
@@ -120,7 +171,9 @@ desktop/
 └── renderer/
     ├── index.html       # janela do overlay (faixa que anda)
     ├── menu.html        # janela de menu
+    ├── map.html         # janela do mapa 3D
     └── src/
+        ├── map/         # MAPA 3D (casca padrão): blocks.ts (blocos provisórios) · world.ts (a ilha e os internos) · renderer.ts (WebGL2) · map.ts (janela)
         ├── main.ts      # overlay: caminhada, balão de falas, escuta efeitos/updates
         ├── menu.ts      # janela de menu: painéis (ações/tarefas/configurações)
         ├── menu.css     # visual da janela de menu

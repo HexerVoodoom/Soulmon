@@ -1,0 +1,50 @@
+/* Janela do mapa 3D: tudo transparente, só a ilha e o que flutua sobre ela. */
+@import '../tokens.css';
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+body { font-family: 'Rubik', system-ui, sans-serif; color: #e9f5f2; }
+
+#map { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; cursor: grab; touch-action: none; }
+#map.dragging { cursor: grabbing; }
+#map.over-area { cursor: pointer; }
+
+/* Rótulos: botões de verdade (teclado e leitor de tela), posicionados pela projeção. */
+#areas button {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  background: rgba(8, 25, 26, 0.82); border: 1px solid rgba(95, 243, 224, 0.35);
+  color: #e9f5f2; font: 700 12px/1.3 'Rubik', system-ui, sans-serif; letter-spacing: 0.05em;
+  opacity: 0; pointer-events: none; cursor: pointer;
+  transition: opacity 0.18s;
+}
+body.inside #areas button { opacity: 0.72; pointer-events: auto; }
+#areas button.on, #areas button:focus-visible { opacity: 1; border-color: #5ff3e0; background: rgba(8, 25, 26, 0.95); z-index: 2; }
+#areas button:focus-visible { outline: 2px solid #5ff3e0; outline-offset: 2px; }
+
+/* Barra: aparece com o ponteiro na janela ou com foco de teclado. Ícones pelados, sem caixa. */
+#bar {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 999px;
+  background: rgba(8, 25, 26, 0.86); border: 1px solid rgba(201, 132, 63, 0.6);
+  opacity: 0; transition: opacity 0.18s;
+}
+body.inside #bar, #bar:focus-within { opacity: 1; }
+#bar .grip { cursor: move; white-space: nowrap; padding: 4px 8px 4px 4px; font: 700 12px/1 'Rubik', system-ui, sans-serif; letter-spacing: 0.08em; color: #8ff0e4; touch-action: none; }
+#bar button { width: 32px; height: 28px; border: 0; background: transparent; color: #e9f5f2; cursor: pointer; display: grid; place-items: center; border-radius: 6px; }
+#bar button[hidden] { display: none; }
+#bar button:hover { color: #5ff3e0; }
+#bar button:focus-visible { outline: 2px solid #5ff3e0; }
+#bar button[aria-pressed='true'] { color: #f2c14e; }
+#bar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+#hint {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  padding: 5px 12px; border-radius: 999px; background: rgba(8, 25, 26, 0.86);
+  font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity 0.4s; pointer-events: none;
+}
+#hint.open { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #areas button, #bar, #hint { transition: none; }
+}

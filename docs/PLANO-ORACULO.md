@@ -21,9 +21,9 @@ O Oráculo **não é**: gerador de avatar bonito · RPG com build otimizável ·
 | Recurso | Para que serve | Hoje | Deve virar |
 |---|---|---|---|
 | **Leitura da pessoa** (6 perguntas + 20 itens + mapa + numerologia) | A **semente**: 4 eixos (elemento/papel/caminho/reino) | ✅ | Só semente. Nada dela vira número visível. |
-| **Class-system** (17 elementos, 6 escolas, 79 classes, 65 talentos, 11 profissões, 32 companheiros) | Motor de **ficha invisível** | Alimenta skills reais (`ficha/realSkillPower.ts`); classe salva e não exibida; talento/profissão/companheiro viram 1 linha de bio | Balanceador oculto de masmorra/torneio (dificuldade, drops). Talento → traço de personalidade do pet. Profissão → jeito de agir na masmorra. Companheiro → parceiro **nomeado e visível**. |
-| **Bestiário** (194 originais, 23 grupos) | Lore + **linhagem de inspiração por estágio** | Inspiração visual e nome no prompt (D-B1) | Também captura/companheiro e lore da criatura; nunca catálogo de escolha. |
-| **Famílias visuais** (72) | Identidade estética **herdável** entre estágios e no rebirth | ✅ | Silhueta reconhecível: é o "é único" lido a olho. |
+| **Class-system** (20 elementos, 8 deles iguais aos do jogo; 6 escolas, 79 classes, 65 talentos, 11 profissões, 32 companheiros) | Motor de **ficha invisível** | Alimenta skills reais (`ficha/realSkillPower.ts`); classe salva e não exibida; talento/profissão/companheiro viram 1 linha de bio | Balanceador oculto de masmorra/torneio (dificuldade, drops). Talento → traço de personalidade do pet. Profissão → jeito de agir na masmorra. Companheiro → parceiro **nomeado e visível**. |
+| **Bestiário** (7.386 criaturas, 23 grupos) | Lore + **linhagem de inspiração por estágio** | Inspiração visual e nome no prompt (D-B1) | Também captura/companheiro e lore da criatura; nunca catálogo de escolha. |
+| **Famílias visuais** (71) | Identidade estética **herdável** entre estágios e no rebirth | ✅ | Silhueta reconhecível: é o "é único" lido a olho. |
 | **Comportamento** (tarefas, ritmo, cuidado, masmorra) | O **rumo** | Ritmo desempata galho (`carePattern.ts`); perfectDays movem estágio | Tudo visível evolui por ele; o Oráculo só planta. |
 
 **Regra nova: nenhum cálculo novo sem manifestação.** Toda saída do motor tem de virar algo que o jogador vê, ouve ou sente (forma, skill, fala de NPC, parceiro) — ou não se calcula. Foi o padrão de dívida repetido 3× (talento, profissão, companheiro; ficha calculada e morta).
@@ -114,3 +114,37 @@ Critérios C1–C8 (cobertura, sem vencedor estrutural nos 4 eixos ≤1,5×, esc
 - O mecanismo de C9 (evolução reagir de verdade ao comportamento) é o próximo passo natural do Oráculo — não cabe numa sessão.
 3. Class-system é **balanceador oculto** de masmorra/torneio (dificuldade, drops). ✅
 4. Raridade comunicada só por NPC/forma; **nunca** selo, porcentagem ou "faltam N". ✅
+
+## 11. Refino de 26/12/2026
+
+### Decisões do dono
+1. Os 20 elementos com chance quase igual de dominar (≤1,25×).
+2. Bestiário igualado por grupo e depois por espécie.
+3. Personalidade: nascimento primeiro; personalidade que muda com o comportamento fica para PR separado. O reequilíbrio das vozes vale para todos os pets.
+4. Palavras-chave novas validadas só por texto (sem gerar imagem).
+5. Pools mortos: ligar os coerentes e apagar o resto.
+6. Class system e bestiário sobem para ~10 palavras no prompt; o caminho fica como está.
+
+### Resultados medidos
+Fonte: mensagens dos 3 commits da branch e `docs/reviews/oraculo-auditoria/2026-12-26-refino.md` (os valores "antes").
+
+| O quê | Antes | Depois |
+|---|---|---|
+| 20 elementos, max/min do dominante (N=30.000) | 27× | 1,15× |
+| Grupo do bestiário no ultra, max/min | 64× | 1,56× |
+| Continuidade de grupo na linhagem (`LINEAGE_STAY` 0,86) | | 86% |
+| Palavras do class system por prompt | 4,6 | 14,5 |
+| Palavras do bestiário por prompt | 2 | 8,3 |
+| Combinações de personalidade | 8 | ~1700 |
+
+### Pendências abertas
+- **(a)** FEITA (26/12): empate no topo vira sorteio por pet, só em perfil criado com `fichaVersao: 2` (nascimento, nova leitura, renascimento); pets antigos idênticos.
+  Topo no rookie (N=4000): 9,6× → 1,8× (`ficha/desempateTopo.test.ts`).
+- **(b)** Recorte "sem hora de nascimento" em 1,46× (meta 1,4). Valor não conferido no repositório.
+- **(c)** Classe sem progressão coerente entre estágios: o título troca em 66% das evoluções.
+- **(d)** O caminho muda conforme a rota: poder 26% com o teste longo × 37% só com as 6 perguntas.
+- **(e)** A afinidade do companheiro não filtra: na ficha mega todos capturam praticamente os 32.
+- **(f)** A auditoria antiga (`npm run oraculo:auditoria`) imprime rótulos defasados e passa mesmo acima das próprias metas.
+- **(g)** Formas de estágio ainda com armadura, cavaleiro e lâmina; `motivoTempo.ts` com "clockwork dial".
+- **(h)** `pool.json` tem entradas de franquia cujo nome-base vai ao prompt: revisar com o guarda de IP.
+- **(i)** Personalidade que muda com o comportamento.

@@ -1949,6 +1949,8 @@ Decisões do dono no run SQUAD-Alpha `combate-v3-01` (Discovery reaberta). Plano
 
 ### 24.4 Tarefa B — árvore de talentos com pré-requisitos (07/10/2026, decisão do dono, contexto §2.37)
 
+> ⚰️ **Mudou em 27/12/2026 (§TALENTOS-48):** a árvore descrita aqui foi trocada pela de 48 pontos, que fecha. Continuam valendo os pré-requisitos, a poda em vez do descarte e o especial intocado.
+
 - **Pré-requisitos no grafo** (`requires` ALL-OF, `requiresAny` ANY-OF em `src/utils/talents.ts`, espelho `_talents.js`, desenho em `talentLayout.ts`): centro, 3 caminhos, bifurcação e reencontro. Só se acrescentou o que abre cada nó; ids, graus e efeitos não mudaram.
 - **O que só viola pré-requisito é PODADO, não descartado** (decisão do dono): cliente e servidor mantêm os graus que se compram (replay em ponto fixo) e os pontos dos outros VOLTAM, sem cobrar respec. **Vetor malformado** (id inventado, grau/ponto a mais, tipo errado) segue DESCARTADO inteiro.
   - Perdeu: descartar o vetor inteiro também por pré-requisito (castigaria o save de antes dos ramos por um dado que a pessoa não jogou).
@@ -5653,6 +5655,8 @@ Cruzamento em `E:/Soulmon-assets/_lote-13-11/CRUZAMENTO.md`. **Instalado:** (1) 
 
 ## §393 — Agulha de bússola (`tal-pve-04`) passa a elevar o TETO diário de Bits em vez de multiplicar o ganho (15/11/2026, decisão do dono em modal: "tem que aumentar o teto, ao invés de dar bônus em quanto ganha")
 
+> ⚰️ **Mudou em 27/12/2026 (§TALENTOS-48):** o nó `tal-pve-04` saiu; o mesmo efeito (+10 Bits por grau no teto) mora em `sor-teto`.
+
 > ⚰️ **Revoga o efeito `riftBits` da §2.38 / REGISTRO "Os oito nós 'em breve' entraram com efeito" (07/10/2026): "+3% por grau nos Bits da fenda (teto 9%)".** Lápide no código (`utils/talents.ts`, `RIFT_BITS_CAP_STEP`): o multiplicador não volta; o kind `riftBits`, `RIFT_BITS_STEP`/`RIFT_BITS_MAX`, `talentRiftBits` e `riftBitsWith` foram removidos.
 
 **Regra nova:** cada grau soma +10 ao teto diário de Bits de minijogo (`MINIGAME_BITS_PER_DAY` = 150): +10/+20/+30 no grau 3, kind `riftBitsCap` (`perRank: 10`, `RIFT_BITS_CAP_MAX` = 30). Vale SÓ para o crédito de quem joga a Fenda/Masmorra e a Arena (os chamadores que já liam o talento): o teto continua UM só (a soma de todos os jogos, `minigameBitsToday`), e o extra é um parâmetro opcional de `creditMinigameBits`/`minigameBitsGranted`/`remainingMinigameBits` (`utils/currencies.ts`, `minigameBitsCap(extra)`), que só a Fenda/Arena passam. Dino, PPT, Salão e Ateliê seguem parando em 150 e não gastam o que passou de 150. O ganho por luta não muda: o bônus percentual sumiu, a base nunca diminui. Descida fora da tela (`dungeonAway`): o campo do jogador no save passa de `rb` (fração) para `rc` (Bits de teto, 0–30); `rb` antigo é ignorado.
@@ -7831,3 +7835,44 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Alternativa que perdeu:** o filtro HDR (contraste e saturação), feito primeiro; o dono queria o visual de tela dos anos 90.
 - **Onde:** `utils/fundoCrt.ts`, chave `FUNDO_CRT`. **Régua:** `utils/fundoCrt.test.ts`. **Rollback:** reverter o código; a chave que sobrar é ignorada.
 - **Gatilho de revisão:** queda de quadros em aparelho fraco, ou pedido para o filtro cobrir o Soulmon.
+
+## §TALENTOS-48 — Árvore de talentos do Vínculo refeita: 48 pontos, três ramos novos, curva mais longa depois do 20 (27/12/2026, dono em modal)
+
+- **Decisão:** a árvore vira três ramos (Combate; Tarefas e amigos; Sorte), 21 nós, **48 graus = 48 pontos**. 1 ponto por Vínculo até 48 (`TALENT_POINTS_MAX`, antes 20): quem chega ao 48 tem tudo. Cai a regra "a árvore nunca fecha" (⚰️ §24.4).
+- **Curva do Vínculo:** igual até o 20 (17.200 XP). A partir do 20 o passo n→n+1 é `2500 + 100 × (n − 20)` (antes 1.900 no 20→21). Vínculo 48 = 125.000 XP. `src/utils/bond.ts` e `functions/api/_bond.js`, com paridade. O nível não é salvo: quem já estivesse acima do 20 (19.100 XP ou mais) cairia 1 nível ou mais; pela conta de XP por dia desde o reset de 01/12/2026 isso não deve existir, mas a produção não foi consultada.
+- **O que cada ramo dá** (por grau × graus):
+  - Combate: ataque, defesa e velocidade 0,5% × 2 cada; energia de largada do Duelo 3 × 3; cura entre camadas 0,5% × 3; resistência a dano contínuo 6% × 3; escudo da 1ª luta 1% × 1.
+  - Tarefas e amigos: XP de Vínculo de tarefa e hábito 10% × 2; Bits do dia completo 5 × 3; presente ao amigo 2 × 3; recuperação de energia 4% × 3; Seiva por missão do clã 1 × 2; Honra na derrota do Torneio 1 × 1; XP do dia completo 5 × 2.
+  - Sorte: desconto em Bits 2% × 3; chance de coração na Fenda 3 pontos × 1 (5% para 8%); essência extra a cada 12, 8 ou 4 inimigos e teto da descida automática 30 para 34, 38 ou 42; chance de chefe raro do Elemental Fusion 1 ponto × 3 (3% para 6%); material extra em 1 ou 2 missões diárias; teto diário de Bits da Fenda e da Arena 10 × 3; mais 1 coração por dia na Fenda (2 para 3).
+- **Limites do dono:** desconto de no máximo 6% (eram 12%; reduzido pelo dono no mesmo dia) e nunca na forja (nem na Feira, no Diamante ou na troca de talentos); dia completo no máximo +15 Bits; coração com 1 grau; a sorte só aumenta chance que já existia; o talento pode acelerar XP de Vínculo; o especial não é tocado; teto único de 5% de combate mantido (`combinedAttrBonus`).
+- **Os 2 graus que faltavam para 48** foram para `tar-dia` (2 × 5 em vez de 1 × 10) e `sor-chefe` (3 × 1 ponto em vez de 2 × 1,5). O máximo dos dois não mudou, então a economia também não.
+- **Migração:** os ids antigos (`tal-pvp-*`, `tal-pve-*`, `tal-com-*`) somem e todos os pontos voltam livres, sem cobrar. A tela avisa "a árvore mudou" até o primeiro ponto novo (`hydrateTalentPicks`). Nenhum campo novo no save.
+- **Trocar pontos:** segue pago, 25 Bits por ponto, com teto de 500 (`RESPEC_COST_MAX`); sem o teto a árvore cheia custaria 1.200. Tirar um ponto (25 Bits) passa a valer para todos: a Balança, que o liberava, saiu.
+- **O que a árvore antiga dava e saiu:** torcida mais forte, fragmentos a mais, espaço na mochila, desconto no respec, bônus só do Pesadelo e desconto de equipamento.
+- **Conta da economia:** com tudo comprado, os Bits de um dia cheio vão de 280 para 325 (+16%); somando o desconto de 6% o poder de compra sobe 23,5%, dentro dos +25% do §26. Com 12% seriam cerca de 32%, e o dono mandou reduzir (modal, 27/12/2026); 7% já seria o limite. Travado em `talents.test.ts`.
+- **Servidor:** `_talents.js` espelha a árvore; presente (`community.js`) e Seiva (`guild.js`) leem o talento do save no KV, nunca do pedido.
+- **Tela:** o resumo "o que a sua árvore dá agora" aparece também na tela cheia; o modal avisa quando o ponto passaria do teto de 5%.
+- **Alternativas que perderam:** curva 2,5 a 6 vezes mais íngreme depois do 20 (o dono escolheu "bem mais suave"); árvore de 20 pontos que não fecha.
+- **O que falsifica:** XP mediano por dia bem acima de 300, ou Bits acumulando sem gasto em quem tem o ramo Sorte cheio.
+- **Forja:** o material extra encurta o tempo até o máximo de 112 para 100 dias (`forge.tempo.test.ts`); segue bem depois do Ultra (59 dias).
+- **Régua:** `utils/talents.efeitos.test.ts` (todo nó, em todo grau, muda o valor final), `talents.test.ts`, `talentLayout.test.ts`, `functions/api/{talents,bond}.parity.test.js`. **Rollback:** reverter o PR; os picks novos são descartados pela árvore antiga e os pontos voltam.
+
+## §DESKTOP-MAPA-3D — No desktop/Steam a casca padrão é o Mapa em 3D flutuante; a interface de antes fica por alternância (27/12/2026, dono)
+
+**Pedido.** "Quero que tenha um toggle pra UI atual mas que a padrão seja o mapa em 3d flutuante no desktop e interativo. [...] Comece pelo mapa principal e depois de aprovado crie os mapas internos."
+
+**Como fica.** O desktop abre o Mapa do app em 3D numa janela transparente (`desktop/renderer/src/map/`); a faixa do pet (e, no modo app, o app na moldura) passa a ser a casca `classic`. A escolha do jogador mora em `desktop-prefs.json` (`resolveUiMode`, `desktop/electron/modePolicy.js`); valor ausente ou corrompido = mapa 3D.
+
+**Escolhas de execução (minhas, reversíveis).**
+- **WebGL2 sem biblioteca.** Perdeu: three.js (dependência nova em dois `package.json`; rever quando os modelos 3D chegarem) e billboard com a arte pintada do mapa (não gira). Não havia skill de 3D instalada na sessão.
+- **A disposição deriva de `MAPA_MUNDO_PINTADO`** (ângulo de cada distrito); vizinhos apertados na pintura são afastados até as plataformas não se tocarem.
+- **Clicar num distrito entra no mapa interno dele; clicar num prédio abre o app completo naquele prédio** (dono, em modal, 27/12/2026), e quem decide se navega é o app (mesmas travas do toque na notificação). O mapa não reimplementa nenhuma regra nem tela.
+- **Sem som e sem texto de cobrança;** respeita "reduzir movimento".
+
+**Compatibilidade.** Contrato novo e aditivo (`soulmonDesktopNav`): app web em cache sem o gancho só não navega (a janela abre na Home); desktop antigo sem a ponte não muda nada no app. Sem campo novo no save.
+
+**Régua:** `desktop/renderer/src/map/world.test.ts`, `desktop/renderer/src/modePolicy.test.ts`, `src/utils/desktopNav.test.ts`, `src/hooks/useDesktopNav.render.test.tsx`. **Rollback:** reverter o PR; `desktop-prefs.json` sobra no aparelho e é ignorado.
+
+**Emenda do mesmo dia (dono): blocos provisórios.** A primeira versão desenhava prédios detalhados em nuvem de pontos. O dono: "A qualidade não foi a esperada, faremos modelos 3D depois então faça apenas blocos grandes para representá-los". A nuvem saiu; a ilha e os sete mapas internos são caixas grandes (`blocks.ts`), com `DISTRITO` e `predio` (`world.ts`) como ponto de troca. O grão médio ficou como padrão (dono). O Passeio não aparece no mapa da Exploração (R-38).
+
+**Gatilho de revisão.** A chegada dos modelos 3D (formato, carregador e peso).

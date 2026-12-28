@@ -54,6 +54,17 @@ contextBridge.exposeInMainWorld('soulmonDesktopSound', {
   },
 });
 
+// Mapa 3D do desktop → o app abre a área clicada (src/utils/desktopNav.ts). `take` cobre a
+// janela que acabou de abrir (o pedido chegou antes de o app montar); `onGoTo`, a que já estava aberta.
+contextBridge.exposeInMainWorld('soulmonDesktopNav', {
+  take: () => ipcRenderer.invoke('nav-take'),
+  onGoTo(cb) {
+    const ouvir = (_e, area) => cb(area);
+    ipcRenderer.on('nav-go', ouvir);
+    return () => ipcRenderer.removeListener('nav-go', ouvir);
+  },
+});
+
 contextBridge.exposeInMainWorld('soulmonDesktopPet', {
   isOut: () => ipcRenderer.invoke('pet-is-out'),
   walk: (sprite, facesLeft, info) => ipcRenderer.send('pet-set-out', { sprite, facesLeft, info }),

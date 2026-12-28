@@ -384,8 +384,17 @@ function renderSettings() {
     pb.append(line, hint2);
   }
 
-  pb.appendChild(button('arrow_forward', t('Abrir Soulmon completo', 'Open full Soulmon'), () => window.soulmonDesktop?.openFullApp()));
+  pb.appendChild(button('arrow_forward', t('Abrir Soulmon completo', 'Open full Soulmon'), () => window.soulmonDesktop?.openFullApp()));  // A outra casca do desktop: o mapa 3D flutuante (padrão) ou a interface clássica (a faixa do pet).
+  if (window.soulmonDesktop?.setUiMode) {
+    pb.appendChild(uiMode === 'map3d'
+      ? button('chevron_left', t('Usar a interface clássica', 'Use the classic interface'), () => window.soulmonDesktop?.setUiMode?.('classic'), 'out')
+      : button('diamond', t('Usar o mapa 3D', 'Use the 3D map'), () => window.soulmonDesktop?.setUiMode?.('map3d'), 'out'));
+  }
 }
+
+/** Qual casca está aberta (o processo principal é quem sabe). */
+let uiMode: 'map3d' | 'classic' = 'classic';
+void window.soulmonDesktop?.uiInfo?.().then(info => { uiMode = info.ui; if (panel === 'settings') render(); });
 
 async function syncNow(email: string) {
   const fail = (msg: string) => {

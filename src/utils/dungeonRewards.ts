@@ -2,10 +2,9 @@
 // sozinha (`utils/dungeonAway.ts`) leem as MESMAS funções — uma só conta de abate/bestiário, Vínculo, item do marco e missão semanal.
 // Módulo leve de propósito (só importa o que o `App` já carrega): o simulador da descida fica no chunk preguiçoso.
 import type { GameState } from '../contexts/GameStateContext';
-import { awardBondXP, bondLevelFor } from './bond';
+import { awardBondXP } from './bond';
 import { playerDayKey } from './playerDay';
-import { addFragments, fragmentGain, FRAGMENTS_PER_RUN } from './equipment';
-import { sanitizeTalentPicks } from './talents';
+import { addFragments, FRAGMENTS_PER_RUN } from './equipment';
 import { isoWeekKey } from './offerMoment';
 import { bumpWeekly, bumpWeeklyDay, forWeek, WEEKLY_ONCE_PER_DAY, type WeeklyMissionId } from './weeklyMissions';
 
@@ -36,7 +35,6 @@ export function applyMilestoneItem<T extends GameState>(prev: T, now: Date): T {
     ...awardBondXP(prev, { kind: 'dungeonRun' }, playerDayKey(now, prev.playerDayTz)),
     dungeonRunsCompleted: (prev.dungeonRunsCompleted ?? 0) + 1,
   };
-  // PR8b: a run COMPLETA rende fragmentos de equipamento (moeda ganha jogando; o Comércio soma até +25%).
-  const comFragmentos = addFragments(base, fragmentGain(FRAGMENTS_PER_RUN, sanitizeTalentPicks(prev.talentPicks, bondLevelFor(prev.totalXP ?? 0))));
-  return comFragmentos;
+  // PR8b: a run COMPLETA rende fragmentos de equipamento (moeda ganha jogando).
+  return addFragments(base, FRAGMENTS_PER_RUN);
 }

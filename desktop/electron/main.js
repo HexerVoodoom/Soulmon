@@ -27,7 +27,7 @@ const { appOrigin, decideNavigation, decideWindowOpen, isTrustedAuthSender } = r
 const { shouldAutoUpdate } = require('./updatePolicy.js');
 const pkgEmpacotado = require('../package.json');
 // Modo app (PoC Steam): em vez do overlay, abre o app completo numa janela.
-const { isAppMode } = require('./modePolicy.js');
+const { isAppMode, resolveUiMode, sanitizeDestino, restoreMapPosition } = require('./modePolicy.js');
 const { criarLoginGoogle } = require('./googleLogin.js');
 const APP_MODE = isAppMode(pkgEmpacotado, process.env);
 
@@ -55,6 +55,33 @@ const APP_ORIGIN = appOrigin(FULL_APP_URL);
 const MENU_CARD = { width: 340, height: 520 };
 const MENU_SHADOW = 12;
 const MENU_SIZE = { width: MENU_CARD.width + 2 * MENU_SHADOW, height: MENU_CARD.height + 2 * MENU_SHADOW };
+
+// MAPA 3D FLUTUANTE: a casca padrão desde 27/12/2026. A ilha do Mapa, gerada em
+// pontos (renderer/src/map/), numa janela transparente sobre a área de trabalho.
+// A interface de antes (faixa do pet, ou o app na moldura no modo app) continua
+// existindo: é a casca 'classic', e o jogador alterna pela barra do mapa, pela
+// bandeja, pelo menu ou pela moldura. A escolha fica em `desktop-prefs.json`.
+const MAP_SIZE = { width: 560, height: 620 };
+/** @type {'map3d' | 'classic'} */
+let uiMode = 'map3d';
+/** @type {BrowserWindow | null} */
+let mapWin = null;
+/** Área (ou `area/predio`) que o mapa pediu e o app ainda não buscou (`nav-take`). @type {string | null} */
+let pendingArea = null;
+/** Adia a gravação da posição do mapa enquanto ele é arrastado. @type {NodeJS.Timeout | undefined} */
+let gravarPosicao;
+/** Trocando de casca: fechar a janela velha não encerra o app. */
+let switchingUi = false;
+
+const prefsPath = () => path.join(app.getPath('userData'), 'desktop-prefs.json');
+function readPrefs() {
+  try { return JSON.parse(fs.readFileSync(prefsPath(), 'utf8')) ?? {}; } catch { return {}; }
+}
+function writePrefs(patch) {
+  try { fs.writeFileSync(prefsPath(), JSON.stringify({ ...readPrefs(), ...patch })); } catch { /* disco cheio/sem permissão: vale só nesta sessão */ }
+}
+/** Texto do processo principal (bandeja): inglês é a base, PT quando o sistema é PT. */
+const tr = (pt, en) => (app.getLocale().toLowerCase().startsWith('pt') ? pt : en);
 
 /** @type {BrowserWindow | null} */
 let overlayWin = null;
@@ -84,31 +111,99 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
+    if (uiMode === 'map3d') { if (mapWin) { mapWin.restore(); mapWin.show(); } return; }
     if (APP_MODE) { openFullApp(); return; }
     if (overlayWin) overlayWin.showInactive();
   });
 
   app.whenReady().then(() => {
-    if (APP_MODE) {
-      openFullApp();
-    } else {
-      createOverlay();
-      createTray();
-      screen.on('display-metrics-changed', positionOverlay);
-      screen.on('display-added', positionOverlay);
-      screen.on('display-removed', positionOverlay);
-    }
+    uiMode = resolveUiMode(readPrefs(), process.env);
+    startUi();
+    screen.on('display-metrics-changed', positionOverlay);
+    screen.on('display-added', positionOverlay);
+    screen.on('display-removed', positionOverlay);
 
     // Primeiro lançamento: abre o menu sozinho. Sem isso o app "não faz nada"
     // ao abrir — o pet aparece numa faixa fina da barra de tarefas e o usuário
     // não tem como adivinhar que precisa clicar nele. Na Steam isso é pior
     // ainda: clicou em "Jogar" e nenhuma janela apareceu.
-    if (!APP_MODE && isFirstRun()) setTimeout(() => createMenuWindow(), 1200);
+    if (uiMode === 'classic' && !APP_MODE && isFirstRun()) setTimeout(() => createMenuWindow(), 1200);
 
     if (shouldAutoUpdate({ isPackaged: app.isPackaged, pkg: pkgEmpacotado })) {
       checkForUpdates();
       setInterval(checkForUpdates, 4 * 60 * 60 * 1000); // a cada 4h
     }
+  });
+}
+
+/** Abre a casca escolhida. No mapa 3D a bandeja existe nas duas variantes (é onde mora o "voltar"). */
+function startUi() {
+  if (uiMode === 'map3d') {
+    createMapWindow();
+    createTray();
+  } else if (APP_MODE) {
+    tray?.destroy(); tray = null;
+    openFullApp();
+  } else {
+    createOverlay();
+    createTray();
+  }
+}
+
+/** Troca de casca ao vivo: abre a nova ANTES de fechar a velha, para o app nunca ficar sem janela. */
+function switchUi(mode) {
+  if (mode === uiMode) return;
+  switchingUi = true;
+  uiMode = mode;
+  writePrefs({ ui: mode });
+  startUi();
+  if (mode === 'classic') {
+    mapWin?.destroy();
+  } else if (!APP_MODE) {
+    overlayWin?.destroy();
+    menuWin?.close();
+  }
+  switchingUi = false;
+}
+
+function createMapWindow() {
+  if (mapWin) { mapWin.show(); return; }
+  const prefs = readPrefs();
+  const telas = screen.getAllDisplays().map(d => d.workArea);
+  const wa = screen.getPrimaryDisplay().workArea;
+  const pos = restoreMapPosition(prefs.mapPos, MAP_SIZE, telas)
+    ?? { x: wa.x + wa.width - MAP_SIZE.width - 24, y: wa.y + wa.height - MAP_SIZE.height - 24 };
+  mapWin = new BrowserWindow({
+    ...pos,
+    ...MAP_SIZE,
+    transparent: true,
+    backgroundColor: '#00000000',
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    hasShadow: false,
+    show: false,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    title: 'Soulmon',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  if (prefs.pinned === true) mapWin.setAlwaysOnTop(true, 'floating');
+  // Fora da ilha o clique atravessa; o renderer avisa quando o ponteiro está sobre ela
+  // ('set-interactive'). `forward` só existe no Windows: nas outras plataformas a janela
+  // fica sempre interativa, senão nunca mais receberia o mouse.
+  if (process.platform === 'win32') mapWin.setIgnoreMouseEvents(true, { forward: true });
+  mapWin.loadFile(path.join(__dirname, '..', 'dist-renderer', 'map.html'));
+  mapWin.once('ready-to-show', () => mapWin?.show());
+  // 'move' e não 'moved': este existe só no Windows e no macOS.
+  mapWin.on('move', () => {
+    clearTimeout(gravarPosicao);
+    gravarPosicao = setTimeout(() => { if (mapWin) { const [x, y] = mapWin.getPosition(); writePrefs({ mapPos: { x, y } }); } }, 400);
+  });
+  mapWin.on('closed', () => {
+    clearTimeout(gravarPosicao);
+    mapWin = null;
+    if (uiMode === 'map3d' && !switchingUi) app.quit();
   });
 }
 
@@ -238,6 +333,16 @@ function createMenuWindow(petCenterX) {
  * logo acima do sprite (em vez do canto fixo da tela). */
 function positionMenuNearPet(petCenterX) {
   if (!menuWin) return;
+  if (uiMode === 'map3d' && mapWin) {
+    // No mapa 3D o menu abre AO LADO da ilha (à esquerda; sem espaço, à direita), dentro da tela dela.
+    const b = mapWin.getBounds();
+    const area = screen.getDisplayMatching(b).workArea;
+    const esq = b.x - MENU_SIZE.width - 8;
+    const mx = esq >= area.x + 8 ? esq : Math.min(b.x + b.width + 8, area.x + area.width - MENU_SIZE.width - 8);
+    const my = Math.min(Math.max(b.y + (b.height - MENU_SIZE.height) / 2, area.y + 8), area.y + area.height - MENU_SIZE.height - 8);
+    menuWin.setBounds({ x: Math.round(mx), y: Math.round(my), width: MENU_SIZE.width, height: MENU_SIZE.height });
+    return;
+  }
   const wa = screen.getPrimaryDisplay().workArea;
   const centerX = wa.x + (petCenterX ?? wa.width / 2);
   const x = Math.round(
@@ -249,25 +354,30 @@ function positionMenuNearPet(petCenterX) {
 }
 
 function createTray() {
+  tray?.destroy();
   const icon = nativeImage
     .createFromPath(path.join(__dirname, 'assets', 'icon.png'))
     .resize({ width: 16, height: 16 });
   tray = new Tray(icon);
   tray.setToolTip('Soulmon');
+  const mapa = uiMode === 'map3d';
   tray.setContextMenu(Menu.buildFromTemplate([
-    {
-      label: 'Mostrar/ocultar pet',
-      click: () => {
-        if (!overlayWin) return;
-        overlayWin.isVisible() ? overlayWin.hide() : overlayWin.showInactive();
-      },
-    },
-    { label: 'Abrir menu', click: () => createMenuWindow() },
-    { label: 'Abrir Soulmon completo', click: openFullApp },
+    mapa
+      ? { label: tr('Mostrar/ocultar o mapa', 'Show/hide the map'), click: () => { if (mapWin) mapWin.isVisible() ? mapWin.hide() : mapWin.show(); } }
+      : { label: tr('Mostrar/ocultar pet', 'Show/hide pet'), click: () => { if (overlayWin) overlayWin.isVisible() ? overlayWin.hide() : overlayWin.showInactive(); } },
+    { label: tr('Abrir menu', 'Open menu'), click: () => createMenuWindow() },
+    { label: tr('Abrir Soulmon completo', 'Open full Soulmon'), click: openFullApp },
     { type: 'separator' },
-    { label: 'Sair', click: () => app.quit() },
+    mapa
+      ? { label: tr('Usar a interface clássica', 'Use the classic interface'), click: () => switchUi('classic') }
+      : { label: tr('Usar o mapa 3D', 'Use the 3D map'), click: () => switchUi('map3d') },
+    { type: 'separator' },
+    { label: tr('Sair', 'Quit'), click: () => app.quit() },
   ]));
-  tray.on('click', () => createMenuWindow());
+  tray.on('click', () => {
+    if (uiMode === 'map3d') { if (mapWin) { mapWin.restore(); mapWin.show(); mapWin.focus(); } return; }
+    createMenuWindow();
+  });
 }
 
 // Moldura do modo app: a tela do celular (390×844) encolhida para caber, com
@@ -377,16 +487,59 @@ function openFullApp() {
     contents.loadFile(path.join(__dirname, 'offline.html'));
   });
   contents.loadURL(FULL_APP_URL);
+  // Página pronta: se o mapa 3D pediu uma área, o app vem buscar (`nav-take`).
+  contents.on('did-finish-load', () => { if (pendingArea) contents.send('nav-go'); });
   fullAppWin.on('closed', () => {
     fullAppWin = null;
     appView = null;
-    if (APP_MODE) app.quit();
+    // No mapa 3D o app completo é uma janela a mais: fechá-la não encerra o Soulmon.
+    if (APP_MODE && uiMode === 'classic' && !switchingUi) app.quit();
   });
 }
 
-ipcMain.on('set-interactive', (_e, on) => {
-  if (!overlayWin) return;
-  overlayWin.setIgnoreMouseEvents(!on, { forward: true });
+ipcMain.on('set-interactive', (event, on) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  // A faixa do pet, como sempre; e o mapa 3D, só no Windows (ver createMapWindow).
+  if (win === overlayWin || (win === mapWin && process.platform === 'win32')) win.setIgnoreMouseEvents(!on, { forward: true });
+});
+
+// ------------------------------------------------------------- mapa 3D
+/** O pedido veio de uma janela NOSSA (arquivo local), não do app web nem de página de fora. */
+const deJanelaLocal = (event) => String(event.senderFrame?.url ?? '').startsWith('file:');
+ipcMain.handle('ui-info', () => ({ ui: uiMode, appMode: APP_MODE, pinned: readPrefs().pinned === true }));
+ipcMain.on('ui-set', (event, mode) => {
+  if (!deJanelaLocal(event)) return;
+  if (mode === 'map3d' || mode === 'classic') switchUi(mode);
+});
+ipcMain.on('open-area', (event, area) => {
+  if (!mapWin || event.sender !== mapWin.webContents) return;
+  const pedida = sanitizeDestino(area);
+  if (!pedida) return; // fora da lista: nem abre janela, nem apaga um pedido válido que ainda espera
+  pendingArea = pedida;
+  const jaAberto = !!fullAppWin;
+  openFullApp();
+  // Janela que já estava aberta: avisa na hora. A recém-criada avisa no `did-finish-load`.
+  if (jaAberto) (appView ? appView.webContents : fullAppWin?.webContents)?.send('nav-go');
+});
+// O app web busca (e consome) a área pedida. Só a origem confiável do app.
+ipcMain.handle('nav-take', (event) => {
+  if (!isTrustedAuthSender(event.senderFrame?.url, APP_ORIGIN)) return null;
+  const area = pendingArea;
+  pendingArea = null;
+  return area;
+});
+ipcMain.on('map-pin', (event, on) => {
+  if (!mapWin || event.sender !== mapWin.webContents) return;
+  mapWin.setAlwaysOnTop(on === true, 'floating');
+  writePrefs({ pinned: on === true });
+});
+ipcMain.on('window-move-by', (event, dx, dy) => {
+  if (!mapWin || event.sender !== mapWin.webContents) return;
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+  const [x, y] = mapWin.getPosition();
+  const lim = (v) => Math.round(Math.min(400, Math.max(-400, v)));
+  mapWin.setPosition(x + lim(dx), y + lim(dy));
 });
 
 ipcMain.on('open-menu', (_event, petCenterX) => createMenuWindow(petCenterX));
@@ -443,7 +596,7 @@ ipcMain.on('menu-minimize', () => { menuWin?.minimize(); });
 // Estado mudou numa janela (menu) — avisa o overlay pra recarregar e refletir
 // o sprite/hearts atualizados sem precisar reiniciar o app.
 ipcMain.on('state-changed', (event) => {
-  for (const win of [overlayWin, menuWin]) {
+  for (const win of [overlayWin, menuWin, mapWin]) {
     if (win && win.webContents !== event.sender) win.webContents.send('state-changed');
   }
 });
@@ -471,7 +624,7 @@ ipcMain.on('auth-token', (event, payload) => {
   authSession = payload && payload.token
     ? { token: String(payload.token), email: String(payload.email ?? ''), exp }
     : null;
-  for (const win of [overlayWin, menuWin]) {
+  for (const win of [overlayWin, menuWin, mapWin]) {
     win?.webContents.send('auth-changed', authSession ? { email: authSession.email } : null);
   }
 });
@@ -480,7 +633,7 @@ ipcMain.on('auth-token', (event, payload) => {
 // pedir isto (só apaga; não há o que forjar), e as duas são avisadas.
 ipcMain.on('auth-clear', () => {
   authSession = null;
-  for (const win of [overlayWin, menuWin]) {
+  for (const win of [overlayWin, menuWin, mapWin]) {
     win?.webContents.send('auth-changed', null);
   }
 });

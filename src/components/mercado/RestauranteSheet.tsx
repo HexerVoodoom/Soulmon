@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
+import { useBitsPrice } from '../../contexts/useTalentBonus';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BitsAmount } from '../ui/BitsAmount';
 import { ElementIcon } from '../ElementBaseSlots';
@@ -34,6 +35,7 @@ const DISH = 52;
 export function RestauranteSheet({ language }: { language: Language }) {
   const isPt = language === 'pt-BR';
   const ctx = useGameStateOptional();
+  const bitsPrice = useBitsPrice();
   const { flash, say } = useShopFlash();
   const [pending, setPending] = useState<Dish | null>(null);
   /** O modal "prato feito": um por vez; fazer outro igual enquanto aberto só soma (`made`), outro prato troca o modal. */
@@ -151,13 +153,13 @@ export function RestauranteSheet({ language }: { language: Language }) {
                 data-dish-cook={d.id}
                 disabled={!!refused}
                 title={refused ? refusalText(refused, isPt) : undefined}
-                aria-label={isPt ? `Cozinhar ${d.namePt} por ${d.bits} Bits` : `Cook ${d.nameEn} for ${d.bits} Bits`}
+                aria-label={isPt ? `Cozinhar ${d.namePt} por ${bitsPrice(d.bits)} Bits` : `Cook ${d.nameEn} for ${bitsPrice(d.bits)} Bits`}
                 onClick={() => setPending(d)}
                 // opacidade no botão todo: a arte força a tinta clara e o BitsAmount seguia aceso, parecendo ativo (dono, 10/12).
                 style={{ ...sm2Button('outline', !!refused), flexShrink: 0, padding: '4px 8px', gap: 4, opacity: refused ? 0.45 : 1 }}
               >
                 <span>{tx('Cozinhar', 'Cook')}</span>
-                <BitsAmount value={d.bits} size={14} />
+                <BitsAmount value={bitsPrice(d.bits)} size={14} />
               </button>
             </li>
           );
@@ -169,7 +171,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
         language={language}
         question={pending ? <HungerText isPt={isPt} text={isPt ? `Cozinhar ${pending.namePt}? Vai para Arquivos. Ao usar: ${dishGivesText(pending.id, true)}.` : `Cook ${pending.nameEn}? It goes to Files. When used: ${dishGivesText(pending.id, false)}.`} /> : ''}
         balance={gameState.gamePoints ?? 0}
-        cost={pending?.bits ?? 0}
+        cost={bitsPrice(pending?.bits ?? 0)}
         currency="bits"
         onCancel={() => setPending(null)}
         onConfirm={() => { const d = pending; setPending(null); if (d) cook(d); }}

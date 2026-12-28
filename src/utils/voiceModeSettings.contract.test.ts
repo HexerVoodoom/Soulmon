@@ -37,7 +37,7 @@ describe('modo da voz do Soulmon nas Configurações', () => {
     const app = src('App.tsx');
     expect(app).toMatch(/voiceMode=\{gameState\.soulmonVoiceMode \?\? 'complementar'\}/);
     expect(app).toMatch(/soulmonVoiceMode: m/);
-    expect(app).toMatch(/setPetVoiceArchetype\(soulmonCharacter\.archetype\)/);
+    expect(app).toMatch(/setPetVoiceArchetype\(soulmonCharacter\.archetype, soulmonCharacter\.nuance, soulmonCharacter\.manias\)/);
     expect(app).toContain('aiSettings, soulmonCharacter)');
     const ctx = src('contexts/GameStateContext.tsx');
     expect(ctx).toMatch(/soulmonVoiceMode\?: SoulmonVoiceMode/);

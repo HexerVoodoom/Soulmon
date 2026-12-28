@@ -64,3 +64,10 @@ Os 7 arquétipos do Soulmon: **acolhedor** (perto, sente primeiro), **brincalhã
 ## 6. Fora do escopo da beta12
 
 Widget (`pet_line` da ponte nativa) segue genérico até o próximo APK; mais gestos de `petVoice` com variante ficam para lote seguinte (decisão §F 6: priorizar falas padrão e API).
+
+## 7. Nuance e manias (26/12/2026)
+
+- **Nuance:** a 2ª voz mais votada vira "um toque de", se a soma crua de votos for ≥ `NUANCE_MIN` (1). Dimensão no meio usa a faceta pontuada. O veto vale também para a nuance.
+- **Manias:** 1 ou 2 do pool do arquétipo (8 por arquétipo, `functions/api/_manias.js`), sorteadas com `mulberry32(hashString('mania:<seed do pet>:<arquétipo>'))`. Nada novo no save. O chat recebe só ids; pool só cresce no fim.
+- **Onde aparece:** falas `idle`, `default` e `fine` (app) e bloco "Character" do chat. Widget segue só com o arquétipo.
+- **Calibração:** `WEIGHTS` por modo em `soulmonCharacter.ts` (§3 é multiplicado por eles) para nenhum arquétipo passar de 2,5× outro.

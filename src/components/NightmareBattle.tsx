@@ -157,7 +157,7 @@ export function NightmareBattle({
      entre as duas telas, resolvida aqui — o Pesadelo aplica o jeito. Sem estado (testes), cai no estágio. */
   const estado = useMemo<SoulXPState>(() => soul ?? { evolutionStage: petStage }, [soul, petStage]);
   const ctxGs = useGameStateOptional()?.gameState; // só o companheiro invocado (PR 2) lê daqui
-  const bonusTalento = useTalentBonus('nightmare'); // canal único de bônus (teto 5%), PR7; `tal-pve-05` soma só aqui (Tarefa B)
+  const bonusTalento = useTalentBonus(); // canal único de bônus (teto 5%), PR7 (Tarefa B)
   const rift = useRiftTalents();
   const hx = useHexOverrides(); // 🔣 Hexsmith: o que os itens equipados reescrevem
   const ident = useMemo(() => hexIdentity(fighterIdentity(par, petElement), hx), [par, petElement, hx]);

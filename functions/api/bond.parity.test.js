@@ -13,13 +13,27 @@ import { bondLevelFor as noApp, xpForLevel as xpApp, BOND_PVP_MIN_LEVEL as MIN_A
 
 describe('a curva do Vínculo é a MESMA nos dois lados', () => {
   it('o nível bate para todo totalXP até bem depois do fim do funil', () => {
-    for (let xp = 0; xp <= 40000; xp += 13) {
+    for (let xp = 0; xp <= 140000; xp += 13) {
       expect(noServidor(xp)).toBe(noApp(xp));
     }
   });
 
   it('os degraus batem nível a nível', () => {
-    for (let n = 1; n <= 40; n++) expect(xpServidor(n)).toBe(xpApp(n));
+    for (let n = 1; n <= 60; n++) expect(xpServidor(n)).toBe(xpApp(n));
+  });
+
+  it('27/12/2026: igual até o 20; depois o passo é 2500 + 100 por Vínculo; o 48 pede 125.000 XP; a curva só sobe', () => {
+    for (const xp of [xpApp, xpServidor]) {
+      const passo = (/** @type {number} */ n) => xp(n + 1) - xp(n);
+      expect(xp(20)).toBe(17200);
+      expect([passo(19), passo(20), passo(21), passo(47)]).toEqual([1800, 2500, 2600, 5200]);
+      expect(xp(48)).toBe(125000);
+      for (let n = 1; n < 200; n++) expect(passo(n + 1), `passo ${n + 1}`).toBeGreaterThan(passo(n));
+    }
+    for (let n = 1; n <= 60; n++) {
+      expect([noApp(xpApp(n)), noServidor(xpApp(n))]).toEqual([n, n]);
+      if (n > 1) expect([noApp(xpApp(n) - 1), noServidor(xpApp(n) - 1)]).toEqual([n - 1, n - 1]);
+    }
   });
 
   it('o nível mínimo de PvP é o mesmo número dos dois lados', () => {
@@ -94,7 +108,7 @@ describe('a curva não pode custar CPU proporcional ao que o cliente escreveu', 
   it('nada disso mexeu na faixa que jogador real ocupa', () => {
     // A correção é de custo, não de balanceamento: abaixo do teto o número
     // tem de ser exatamente o de antes, e o gate de PvP não se move.
-    for (const [xp, nivel] of [[0, 1], [74, 1], [75, 2], [699, 4], [700, 5], [1e4, 15], [1e6, 142]]) {
+    for (const [xp, nivel] of [[0, 1], [74, 1], [75, 2], [699, 4], [700, 5], [1e4, 15], [17199, 19], [17200, 20]]) {
       expect(noServidor(xp), `totalXP ${xp}`).toBe(nivel);
       expect(noApp(xp), `totalXP ${xp}`).toBe(nivel);
     }

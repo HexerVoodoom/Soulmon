@@ -33,7 +33,7 @@ export function refusalText(r: EquipRefusal, isPt: boolean): string {
   switch (r) {
     case 'no-funds': return tx('Ainda faltam Bits. Eles chegam jogando.', 'Not enough Bits yet. They come from playing.');
     case 'no-fragments': return tx('Ainda faltam fragmentos. Eles vêm das descidas completas da Fenda.', 'Not enough fragments yet. They come from completed Endless Rift runs.');
-    case 'backpack-full': return tx('Os Arquivos estão cheios. Equipar uma peça no lugar de outra não ocupa espaço novo; o talento Bolsa com alça abre mais lugar.', 'Files are full. Equipping a piece in place of another takes no new room; the Strapped pouch talent opens more.');
+    case 'backpack-full': return tx('Os Arquivos estão cheios. Equipar uma peça no lugar de outra não ocupa espaço novo.', 'Files are full. Equipping a piece in place of another takes no new room.');
     case 'already-owned': return tx('Você já tem este.', 'You already have this one.');
     default: return tx('Este item não está à venda.', 'This item is not for sale.');
   }

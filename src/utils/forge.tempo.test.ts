@@ -118,6 +118,16 @@ describe('tempo até o máximo — as três peças em nível 15', () => {
     expect(com).toBeGreaterThan(DIAS_ATE_ULTRA);
   });
 
+  it('com o talento `sor-material` cheio (+2 materiais por dia, espalhados pelos 6) desde o 1º dia, sozinho e com foco: AINDA passa do Ultra', () => {
+    const sem = simular({ presenca: 1, xpPorDia: 165 }).diasAteMaximo;
+    const talento = simular({ presenca: 1, xpPorDia: 165, focoPorMaterial: 2 / 6 }).diasAteMaximo;
+    const comFoco = simular({ presenca: 1, xpPorDia: 165, focoPorMaterial: 0.2 + 2 / 6 }).diasAteMaximo;
+    expect(talento, `${sem} ${talento} ${comFoco}`).toBeLessThan(sem);
+    expect(talento).toBeGreaterThan(DIAS_ATE_ULTRA);
+    expect(comFoco).toBeGreaterThan(DIAS_ATE_ULTRA);
+    if (process.env.SOULSMITH_TABELA) process.stdout.write(`TALENTO sem ${sem} talento ${talento} foco ${comFoco}\n`);
+  });
+
   it('imprime a tabela do BALANCO-SOULSMITH.md (SOULSMITH_TABELA=1 npx vitest run src/utils/forge.tempo.test.ts)', () => {
     if (!process.env.SOULSMITH_TABELA) return;
     const linhas = [

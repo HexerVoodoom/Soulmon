@@ -47,9 +47,9 @@ export const BOSS_RETIRED: readonly BossRuleId[] = ['cross'];
 
 const bossRng = (seed: number, salt: number): Rng => mulberry32(((seed | 0) ^ salt) | 0);
 
-/** A partida desta semente é BOSS? (3%, só pela semente.) */
-export function isBossMatch(seed: number): boolean {
-  return bossRng(seed, 0xb055)() < BOSS_CHANCE;
+/** A partida desta semente é BOSS? (3% + o talento `sor-chefe` do jogador; a semente decide.) */
+export function isBossMatch(seed: number, bonus = 0): boolean {
+  return bossRng(seed, 0xb055)() < BOSS_CHANCE + bonus;
 }
 
 /** As 3 regras desta semente: embaralha o pool e pega na ordem, pulando quem conflita com uma já escolhida. */

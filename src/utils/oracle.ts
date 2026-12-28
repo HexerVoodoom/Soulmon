@@ -23,6 +23,7 @@
 // não entra no bundle por este arquivo. Quem calcula o perfil é a UI, por
 // import dinâmico, e passa o resultado pronto (JSON puro) aqui dentro.
 import type { SoulProfile } from './soulProfile/profile';
+import type { EscolaId } from './soulProfile/ficha/types';
 
 export type { SoulProfile };
 
@@ -170,6 +171,8 @@ export interface OracleInput {
    * real vive em `OracleInputWithClass`, que só o pipeline constrói.
    */
   promptClassFlavor?: never;
+  /** Escola dominante da ficha — mesma regra do `promptClassFlavor`: só o pipeline preenche. */
+  classSchool?: never;
   /**
    * Leitura ROBUSTA (utils/soulProfile/). Quando presente, ela SUBSTITUI a
    * leitura antiga — signo solar, ascendente aproximado pela hora, horóscopo
@@ -184,6 +187,8 @@ export interface OracleInput {
    * pelos dois caminhos.
    */
   soulProfile?: SoulProfile;
+  /** Versão do motor da ficha em que o perfil nasceu (`FICHA_VERSAO`, soulProfile/identity.ts). */
+  fichaVersao?: number;
 }
 
 /**
@@ -978,8 +983,9 @@ export type OracleInputSync = OracleInput;
 /** Entrada do pipeline: a classe real já foi calculada (`computeClassTitle`).
  *  A chave é OBRIGATÓRIA — `undefined` é decisão explícita ("sem traço de
  *  arquétipo"), nunca esquecimento. */
-export type OracleInputWithClass = Omit<OracleInput, 'promptClassFlavor'> & {
+export type OracleInputWithClass = Omit<OracleInput, 'promptClassFlavor' | 'classSchool'> & {
   promptClassFlavor: string | undefined; // EN, curto (ex.: "Volcanologist")
+  classSchool?: EscolaId; // escola dominante da ficha ultra (traço visual no prompt)
 };
 
 // `generateOracleAsync` mora em `oracle/gerar.ts` (04/10/2026): o `App.tsx` o chama por

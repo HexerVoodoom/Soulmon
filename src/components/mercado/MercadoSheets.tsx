@@ -39,6 +39,7 @@ import { HOME_SKINS_VISIVEIS } from '../../utils/homeSkin';
 import { WidgetFramePicker } from '../WidgetFramePicker';
 import type { WidgetFramePickerData } from '../../utils/widgetFrames';
 import { ShopItemSheet } from './ShopItemSheet';
+import { useBitsPrice } from '../../contexts/useTalentBonus';
 import {
   CreditExchange, CurrencyBalance, PurchaseConfirmSheet, ShopShelf, ShopStatus, WeeklyMissionList, bgThumb, useShopFlash,
   type ShopActions, type ShopOwnership,
@@ -288,6 +289,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
   const [visao, setVisao] = useState<'niveis' | 'missoes'>(pronta ? 'missoes' : 'niveis');
   /** Cenário tocado — abre a MESMA folha de prévia grande da lojinha de Background (ShopItemSheet). */
   const [preview, setPreview] = useState<ShopItem | null>(null);
+  const bitsPrice = useBitsPrice();
   const list = missionsInQueueOrder(
     MISSIONS.filter(m => m.category === cat),
     m => {
@@ -428,7 +430,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
         })}
       </ul>
       <ShopItemSheet
-        item={preview}
+        item={preview && { ...preview, price: bitsPrice(preview.price) }}
         language={language}
         currency="bits"
         balance={0}

@@ -228,12 +228,11 @@ describe('invariante 3 (reescrito): o catálogo de recompensas segue cosmético;
   });
 
   it('o ÚNICO efeito de combate do Vínculo é o talento, e ele nunca passa do teto único de 5%', async () => {
-    const { talentBonus, TALENT_TREE, isPickable } = await import('./talents');
+    const { talentBonus, TALENT_TREE } = await import('./talents');
     const { COMBAT_BONUS_CAP } = await import('./combate/bonus');
-    const tudo = TALENT_TREE.filter(isPickable).flatMap((n) => Array(n.maxRank).fill(n.id) as string[]);
-    for (const scope of ['pvp', 'pve'] as const) {
-      expect(talentBonus(tudo.slice(0, 20), 1000, scope)).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
-    }
+    const tudo = TALENT_TREE.flatMap((n) => Array(n.maxRank).fill(n.id) as string[]);
+    expect(talentBonus(tudo, 1000)).toBeGreaterThan(0);
+    expect(talentBonus(tudo, 1000)).toBeLessThanOrEqual(COMBAT_BONUS_CAP);
   });
 
   it('nenhum caminho de compra com dinheiro real alcança talentos ou portões', async () => {
