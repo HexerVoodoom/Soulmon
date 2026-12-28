@@ -3,7 +3,7 @@
    (`scripts/servidores-recolorir.mjs`); como o miolo das peças é claro, aqui o texto sobre elas vira ameixa. Soul Flame não lê nada daqui. */
 /* Folhas, avisos e telas de jogo vivem dentro de um `data-theme="dark"` (no próprio quadro ou num pai, como o dos minijogos no `AreaView`): toda superfície
    de fundo liso volta à mesma paleta. Raiz de jogo só entra quando o fundo dela é o `--sm2-bg` puro; com cenário (`url(`) segue escura. */
-html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data-theme="light"], .sm2-moldura-modal, [data-result-screen], [data-game-confirm], [data-drop-notice], [data-game-root][style*="var(--sm2-bg)"]:not([style*="url("])) {
+html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data-theme="light"], .sm2-topbar, .sm2-moldura-modal, [data-result-screen], [data-game-confirm], [data-drop-notice], [data-game-root][style*="var(--sm2-bg)"]:not([style*="url("])) {
   color: var(--sm2-ink);
   --sm2-bg: #FFF7FA; --sm2-home-marfim: #FFF7FA; --sm2-surface: #FFFFFF; --sm2-surface-2: #FFEFF5; --sm2-line: #F7D9E4;
   --sm2-ink: #4A2233; --sm2-muted: #82506A;
@@ -44,8 +44,9 @@ html[data-servidor="cotton-candy"] .sm2-cristal-chama { filter: hue-rotate(160de
 html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color-scheme: light; }
 /* mapa e áreas: o fundo é claro, então rótulo, título e sombras do topo invertem (cores fixas no componente, por isso o !important) */
 html[data-servidor="cotton-candy"] :is([data-map-label], [data-area-lot-label], [data-guilda-predio] > span) { background: rgba(255, 247, 250, .92) !important; border-color: #E79DB8 !important; color: #4A2233 !important; box-shadow: 0 1px 4px rgba(142, 85, 116, .3) !important; }
-html[data-servidor="cotton-candy"] [data-area-topbar-scrim] { background: linear-gradient(to bottom, rgba(255, 240, 245, .85), rgba(255, 240, 245, .4) 60%, rgba(255, 240, 245, 0)) !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar-scrim] { display: none; }
 html[data-servidor="cotton-candy"] [data-area-topbar]:has([data-area-topbar-scrim]) :is(h1, h2, p) { color: #6B2A47 !important; text-shadow: 0 0 3px #FFF5F9, 0 0 6px #FFF5F9, 0 0 10px #FFF5F9 !important; }
+html[data-servidor="cotton-candy"] [data-area-topbar]:has([data-area-topbar-scrim]) :is(h1, h2) { flex: 0 1 auto !important; margin-left: auto !important; padding: 2px 12px !important; border: 1px solid #E79DB8; border-radius: 999px; background: rgba(255, 247, 250, .92); text-shadow: none !important; }
 html[data-servidor="cotton-candy"] [data-map-vinheta] { display: none; }
 html[data-servidor="cotton-candy"] .sm2-mapa-fundo, html[data-servidor="cotton-candy"] [data-map-page] { --sm2-mapa-sat: 1; }
 html[data-servidor="cotton-candy"] :is([data-corner-ring], [data-area-topbar]:has([data-area-topbar-scrim]) [data-area-back]) { background: rgba(255, 247, 250, .88) !important; border-color: #E79DB8 !important; color: #6B2A47 !important; }
@@ -107,6 +108,11 @@ html[data-servidor="cotton-candy"] .sm2-capa-pe { --sm2-ink: #4A2233; --sm2-mute
 html[data-servidor="cotton-candy"] [data-talent] .sm2-num { color: #4A2233 !important; }
 html[data-servidor="cotton-candy"] [data-m3-hint-button] .sm2-icon { color: #4A2233 !important; text-shadow: none; }
 html[data-servidor="cotton-candy"] .sm2-day-square:disabled { opacity: .65; }
+/* caixa do Soulmon na Home: o cenário vai até a moldura, sem esfumado nem fio branco (dono, 28/12/2026) */
+html[data-servidor="cotton-candy"][data-home-skin] .sm3-cena[data-cena-pintada] .sm3-cena-viewport :is([style*="mask-image"], [data-sleep-veil]) { -webkit-mask-image: none !important; mask-image: none !important; }
+html[data-servidor="cotton-candy"][data-home-skin] .sm3-home-sticky .sm3-cena::after { border: 3px solid #F3B0C7; box-shadow: 0 4px 14px rgba(224, 69, 123, .28); }
+/* estas duas artes trazem uma faixa preta pintada no topo, que o esfumado escondia */
+html[data-servidor="cotton-candy"] [data-cena-arte]:is([style*="bg-lava"], [style*="bg-attic"]) { transform: scale(1.12); transform-origin: 50% 85%; }
 /* apagados que ainda informam (o que falta, quanto custa): no fundo claro a opacidade original some com o texto */
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] { opacity: .85 !important; color: #4A2233 !important; }
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] * { color: inherit !important; }

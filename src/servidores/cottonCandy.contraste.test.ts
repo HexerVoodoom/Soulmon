@@ -26,7 +26,7 @@ describe('Cotton Candy: contraste da paleta', () => {
   // Relato do dono (27/12/2026): folha da Fusão Elemental e resultado do Match 3 pretos, porque o `data-theme="dark"` estava num PAI do quadro.
   it('a paleta é reaplicada na superfície, mesmo com o tema escuro num pai', () => {
     const seletor = css.slice(0, css.indexOf(bloco)).split('*/').at(-1) ?? '';
-    for (const s of ['.sm2-moldura-modal,', '[data-result-screen]', '[data-drop-notice]', '[data-game-root]']) expect(seletor).toContain(s);
+    for (const s of ['.sm2-topbar,', '.sm2-moldura-modal,', '[data-result-screen]', '[data-drop-notice]', '[data-game-root]']) expect(seletor).toContain(s);
     expect(bloco).toMatch(/(^|;|\{)\s*color: var\(--sm2-ink\)/); // quadro sem `color` herdava a tinta já computada do body
   });
 });
