@@ -270,7 +270,7 @@ export async function surveyCall(action: 'survey' | 'survey-submit' | 'survey-ac
   const id = currentSaveId();
   if (!id) return { ok: false, reason: 'no-save' };
   try {
-    const res = await fetch(`/api/entitlements?action=${action}${body ? '' : `&id=${encodeURIComponent(id)}`}`, body
+    const res = await fetch(`/api/entitlements?action=${action}${body ? '' : `&v=2&id=${encodeURIComponent(id)}`}`, body
       ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ ...body, id }) }
       : { headers: await authHeaders() });
     const data = await res.json().catch(() => null);

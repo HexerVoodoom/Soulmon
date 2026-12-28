@@ -2833,7 +2833,7 @@ export default function App() {
   const [pocaoCoach, setPocaoCoach] = useState<string | null>(null);
   // Desenhar pede conta paga (o servidor recusa a grátis): sem isso o tutorial levaria a uma recusa.
   const pocaoCoachElegivel = vescaCoachPode ? pocaoParaEnsinar(gameState, temArtePropria && gameState.accountTier === 'paid') : null;
-  /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez, só beta (o servidor decide), depois da abertura e do cristal, na Home. */
+  /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez por rodada, para toda conta com save na nuvem, depois da abertura e do cristal, na Home. */
   const surveyAutoPronto = useVescaSurveyAuto(!demo && hasCompletedOnboarding && hasCompletedTutorial && !primeiroDiaAtivo
     && toasterMontado && !showIntro && !bbNoCristal && !chocarAberto
     && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);

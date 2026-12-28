@@ -37,12 +37,11 @@ describe('Pesquisa da Vesca', () => {
     montar();
     await waitFor(() => expect(q('[data-survey="open"]')).not.toBeNull());
     fireEvent.click(q('[data-survey="open"]'));
-    expect(document.querySelectorAll('fieldset legend').length).toBe(7);
+    expect(document.querySelectorAll('fieldset legend').length).toBe(5);
     expect(q('[data-survey-send]').disabled).toBe(true);
-    marcar('help', 'a-lot'); marcar('liking', 'loving'); marcar('favorites', 'tasks'); marcar('favorites', 'focus');
-    expect(q('[data-survey-q="favorites"] input[value="care"]').disabled).toBe(true);
-    marcar('loss', 'very'); marcar('nps', '9'); marcar('blockers', 'bugs'); marcar('blockers', 'nothing');
-    expect(q('[data-survey-q="blockers"] input[value="bugs"]').checked).toBe(false);
+    marcar('help', 'a-lot'); marcar('extras', 'loving'); marcar('nps', '9'); marcar('visuals', 'so-so'); marcar('visuals', 'liking');
+    expect(q('[data-survey-q="visuals"] input[value="so-so"]').checked).toBe(false);
+    expect(document.querySelectorAll('[data-survey-q="element"] input').length).toBe(20);
     marcar('element', 'fogo');
     fireEvent.click(q('[data-survey-send]'));
     await waitFor(() => expect(q('[role="alert"]')).not.toBeNull());
@@ -58,7 +57,7 @@ describe('Pesquisa da Vesca', () => {
     expect(q('[data-pocao-criada] [data-pocao-texto]')).not.toBeNull();
     expect(q('[data-survey-send]')).toBeNull();
     expect(calls.fn.mock.calls.filter(c => c[0] === 'survey-ack')).toHaveLength(1);
-    expect(calls.fn.mock.calls[1][1].answers).toMatchObject({ nps: '9', favorites: ['tasks', 'focus'], blockers: ['nothing'] });
+    expect(calls.fn.mock.calls[1][1].answers).toEqual({ help: 'a-lot', extras: 'loving', nps: '9', visuals: 'liking', text: '' });
   }, 30_000);
 
   it('save que não sobe à nuvem: sem ack, e a marca fica para o próximo', async () => {
@@ -72,7 +71,7 @@ describe('Pesquisa da Vesca', () => {
     expect(localStorage.getItem(STORAGE_KEYS.SURVEY_ACK_PENDENTE)).toBe('1');
   }, 20_000);
 
-  it('respondida: a porta some e não entrega de novo; não-beta, erro e sem save de não-beta: nada', async () => {
+  it('respondida: a porta some e não entrega de novo; servidor sem rodada para este app e erro: nada', async () => {
     for (const resposta of [
       { ok: true, eligible: true, done: true, element: 'fogo', delivered: true },
       { ok: true, eligible: false, done: false, hasSave: true },
@@ -91,7 +90,7 @@ describe('Pesquisa da Vesca', () => {
     await waitFor(() => expect(q('[data-survey="no-save"]')).not.toBeNull());
   });
 
-  it('beta: cancelar não perde, a porta reabre (PT e EN)', async () => {
+  it('cancelar não perde, a porta reabre (PT e EN)', async () => {
     calls.fn.mockResolvedValue({ ok: true, eligible: true, done: false, hasSave: true });
     for (const [lang, rotulo] of [['pt-BR', 'Pesquisa da Vesca (ganhe uma poção)'], ['en-US', "Vesca's survey (get a potion)"]] as const) {
       setTxLanguage(lang);

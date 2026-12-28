@@ -17,7 +17,7 @@
 //
 // ## Exclusão — o desenho, e o que sobrevive
 //
-//  APAGA        respostas do questionário da Vesca (`survey:<hash do saveId>`).
+//  APAGA        respostas do questionário da Vesca (`survey:` e `survey2:<hash do saveId>`).
 //  APAGA        save (`<saveId>`), `profile:<saveId>`, `pid:<pid>`,
 //               `rank:<season>:<saveId>` (todas as seasons), `gifts:<saveId>`,
 //               e a menção ao usuário na lista de amigos de terceiros.
@@ -116,7 +116,7 @@ import {
   anonimizarClaims, subscriptionRenews, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, subChains, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
 import { frascosDaContaExcluida } from './_flaskShop.js';
 import { requireVerifiedOwner } from './_auth.js';
-import { surveyKey } from './_survey.js';
+import { surveyKey, SURVEY_PREFIX_V1 } from './_survey.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { lerIndice, chaveDoIndice, PUSHIDX_MAX } from './_pushIdentity.js';
 import { writeTombstone, clearTombstone, TOMBSTONE_TTL_SECONDS } from './_accountTombstone.js';
@@ -469,9 +469,10 @@ async function collect(env, saveId, opts = {}) {
   let mail = null;
   try { mail = JSON.parse((await store.get(`mail:${saveId}`)) || 'null'); } catch { mail = null; }
 
-  const surveyId = await surveyKey(saveId);
-  let survey = null;
-  try { survey = JSON.parse((await store.get(surveyId)) || 'null'); } catch { survey = null; }
+  const surveys = {};
+  for (const k of [await surveyKey(saveId, SURVEY_PREFIX_V1), await surveyKey(saveId)]) {
+    try { surveys[k] = JSON.parse((await store.get(k)) || 'null'); } catch { surveys[k] = null; }
+  }
 
   // `readEntitlement` devolve um registro VAZIO quando não existe — o que é
   // certo para o jogo e errado para exportação. Exportar um entitlement que
@@ -555,7 +556,7 @@ async function collect(env, saveId, opts = {}) {
   // `steamLicenseKeysOf`. Lista vazia para quem nunca ativou pela Steam.
   const steamLicenseKeys = steamLicenseKeysOf(entitlement);
 
-  return { pid, state, profile, gifts, surveyId, survey, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
+  return { pid, state, profile, gifts, surveys, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
 }
 
 /**
@@ -613,7 +614,7 @@ async function handleExport(env, saveId) {
       [`gifts:${saveId}`]: c.gifts,
       [`mail:${saveId}`]: c.mail,
       // Questionário da Vesca (chave com o hash do saveId).
-      [c.surveyId]: c.survey,
+      ...c.surveys,
       [`${ENT_PREFIX}${saveId}`]: c.entitlement
         ? { ...c.entitlement, orderDetails: maskOrderDetails(c.entitlement.orderDetails) }
         : null,
@@ -643,7 +644,7 @@ function plan(c, saveId) {
       c.pidIndexed ? `pid:${c.pid}` : null,
       c.gifts ? `gifts:${saveId}` : null,
       c.mail ? `mail:${saveId}` : null,
-      c.survey ? c.surveyId : null,
+      ...Object.keys(c.surveys).filter(k => c.surveys[k]),
       ...c.rankKeys,
       ...c.rankingData.keys,
       ...c.sprites.imgs,
@@ -659,7 +660,7 @@ function plan(c, saveId) {
       // em `sobrevive` (5 anos, justificativa fiscal que não se aplica a licença).
       ...c.steamLicenseKeys,
     ].filter(Boolean),
-    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Diamonds balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
+    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Diamonds balance, the survey marks (ent.survey, ent.survey2) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
     // Sobrevive o comprovante de COMPRA (Play/cortesia). A licença Steam saiu
     // desta lista em 22/09/2026 e passou para `apaga` (#54).
     sobrevive: Array.isArray(c.entitlement?.consumedOrders)
@@ -799,8 +800,8 @@ async function handleDeleteConfirm(env, saveId, body) {
   //    passo falhar, o `consumedOrders` minimizado ainda contém a linha
   //    `steam:own:` e o retry dentro dos 15 min a reencontra.
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
-  // Respostas do questionário (a marca `ent.survey` sai na minimização abaixo).
-  await tentar(c.surveyId, () => store.delete(c.surveyId));
+  // Respostas do questionário (as marcas `ent.survey*` saem na minimização abaixo).
+  for (const k of Object.keys(c.surveys)) await tentar(k, () => store.delete(k));
 
   /** @type {string[]} */
   let semAnonimizar = [];

@@ -1862,7 +1862,7 @@ curl -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" "https://soulmon.mateus-
 ```
 
 **Exports adicionais (cobertura 09/12/2026):**
-- `SURVEY_VERSION` (const) — 1. `SURVEY_PREFIX` (const) — `survey:`. `SURVEY_TTL_SECONDS` (const) — 1 ano de retenção. `SURVEY_TEXT_MAX` (const) — 500 caracteres do texto livre.
+- `SURVEY_VERSION` (const) — 2. `SURVEY_PREFIX` (const) — `survey2:`; `SURVEY_PREFIX_V1` — `survey:` (1ª rodada, só exportação e exclusão da conta). `SURVEY_TTL_SECONDS` (const) — 1 ano de retenção. `SURVEY_TEXT_MAX` (const) — 500 caracteres do texto livre.
 
 ### `functions/api/_conquistaCreditos.js` (06/12/2026, S45)
 CRÉDITOS POR CONQUISTA, a única porta que concede Créditos de graça por jogar. `claimConquistaCreditos(env, saveId, key)` lê o `defeatedElements` do SAVE GRAVADO (nunca o corpo do pedido), confere o degrau do Drive aberto (`driveDegrausAbertos`) e chama `grantConquista` (em `_entitlements.js`: sob a trava do `ent`, idempotente por chave em `ent.conquistas = [{k,n,at}]`, teto vitalício `CONQUISTA_CREDITOS_TETO` = 25, conta apagada não recebe, fora de `orderDetails`, então reembolso e Play Billing nunca a enxergam). Tabela: `drive-1` (20 simples) = 10, `drive-2` (190 duplos) = 15; `drive-3` e `drive-4` pagam cosmético (outro PR). Rota: `POST /api/entitlements?action=claim-conquista {id, key}` (admin recusado). Teste: `conquistaCreditos.test.js`.
