@@ -18,7 +18,7 @@ html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data
   --sm-bg: #FFF7FA; --sm-surface: #FFFFFF; --sm-ink: #4A2233; --sm-muted: #82506A; --sm-line: #F7D9E4;
   --sm-primary: #A83A66; --sm-primary-deep: #8C2C53; --sm-primary-soft: #FFE6EF; --sm-gold: #8F5534; --sm-gold-soft: #FFEDE4; --sm-btn-text: #FFFFFF;
   --sm-danger: #B3261E; --sm-danger-soft: #FDE2E2; --sm-energy: #16A34A; --sm-energy-track: #F7D9E4; --sm-px-panel-bg: #FFFFFF; --sm-px-panel-ink: #4A2233;
-  --sm-help-accent: #A83A66; --sm-help-item-bg: #FFF7FA; --sm-attr-power-ink: #1A7D00; --sm-attr-harmony-ink: #00699A; --sm-attr-benevolence-ink: #8A5A00;
+  --sm-help-accent: #A83A66; --sm-help-item-bg: #FFF7FA; --sm-attr-power-ink: #1A7D00; --sm-attr-harmony-ink: #005F8C; --sm-attr-benevolence-ink: #8A5A00;
   --sm-ok-ink: #177A00; --sm-haunt-ink: #6242AD; --sm-haunt-veil: #F4EFFB; --sm2-icon-grad: 0;
   --sm2-balao-fundo: #FFFFFF; --sm2-balao-ink: #4A2233; --sm2-balao-nome: #8F5534; --sm2-balao-linha: #F7D9E4;
 }
@@ -50,7 +50,7 @@ html[data-servidor="cotton-candy"] [data-map-vinheta] { display: none; }
 html[data-servidor="cotton-candy"] .sm2-mapa-fundo, html[data-servidor="cotton-candy"] [data-map-page] { --sm2-mapa-sat: 1; }
 html[data-servidor="cotton-candy"] :is([data-corner-ring], [data-area-topbar]:has([data-area-topbar-scrim]) [data-area-back]) { background: rgba(255, 247, 250, .88) !important; border-color: #E79DB8 !important; color: #6B2A47 !important; }
 /* véu atrás das folhas e popups: malva claro no lugar do verde quase preto */
-html[data-servidor="cotton-candy"] :is([data-area-sheet-backdrop]:not([data-correio]), [data-drop-notice], [data-ritual-veil], [data-modal-backdrop]:not([data-no-miolo]), .sm3-mochila-bg, .sm3-ranking-bg, .sm2-capa-veu, .sm2-escolhedor-veu) { background: rgba(122, 74, 100, .45) !important; }
+html[data-servidor="cotton-candy"] :is([data-area-sheet-backdrop]:not([data-correio]), [data-drop-notice], [data-ritual-veil], [data-modal-backdrop]:not([data-no-miolo]), .sm3-mochila-bg, .sm3-ranking-bg, .sm2-capa-veu, .sm2-escolhedor-veu, [style*="position: fixed"][style*="rgba(0, 0, 0, 0.55)"]) { background: rgba(122, 74, 100, .45) !important; }
 /* avisos flutuantes, balões de NPC e pílulas do mapa: verde fixo no componente, por isso o !important */
 html[data-servidor="cotton-candy"] :is([data-notice-toast], [data-task-auto-tag], [data-task-created-toast], [data-unlock-toast], [data-rift-portal-toast], [data-lock-notice], [data-evo-banner], [data-lot-timer], [data-lock-badge], [data-lot-coin], [data-lot-indicator], [data-dungeon-key-badge] > span, [data-pet-cristal], [data-pet-chocando]) {
   background: rgba(255, 247, 250, .96) !important; border-color: #E79DB8 !important; color: #4A2233 !important; box-shadow: 0 2px 10px rgba(142, 85, 116, .3) !important;
@@ -106,6 +106,7 @@ html[data-servidor="cotton-candy"] .sm2-capa-bt { color: #6B2A47; background: #F
 html[data-servidor="cotton-candy"] .sm2-capa-pe { --sm2-ink: #4A2233; --sm2-muted: #6B3A54; --sm2-danger-ink: #9C1F18; }
 html[data-servidor="cotton-candy"] [data-talent] .sm2-num { color: #4A2233 !important; }
 html[data-servidor="cotton-candy"] [data-m3-hint-button] .sm2-icon { color: #4A2233 !important; text-shadow: none; }
+html[data-servidor="cotton-candy"] .sm2-day-square:disabled { opacity: .65; }
 /* apagados que ainda informam (o que falta, quanto custa): no fundo claro a opacidade original some com o texto */
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] { opacity: .85 !important; color: #4A2233 !important; }
 html[data-servidor="cotton-candy"] [data-dish-cost] [style*="opacity: 0.55"] * { color: inherit !important; }
