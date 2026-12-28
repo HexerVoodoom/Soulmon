@@ -6,7 +6,7 @@
  * Sem sorteio. Créditos não pagam direto; o Bit (ganho OU vindo de Crédito, §373) paga, gastando o pago primeiro, e o material nunca fica negativo.
  */
 
-import { sanitizeEquipment, discounted, equipPriceDiscount, type EquipmentState } from './equipment';
+import { sanitizeEquipment, type EquipmentState } from './equipment';
 import { stockOf, spendMaterial, LISTED_QUEST_BUILDINGS, visitBuilding, claimBuildingQuest, type BuildingQuestState, type MaterialId } from './buildingQuests';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 import { bondLevelFor } from './bond';
@@ -24,7 +24,6 @@ export interface ForgeGameState {
   forge?: ForgeState;
   buildingQuests?: BuildingQuestState;
   totalXP?: number;
-  talentPicks?: string[];
 }
 
 export type ForgeRefusal = 'unknown' | 'not-owned' | 'max-level' | 'bond' | 'no-materials' | 'bad-choice' | 'bad-level' | 'same' | 'no-funds' | 'no-fragments';
@@ -81,11 +80,6 @@ export function applyUpgrade<T extends ForgeGameState>(prev: T, id: string, choi
   return { ok: true, state: bumpDailyIn(spendBitsPaidFirst({ ...prev, gamePoints: (prev.gamePoints ?? 0) - upgradeBitsCost(level), buildingQuests: { ...bq, materials }, forge }, upgradeBitsCost(level)), 'melhoria') };
 }
 
-/** O preço em Bits de refazer uma escolha, com o Comércio (`tal-com-01`). */
-export function redoBitsPrice(id: string, picks: readonly string[] | undefined): number {
-  return discounted(REDO_BITS, equipPriceDiscount(picks));
-}
-
 /** A recusa de refazer a escolha do `level` (2..nível atual) para `choice`, pagando `pay`. */
 export function redoRefusal(state: ForgeGameState, id: string, level: number, choice: ForgeChoice, pay: RedoPay): ForgeRefusal | undefined {
   if (!PIECE_BY_ID.has(id)) return 'unknown';
@@ -95,7 +89,7 @@ export function redoRefusal(state: ForgeGameState, id: string, level: number, ch
   if (!Number.isInteger(level) || level < 2 || level > now) return 'bad-level';
   if (pieceChoices(id, now, state.forge)[level - 2] === choice) return 'same';
   if (pay === 'fragments') return sanitizeEquipment(state.equipment).fragments < REDO_FRAGMENTS ? 'no-fragments' : undefined;
-  const price = redoBitsPrice(id, state.talentPicks);
+  const price = REDO_BITS; // o desconto do talento não vale na forja (dono, 27/12/2026)
   const bal = Math.max(0, Math.floor(Number.isFinite(state.gamePoints) ? (state.gamePoints as number) : 0));
   return bal < price ? 'no-funds' : undefined;
 }
@@ -113,7 +107,7 @@ export function applyRedo<T extends ForgeGameState>(prev: T, id: string, level: 
     const eq = sanitizeEquipment(prev.equipment);
     return { ok: true, price: REDO_FRAGMENTS, state: { ...prev, forge, equipment: { ...eq, fragments: eq.fragments - REDO_FRAGMENTS } } };
   }
-  const price = redoBitsPrice(id, prev.talentPicks);
+  const price = REDO_BITS;
   return { ok: true, price, state: spendBitsPaidFirst({ ...prev, forge, gamePoints: (prev.gamePoints ?? 0) - price }, price) };
 }
 

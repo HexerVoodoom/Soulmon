@@ -5,6 +5,7 @@ import { RewardPreview } from '../ui/RewardPreview';
 import { EstagioMarca } from '../ui/EstagioMarca';
 import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { useTalent } from '../../contexts/useTalentBonus';
 import { getOpponents } from '../../utils/community';
 import { opponentIcon, opponentSprite } from '../../utils/opponentArt';
 import { elementIcon } from '../../utils/elementIconArt';
@@ -44,7 +45,8 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const pvp = mode === 'pvp';
-  const bossFirst = useMemo(() => pvp && pvpChoices(screenSeed, [], playerLevel, () => ({}))[0]?.boss === true, [pvp, screenSeed, playerLevel]);
+  const bossBonus = useTalent('bossChance');
+  const bossFirst = useMemo(() => pvp && pvpChoices(screenSeed, [], playerLevel, () => ({}), M3_CHOICES, bossBonus)[0]?.boss === true, [pvp, screenSeed, playerLevel, bossBonus]);
 
   useEffect(() => {
     if (!pvp || bossFirst || !saveId) return undefined;
@@ -58,7 +60,7 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
   }, [pvp, bossFirst, saveId, screenSeed, attempt]);
 
   const choices: M3Choice[] = pvp
-    ? (bossFirst ? pvpChoices(screenSeed, [], playerLevel, () => ({})) : opps ? pvpChoices(screenSeed, opps, playerLevel, artOf) : [])
+    ? (bossFirst ? pvpChoices(screenSeed, [], playerLevel, () => ({}), M3_CHOICES, bossBonus) : opps ? pvpChoices(screenSeed, opps, playerLevel, artOf, M3_CHOICES, bossBonus) : [])
     : adventureChoices(screenSeed);
   const loading = pvp && !bossFirst && !!saveId && opps === null;
   const canRedraw = redraws < M3_REDRAWS_PER_VISIT && !loading && !failed;

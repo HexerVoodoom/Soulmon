@@ -398,6 +398,8 @@ export function buildFicha(
   /** PR15: fatia do orçamento de elementos que o `plano` redistribui. Sem ela, `ALLOC_FRACTION` (o renascido);
    *  o COMPORTAMENTO passa `PESO_COMPORTAMENTO` (`comportamento.ts`). Só muda a DIREÇÃO, nunca o orçamento. */
   fracaoPlano?: number,
+  /** Pet novo (`fichaVersao` 2): empate no topo vira sorteio por pet. Sem isto, a ficha de sempre. */
+  desempatar?: boolean,
 ): Ficha {
   const budget = budgetForStage(stage, boost);
 
@@ -516,13 +518,38 @@ export function buildFicha(
     [pickProfissao(rookieElementos, rookieEscolas, rookieRecursos, seedKey)]: budget.profissao,
   };
 
+  // Só na saída: a profissão (traço estável entre estágios) continua lendo a alocação crua.
+  const finais = desempatar ? desempatarTopo(elementos, seedKey) : elementos;
+
   return {
-    nome, elementos, escolas, recursos, talentos, profissoes,
+    nome, elementos: finais, escolas, recursos, talentos, profissoes,
     totals: {
-      elementos: custoElementos(elementos), escolas: sum(escolas), recursos: sum(recursos),
+      elementos: custoElementos(finais), escolas: sum(escolas), recursos: sum(recursos),
       talentos: sum(talentos), profissoes: sum(profissoes),
     },
   };
+}
+
+/**
+ * Bases empatadas no topo: sem isto vence a primeira da lista (fogo, água, terra, ar). A vencedora sai de um
+ * hash (pet, elemento) — a mesma preferência em todo estágio — e ganha 1 ponto de outra empatada (sem empatada livre, de outra base), então o
+ * total não muda e todo consumidor (skills, arena, classe) vê o mesmo topo sem regra própria de desempate.
+ * Doadora nunca é componente de par comprado (o par perderia o destrave).
+ */
+function desempatarTopo(elementos: Partial<Record<string, number>>, seedKey: string): Partial<Record<string, number>> {
+  const teto = Math.max(0, ...CLASS_ELEMENT_ORDER.map(id => elementos[id] ?? 0));
+  const ordem = CLASS_ELEMENT_ORDER
+    .filter(id => (elementos[id] ?? 0) > 0)
+    .sort((a, b) => hashString(`${seedKey}|topo|${a}`) - hashString(`${seedKey}|topo|${b}`));
+  const empatadas = ordem.filter(id => elementos[id] === teto);
+  if (empatadas.length < 2) return elementos;
+  const travadas = new Set<string>(DERIVED_ELEMENT_PAIRS.filter(p => elementos[p.id]).flatMap(p => p.componentes));
+  const vencedora = empatadas[0];
+  const doadora = [...empatadas.slice(1).reverse(), ...ordem.filter(id => elementos[id] !== teto)].find(id => !travadas.has(id));
+  if (!doadora) return elementos;
+  const saida: Partial<Record<string, number>> = { ...elementos, [vencedora]: teto + 1, [doadora]: elementos[doadora]! - 1 };
+  if (saida[doadora] === 0) delete saida[doadora];
+  return saida;
 }
 
 /**

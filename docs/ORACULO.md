@@ -53,7 +53,11 @@ estão aqui porque geram sabor narrativo denso e determinístico para a criatura
 não porque digam algo verdadeiro sobre a pessoa — e os coeficientes de
 `axes.ts` pesam de acordo: os traços mandam, os símbolos temperam.
 
-### 1. Teste de personalidade — 20 itens
+### 1. Teste de personalidade — 14 itens
+
+Eram 20 até 11/10/2026. Hoje: 6 Likert/frequência, 4 de escolha forçada e 4
+cenários (`personality/questions.ts`). Com as 6 perguntas do ritual são 20
+respostas no total.
 
 `soulProfile/personality/`. Seis fatores (os cinco grandes + Honestidade-
 Humildade do HEXACO, que separa "gentil" de "íntegro" — distinção que importa
@@ -63,11 +67,10 @@ Três formatos misturados, de propósito: Likert sozinho se responde no piloto
 automático; escolha forçada quebra o viés de concordar com tudo; cenário mede o
 que a pessoa **faria**, não o que ela diz ser.
 
-Cada fator tem **um par de itens chaveado** (um direto, um invertido). É isso
-que torna possíveis os **índices de validade** — aquiescência, inconsistência,
-resposta extrema, resposta no meio. Eles não medem personalidade: medem se o
-protocolo pode ser lido como um resultado de personalidade. Quando algum
-estoura, a interface avisa **antes** de mostrar o perfil.
+Cada fator tem **um** item Likert. Os pares invertidos saíram junto com o corte
+para 14: o índice de inconsistência fica em 0 e o de aquiescência deixa de
+valer. Os índices só alimentavam um aviso na `OraclePage`, nunca o jogador nem
+a criatura.
 
 > **Limite honesto, e ele é do tamanho que parece:** este teste **não é
 > validado**. Os itens são originais e nunca passaram por análise fatorial,
@@ -148,7 +151,8 @@ somam 6. Antes o oceano somava 4 e picos/floresta/gelo/campina somavam 5 contra
 > pago, logo depois do nome e antes das metas. A criatura continua nascendo
 > uma vez só, depois de todas as respostas; a classe continua invisível. O
 > fluxo vivo, passo a passo, está em `docs/INVENTARIO-PERGUNTAS-ONBOARDING.md`.
-> O texto abaixo fica como registro da regra que perdeu.
+> O texto abaixo fica como registro da regra que perdeu. Onde ele diz "20
+> itens", hoje o teste tem 14 (20 respostas contando as 6 do ritual).
 
 O ritual de nascimento continua sendo **6 perguntas**. Vinte itens
 psicométricos como porta de entrada obrigatória seriam um formulário, não um
@@ -248,7 +252,8 @@ em N pequeno, não a meta ainda não alcançada.
 
 "Elemento" mostra 8/17: os "17 elementos" do plano (§6) são do **class-system**
 (a ficha invisível); o oráculo mede **8 elementos cósmicos** próprios
-(`ELEMENT_ORDER`) — os dois números não são a mesma coisa e a tabela antiga
+(`ELEMENT_ORDER`; desde 25/10/2026 o class-system tem 20, ver "Refino de
+26/12/2026") — os dois números não são a mesma coisa e a tabela antiga
 os confundia implicitamente. Cobertura real dos 17 do class-system está em
 C1 do relatório de auditoria (companheiros 32/32, classes 79/79).
 
@@ -277,12 +282,11 @@ leitura (soulProfile)
 **Dados sincronizados, nunca copiados à mão** (`scripts/sync-oracle-data.mjs`):
 snapshots com procedência (repo + SHA + data) — `ficha/classSystem.data.json`
 (65 talentos, 11 profissões, 32 criaturas, 14 famílias) e `bestiary/pool.json`
-(2.000 criaturas ÚNICAS, amostra estratificada do corpus canônico de 6.709
-elegíveis do Besti-rio-). Atualizar = `npm run sync:oracle-data` com os clones
+(7.386 criaturas em 23 grupos, contado em 26/12/2026). Atualizar = `npm run sync:oracle-data` com os clones
 irmãos. ⚠️ O pool aponta para a branch `claude/canonical-classification` do
 Besti-rio- até a classificação canônica ser mergeada na main de lá.
 
-**A constelação ancora os 11 elementos órfãos** (`astrology/prominence.ts` +
+**A constelação ancora os 12 elementos órfãos** (eram 11 nesta rodada) (`astrology/prominence.ts` +
 `axes.ts`): proeminência planetária real (aspectos pesados por orbe + casas
 angulares) via a associação clássica — Marte→marcial, Saturno→tempo,
 Urano→eletricidade, Plutão→morte/vileza, Mercúrio→som, Vênus→vida,
@@ -290,7 +294,8 @@ Júpiter→espaço, Lua+Saturno→gravidade, Netuno→arcano. O sinal está no D
 do neutro (shares reais: p50 9,9 · p99 18,6), amplificado por
 `ANCHOR_GAIN` — um elemento cósmico só domina quando o planeta domina o mapa.
 
-**Cobertura TOTAL, medida em simulação com mapas reais (800 perfis)** — a
+**Cobertura TOTAL, medida em simulação com mapas reais (800 perfis)** (números
+de ago/2026, com 17 elementos e pool de 2.000) — a
 regra é "todo elemento, talento, profissão e criatura alcançável":
 
 | O quê | Cobertura |
@@ -302,11 +307,11 @@ regra é "todo elemento, talento, profissão e criatura alcançável":
 | 32 criaturas do class-system | 32/32 capturáveis no ultra (12 como companheiro rookie) |
 | 2.000 criaturas do pool | 2.000/2.000 alcançáveis por faixa |
 
-**A inspiração nunca vaza**: o bestiário tem nomes de franquia, e a decisão do
-dono é que tudo bem PORQUE o nome não sai no prompt final. O texto da criatura
-(sem o nome) alimenta só a ESCOLHA de família da máquina criativa; bio,
-conceito e prompts continuam saindo dos bancos próprios. Há teste travando
-nome-fora-de-prompt em `pipeline.test.ts`.
+**O nome da inspiração entra no prompt** (D-B1, 27/09/2026, decisão do dono,
+sabendo do risco de direito autoral): a BASE do nome vai no `imagePrompt` como
+"Draw inspiration from X", por estágio da linhagem. O `imagePromptFallback`
+sai sem ele e é usado quando o provedor recusa. Bio e nome da criatura não o
+citam. A descrição (sem o nome) alimenta a escolha de família.
 
 **Estabilidade**: a ficha e o companheiro são funções da IDENTIDADE (nome +
 nascimento + respostas) — reroll troca a criatura e a inspiração, nunca a
@@ -708,3 +713,36 @@ Medir o `boundingBox()` cedo faz o clique cair noutro elemento e o teste
 `document.fonts.ready` + `networkidle` NÃO são suficientes. Espere ~3s (ou
 faça polling até `pointer-events` virar `auto`) antes de medir.
 
+
+## Refino de 26/12/2026 (elementos, bestiário, palavras-chave)
+
+- **20 elementos.** 8 têm o mesmo nome no jogo e no class-system
+  (`ELEMENT_BRIDGE`, `derivedElements.ts`); os outros 12 vêm principalmente da
+  proeminência planetária. `axes.ts` padroniza os 20 (média, desvio, offset)
+  antes de escolher o dominante: max/min de 27× para 1,15× (N=30.000, medida do
+  commit `8acdcf47e`).
+- **Bestiário.** 7.386 criaturas, 23 grupos. Sorteio por grupo, espécie e
+  variante, também na linhagem (`bestiary/select.ts`).
+- **Famílias visuais.** 71 (`oracle/familias.ts`).
+- **Palavras no prompt.** `oracle/vocabularioClasse.ts` dá traços por elemento de
+  classe, escola e grupo do bestiário.
+
+## Regras de criatura e de texto (dez/2026)
+
+**Metamorfose** (`src/utils/oracle/metamorfose.ts`). Criatura larval no rookie
+(lagarta, larva, centopeia) tem 90% de virar pupa no champion, e a pupa 90% de
+virar besouro, borboleta ou mariposa no perfeito, um sorteio por ramo. Pupa só
+vem de larva e adulto só vem de pupa. Mega e ultra seguem o sorteio normal.
+
+**Poder em verde pantanoso** (`functions/api/_poderVerde.js`). O caminho Poder usa
+só detalhes mínimos em verde pantanoso, nunca como cor do corpo. O módulo também
+reescreve prompts antigos já gravados (acento vermelho e outros) e, se o fundo
+era chroma verde, troca para magenta ou azul.
+
+**Nomes sem "bru"** (`functions/api/_nomeProibido.js`). Nenhum nome criado pelo
+jogo contém "bru" nem soa igual; o gerador troca o trecho por "bri". Não
+vale para nome digitado pelo jogador.
+
+**Início BB** (`src/utils/bbStage.ts`). Todo save novo nasce BB, antes do rookie:
+HP máximo 1, sem perda por cuidado, sem Torneio, Duelo e Guilda, e evolui para
+rookie no Vínculo 2. Saves existentes não mudam.

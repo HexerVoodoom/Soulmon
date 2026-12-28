@@ -1061,7 +1061,7 @@ Brasão de Poder/Harmonia/Benevolência (10/12/2026): arte v6 em PNG 256 px (`sr
 
 ### `src/components/games/RiftResultExtras.tsx`
 
-Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fenda/Masmorra/Arena (150 + o extra da Agulha de bússola, `tal-pve-04`, REGISTRO §393). Só envolve a `ResultScreen` dessas três telas; os outros jogos seguem no teto base.
+Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fenda/Masmorra/Arena (150 + o talento `sor-teto`, REGISTRO §TALENTOS-48). Só envolve a `ResultScreen` dessas três telas; os outros jogos seguem no teto base.
 
 **Exports:** `RiftResultExtras({ extraCap, children })`.
 **Quem chama:** `App.tsx` (Provider) e `ResultScreen`.
@@ -2525,8 +2525,9 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/TalentTree.render.test.tsx` (bloco "Tarefa B").
 
 ### `src/components/TalentTree.tsx`
+**27/12/2026 (REGISTRO §TALENTOS-48):** três ramos novos (Combate, Tarefas e amigos, Sorte), 48 pontos; o resumo "O que a sua árvore dá agora" (`data-talent-now`, recolhível) aparece também na tela cheia; aviso de árvore trocada (`data-talent-changed`) e de teto de 5% no modal (`data-talent-cap`); tirar um ponto vale para todos.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o talento da Fenda vira "teto de Bits +N" (`talentRiftBitsCap`, no lugar de `talentRiftBits`); refazer custa Bits sem a distinção "ganhos"; modal branco pequeno não usa `CtaButton` (§316c).
-**Dono de:** a árvore de talentos DESENHADA como árvore (PR7 + Tarefa B): hub no centro, três caminhos que se bifurcam e se reencontram, nós como botões HTML sobre um SVG só de linhas, sempre a 100% (sem zoom; rolagem nativa, hub centralizado ao abrir), e tocar num nó abre um MODAL (`role=dialog`, `aria-modal`, foco preso e devolvido ao nó, Esc/toque fora cancelam) com descrição, o pré-requisito que falta EM TEXTO, stepper de pontos a atribuir (0 até o espaço = grau máximo, pontos livres e pré-requisitos) e Confirmar/Cancelar (Confirmar aplica N× `pickTalent`), setas/roving tabindex, `aria-label` por nó, movimento reduzido (CSS). Pontos, graus, pré-requisitos e respec vêm de `utils/talents.ts`; o desenho de `utils/talentLayout.ts`; local-first (o servidor valida na sincronia e poda o que viola pré-requisito). Com `tal-com-05` (Balança) o modal ganha "Tirar um ponto" (recusado se outro nó depende do grau).
+**Dono de:** a árvore de talentos DESENHADA como árvore (PR7 + Tarefa B): hub no centro, três caminhos que se bifurcam e se reencontram, nós como botões HTML sobre um SVG só de linhas, sempre a 100% (sem zoom; rolagem nativa, hub centralizado ao abrir), e tocar num nó abre um MODAL (`role=dialog`, `aria-modal`, foco preso e devolvido ao nó, Esc/toque fora cancelam) com descrição, o pré-requisito que falta EM TEXTO, stepper de pontos a atribuir (0 até o espaço = grau máximo, pontos livres e pré-requisitos) e Confirmar/Cancelar (Confirmar aplica N× `pickTalent`), setas/roving tabindex, `aria-label` por nó, movimento reduzido (CSS). Pontos, graus, pré-requisitos e respec vêm de `utils/talents.ts`; o desenho de `utils/talentLayout.ts`; local-first (o servidor valida na sincronia e poda o que viola pré-requisito). O modal tem "Tirar um ponto" (recusado se outro nó depende do grau).
 **Régua:** `src/components/TalentTree.render.test.tsx`.
 
 ### `src/components/ForgeCard.tsx`
@@ -2647,7 +2648,7 @@ Envolve o `<App />` em `main.tsx`: com o veredito `beta-closed` (`utils/betaClos
 A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy` em `BetaClosedGate`). Logo, mascote, o e-mail da sessão, "peça ao Mateus para incluir este e-mail" e **Trocar de conta** (`trocarContaBetaFechado`), PT/EN (`BETA_CLOSED_COPY`). **Régua:** `src/utils/betaClosed.render.test.tsx`.
 
 ### `src/components/Match3ExtraTurn.tsx`
-**Dono de:** o aviso de RODADA EXTRA do Match 3 (23/12/2026): a arte "Extra Turn" (`assets/soulmon/match3/extra-turn.webp`, recorte com alfa) grande no centro, entra com baque em 200 ms (o impacto do som `m3-turno-extra`), brilha e sai em 1,1 s; português mostra "Turno extra" em texto (Kanit, dourado) no mesmo lugar e tempo. **Exports:** `Match3ExtraTurn({ n, isPt, reduced })`, `M3_EXTRA_TURN_MS`. `role="img"` com `aria-label`; não capta toque; movimento reduzido = só aparece e some. **Chamado por:** `Match3Game.tsx` (só na rodada extra do JOGADOR, depois de `M3_EXTRA_DELAY_MS`; nunca no golpe final nem no boss que proíbe). **Régua:** `Match3ExtraTurn.render.test.tsx`.
+**Dono de:** o aviso de RODADA EXTRA do Match 3 (23/12/2026): a arte "Extra Turn" (`assets/soulmon/match3/extra-turn.webp`, recorte com alfa) grande no centro, entra com baque em 200 ms (o impacto do som `m3-turno-extra`), brilha e sai em 1,1 s; português usa a arte "Turno Extra" (`extra-turn-pt.webp`, `extra-turn-enemy-pt.webp`; até 27/12/2026 era texto). **Exports:** `Match3ExtraTurn({ n, isPt, reduced })`, `M3_EXTRA_TURN_MS`. `role="img"` com `aria-label`; não capta toque; movimento reduzido = só aparece e some. **Chamado por:** `Match3Game.tsx` (só na rodada extra do JOGADOR, depois de `M3_EXTRA_DELAY_MS`; nunca no golpe final nem no boss que proíbe). **Régua:** `Match3ExtraTurn.render.test.tsx`.
 
 ### `src/components/Match3Game.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** especial por combinação com 2 setas (`sp === "both"`: limpa linha e coluna); "jogar de novo" com a arte do prédio.

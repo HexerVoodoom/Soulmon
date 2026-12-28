@@ -10,6 +10,7 @@
  * e nada quebra: o piso é a arte de sempre. Quando a arte cai com o nome-alvo, ela assume sozinha.
  */
 import { PET_BACKGROUNDS } from './backgrounds';
+import { cenaDoHorario, type TurnoDaArte } from './fundoHorario';
 import type { RegionId } from '../types/travessias';
 
 /** Proporção (largura ÷ altura) do panorama: 2:1 dá o deslize inteiro numa tela vertical e ainda sobra num celular deitado. */
@@ -31,9 +32,9 @@ export function sceneArtOf(region: RegionId | string): string | undefined {
 }
 
 /** O postal da região (`bgId` da região no catálogo) como `url(...)` para a reserva espelhada; `undefined` se a região não tem. */
-export function sceneFallbackCss(bgId: string | null | undefined): string | undefined {
+export function sceneFallbackCss(bgId: string | null | undefined, turno: TurnoDaArte): string | undefined {
   const bg = bgId ? PET_BACKGROUNDS[bgId] : undefined;
-  return bg?.css;
+  return bg && cenaDoHorario(bgId!, turno)?.css;
 }
 
 /**

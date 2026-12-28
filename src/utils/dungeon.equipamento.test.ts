@@ -36,20 +36,20 @@ const full = (): EquipmentState => ({
 const only = (slot: 'nucleo' | 'carapaca' | 'rastro'): EquipmentState => ({ owned: [`eq-${slot}-t3`], equipped: { [slot]: `eq-${slot}-t3` }, fragments: 0 });
 
 const NADA: AttrBonus = { atk: 0, def: 0, spd: 0 };
-const CHEIO = dungeonAttrBonus(0, full());
-const CHEIO_TALENTO = dungeonAttrBonus(0.12, full()); // talento PvE enorme: o teto corta
-const SO_DEF = dungeonAttrBonus(0, only('carapaca'));
-const SO_SPD = dungeonAttrBonus(0, only('rastro'));
+const CHEIO = dungeonAttrBonus({}, full());
+const CHEIO_TALENTO = dungeonAttrBonus({ atk: 0.12 }, full()); // talento PvE enorme: o teto corta
+const SO_DEF = dungeonAttrBonus({}, only('carapaca'));
+const SO_SPD = dungeonAttrBonus({}, only('rastro'));
 
 describe('1. o canal da Masmorra: cada slot no SEU atributo, UM teto de 5%', () => {
   it('Núcleo→ATK, Carapaça→DEF, Rastro→SPD; talento de PvE soma no ATK', () => {
     expect(CHEIO).toEqual({ atk: 0.015, def: 0.015, spd: 0.015 });
     expect(SO_DEF).toEqual({ atk: 0, def: 0.015, spd: 0 });
     expect(SO_SPD).toEqual({ atk: 0, def: 0, spd: 0.015 });
-    expect(dungeonAttrBonus(0.02, only('carapaca'))).toEqual({ atk: 0.02, def: 0.015, spd: 0 });
+    expect(dungeonAttrBonus({ atk: 0.02 }, only('carapaca'))).toEqual({ atk: 0.02, def: 0.015, spd: 0 });
   });
   it('a SOMA dos três canais nunca passa de 5%, com talento enorme, lixo ou equipamento forjado', () => {
-    for (const b of [CHEIO, CHEIO_TALENTO, dungeonAttrBonus(9, full()), dungeonAttrBonus(NaN, { owned: ['x'], equipped: { nucleo: 'eq-carapaca-t3' } })]) {
+    for (const b of [CHEIO, CHEIO_TALENTO, dungeonAttrBonus({ atk: 9 }, full()), dungeonAttrBonus({ atk: NaN }, { owned: ['x'], equipped: { nucleo: 'eq-carapaca-t3' } })]) {
       expect(b.atk + b.def + b.spd).toBeLessThanOrEqual(COMBAT_BONUS_CAP + 1e-12);
     }
     expect(CHEIO_TALENTO.atk + CHEIO_TALENTO.def + CHEIO_TALENTO.spd).toBeCloseTo(COMBAT_BONUS_CAP, 12);
@@ -128,7 +128,7 @@ describe('4. a tela da Masmorra usa o canal por atributo; Arena e Pesadelo ficam
   it('DungeonGame lê useDungeonBonus; Arena e Pesadelo seguem em useTalentBonus (escalar)', () => {
     expect(ler('components/DungeonGame.tsx')).toMatch(/useDungeonBonus\(\)/);
     expect(ler('components/DungeonGame.tsx')).not.toMatch(/useTalentBonus\(/);
-    expect(ler('components/ArenaGame.tsx')).toMatch(/useTalentBonus\('pve'\)/);
-    expect(ler('components/NightmareBattle.tsx')).toMatch(/useTalentBonus\('nightmare'\)/); // Tarefa B: o Pesadelo soma tal-pve-05 (canal único de 5%)
+    expect(ler('components/ArenaGame.tsx')).toMatch(/useTalentBonus\(\)/);
+    expect(ler('components/NightmareBattle.tsx')).toMatch(/useTalentBonus\(\)/);
   });
 });

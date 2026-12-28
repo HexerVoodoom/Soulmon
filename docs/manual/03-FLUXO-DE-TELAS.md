@@ -802,8 +802,8 @@ hoje + concluídas de hoje (a tarefa concluída fica riscada na lista até a vir
   (`borraAnteriorRef`), nunca no dreno; **vida cheia ao usar 💗** — `falar('steady')`
   (§4.2b). `wake` nunca comenta a noite de quem lê — `src/utils/petVoice.test.ts`
   exige.
-- **O "Z" do sono** troca de folha pelo cenário: `isDarkBackground(equippedBackground)`
-  (`utils/backgrounds.ts`) escolhe `ANIM_ART.sleepZLight` sobre cenário escuro e
+- **O "Z" do sono** troca de folha pelo cenário: `cenaEscura(cenarioId, turno)`
+  (`utils/fundoHorario.ts`) escolhe `ANIM_ART.sleepZLight` sobre cenário escuro e
   `ANIM_ART.sleepZ` nos demais (R2-4 da `squad-arte`, 21/09/2026).
 - **Dono**: `src/components/CompanionHUD.tsx` · **Régua**:
   `CompanionHUD.render.test.tsx`, `CompanionHUD.cta.test.tsx`,
@@ -2294,6 +2294,12 @@ da escada) **fecharam em `6affd501`**: a escada é só em inglês por decisão
 (13.18) e o degrau diz "Complete day!" (P5).
 
 ### 5.2 Overlay Electron
+
+- **Mapa 3D flutuante — a tela que abre por padrão (27/12/2026, `desktop/renderer/src/map/map.ts`).** Ilha principal com os sete
+  distritos → clicar num distrito entra no mapa interno dele (`goInto`) → clicar num prédio abre o app completo naquele prédio
+  (`useDesktopNav`: espera o app pronto e sem modal, e não tira o jogador de área de atividade). `Esc` ou a seta da barra voltam à
+  ilha; clicar no Soulmon abre o menu abaixo. A barra tem voltar, grão, manter por cima, abrir o app, interface clássica, minimizar
+  e fechar. O Passeio não aparece (R-38). Sem WebGL2, cai na clássica. O resto desta seção descreve o menu e a interface clássica.
 
 Dono da fronteira: `desktop/renderer/src/menu.ts` (`renderMain`, `renderTasks`,
 `renderSettings`) — e a fronteira de **cuidado** é `desktop/renderer/src/care.ts`,

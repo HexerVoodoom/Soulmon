@@ -817,15 +817,11 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Régua:** `functions/api/talents.parity.test.js`.
 
 **Exports adicionais (cobertura 09/12/2026):**
-- `HEAL_BOOST_MAX` (const) — 0,015: teto do nó de cura (`tal-pve-03`).
-- `RIFT_BITS_CAP_MAX` (const) — 30: teto de Bits a mais no teto diário da fenda (`tal-pve-04`).
-- `START_SHIELD_MAX` (const) — 0,01: teto do escudo inicial (`tal-pve-07`).
-- `talentPveAttrBonus` (function) — bônus PvE por atributo (só a Masmorra lê): `tal-pve-01` ATK, `tal-pve-02` DEF, `tal-pve-06` SPD; sem `attr` vale ATK.
-- `talentStartEnergy` (function) — `tal-pvp-04`: energia inicial do Duelo (até `START_ENERGY_MAX`).
-- `talentDotResist` (function) — `tal-pvp-06`: fração do dano contínuo que não chega (até `DOT_RESIST_MAX`).
-- `talentHealBoost` (function) — `tal-pve-03`: reforço de cura.
-- `talentRiftBitsCap` (function) — `tal-pve-04`: Bits a mais no teto diário da fenda (0/10/20/30).
-- `talentStartShield` (function) — `tal-pve-07`: escudo inicial.
+- `PICKABLE` (const) — a árvore espelhada: id → grau máximo, `kind`, valor por grau e pré-requisitos (REGISTRO §TALENTOS-48).
+- `talentValue(picks, bondLevel, kind)` (function) — valor do talento, igual ao do cliente.
+- `talentOf(save, kind)` (function) — o mesmo, com o Vínculo saindo do `totalXP` do save.
+- `talentAttrBonus` (function) — a parcela do talento em ATK/DEF/SPD.
+- `talentoDe(env, saveId, kind)` (function) — lê o save do KV e devolve o talento; qualquer falha vale 0. Usado no presente (`community.js`) e na Seiva (`guild.js`).
 
 ### `functions/api/_fichaJornada.js`
 **Dono de:** o ESPELHO no servidor da parte pura do registro `fichaJornada` (PR15c): sanea a forma, recalcula o `plano` dos `galhos` (o enviado é ignorado), faz cumprir a imutabilidade por estágio contra o save gravado e dá a família gravada que o duelo lê (`_duel.js › duelSide`: vale mais que o cache editável `soulmonSkills`, e só na lista fechada). Não recalcula a família (depende de seed e Oráculo fora do save — risco aceito, REGISTRO §2.33). Nunca rejeita o save.
@@ -1928,6 +1924,7 @@ Espelho de `sanitizeCuidado` (`src/utils/cuidado.ts`) aplicado ao campo `cuidado
 - **`_claPlantio.js`** — `PLANTIO_HIST_MAX` (400, igual ao TTL em dias) e `avisoKey(gid)` (`claPlantioAviso:<gid>`, último estágio avisado). **`_coop.js`** — `feiraCheerKey(gid, k, save)` (`feiraCheer:…`). **`_feira.js`** — `torcidaDoDia` e `torcerPeloCla` (D-49: torcida anônima, 1 vez por dia, escrita só na chave do próprio membro; ação `guildFeiraCheer` em `guild.js`, 409 no boss). **`_feiraLoja.js`** — `lerSave(env, save)`.
 - **`_dayCounters.js`** — `isoHourUtc(ms)`, `sanitizeArenaSeason`, `enforceArenaSeason(incoming, stored, nowMs)` (a temporada mensal mais nova vence e leva a escada, que pode voltar a 0; na mesma temporada só cresce), `riftLayersKey` (lastro do score do Endless Rift, ver `_resetGeral.js`).
 - **`_earlyAccess.js`** — `EA_INICIO_MS`/`EA_FIM_MS` (01/12/2026 a 01/01/2027, Brasília), `EA_ATRASO_DIAS` (3), `EA_PREMIOS`, `diaBrasilia(ms)`. **`_fundador.js`** — `FUNDADOR_PREMIOS` (4 ids), `FUNDADOR_DIAS_MAX`, `enforceFundador(state, gravado)` (monotônico), `grantFundadorOnServer(stored)` (concedente dev, `save.js` `action=fundadorGrant`, só o e-mail do dono).
+- **`functions/api/_manias.js`** / `_manias.d.ts` — `MANIAS` (manias e gostos do Soulmon por arquétipo, pt/en) e `maniaById`. Uma lista para o cliente (`soulmonCharacter.ts`, `petVoice.ts`) e o servidor (`chat.js`): o cliente manda só o id (`calmo.3`), nunca texto livre. O id é a posição: só acrescentar no fim. A `.d.ts` não importa de `src/` (o tsc do servidor puxaria o cliente).
 - **`_natal.js`** — `natalConcede`, `diasJogadosEmDezembro`, `fundoNatalLiberado` (10 dias), `NATAL_MARCOS`, `NATAL_PREMIOS`, `assinaturaNoNatal`, `natalEstornado`, `enforceNatal(state, gravado, agora, contados, { membro, estornado }, convidadosContados)`. **`_natalConvite.js`** — `CONVITE_META` (3), `CONVITE_DIAS` (3), `CONVITE_MAX_ABERTOS` (6), `CONVITE_BITS` (100), `CONVITE_FAISCAS` (2), `hashDe(saveId)` (16 hex), `normalizarCodigo`. **`_mensageiro.js`** — `MAIL_SPARKS_MAX` (5), `pendingReward` (agora conta faíscas, Créditos, item e moldura), `temItemNaCaixa(kv, id, item)`.
 - **`_essenceCombos.js`** — `ESSENCE_COMBOS` (gerado do catálogo `essenceCombos`). **`_focusJourney.js`** — `JOURNEY_SESSION_ESSENCES_CAP` (8), `JOURNEY_SESSION_ITEMS_CAP` (`p25: 6`, `p50: 10`), `ESSENCE_BY_ELEMENTS`, `ENV_ELEMENTS`, `ESSENCE_SIZE_ODDS`, `ESSENCE_SECOND_CHANCE` (0,6), `essenceCombos`, `chestLoot(seed, chest, keys, env, elems, extra)`, `floorLoot(seed, k)` (piso: baú nunca vazio, 1 comida fora dos tetos), `capLoot(ledger, claimId, items, essRun)`. `focus-journey.js` devolve também o dia anterior no `GET`.
 - **`_genFail.js` / `_genFail.d.ts`** — `GENFAIL_PREFIX`, `GENFAIL_TTL` (30 dias), `GENFAIL_WRITE_GAP_S` (540), `ALERT_FAILS` (3), `ALERT_WAIT_MS` (1 h), `ALERT_ACCOUNTS` (3), `PLATAFORMAS`, `mergeGenFail`, `deveAlertarConta`, `genFailView` (a `.d.ts` declara só `mergeGenFail`, `deveAlertarConta`, `genFailView`).

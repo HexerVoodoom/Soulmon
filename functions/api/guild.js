@@ -77,6 +77,7 @@ import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { GUILD_INVITE_HOURLY, contarConviteDoDia, parBloqueado, segundosAteAmanhaUtc } from './_conviteLimite.js';
 import { clientKey, takeTokenShared, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv, kvOrThrow } from './_kv.js';
+import { talentoDe } from './_talents.js';
 import { saldoGravadoDe } from './_bitsOrcamento.js';
 import { loadDuelSideWithSprite } from './_duelLoad.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
@@ -920,7 +921,8 @@ export async function handleGuild({ request, env }) {
     // Escreve só a chave pessoal da casa; o servidor decide o valor (o cliente nunca manda pontos).
     // No clã de teto 6 (`ritmo` 2) a roda ativa conta em dobro e a seiva também: cheio, rende como o cheio de 12.
     const ritmo = ritmoDaSeiva(g);
-    await somarPontos(env, g.id, id, 'missao', ritmo * pontosDeMissao(stagePower(perfil?.stage), ritmo * membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length));
+    await somarPontos(env, g.id, id, 'missao', ritmo * pontosDeMissao(stagePower(perfil?.stage), ritmo * membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length)
+      + await talentoDe(env, id, 'clanSap')); // talento `tar-seiva`: +1 ou +2, lido do save no servidor
     await cartao(g);
     // O EVENTO DA VOLTA (Feira: Chefe ou Desafio): calculado DEPOIS de tudo acima, para que a Missão, o fenômeno e a seiva
     // fiquem idênticos; campo ADITIVO (cliente antigo ignora), ausente com a Feira desligada, e falha aqui nunca derruba o golpe.

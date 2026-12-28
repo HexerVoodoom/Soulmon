@@ -24,6 +24,9 @@ import { GATES } from './_gates.js';
 const EARLY_STEPS = [75, 125, 200, 300, 400];
 const STEP_BASE = 400;
 const STEP_GROWTH = 100;
+/** Espelho de `BOND_LATE_*`: do nivel 20 em diante o passo e maior. */
+const LATE_FROM = 20;
+const LATE_BASE = 2500;
 
 /** Nível mínimo para LIGAR o PvP. Espelho de `BOND_PVP_MIN_LEVEL`. */
 export const BOND_PVP_MIN_LEVEL = GATES.pvp.minBond;
@@ -32,6 +35,7 @@ export const BOND_PVP_MIN_LEVEL = GATES.pvp.minBond;
 function stepFor(level) {
   if (level <= 0) return 0;
   if (level <= EARLY_STEPS.length) return EARLY_STEPS[level - 1];
+  if (level >= LATE_FROM) return LATE_BASE + STEP_GROWTH * (level - LATE_FROM);
   return STEP_BASE + STEP_GROWTH * (level - EARLY_STEPS.length);
 }
 

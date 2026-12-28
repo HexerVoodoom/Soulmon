@@ -11,6 +11,7 @@
 import { HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
+import { talentPrice, type TalentState } from './talents';
 
 export const HOME_SKINS_ATIVAS = true;
 export { HOME_SKINS_MAX };
@@ -106,7 +107,7 @@ export function injetarHomeSkins(skins: readonly HomeSkin[]): void {
 export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => (homeSkinIdOrNull(raw) && homeSkinById(raw) ? (raw as string) : null);
 export const sanitizeOwnedHomeSkins = (raw: unknown): string[] => clampOwnedHomeSkins(raw).filter(id => !!homeSkinById(id));
 
-export interface HomeSkinState {
+export interface HomeSkinState extends TalentState {
   gamePoints?: number;
   bitsOrigin?: BitsOrigin;
   ownedHomeSkins?: string[];
@@ -143,7 +144,7 @@ export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: s
   const k = homeSkinById(id);
   if (!k || !liberadas.has(id) || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
   if (homeSkinsDoJogador(s).has(id)) return 'already-owned';
-  if ((s.gamePoints ?? 0) < k.price) return 'no-funds';
+  if ((s.gamePoints ?? 0) < talentPrice(s, k.price)) return 'no-funds';
   return undefined;
 }
 
@@ -151,7 +152,7 @@ export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: s
 export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS, liberadas: ReadonlySet<string> = HOME_SKINS_LIBERADAS): { state: T; refused?: HomeSkinBuyRefusal } {
   const refused = homeSkinBuyRefusal(prev, id, ativas, liberadas);
   if (refused) return { state: prev, refused };
-  const price = homeSkinById(id)!.price!;
+  const price = talentPrice(prev, homeSkinById(id)!.price!);
   const next: T = spendBitsPaidFirst({ ...prev, gamePoints: (prev.gamePoints ?? 0) - price }, price);
   next.ownedHomeSkins = [...sanitizeOwnedHomeSkins(prev.ownedHomeSkins), id];
   return { state: next };

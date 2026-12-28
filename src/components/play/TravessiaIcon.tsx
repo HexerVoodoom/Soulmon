@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { PET_BACKGROUNDS } from '../../utils/backgrounds';
-import { sceneCss } from '../../utils/backgroundPortrait';
+import { cenaDaCaixa } from '../../utils/backgroundPortrait';
+import { useTurnoDaArte } from '../../utils/fundoHorario';
 import type { CrossingArea, Region } from '../../types/travessias';
 import { Icon } from '../ui/Icon';
 import { PixelIcon } from '../ui/PixelIcon';
@@ -44,11 +44,12 @@ export const AREA_LABEL: Record<CrossingArea, { en: string; pt: string }> = {
 
 /** O postal da região, decorativo (o nome da região vem sempre escrito ao lado). */
 export function RegionPostal({ region, width = 56, height = 44 }: { region: Region; width?: number; height?: number }) {
-  const bg = region.bgId ? PET_BACKGROUNDS[region.bgId] : undefined;
+  const turno = useTurnoDaArte();
+  const cena = region.bgId ? cenaDaCaixa(region.bgId, turno, width, height) : undefined;
   const style: CSSProperties = {
     width, height, flexShrink: 0, borderRadius: 'var(--sm2-radius-sm)',
-    background: (region.bgId ? sceneCss(region.bgId, width, height) : undefined) ?? 'radial-gradient(circle at 50% 30%, var(--sm2-surface-2), var(--sm2-bg) 80%)',
-    backgroundColor: bg?.baseColor,
+    background: cena?.css ?? 'radial-gradient(circle at 50% 30%, var(--sm2-surface-2), var(--sm2-bg) 80%)',
+    backgroundColor: cena?.baseColor,
     backgroundSize: 'cover', backgroundPosition: 'center bottom',
   };
   return <span aria-hidden="true" data-travessia-postal={region.id} style={style} />;

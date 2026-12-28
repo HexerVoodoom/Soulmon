@@ -1029,7 +1029,8 @@ Cada cenário (`PET_BACKGROUNDS`, `src/utils/backgrounds.ts`) declara:
   ou sem `baseColor`, porque aí o que se vê é o `--sm2-viewport-bg`, escuro nos
   dois temas. O `CompanionHUD` usa a resposta para escolher a folha do Z de
   dormir: `ANIM_ART.sleepZLight` (`fx/anim-sleep-z-light.png`) sobre cenário
-  escuro, `ANIM_ART.sleepZ` (teal) sobre claro. **Régua: nenhuma** além do
+  escuro, `ANIM_ART.sleepZ` (teal) sobre claro; com a arte do outro horário no
+  ar, quem responde é `fundoHorario.ts › cenaEscura`. **Régua: nenhuma** além do
   guard geral de assets (§5.6).
 
 `PET_BACKGROUNDS` tem **55** entradas em 29/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`; eram 35 em 01/10/2026 e 41 em `f3acead1`) e **55** `horizonY:` (todas): destas, **20** são `bg-mission-*` (`grep -c "^  'bg-mission-" src/utils/backgrounds.ts`; eram 6 — os 14 novos, de `bg-mission-chuva` a `bg-mission-ouro`, entraram depois de `f3acead1`, todos `outdoor`, `horizonY` 74), os 5 `bg-guild-*` e os 2 postais do Passeio; a lista de 22 comuns + 6 missões abaixo é a de 01/10/2026: 22 comuns/comprados + os 6 `bg-mission-*`

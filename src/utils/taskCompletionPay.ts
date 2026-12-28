@@ -23,6 +23,7 @@
 import type { GameState, Task } from '../contexts/GameStateContext';
 import { completeTask } from './careRules';
 import { awardBondXP } from './bond';
+import { talentOf } from './talents';
 import { withFrogXpBonus } from './markKitchen';
 import { effortOf, isHaunted } from './taskTriage';
 import { playerDayKey } from './playerDay';
@@ -76,7 +77,7 @@ export function settleTaskCompletion<S extends GameState>(prev: S, task: Task, r
   // D-115: o reforço do prato do sapo entra antes do recibo, para o "Desmarcar" estornar junto.
   const next = feito === prev ? prev : withFrogXpBonus(feito, awardBondXP(
     feito,
-    { kind: 'completion', weight: effortOf(task) },
+    { kind: 'completion', weight: effortOf(task), bonus: talentOf(prev, 'taskXp') },
     playerDayKey(now, prev.playerDayTz),
   ), taskId, now);
   const paid = next !== prev;

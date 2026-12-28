@@ -7,7 +7,7 @@ import { ELEMENT_SILHUETA } from './elementSilhueta.data';
 import {
   M3_DELTA_E_STEP, M3_MIN_DELTA_E, M3_MIN_DELTA_E_DALTONICO, M3_MIN_DELTA_E_PALETA, M3_PARES_PROIBIDOS, ciede2000, m3Conflito, m3DeltaE,
   M3_COR_PROXIMA_SILHUETA, M3_MAX_SILHUETA, m3DeltaBrilho, m3DeltaEDaltonico, m3DeltaEPaleta, m3ParProibido, m3Silhueta, m3SilhuetaConfunde,
-  pickM3Distinct, simulaDaltonismo,
+  pickM3Distinct, simulaDaltonismo, m3DeltaMatiz, M3_MIN_MATIZ,
 } from './match3Cores';
 import { pickMixedElements, mixedElementPool, mixedElementsForSeed } from './match3Pvp';
 
@@ -208,5 +208,25 @@ describe('Match-3: Flora e Titã (REGISTRO §402, dono 15/11/2026)', () => {
     }
     const pool = mixedElementPool();
     for (const a of ['flora', 'tita']) expect(pool.filter(b => b !== a && !m3Conflito(a, b)).length).toBeGreaterThan(40);
+  });
+});
+
+describe('Match-3: uma família de cor por tabuleiro (rodada 4, 27/12/2026)', () => {
+  it('dois verdes ou dois vermelhos conflitam; cores opostas não', () => {
+    expect(m3DeltaMatiz('planta', 'vida')).toBeLessThan(M3_MIN_MATIZ);
+    expect(m3DeltaMatiz('fogo', 'agua')).toBeGreaterThanOrEqual(M3_MIN_MATIZ);
+    expect(m3ParProibido('cometa', 'meteoro')).toBe(true);
+  });
+  it('em 2000 sementes quase nenhum sorteio relaxa e, sem relaxar, nenhum par divide família', () => {
+    const pool = mixedElementPool();
+    let relax = 0;
+    for (let sd = 1; sd <= 2000; sd++) {
+      const r = pickM3Distinct(pickMixedElements(mulberry32(sd * 104729), pool, pool.length), 6);
+      expect(r.elements).toHaveLength(6);
+      expect(r.relaxado).toBe(false);
+      if (r.matiz < M3_MIN_MATIZ) { relax++; continue; }
+      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) expect(m3DeltaMatiz(r.elements[i], r.elements[j])).toBeGreaterThanOrEqual(M3_MIN_MATIZ);
+    }
+    expect(relax).toBeLessThan(40); // 2%
   });
 });

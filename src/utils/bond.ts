@@ -33,7 +33,7 @@
  *    USUÁRIO: cada Vínculo dá 1 ponto de talento (`utils/talents.ts`) e abre portões (`utils/gates.ts`).
  *    O que NÃO mudou: o CATÁLOGO `BOND_REWARDS` segue cosmético (decoração/cenário de `utils/shop.ts`,
  *    sonhos do `DREAM_CATALOG`, títulos) e NUNCA Bits/Emblemas/Créditos. A ÚNICA vantagem de combate
- *    entra por talento, com TETO ÚNICO de 5% somando talento+equipamento+Comércio+Renascimento
+ *    entra por talento, com TETO ÚNICO de 5% somando talento+equipamento+prato
  *    (`combate/bonus.ts`). Dinheiro real nunca compra Vínculo, ponto de talento nem esse %.
  * 4. **O NÍVEL NUNCA É PERSISTIDO.** Ele é derivado de `totalXP`, sempre, por
  *    esta função. Guardar `bondLevel` no save é o footgun 9 (regra copiada
@@ -92,10 +92,10 @@ export const XP_MEAL_INVITE = 5;
 
 export type BondEvent =
   /** Conclusão de hábito/tarefa. `weight` = PESO DE ESFORÇO (nunca contagem de itens). */
-  | { kind: 'completion'; weight: number; habitTier?: HabitTier }
+  | { kind: 'completion'; weight: number; habitTier?: HabitTier; /** talento `tar-xp` (fração) */ bonus?: number }
   /** Uma SUBTAREFA concluída (`XP_STEP_FRACTION` do XP da conclusão). `weight` = o da tarefa-mãe. */
   | { kind: 'stepCompletion'; weight: number; habitTier?: HabitTier }
-  | { kind: 'perfectDay' }
+  | { kind: 'perfectDay'; /** talento `tar-dia` (XP) */ bonus?: number }
   | { kind: 'restNight' }
   | { kind: 'dreamNew' }
   | { kind: 'nightmareCleared' }
@@ -124,7 +124,8 @@ export function bondXP(event: BondEvent): number {
   switch (event.kind) {
     case 'completion': {
       const weight = Math.max(0, safe(event.weight));
-      const mult = 1 + (event.habitTier ? HABIT_TIER_BONUS[event.habitTier] : 0);
+      // O bônus do talento soma ao do hábito antes de arredondar.
+      const mult = 1 + (event.habitTier ? HABIT_TIER_BONUS[event.habitTier] : 0) + Math.max(0, safe(event.bonus));
       return Math.max(0, Math.round(XP_PER_EFFORT * weight * mult));
     }
     case 'stepCompletion': {
@@ -133,7 +134,7 @@ export function bondXP(event: BondEvent): number {
       const mult = 1 + (event.habitTier ? HABIT_TIER_BONUS[event.habitTier] : 0);
       return Math.max(1, Math.round(XP_PER_EFFORT * weight * mult * XP_STEP_FRACTION));
     }
-    case 'perfectDay': return XP_PERFECT_DAY;
+    case 'perfectDay': return XP_PERFECT_DAY + Math.max(0, safe(event.bonus));
     case 'restNight': return XP_REST_NIGHT;
     case 'dreamNew': return XP_NEW_DREAM;
     case 'nightmareCleared': return XP_NIGHTMARE_CLEARED;
@@ -272,11 +273,18 @@ const BOND_EARLY_STEPS = [75, 125, 200, 300, 400] as const;
 /** Passo além da tabela inicial: cresce +100 por nível. */
 const BOND_STEP_BASE = 400;
 const BOND_STEP_GROWTH = 100;
+/**
+ * Do Vínculo 20 em diante o passo é maior: 2500 + 100 por nível (dono, 27/12/2026; antes a mesma reta seguia, 1900 no 20).
+ * Até o 20 nada muda. O 48, onde a árvore de talentos fecha, pede 125.000 XP.
+ */
+const BOND_LATE_FROM = 20;
+const BOND_LATE_BASE = 2500;
 
 /** XP necessário para SAIR do nível `level` (ou seja, chegar em `level + 1`). */
 function stepFor(level: number): number {
   if (level <= 0) return 0;
   if (level <= BOND_EARLY_STEPS.length) return BOND_EARLY_STEPS[level - 1];
+  if (level >= BOND_LATE_FROM) return BOND_LATE_BASE + BOND_STEP_GROWTH * (level - BOND_LATE_FROM);
   return BOND_STEP_BASE + BOND_STEP_GROWTH * (level - BOND_EARLY_STEPS.length);
 }
 

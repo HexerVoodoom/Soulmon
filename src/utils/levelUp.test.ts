@@ -37,7 +37,8 @@ describe('levelUpGains — vem dos donos, não de número escrito aqui', () => {
     expect(levelUpGains(1, 6).talentPoints).toBe(5);
   });
   it('passado o teto de talentos, 0', () => {
-    expect(levelUpGains(30, 31).talentPoints).toBe(0);
+    expect(levelUpGains(30, 31).talentPoints).toBe(1);
+    expect(levelUpGains(48, 49).talentPoints).toBe(0);
   });
   it('recompensas do Vínculo dos níveis cruzados, do mais alto ao mais baixo, no máximo 3', () => {
     const g = levelUpGains(1, 13);

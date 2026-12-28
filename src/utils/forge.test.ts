@@ -9,7 +9,7 @@ import {
   sanitizeForge, pieceLevel, pieceBonus, ownedPieceBonus, PRIMARY_ATTR, ALT_ATTR, type ForgeChoice,
 } from './forge';
 import {
-  applyUpgrade, applyRedo, applyForgeGrant, upgradeRefusal, redoRefusal, upgradeCost, redoBitsPrice, type ForgeGameState,
+  applyUpgrade, applyRedo, applyForgeGrant, upgradeRefusal, redoRefusal, upgradeCost, type ForgeGameState,
 } from './forgeActions';
 import { EQUIP_CATALOG, SLOT_ATTR, TIER_PCT, equipAttrBonus, type EquipmentState } from './equipment';
 import { MATERIAL_BUILDING, materialOf, QUEST_BUILDINGS, MATERIAL_CAP } from './buildingQuests';
@@ -260,10 +260,6 @@ describe('refazer a escolha', () => {
     expect(redoRefusal(nivel3(), 'eq-nucleo-t1', 4, 'b', 'bits')).toBe('bad-level');
     expect(redoRefusal(nivel3(), 'eq-rastro-t1', 2, 'b', 'bits')).toBe('not-owned');
   });
-  it('o desconto do Comércio vale no preço de refazer', () => {
-    expect(redoBitsPrice('eq-nucleo-t1', [])).toBe(REDO_BITS);
-    expect(redoBitsPrice('eq-nucleo-t1', ['tal-com-01', 'tal-com-01'])).toBe(Math.ceil(REDO_BITS * 0.92));
-  });
 });
 
 describe('sanitizeForge', () => {
@@ -287,7 +283,7 @@ describe('fiação', () => {
     const src = readFileSync(`${process.cwd()}/src/contexts/useTalentBonus.ts`, 'utf8');
     expect(src).toMatch(/equipScalar\(equipment, forge\)/);
     expect(src).toMatch(/equipAttrBonus\(equipment, forge\)/);
-    expect(src).toMatch(/talentPveAttrBonus\(picks, bondLevelFor\(xp \?\? 0\)\), equipment, forge\)/); // a Masmorra: talento por canal + equipamento, um teto
+    expect(src).toMatch(/talentAttrBonus\(picks, bondLevelFor\(xp \?\? 0\)\), equipment, forge\)/); // a Masmorra: talento por canal + equipamento, um teto
     const duel = readFileSync(`${process.cwd()}/functions/api/_duel.js`, 'utf8');
     expect(duel).toMatch(/equipAttrBonus\(state\.equipment, state\.forge\)/);
   });

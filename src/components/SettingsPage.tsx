@@ -22,6 +22,7 @@ import { isTelemetryEnabled, setTelemetryEnabled, telemetryConsentCopy } from '.
 import { useTheme } from '../contexts/ThemeContext';
 import { UiSkinRow } from './UiSkinRow';
 import { desligarMusica, ligarMusica, musicaPreferida } from '../utils/musica';
+import { ligarFundoCrt, useFundoCrt } from '../utils/fundoCrt';
 import { APP_VERSION, FeedbackRow } from './FeedbackLink';
 import { BugReportRow } from './BugReportRow';
 import { ProfileEditor } from './perfil/ProfileEditor';
@@ -272,6 +273,7 @@ export function SettingsPage({
   const [editHomeOpen, setEditHomeOpen] = useState(false);
   const [widgetFramesOpen, setWidgetFramesOpen] = useState(false);
   const [musica, setMusica] = useState(() => musicaPreferida());
+  const fundoCrt = useFundoCrt();
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
   const idiomasExtras = idiomasDoSeletor();
@@ -604,6 +606,16 @@ export function SettingsPage({
           />
           </>
         )}
+
+        <Sub>{tx('Visual', 'Display')}</Sub>
+        <SwitchRow
+          checked={fundoCrt}
+          onToggle={() => ligarFundoCrt(!fundoCrt)}
+          label={tx('Tela anos 90 no fundo', '90s screen background')}
+          language={language}
+          infoLabel={tx('Sobre a tela anos 90', 'About the 90s screen')}
+          info={tx('Põe linhas de TV antiga no cenário da Home. O Soulmon e os botões não mudam. Vale só neste aparelho.', 'Adds old TV scanlines to the Home scenery. Your Soulmon and the buttons stay the same. Applies to this device only.')}
+        />
 
         <Sub>{tx('Notificações', 'Notifications')}</Sub>
         <SwitchRow

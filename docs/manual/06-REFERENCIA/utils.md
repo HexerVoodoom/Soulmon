@@ -16,7 +16,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Tarefas e hábitos** — [`categoryExamples.ts`](#srcutilscategoryexamplests), [`goalToCategory.ts`](#srcutilsgoaltocategoryts), [`habitCreate.ts`](#srcutilshabitcreatets), [`habitRhythm.ts`](#srcutilshabitrhythmts), [`quickAdd.ts`](#srcutilsquickaddts), [`rituals.ts`](#srcutilsritualsts), [`taskSuggestions.ts`](#srcutilstasksuggestionsts), [`taskTriage.ts`](#srcutilstasktriagets), [`tinyOffer.ts`](#srcutilstinyofferts), [`weekBalance.ts`](#srcutilsweekbalancets)
 **Economia (moedas, loja, monetização)** — [`backgrounds.ts`](#srcutilsbackgroundsts), [`cosmeticosNovos.ts`](#srcutilscosmeticosnovosts), [`cosmeticosNovosCores.ts`](#srcutilscosmeticosnovoscorests), [`honraDecor.ts`](#srcutilshonradecorts), [`cristalFundador.ts`](#srcutilscristalfundadorts), [`fundador.ts`](#srcutilsfundadorts), [`fundadorCatalogo.ts`](#srcutilsfundadorcatalogots), [`currencies.ts`](#srcutilscurrenciests), [`desktopStore.ts`](#srcutilsdesktopstorets), [`entitlements.ts`](#srcutilsentitlementsts), [`mercadoCatalog.ts`](#srcutilsmercadocatalogts), [`missions.ts`](#srcutilsmissionsts), [`monetization.ts`](#srcutilsmonetizationts), [`offerMoment.ts`](#srcutilsoffermomentts), [`playBilling.ts`](#srcutilsplaybillingts), [`priceLabel.ts`](#srcutilspricelabelts), [`seasons.ts`](#srcutilsseasonsts), [`shop.ts`](#srcutilsshopts), [`shopBuy.ts`](#srcutilsshopbuyts), [`weeklyMissions.ts`](#srcutilsweeklymissionsts)
 **Jogos (arena, masmorra, torneio)** — [`arena.ts`](#srcutilsarenats), [`arenaSorteio.ts`](#srcutilsarenasorteiots), [`arenaComponentes.ts`](#srcutilsarenacomponentests), [`arenaTema.ts`](#srcutilsarenatemats), [`dungeon.ts`](#srcutilsdungeonts), [`profissaoMasmorra.ts`](#srcutilsprofissaomasmorrats), [`dungeonScenes.ts`](#srcutilsdungeonscenests), [`visorScenes.ts`](#srcutilsvisorscenests), [`fxArt.ts`](#srcutilsfxartts), [`tournamentSeason.ts`](#srcutilstournamentseasonts), [`tournamentTiers.ts`](#srcutilstournamenttiersts)
-**Oráculo, ficha e sprites** — [`adventureArt.ts`](#srcutilsadventureartts), [`decorArt.ts`](#srcutilsdecorartts), [`decorLuz.ts`](#srcutilsdecorluzts), [`achievements.ts`](#srcutilsachievementsts), [`animArt.ts`](#srcutilsanimartts), [`attackFxArt.ts`](#srcutilsattackfxartts), [`emblemArt.ts`](#srcutilsemblemartts), [`gainArt.ts`](#srcutilsgainartts), [`generateCharacterUses.ts`](#srcutilsgeneratecharacterusests), [`hudArt.ts`](#srcutilshudartts), [`placeholderArt.ts`](#srcutilsplaceholderartts), [`sigilArt.ts`](#srcutilssigilartts), [`dreamArt.ts`](#srcutilsdreamartts), [`elementIconArt.ts`](#srcutilselementiconartts), [`gateDraft.ts`](#srcutilsgatedraftts), [`itemArt.ts`](#srcutilsitemartts), [`libraryNpcs.ts`](#srcutilslibrarynpcsts), [`newReading.ts`](#srcutilsnewreadingts), [`oracle.ts`](#srcutilsoraclets), [`oracleDraft.ts`](#srcutilsoracledraftts), [`pixelizer.ts`](#srcutilspixelizerts), [`soulProfile/astrology/chart.ts`](#srcutilssoulprofileastrologychartts), [`soulProfile/astrology/labels.ts`](#srcutilssoulprofileastrologylabelsts), [`soulProfile/astrology/prominence.ts`](#srcutilssoulprofileastrologyprominencets), [`soulProfile/astrology/types.ts`](#srcutilssoulprofileastrologytypests), [`soulProfile/axes.ts`](#srcutilssoulprofileaxests), [`soulProfile/bestiary/select.ts`](#srcutilssoulprofilebestiaryselectts), [`soulProfile/cities.ts`](#srcutilssoulprofilecitiests), [`soulProfile/derivedElements.ts`](#srcutilssoulprofilederivedelementsts), [`soulProfile/essenceLabels.ts`](#srcutilssoulprofileessencelabelsts), [`soulProfile/ficha/buildSheet.ts`](#srcutilssoulprofilefichabuildsheetts), [`soulProfile/ficha/capture.ts`](#srcutilssoulprofilefichacapturets), [`soulProfile/ficha/companheiro.ts`](#srcutilssoulprofilefichacompanheirots), [`soulProfile/ficha/cascata.ts`](#srcutilssoulprofilefichacascatats), [`soulProfile/ficha/classTitle.ts`](#srcutilssoulprofilefichaclasstitlets), [`soulProfile/ficha/comportamento.ts`](#srcutilssoulprofilefichacomportamentots), [`soulProfile/ficha/comportamentoSimulacao.ts`](#srcutilssoulprofilefichacomportamentosimulacaots), [`soulProfile/ficha/fromInput.ts`](#srcutilssoulprofilefichafrominputts), [`soulProfile/ficha/manifestacao.ts`](#srcutilssoulprofilefichamanifestacaots), [`soulProfile/ficha/manifestacaoSave.ts`](#srcutilssoulprofilefichamanifestacaosavets), [`soulProfile/ficha/realEngine.ts`](#srcutilssoulprofileficharealenginets), [`soulProfile/ficha/elementoNome.ts`](#srcutilssoulprofilefichaelementonomets), [`soulProfile/ficha/nomeEspecial.ts`](#srcutilssoulprofilefichanomeespecialts), [`soulProfile/ficha/strikeForm.ts`](#srcutilssoulprofilefichastrikeformts), [`soulProfile/ficha/realSkillPower.ts`](#srcutilssoulprofileficharealskillpowerts), [`soulProfile/ficha/skills.ts`](#srcutilssoulprofilefichaskillsts), [`soulProfile/ficha/types.ts`](#srcutilssoulprofilefichatypests), [`soulProfile/identity.ts`](#srcutilssoulprofileidentityts), [`soulProfile/index.ts`](#srcutilssoulprofileindexts), [`soulProfile/numerology.ts`](#srcutilssoulprofilenumerologyts), [`soulProfile/perfisSinteticos.ts`](#srcutilssoulprofileperfissinteticosts), [`soulProfile/personality/labels.ts`](#srcutilssoulprofilepersonalitylabelsts), [`soulProfile/personality/questions.ts`](#srcutilssoulprofilepersonalityquestionsts), [`soulProfile/personality/scoring.ts`](#srcutilssoulprofilepersonalityscoringts), [`soulProfile/personality/types.ts`](#srcutilssoulprofilepersonalitytypests), [`soulProfile/pipeline.ts`](#srcutilssoulprofilepipelinets), [`soulProfile/profile.ts`](#srcutilssoulprofileprofilets), [`soulProfile/ritualAnswers.ts`](#srcutilssoulprofileritualanswersts), [`soulProfile/types.ts`](#srcutilssoulprofiletypests), [`spriteCopy.ts`](#srcutilsspritecopyts), [`spriteDoPerfil.ts`](#srcutilsspritedoperfilts), [`spriteGen.ts`](#srcutilsspritegents), [`spriteLibrary.ts`](#srcutilsspritelibraryts), [`spriteRunner.ts`](#srcutilsspriterunnerts), [`spriteTrigger.ts`](#srcutilsspritetriggerts), [`sprites.ts`](#srcutilsspritests)
+**Oráculo, ficha e sprites** — [`adventureArt.ts`](#srcutilsadventureartts), [`decorArt.ts`](#srcutilsdecorartts), [`decorLuz.ts`](#srcutilsdecorluzts), [`achievements.ts`](#srcutilsachievementsts), [`animArt.ts`](#srcutilsanimartts), [`attackFxArt.ts`](#srcutilsattackfxartts), [`emblemArt.ts`](#srcutilsemblemartts), [`gainArt.ts`](#srcutilsgainartts), [`generateCharacterUses.ts`](#srcutilsgeneratecharacterusests), [`hudArt.ts`](#srcutilshudartts), [`placeholderArt.ts`](#srcutilsplaceholderartts), [`sigilArt.ts`](#srcutilssigilartts), [`dreamArt.ts`](#srcutilsdreamartts), [`elementIconArt.ts`](#srcutilselementiconartts), [`gateDraft.ts`](#srcutilsgatedraftts), [`itemArt.ts`](#srcutilsitemartts), [`libraryNpcs.ts`](#srcutilslibrarynpcsts), [`newReading.ts`](#srcutilsnewreadingts), [`oracle.ts`](#srcutilsoraclets), [`oracleDraft.ts`](#srcutilsoracledraftts), [`pixelizer.ts`](#srcutilspixelizerts), [`soulProfile/astrology/chart.ts`](#srcutilssoulprofileastrologychartts), [`soulProfile/astrology/labels.ts`](#srcutilssoulprofileastrologylabelsts), [`soulProfile/astrology/prominence.ts`](#srcutilssoulprofileastrologyprominencets), [`soulProfile/astrology/types.ts`](#srcutilssoulprofileastrologytypests), [`soulProfile/axes.ts`](#srcutilssoulprofileaxests), [`soulProfile/bestiary/select.ts`](#srcutilssoulprofilebestiaryselectts), [`soulProfile/cities.ts`](#srcutilssoulprofilecitiests), [`soulProfile/derivedElements.ts`](#srcutilssoulprofilederivedelementsts), [`soulProfile/essenceLabels.ts`](#srcutilssoulprofileessencelabelsts), [`soulProfile/ficha/buildSheet.ts`](#srcutilssoulprofilefichabuildsheetts), [`soulProfile/ficha/capture.ts`](#srcutilssoulprofilefichacapturets), [`soulProfile/ficha/companheiro.ts`](#srcutilssoulprofilefichacompanheirots), [`soulProfile/ficha/cascata.ts`](#srcutilssoulprofilefichacascatats), [`soulProfile/ficha/classTitle.ts`](#srcutilssoulprofilefichaclasstitlets), [`soulProfile/ficha/comportamento.ts`](#srcutilssoulprofilefichacomportamentots), [`soulProfile/ficha/comportamentoSimulacao.ts`](#srcutilssoulprofilefichacomportamentosimulacaots), [`soulProfile/ficha/fromInput.ts`](#srcutilssoulprofilefichafrominputts), [`soulProfile/ficha/manifestacao.ts`](#srcutilssoulprofilefichamanifestacaots), [`soulProfile/ficha/manifestacaoSave.ts`](#srcutilssoulprofilefichamanifestacaosavets), [`soulProfile/ficha/renovarPerfil.ts`](#srcutilssoulprofileficharenovarperfilts), [`soulProfile/ficha/realEngine.ts`](#srcutilssoulprofileficharealenginets), [`soulProfile/ficha/elementoNome.ts`](#srcutilssoulprofilefichaelementonomets), [`soulProfile/ficha/nomeEspecial.ts`](#srcutilssoulprofilefichanomeespecialts), [`soulProfile/ficha/strikeForm.ts`](#srcutilssoulprofilefichastrikeformts), [`soulProfile/ficha/realSkillPower.ts`](#srcutilssoulprofileficharealskillpowerts), [`soulProfile/ficha/skills.ts`](#srcutilssoulprofilefichaskillsts), [`soulProfile/ficha/types.ts`](#srcutilssoulprofilefichatypests), [`soulProfile/identity.ts`](#srcutilssoulprofileidentityts), [`soulProfile/index.ts`](#srcutilssoulprofileindexts), [`soulProfile/numerology.ts`](#srcutilssoulprofilenumerologyts), [`soulProfile/perfisSinteticos.ts`](#srcutilssoulprofileperfissinteticosts), [`soulProfile/personality/labels.ts`](#srcutilssoulprofilepersonalitylabelsts), [`soulProfile/personality/questions.ts`](#srcutilssoulprofilepersonalityquestionsts), [`soulProfile/personality/scoring.ts`](#srcutilssoulprofilepersonalityscoringts), [`soulProfile/personality/types.ts`](#srcutilssoulprofilepersonalitytypests), [`soulProfile/pipeline.ts`](#srcutilssoulprofilepipelinets), [`soulProfile/profile.ts`](#srcutilssoulprofileprofilets), [`soulProfile/ritualAnswers.ts`](#srcutilssoulprofileritualanswersts), [`soulProfile/types.ts`](#srcutilssoulprofiletypests), [`spriteCopy.ts`](#srcutilsspritecopyts), [`spriteDoPerfil.ts`](#srcutilsspritedoperfilts), [`spriteGen.ts`](#srcutilsspritegents), [`spriteLibrary.ts`](#srcutilsspritelibraryts), [`spriteRunner.ts`](#srcutilsspriterunnerts), [`spriteTrigger.ts`](#srcutilsspritetriggerts), [`sprites.ts`](#srcutilsspritests)
 **Som** — [`audioBus.ts`](#srcutilsaudiobusts), [`loudness.ts`](#srcutilsloudnessts), [`musica.ts`](#srcutilsmusicats), [`sfxCombate.ts`](#srcutilssfxcombatets), [`sfxCombateCarga.ts`](#srcutilssfxcombatecargats), [`somBotaoBloqueado.ts`](#srcutilssombotaobloqueadots), [`sonsInterface.ts`](#srcutilssonsinterfacets), [`sonsInterfaceCarga.ts`](#srcutilssonsinterfacecargats), [`sonsInterfaceEpicos.ts`](#srcutilssonsinterfaceepicosts), [`sonsInterfaceSimples.ts`](#srcutilssonsinterfacesimplests), [`sonsAssets.ts`](#srcutilssonsassetsts), [`sounds.ts`](#srcutilssoundsts), [`trilha.ts`](#srcutilstrilhats)
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
@@ -314,10 +314,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:**
 - `PetBackground` (interface) — campos: `namePt`, `nameEn`, `css`, `setting`, `slots`, `baseColor`, `horizonY`.
 - `PET_BACKGROUNDS` — tabela/dado de configuração (ver código; 41+ linhas). Desde 15/09/2026 os 19 cenários que eram gradiente CSS (ou arte 800² antiga) viraram arte PINTADA 1200×648 (`cenarios-20260915`) — `css` agora é sempre `url(...)`, `matrix`/`ocean`/`gameboy` deixaram de ser `'void'` (a arte nova tem chão desenhado em 74%) e passaram a `'outdoor'`/`'indoor'` com `GROUND_SLOTS`.
-- Os cinco cenários do Bosque `bg-guild-clareira`/`-ramagem`/`-copa`/`-mata`/`-bosque-antigo` (29/09/2026): `setting: 'outdoor'`, `horizonY: 66`. ⚰️ Eram PLACEHOLDERS em gradiente; desde 30/09/2026 (fundos-v2, rodada 3) o `css` é `url(<png 1200×648>)` e a `baseColor` vem da faixa de baixo (5%) de cada PNG (`#173537`, `#173739`, `#18373b`, `#19373b`, `#19363b`). Ganhos por conquista (7 dias distintos de fio), FORA de `SHOP_BG_ACCENTS` — nem loja, nem sorteio da masmorra (o mesmo desenho dos `bg-mission-*`).
-- Os postais do Passeio `bg-campina` (`#172a2d`, `GROUND_SLOTS`) e `bg-cavernas` (`#183135`, `FULL_SLOTS`), desde 30/09/2026: `setting: 'outdoor'`, `horizonY: 74`, também fora de `shop.ts`/`SHOP_BG_ACCENTS` (só o postal da região, `data/travessiasCatalog.ts` › `bgId`). `PET_BACKGROUNDS` tem 35 entradas em 01/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`).
+- Os cinco cenários do Bosque `bg-guild-clareira`/`-ramagem`/`-copa`/`-mata`/`-bosque-antigo` (29/09/2026): `setting: 'outdoor'`, `horizonY: 66`. ⚰️ Eram PLACEHOLDERS em gradiente; desde 30/09/2026 (fundos-v2, rodada 3) o `css` é `url(<png 1200×648>)` e a `baseColor` vem da faixa de baixo (5%) de cada PNG (hoje `#123c36`, `#0f4149`, `#173837`, `#24403f`, `#073534`). Ganhos por conquista (7 dias distintos de fio), FORA de `SHOP_BG_ACCENTS` — nem loja, nem sorteio da masmorra (o mesmo desenho dos `bg-mission-*`).
+- Os postais do Passeio `bg-campina` (`#082329`, `GROUND_SLOTS`) e `bg-cavernas` (`#0e2f33`, `FULL_SLOTS`), desde 30/09/2026: `setting: 'outdoor'`, `horizonY: 74`, também fora de `shop.ts`/`SHOP_BG_ACCENTS` (só o postal da região, `data/travessiasCatalog.ts` › `bgId`). `PET_BACKGROUNDS` tem 35 entradas em 01/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`).
 - Desde 30/09/2026 (`3a56de2f`) três `nameEn` mudaram (`namePt` intacto): `bg-forest` → "Old-Growth Forest" (também na recompensa `bond-4-forest` de `bond.ts` e no item de `shop.ts`), `bg-snow` → "Frostlands", `bg-mission-filecity` → "Archive City".
-- `isDarkBackground(id)` — desde `66e32d43` (21/09/2026, R2-4): o cenário equipado é ESCURO? Luminância relativa da `baseColor` < 0,5; sem cenário, ou cenário sem `baseColor` (hex de 6 dígitos), devolve `true` (o que se vê é o `--sm2-viewport-bg`, escuro nos dois temas). Decide qual folha de `anim-sleep-z` a Home usa (`ANIM_ART.sleepZLight` sobre escuro).
+- `isDarkBackground(id)` — desde `66e32d43` (21/09/2026, R2-4): o cenário equipado é ESCURO? Luminância relativa da `baseColor` < 0,5; sem cenário, ou cenário sem `baseColor` (hex de 6 dígitos), devolve `true` (o que se vê é o `--sm2-viewport-bg`, escuro nos dois temas). Decide qual folha de `anim-sleep-z` a Home usa (`ANIM_ART.sleepZLight` sobre escuro) quando a arte no ar é a original; com a do outro horário quem decide é `fundoHorario.ts › cenaEscura`.
 **Chamado por:** `src/components/CompanionHUD.tsx`, `src/components/PetStageDecor.tsx`, `src/components/mercado/ShopShelf.tsx`, `src/utils/dungeonScenes.ts` (`grep -rl "from '.*/backgrounds'" src`, 24/09/2026 — ⚰️ `ShopModal.tsx` apagado em `ac631987`, a prateleira herdou o import — `src/App.tsx` saiu da lista: não importa mais o módulo).
 **Régua:** nenhuma (`ls src/utils/backgrounds*.test.ts` vazio, 21/09/2026).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
@@ -327,6 +327,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `GUILD_SCENES_RETIRED_IDS` (const) — set dos cenários `bg-guild-*` ainda fora do jogo (D-26; os 5 voltaram com arte nova). `GUILD_SCENES_RETIRED` (const) — algum ainda aposentado?
 - `isGuildScene` (const) — id começa com `bg-guild-`. `isGuildSceneRetired` (const) — está no set de aposentados.
 - `visibleBackground` (function) — cenário a desenhar a partir do campo equipado: aposentado = `null`; o save não é tocado.
+
+### `src/utils/fundoCrt.ts`
+Filtro de tela anos 90 (CRT) no fundo da Home: liga/desliga por aparelho (`STORAGE_KEYS.FUNDO_CRT`).
+
+### `src/utils/fundoHorario.ts`
+Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h) escolhe a arte; `periodoDoDia` segue só para o céu sem cenário. `useTurnoDaArte` e `usePeriodoDoDia` trocam a tela aberta na virada (10 min e ao voltar ao app). `cenaDoHorario(id, turno)` e `varianteDoHorario` devolvem `Cena` (`css` + `baseColor`); `cenaEscura` escolhe a folha do Z. Arte do outro horário em `assets/backgrounds/horario/hora-*`; sem arquivo, vale o original. A loja lê sempre `PET_BACKGROUNDS[id].css`. Régua: `src/utils/fundoHorario.test.ts`.
+
+### `src/utils/fundoHorarioCores.ts`
+`FUNDO_HORARIO_CORES`: `baseColor` (média dos 32 px de baixo) de cada arte de `assets/backgrounds/horario/`. GERADO por `node scripts/gen-fundo-horario-cores.mjs`; não editar à mão. No tema claro a Home pinta essa cor no pé da cena.
 
 ### `src/utils/bond.ts`
 **Dono de:** O Nível de Vínculo: a trilha unificadora de XP que soma todos os sistemas de cuidado (`docs/PLANO-PRODUTO.md`, Parte 4). ⚠️ Desde o combate v3 (PR7, 06/10/2026) o Vínculo é também o level do usuário (1 ponto de talento por Vínculo, portões em `gates.ts`): o invariante 3 "recompensas só cosméticas" foi reescrito (REGISTRO §24 item 1); o catálogo `BOND_REWARDS` segue cosmético.
@@ -1498,10 +1507,10 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `specialOfPve` (function) — monta o `Special` com o poder do PvE (`SPECIAL_POWER_PVE`); usado por Arena/Masmorra/Pesadelo/inimigos.
 - `PveEngine` (type) — `'arena' | 'dungeon' | 'pesadelo'`: motor PvE para o multiplicador por motor.
 - `CHEER_SCALE_MAX` (const) — 1,15: teto de escala de talento sobre o ganho da torcida do PvP (espelho em `_combate.js`).
-- `START_ENERGY_MAX` (const) — 9: teto da energia inicial do especial dada por talento (`tal-pvp-04`).
-- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT por talento (`tal-pvp-06`).
+- `START_ENERGY_MAX` (const) — 9: teto da energia inicial do especial dada por talento (`com-energia`).
+- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT por talento (`com-resist`).
 - `cleanStartEnergy` (function) — higieniza: número finito clampado em [0, `START_ENERGY_MAX`], senão 0.
-- `START_SHIELD_MAX` (const) — 0,01: fração máxima de HP de escudo inicial por talento (`tal-pve-07`).
+- `START_SHIELD_MAX` (const) — 0,01: fração máxima de HP de escudo inicial por talento (`com-escudo`).
 - `cleanStartShield` (function) — clamp em [0, `START_SHIELD_MAX`], senão 0.
 - `cleanDotResist` (function) — clamp em [0, `DOT_RESIST_MAX`], senão 0.
 - `cleanCheerScale` (function) — clamp em [1, `CHEER_SCALE_MAX`], senão 1 (nunca reduz nem explode o ganho).
@@ -1915,7 +1924,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 
 ### `src/utils/match3Cores.ts`
 
-**Dono de:** quais ícones de elemento podem dividir o MESMO tabuleiro do Elemental Fusion PVP (REGISTRO §400, pedido do dono de 15/11/2026). **Exports:** `M3_MIN_DELTA_E` (24), `M3_DELTA_E_STEP` (2), `M3_PARES_PROIBIDOS`/`m3ParProibido(a, b)` (lista curada, simétrica, nunca relaxa), `m3DeltaE(a, b)` (o maior entre o CIEDE2000 da cor média e o da dominante; sem assinatura = `Infinity`), `ciede2000`, `pickM3Distinct(order, n, base)` (guloso sobre uma ordem já embaralhada; `base` = ΔE ou `Partial<M3Limiares>`; só os limiares medidos relaxam; devolve `{ elements, limiar, relaxado }`). REGISTRO §402 (3 rodadas a mais): `M3_MIN_DELTA_E_PALETA` (10) e `m3DeltaEPaleta`, `M3_MIN_DELTA_E_DALTONICO` (8) e `m3DeltaEDaltonico`/`simulaDaltonismo`, `M3_MAX_SILHUETA` (0,80) com `m3Silhueta`/`m3DeltaBrilho`/`m3SilhuetaConfunde`, `m3Conflito(a, b, limiares)` e `M3_LIMIARES`. Quem chama: `match3Pvp.ts › pickDistinctPvpElements`. O Normal (6 fixos) não usa. Régua: `utils/match3Cores.test.ts`, `utils/match3PvpDistintos.test.ts`.
+**Dono de:** quais ícones de elemento podem dividir o MESMO tabuleiro do Elemental Fusion PVP (REGISTRO §400, pedido do dono de 15/11/2026). **Exports:** `M3_MIN_DELTA_E` (24), `M3_DELTA_E_STEP` (2), `M3_PARES_PROIBIDOS`/`m3ParProibido(a, b)` (lista curada, simétrica, nunca relaxa), `m3DeltaE(a, b)` (o maior entre o CIEDE2000 da cor média e o da dominante; sem assinatura = `Infinity`), `ciede2000`, `pickM3Distinct(order, n, base)` (guloso sobre uma ordem já embaralhada; `base` = ΔE ou `Partial<M3Limiares>`; só os limiares medidos relaxam; devolve `{ elements, limiar, relaxado }`). REGISTRO §402 (3 rodadas a mais): `M3_MIN_DELTA_E_PALETA` (10) e `m3DeltaEPaleta`, `M3_MIN_DELTA_E_DALTONICO` (8) e `m3DeltaEDaltonico`/`simulaDaltonismo`, `M3_MAX_SILHUETA` (0,80) com `m3Silhueta`/`m3DeltaBrilho`/`m3SilhuetaConfunde`, `m3Conflito(a, b, limiares)` e `M3_LIMIARES`. REGISTRO §554 (uma família de cor por tabuleiro): `M3_MIN_MATIZ` (40 graus) com `m3DeltaMatiz`, `M3_MATIZ_STEP` (4; a regra de família cede antes dos outros limiares), `M3_CROMA_NEUTRO` (15) e `M3_MIN_BRILHO_NEUTRO` (25) para ícone sem cor, `M3_PESO_COR_FORTE` (30) e `M3_FOLGA_PALETA` (15) para a cor forte da paleta; o sorteio devolve também `matiz`. Quem chama: `match3Pvp.ts › pickDistinctPvpElements`. O Normal (6 fixos) não usa. Régua: `utils/match3Cores.test.ts`, `utils/match3PvpDistintos.test.ts`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `M3_COR_PROXIMA_SILHUETA` (const) — 32: ΔE abaixo do qual forma quase igual só conflita se a cor também for próxima (rodada 2).
@@ -3242,6 +3251,14 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 **Régua:** `oracle/formas.test.ts`
 **Regra de negócio:** akasha nunca vira memória/arquivo/saber; sem cicatriz ou desgaste. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+### `src/utils/oracle/vocabularioClasse.ts`
+**Dono de:** o vocabulário visual do class system e do bestiário no prompt de sprite (26/12/2026). Só dado.
+**Exports:**
+- `CLASS_ELEMENT_LOOK`, `CLASS_SCHOOL_LOOK`, `BESTIARY_GROUP_LOOK` — traços por elemento de classe, por escola e por grupo da criatura-inspiração.
+**Chamado por:** `src/utils/oracle/motor.ts`.
+**Régua:** `oracle/vocabulario.test.ts`
+**Regra de negócio:** sem cor, rosto, expressão, máquina ou arma humana; a classe nunca aparece ao jogador (só entra no prompt de imagem). [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
 ### `src/utils/oracle/familias.ts`
 **Dono de:** os DADOS das famílias visuais do Oráculo — só dado, zero função. Extraído de `oracle.ts` na Fase 2 do Oráculo para sair do chunk de entrada.
 **Exports:**
@@ -3424,6 +3441,16 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `function pixelizeBuffer( data: Uint8ClampedArray, width: number, height: number, opts: Pick<PixelizeOptions, 'colors' | 'transparentBg'>): void` — Pipeline completo sobre um buffer RGBA já reduzido ao grid final: (1) opcional: remove fundo claro; (2) quantiza a paleta; (3) aplica.
 **Chamado por:** `src/components/PixelizerCard.tsx`, `src/utils/spriteGen.ts`
 **Régua:** `pixelizer.test.ts`
+
+### `src/utils/desktopNav.ts`
+**Dono de:** a ponta web do pedido "abrir este prédio" que o mapa 3D do desktop faz (27/12/2026, REGISTRO §DESKTOP-MAPA-3D).
+**Exports:**
+- `const MAPA_LOTES: Record<AreaId, string[]>` — os prédios de cada mapa interno do desktop (de `LOT_PINTADO`, sem o Passeio, R-38).
+- `interface DesktopDestino { area; lot? }`
+- `function parseDesktopDestino(value: unknown): DesktopDestino | null` — `area` ou `area/lote` das listas fechadas; qualquer outra coisa vira `null`.
+- `function watchDesktopNav(onDestino): () => void` — puxa o pedido pendente por `window.soulmonDesktopNav.take()` ao montar e a cada aviso `onGoTo`; sem a ponte (web e Android) é no-op.
+**Chamado por:** `src/hooks/useDesktopNav.ts`, `desktop/renderer/src/map/world.ts`
+**Régua:** `src/utils/desktopNav.test.ts`
 
 ### `src/utils/desktopStore.ts`
 **Dono de:** a regra "a versão Steam/desktop não vende nada dentro do app" (compra no app só pela Carteira Steam; o app já é pago).
@@ -4046,6 +4073,13 @@ dominância populacional — por isso ±15%. Régua nova:
 **Chamado por:** `src/utils/soulProfile/index.ts`, `src/utils/soulProfile/pipeline.ts`, `src/components/PetPage.tsx`
 **Régua:** nenhuma (`ls src/utils/soulProfile/ficha/fromInput*.test.ts` vazio).
 
+### `src/utils/soulProfile/ficha/renovarPerfil.ts`
+**Dono de:** Refaz os eixos do `soulProfile` salvo na escala atual antes de uma Nova Leitura ou Renascimento (27/12/2026), a partir de traços, mapa e numerologia já salvos; sem insumo, devolve o perfil como está e não marca `fichaVersao` 2.
+**Exports:**
+- `function renovarPerfil<T extends OracleInput>(perfil: T): T & PerfilDoPet` — repete a montagem de `profile.ts`; a igualdade é travada em teste.
+**Chamado por:** `src/App.tsx`
+**Régua:** `src/utils/soulProfile/ficha/renovarPerfil.test.ts`.
+
 ### `src/utils/soulProfile/ficha/manifestacaoSave.ts`
 **Dono de:** A FORMA da manifestação no save — `ManifestacaoDoEstagio`/`Manifestacao` e `sanitizeManifestacao`, sem dependência pesada. Separado de `manifestacao.ts` porque aquele importa o snapshot (`buildSheet.ts` → `oracle.ts`) e `essenceLabels.ts`; importá-lo do `GameStateContext` custava ~7 KB no chunk de entrada (`orcamentoDeBytes.contract.test.ts`).
 **Exports:** `ManifestacaoDoEstagio` (interface), `Manifestacao` (type), `function sanitizeManifestacao(raw: unknown): Manifestacao | undefined`.
@@ -4221,6 +4255,7 @@ dominância populacional — por isso ±15%. Régua nova:
 **Dono de:** A chave de identidade estável do perfil (sem o salt) — mesma leitura para quem repete as respostas.
 **Exports:**
 - `function identityKey(input: OracleInput): string` — Identidade estável — NÃO inclui o salt, de propósito. As respostas do ritual entram SEMPRE (não só na ausência do teste de 20): mesma data de nascimento com respostas diferentes é outra pessoa para a ficha.
+- `const FICHA_VERSAO = 2` — motor da ficha gravado em `OracleInput.fichaVersao` só ao CRIAR o perfil (nascimento, nova leitura, renascimento); ausente = pet antigo, ficha byte a byte igual. Na 2, empate no elemento do topo vira sorteio por pet (`buildSheet.ts`, régua `ficha/desempateTopo.test.ts`).
 **Chamado por:** `src/utils/soulProfile/index.ts`, `src/utils/soulProfile/pipeline.ts`, `src/components/PetPage.tsx`
 **Régua:** nenhuma (`ls src/utils/soulProfile/identity*.test.ts` vazio).
 
@@ -5781,32 +5816,16 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `mapaFolgasAjustadas` (function) — folgas esquerda/direita (fração da largura) depois do ajuste; negativa = sangra para fora.
 
 ### `src/utils/talents.ts`
-**Dono de:** a árvore de talentos do USUÁRIO (Combate v3 / PR7): o Vínculo é o level dele, 1 ponto por Vínculo (até `TALENT_POINTS_MAX` = 20), 3 caminhos (Duelo/PvP, Fenda/PvE, Comércio), árvore que nunca fecha. Persistido SÓ `talentPicks: string[]` (um id por grau; `fuzz2` sobe de 103 para 104). Vetor malformado é DESCARTADO inteiro, nunca corrigido; já o que só viola PRÉ-REQUISITO (Tarefa B, `requires`/`requiresAny`, grafo em `talentLayout.ts`) é PODADO por replay (cliente e servidor), devolvendo os pontos. O bônus de combate entra pelo canal único `combate/bonus.ts` (teto único de 5%); o Comércio só mexe em preço/moeda; respec SEMPRE pago em Bits. PR7b (§2.25): o canal de PvP é POR ATRIBUTO (`attr` ATK/DEF/SPD em `tal-pvp-01/02/03`; `talentAttrBonus`) com o MESMO teto de 5% na SOMA dos três (`combinedAttrBonus`); `tal-pvp-05` (Mão aberta, `cheerBoost`: +5% por grau no rendimento da torcida do Duelo, até `CHEER_SCALE_MAX`) e `tal-com-05` (Balança, `respecOne`: refazer UM ponto por vez, em Bits ganhos) foram REDESENHADOS dentro das linhas vermelhas e entram na árvore.
-**Exports:** `TALENT_TREE`, `TALENT_BY_ID`, `TALENT_POINTS_MAX`, `CHEER_STEP`, `AttrKey`, `talentAttrBonus`, `talentCheerScale`, `canRespecOne`, `respecOneCost`, `applyRespecOne`, `talentPointsFor`, `isValidPicks`, `sanitizeTalentPicks`, `canPick`, `pickTalent`, `pointsLeft`, `talentBonus(picks, bondLevel, scope)`, `respecCost`, `respecDiscount`, `applyRespec`, `pickableTreeCost`, `fullTreeCost`, `prereqsMet`, `missingPrereqs`, `canTakeBack`, `ranksOf`, `talentStartEnergy`, `talentDotResist`, `talentHealBoost`, `talentRiftBits`, `talentStartShield` (os oito nós que estavam "em breve" entraram: largada de energia, resistência a dano contínuo, Coroa nos três canais, cura entre andares, Bits da fenda, Pesadelo, Arco de luz e escudo de largada; tetos e medição em `src/utils/talents.efeitos.test.ts`).
-**Régua:** `src/utils/talents.test.ts` (régua de teto 5% por razão das médias), `functions/api/talents.parity.test.js`, bloco "PR7" de `src/copy.semFomo.contract.test.ts`.
-
-**Exports adicionais (cobertura 09/12/2026):**
-- `TalentPath` (type) — caminho da árvore: `'pvp' | 'pve' | 'comercio'`.
-- `TalentEffect` (type) — união discriminada por `kind` do efeito de um nó: `combatBonus` (scope pvp/pve/nightmare, perRank, attr atk/def/spd), `cheerBoost`, `respecOne`, `equipPrice`, `fragmentGain`, `backpack`, `missionBits`, `respecDiscount`, `startEnergy`, `dotResist`, `allAttr`, `healBoost`, `riftBitsCap`, `startShield`, `pendente` (nó ainda sem efeito ligado).
-- `TalentReq` (type) — pré-requisito: `{id, rank}` (o nó `id` precisa de ao menos `rank` graus).
-- `TalentNode` (type) — nó da árvore: `id`, `path`, `tier` (1–3, só visual), `maxRank`, `effect`, `requires`/`requiresAny` opcionais.
-- `PVP_STEP`, `PVE_STEP`, `NIGHTMARE_STEP`, `ARC_STEP`, `CROWN_STEP` (const) — passo por grau dos nós de combate: 0,004 · 0,006 · 0,004 · 0,004 · 0,002 (fração; PVP_STEP = 0,4%).
-- `RESPEC_STEP` (const) — 0,1; passo do desconto de respec por grau.
-- `START_ENERGY_STEP` (const) — 3 de energia do especial por grau (PvP); teto `START_ENERGY_MAX`.
-- `DOT_RESIST_STEP` (const) — 0,06 de resistência a dano contínuo por grau; teto `DOT_RESIST_MAX`.
-- `HEAL_BOOST_STEP` (const) — 0,005 por grau.
-- `HEAL_BOOST_MAX` (const) — 0,015, o teto da cura.
-- `RIFT_BITS_CAP_STEP`, `RIFT_BITS_CAP_MAX` (const) — +10 Bits por grau no TETO diário de Bits da Fenda/Masmorra/Arena, teto 30 (§393; o antigo multiplicador +3% foi revogado).
-- `START_SHIELD_STEP`, `START_SHIELD_MAX` (const) — 0,01 de escudo inicial (grau único, teto 0,01).
-- `START_ENERGY_MAX`, `DOT_RESIST_MAX` (const) — re-export de `combate/specials` (9 e 0,18), lidos pelo espelho do servidor.
-- `RETIRED_TALENT_ID` (const) — `'tal-com-07'` (Moeda coroada), removido; save que o tinha só perde o ponto.
-- `isPickable(node)` (function) — só nó com efeito ligado (não `pendente`) pode ser comprado.
-- `talentPveAttrBonus(picks, bondLevel)` (function) — bônus PvE por canal ATK/DEF/SPD (`AttrBonus`) para a Masmorra; Pesadelo (`tal-pve-05`) não entra; sem `attr` vale ATK; Vínculo inválido = 0.
-- `talentRiftBitsCap(picks, bondLevel)` (function) — Bits a mais no teto diário da Fenda (`tal-pve-04`): 0, 10, 20 ou 30.
-- `RESPEC_COST_PER_POINT` (const) — 25 Bits por ponto gasto no respec (default da squad; dono não fixou).
-- `RespecState` (interface) — `{talentPicks?, gamePoints}`, o recorte do estado que o respec lê/escreve.
-- `RespecResult<T>` (type) — resultado do respec total: `ok` + novo estado + custo, ou recusa `'nothing' | 'no-bits'`.
-- `RespecOneResult<T>` (type) — resultado de tirar um grau: `ok` ou recusa `'locked' | 'not-picked' | 'needed' | 'no-bits'`.
+**Dono de:** a árvore de talentos do USUÁRIO: o Vínculo é o level dele, 1 ponto por Vínculo (até `TALENT_POINTS_MAX` = 48, o custo da árvore inteira), 3 ramos (`combate`, `tarefas`, `sorte`), 21 nós (REGISTRO §TALENTOS-48). Persistido SÓ `talentPicks: string[]` (um id por grau). Vetor malformado é DESCARTADO; o que só viola pré-requisito é podado; id da árvore antiga some e o ponto volta.
+**Exports:** `TALENT_TREE`, `TALENT_BY_ID`, `TALENT_POINTS_MAX`, `talentPointsFor`, `ranksOf`, `prereqsMet`, `missingPrereqs`, `isValidPicks`, `sanitizeTalentPicks`, `hydrateTalentPicks`, `isRetiredTalent`, `canPick`, `pickTalent`, `pointsLeft`, `talentValue`, `talentOf`, `talentAttrBonus`, `talentBonus`, `talentPrice`, `essenceEvery`, `respecCost`, `applyRespec`, `canTakeBack`, `applyRespecOne`.
+- `TalentPath`, `TalentKind`, `TalentReq`, `TalentNode` (types) — ramo, efeito (um `kind` por nó, com a unidade no fonte), pré-requisito e nó (`perRank`, `maxRank`, `requires`/`requiresAny`).
+- `hydrateTalentPicks(raw, bondLevel)` — a carga do save: um vetor só de ids antigos fica como está (vale 0) até o primeiro ponto novo, para a tela avisar que a árvore mudou.
+- `talentValue(picks, bondLevel, kind)` e `talentOf(state, kind)` — o valor do talento (`perRank × grau`), do vetor ou direto do save.
+- `talentPrice(state, base)` — preço em Bits com o desconto do ramo Sorte; nunca usado na forja.
+- `essenceEvery(rank)` — 0 (nada) ou a cada 12, 8, 4 inimigos.
+- `RESPEC_COST_PER_POINT` (25) e `RESPEC_COST_MAX` (500) — custo de trocar tudo.
+- `TalentState`, `RespecState`, `RespecResult<T>`, `RespecOneResult<T>` (types) — recortes do save e resultados; recusas `'nothing' | 'no-bits'` e `'not-picked' | 'needed' | 'no-bits'`.
+**Régua:** `src/utils/talents.test.ts`, `src/utils/talents.efeitos.test.ts` (todo nó, em todo grau, muda o valor final), `functions/api/talents.parity.test.js`.
 
 ### `src/utils/gates.ts`
 **Dono de:** a tabela ÚNICA de portões do Vínculo (Arena/PvP, Torneio, andares altos da Masmorra, Renascimento). Nenhum outro arquivo compara `bondLevel >= N` (teste de grep em `gates.test.ts`). O Vínculo nunca é pago.
@@ -5856,7 +5875,7 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 ### `src/utils/talentLayout.ts`
 **Dono de:** o DESENHO da árvore de talentos (Tarefa B, §2.37): posição de cada nó (hub, 3 braços a −90/30/150°, raios 120/230/340/450) e as ligações, lidas do grafo `requires`/`requiresAny` de `talents.ts`; vizinho por seta. Não decide regra. Fora do chunk de entrada (só o `TalentTree` lazy o importa).
 **Exports:** `LAYOUT_NODES`, `LAYOUT_EDGES`, `LAYOUT_BY_ID`, `BOARD`, `RINGS`, `NODE_SIZE`, `HUB`, `HUB_POINT`, `ARM_ANGLE`, `pointOf`, `neighborIn`.
-**Régua:** `src/utils/talentLayout.test.ts` (sem ciclo, alcançável, 20 pontos nunca fecham, pré-requisito de 1 e de 2 nós, save legado).
+**Régua:** `src/utils/talentLayout.test.ts` (sem ciclo, alcançável, 48 pontos fecham a árvore, pré-requisito de 1 e de 2 nós, save legado).
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `LayoutNode` (interface) — nó do mapa de talentos `{id, path, x, y}`.
@@ -5864,27 +5883,26 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 ### `src/utils/talentArt.ts`
 **Dono de:** o carregamento sob demanda (`import.meta.glob` lazy) da arte da árvore de talentos; peça ausente devolve `null` e a tela cai no fallback de texto.
-**Exports:** `loadTalentArt`, `talentArtNames`.
+**Exports:** `loadTalentArt`, `talentArtNames`, `NODE_ART` (qual ícone cada nó usa).
 
 ### `src/utils/talentCopy.ts`
 **Dono de:** os TEXTOS (EN/PT-BR) dos nós da árvore de talentos, separados de `talents.ts` para ficar fora do chunk de entrada (só o `TalentTree`, `lazy`, os lê). Neutro (`copy.semFomo`).
-**Exports:** `TALENT_COPY`, `TalentCopy`.
+**Exports:** `TALENT_COPY`, `TalentCopy`, `talentName`, `talentDesc`, `pctText`, `talentAmount(kind, valor)`.
 **Régua:** bloco "PR7" de `src/copy.semFomo.contract.test.ts` e `src/utils/talents.test.ts` (todo nó tem texto).
 
 **Exports adicionais (cobertura 09/12/2026):**
-- `talentEffectLine` (function) — linha PT/EN do que o ponto de talento muda (números das mesmas constantes de `talents.ts`), só para nós de combate/Fenda; `null` sem linha.
+- `talentEffectLine(id, grau)` (function) — "Agora: X. No grau máximo: Y." para todo nó, com os números de `talents.ts`.
 
 ### `src/utils/equipment.ts`
 **Dono de:** o EQUIPAMENTO do Soulmon (Combate v3 / PR8, decisões do dono §2.14 M3 e §2.26): 3 slots (Núcleo=ATK, Carapaça=DEF, Rastro=SPD), 3 tiers (9 itens), bônus PERCENTUAL, aquisição por Bits (desde §373 também os vindos de Crédito) ou fragmentos, SEM sorteio. O bônus entra pelo canal único de 5% (`combate/bonus.ts`: PvP por atributo em `combinedAttrBonus`, fenda como soma em `combinedBonus`). O Comércio só mexe em preço (`tal-com-01`; o desconto semanal `tal-com-07` saiu em 19/10/2026, REGISTRO §122), em ganho de moeda (fragmentos `tal-com-02`; Bits do dia completo `tal-com-06`, até +25%) e na capacidade da mochila (`tal-com-04`, PR12b). Persistido só `equipment: { owned, equipped, fragments }`; slot forjado é descartado peça a peça. Preços e percentuais são defaults da squad. Espelho no servidor: `functions/api/_equipment.js`.
-**Exports:** `EQUIP_CATALOG`, `EQUIP_BY_ID`, `EQUIP_SLOTS`, `SLOT_ATTR`, `TIER_PCT`, `TIER_BITS`, `TIER_FRAGMENTS`, `FRAGMENTS_MAX`, `EMPTY_EQUIPMENT`, `sanitizeEquipment`, `equipAttrBonus`, `equipScalar`, `dungeonAttrBonus`, `backpackCapacity`, `backpackUsed`, `backpackHasRoom`, `missionBitsGain`, `equipPriceDiscount`, `fragmentGain`, `discounted`, `equipPrice`, `equipBuyRefusal`, `applyEquipBuy`, `applyEquip`, `applyUnequip`, `addFragments`, `spendBits`.
+**Exports:** `EQUIP_CATALOG`, `EQUIP_BY_ID`, `EQUIP_SLOTS`, `SLOT_ATTR`, `TIER_PCT`, `TIER_BITS`, `TIER_FRAGMENTS`, `FRAGMENTS_MAX`, `EMPTY_EQUIPMENT`, `sanitizeEquipment`, `equipAttrBonus`, `equipScalar`, `dungeonAttrBonus`, `backpackUsed`, `backpackHasRoom`, `equipPrice`, `equipBuyRefusal`, `applyEquipBuy`, `applyEquip`, `applyUnequip`, `addFragments`, `spendBits`.
 **Régua:** `src/utils/equipment.test.ts`, `functions/api/equipment.parity.test.js`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `EquipSlot` (type) — `'nucleo' | 'carapaca' | 'rastro'`. `EquipAttr` (type) — `'atk' | 'def' | 'spd'` (nucleo=atk, carapaca=def, rastro=spd).
-- `FRAGMENTS_PER_RUN` (const) — 5 fragmentos por run completa da Masmorra, antes do Comércio.
+- `FRAGMENTS_PER_RUN` (const) — 5 fragmentos por run completa da Masmorra.
 - `EquipItem` (interface) — peça: `id`, `slot`, `tier` 1-3, `pct` do atributo, preço em `bits` e `fragments`. `EquipmentState` (interface) — `owned`, `equipped` por slot, `fragments`.
-- `PRICE_STEP` (const) 0,04 — desconto por grau de `tal-com-01`. `FRAGMENT_GAIN_STEP` (const) 0,05 — ganho de fragmento por grau de `tal-com-02`. `COMMERCE_GAIN_CAP` (const) 0,25 — teto do ganho do Comércio.
-- `BACKPACK_BASE` (const) 3 e `BACKPACK_STEP` (const) 1 — mochila: 3 base, +1 por grau de `tal-com-04`. `MISSION_BITS_STEP` (const) 0,05 — Bits do dia completo por grau de `tal-com-06`.
+- `BACKPACK_BASE` (const) 3 — mochila de peças fora dos slots.
 - `EquipBuyState` (interface) — fatia do estado da compra: `gamePoints`, `bitsOrigin`, `equipment`. `EquipRefusal` (type) — `unknown | already-owned | no-funds | no-fragments | backpack-full`. `EquipPay` (type) — `'bits' | 'fragments'`.
 
 ### `src/utils/blockedAction.ts`
@@ -6219,9 +6237,9 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Régua:** `src/utils/frameBuy.test.ts`.
 
 ### `src/utils/backgroundPortrait.ts`
-**Dono de:** a variante RETRATO (9:16) dos cenários pintados usados fora do cenário equipado (REGISTRO §95): `portraitUrl(id)` e `sceneCss(id, w, h)` (retrato só se a caixa for vertical e o `bg-<id>-portrait.webp` existir; senão a paisagem de `PET_BACKGROUNDS`).
-**Exports:** `portraitUrl` · `sceneCss`.
-**Chamado por:** `GroveVisor`, `CasaVisor`, `GroveMilestoneCeremony`, `GuerraVisor`, `TravessiaIcon` (`RegionPostal`).
+**Dono de:** a variante RETRATO (9:16) dos cenários pintados usados fora do cenário equipado (REGISTRO §95): `portraitUrl(id)` e `cenaDaCaixa(id, turno, w, h)` (retrato só se a caixa for vertical e existir, primeiro o do horário e depois `bg-<id>-portrait.webp`; senão a paisagem de `cenaDoHorario`).
+**Exports:** `portraitUrl` · `cenaDaCaixa`.
+**Chamado por:** `GroveMilestoneCeremony`, `TravessiaIcon` (`RegionPostal`).
 **Régua:** `src/utils/backgroundPortrait.test.ts`.
 
 ### `src/utils/forgeVisual.ts`

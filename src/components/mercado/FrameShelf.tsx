@@ -1,5 +1,6 @@
 import { elementShopVisible } from '../../utils/elementExclusive';
 import { useState } from 'react';
+import { useBitsPrice } from '../../contexts/useTalentBonus';
 import { Icon } from '../ui/Icon';
 import { BitsAmount } from '../ui/BitsAmount';
 import { MiniGlass } from '../ui/MiniGlass';
@@ -26,6 +27,7 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
   onBuy?: (frameId: string) => boolean;
 }) {
   const isPt = language === 'pt-BR';
+  const bitsPrice = useBitsPrice();
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ id: string; msg: string } | null>(null);
   const catalog: FrameDef[] = currency === 'bits' ? FRAMES.filter(f => f.origin === 'shop' && elementShopVisible(f, petElement, owned)) : [];
@@ -40,7 +42,7 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
     <div data-frame-shelf style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {items.map(f => {
         const name = isPt ? f.namePt : f.nameEn;
-        const price = f.price ?? 0;
+        const price = bitsPrice(f.price ?? 0);
         const mine = owned.includes(f.id);
         const afford = balance >= price;
         return (

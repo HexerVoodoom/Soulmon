@@ -12,8 +12,8 @@
 // bestiário entra o salt — reroll re-sorteia dentro da mesma faixa alinhada.
 //
 // A inspiração alimenta a máquina de famílias por TEXTO (as menções de
-// bicho na descrição), nunca por nome: o nome da criatura do bestiário não
-// aparece em prompt de imagem nem em texto visível — há teste travando.
+// bicho na descrição). A BASE do nome entra só no `imagePrompt` ("Draw
+// inspiration from X", D-B1); fallback e texto visível seguem sem ele.
 // ---------------------------------------------------------------------------
 
 import { generateOracleAsync } from '../oracle';
@@ -23,7 +23,7 @@ import type { SoulProfile } from './profile';
 import { buildFichaESkills } from './ficha/fromInput';
 import { selectCompanion, type CapturaAvaliacao } from './ficha/capture';
 import { companheiroNome } from './ficha/companheiro';
-import { FICHA_STAGE_ORDER, type Ficha, type FichaStage } from './ficha/types';
+import { FICHA_STAGE_ORDER, type EscolaId, type Ficha, type FichaStage } from './ficha/types';
 import { selectBestiaryLineage, type BestiaryPick } from './bestiary/select';
 import type { StageSkills } from './ficha/skills';
 import { computeClassTitle } from './ficha/classTitle';
@@ -180,6 +180,7 @@ export async function generateOracleComplete(input: OracleInput, seed?: number, 
     // PT+EN pelo dono do nome (`ficha/companheiro.ts`, Fase 3).
     companionName: companion ? companheiroNome(companion.id) : undefined,
     promptClassFlavor,
+    classSchool: (Object.entries(fichaByStage.ultra.escolas).sort((a, b) => b[1]! - a[1]!)[0]?.[0]) as EscolaId | undefined,
   };
   const result = await generateOracleAsync(entrada, salt, overrides);
 

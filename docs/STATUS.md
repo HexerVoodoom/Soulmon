@@ -1,5 +1,16 @@
 # Status do Soulmon — registro vivo
 
+> ## 27/12/2026 — árvore de talentos do Vínculo com 48 pontos (`feat/bond-talentos-v2`, PR em rascunho)
+> - **Feito:** ver REGISTRO `§TALENTOS-48`. Três ramos (Combate, Tarefas e amigos, Sorte), curva do Vínculo mais longa depois do 20, pontos antigos devolvidos, resumo na tela cheia.
+> - **Não verificado:** em aparelho; se alguém em produção está acima do Vínculo 20.
+
+> ## 27/12/2026 — desktop/Steam: mapa 3D flutuante como casca padrão (`claude/dazzling-volta-4y6uwg`)
+> - **Feito (pedido do dono, `§DESKTOP-MAPA-3D`):** o desktop abre o Mapa em 3D (blocos grandes provisórios até os modelos 3D, WebGL2 sem biblioteca) numa janela transparente; a interface de antes vira "clássica" e alterna pela barra do mapa, bandeja, menu e moldura. Clicar num distrito entra no mapa interno dele (os sete existem); clicar num prédio abre o app completo nele (`soulmonDesktopNav` → `useDesktopNav`, aditivo; fora do Electron não faz nada). Desktop `0.2.0`. Detalhe em `desktop/README.md`.
+> - **Verificado:** Chromium headless e Electron real sob Xvfb (Linux), overlay e modo app: abrir, alternar e voltar, abrir prédio, menu, posição gravada; clique nos 7 distritos e nos 25 prédios.
+> - **Não verificado:** Windows (clique atravessando fora da ilha), GPU real, o app de produção recebendo a área. Nenhum instalador foi gerado nem publicado (publicar é só por tag).
+> - **Falta:** os modelos 3D definitivos (`DISTRITO` e `predio` em `desktop/renderer/src/map/world.ts`). O Passeio não aparece no mapa da Exploração (R-38).
+> - **Divergência para o `CLAUDE.md`:** a linha "Desktop (`desktop/`)" ainda descreve só a faixa do pet; o padrão agora é o mapa 3D.
+
 > ## 24/12/2026 — frutos do Grove mais fortes
 > - **Feito (pedido do dono):** todo fruto enche a comida (3/3) e a energia (100%); antes eram 1,5/3 e +1 a +3 conforme o nível da árvore. Atributos, teto por hora e 1 fruto/espécie/semana não mudaram.
 > - **Efeito colateral:** o nível da árvore não muda mais o que o fruto dá.

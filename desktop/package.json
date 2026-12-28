@@ -1,9 +1,9 @@
 {
   "name": "soulmon-desktop",
   "productName": "Soulmon",
-  "description": "Pet virtual do Soulmon como overlay na barra de tarefas do Windows",
+  "description": "Soulmon no desktop: o Mapa em 3D flutuante na área de trabalho, ou o pet como overlay na barra de tarefas",
   "author": "HexerVoodoom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "electron/main.js",
   "scripts": {

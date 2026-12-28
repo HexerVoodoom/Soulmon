@@ -55,7 +55,7 @@ describe('eixos de forma da evolução', () => {
       const shapes = lv.map(p => /(?:evolved into a larger, more defined version of its own species, |transformed into |final form, it is )(.+?), with /.exec(p)?.[1]);
       expect(shapes.every(Boolean)).toBe(true);
       expect(new Set(shapes).size).toBe(shapes.length);
-      const motifs = lv.map(p => /, with ([^.]+?)\. (?:Its body|Habitat|It carries)/.exec(p)?.[1]);
+      const motifs = lv.map(p => /, with ([^.]+?)\. (?:It now shows|Habitat|It carries)/.exec(p)?.[1]);
       expect(new Set(motifs).size).toBe(motifs.length);
     }
   });

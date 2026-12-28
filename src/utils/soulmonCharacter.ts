@@ -23,6 +23,8 @@
  * só quando há resposta para ler.
  */
 import { VULNERABLE_STRUGGLES } from './personality';
+import { hashString, mulberry32 } from './oracle/base';
+import { MANIAS } from '../../functions/api/_manias.js';
 import type { StruggleId } from '../types/activityCatalog';
 
 /** As 5 dimensões do Big Five (a 6ª do teste, Honestidade-Humildade, não entra no complemento). */
@@ -92,6 +94,10 @@ export interface SoulmonCharacter {
   /** O polo de cada dimensão NO SOULMON (não no jogador). Vai ao chat; nunca à tela. */
   traits: Record<BigFiveDim, TraitPole>;
   mode: SoulmonVoiceMode;
+  /** 2ª voz mais forte, um "toque de". Ausente = sinal fraco. */
+  nuance?: SoulmonArchetype;
+  /** Ids de `functions/api/_manias.js`. Ausente sem voz ou sem id do pet. */
+  manias?: string[];
   /** `neutral` = sem teste válido. */
   source: 'test' | 'neutral';
   /** O veto de vulnerabilidade trocou a voz que o teste daria. */
@@ -128,7 +134,18 @@ export function soulmonValue(dim: BigFiveDim, playerScore: number, mode: Soulmon
   return mode === 'similar' ? p : 100 - p;
 }
 
-function pickArchetype(values: Record<BigFiveDim, number>, allowed: readonly SoulmonArchetype[]): SoulmonArchetype | null {
+/** Calibração da distribuição (26/12/2026): sem ela o complementar saía com
+ *  calmo 14× mais frequente que acolhedor. Medida em 6000 testes sintéticos;
+ *  régua em `soulmonCharacter.riqueza.test.ts` (nenhum arquétipo > 2,5× outro). */
+const WEIGHTS: Record<SoulmonVoiceMode, Record<SoulmonArchetype, number>> = {
+  complementar: { acolhedor: 6.56, calmo: 0.71, curioso: 2.41, brincalhao: 1.12, direto: 0.68, mentor: 1.28, animado: 1.36 },
+  similar: { acolhedor: 1.38, calmo: 1.06, curioso: 1.04, brincalhao: 1.5, direto: 1.54, mentor: 1.2, animado: 2.13 },
+};
+
+/** Sinal cru mínimo (soma de votos) para a 2ª voz virar nuance. */
+export const NUANCE_MIN = 1;
+
+function tallyVotes(values: Record<BigFiveDim, number>): Map<SoulmonArchetype, number> {
   const score = new Map<SoulmonArchetype, number>();
   for (const dim of BIG_FIVE_DIMS) {
     const v = values[dim];
@@ -139,14 +156,29 @@ function pickArchetype(values: Record<BigFiveDim, number>, allowed: readonly Sou
       score.set(a, (score.get(a) ?? 0) + w * weight);
     }
   }
+  return score;
+}
+
+function pickArchetype(
+  score: Map<SoulmonArchetype, number>, allowed: readonly SoulmonArchetype[], mode: SoulmonVoiceMode,
+  not?: SoulmonArchetype, min = 0,
+): SoulmonArchetype | null {
   let best: SoulmonArchetype | null = null;
   let bestScore = 0;
   for (const a of TIE_ORDER) {
-    if (!allowed.includes(a)) continue;
-    const s = score.get(a) ?? 0;
-    if (s > bestScore) { best = a; bestScore = s; }
+    if (a === not || !allowed.includes(a)) continue;
+    const raw = score.get(a) ?? 0;
+    const s = raw * WEIGHTS[mode][a];
+    if (raw >= min && s > bestScore) { best = a; bestScore = s; }
   }
   return best;
+}
+
+/** 1 ou 2 manias do pool do arquétipo, fixas para este pet. */
+function maniasFor(petId: string, archetype: SoulmonArchetype): string[] {
+  const rng = mulberry32(hashString(`mania:${petId}:${archetype}`));
+  const ids = MANIAS[archetype].map((_, i) => `${archetype}.${i}`);
+  return Array.from({ length: rng() < 0.5 ? 1 : 2 }, () => ids.splice(Math.floor(rng() * ids.length), 1)[0]);
 }
 
 export interface CharacterInput {
@@ -154,6 +186,10 @@ export interface CharacterInput {
   traitPoints?: TraitPoints | null;
   /** Quantas respostas do teste existem. Menos que o mínimo = neutro. */
   answered?: number;
+  /** Facetas pontuadas (0–100 por dimensão): dão sinal à nuance quando o total cai no meio. */
+  facetPoints?: TraitPoints | null;
+  /** Identidade fixa do pet (seed do nascimento); sorteia as manias. */
+  petId?: string | number | null;
   mode?: SoulmonVoiceMode;
   /** Dificuldades declaradas no onboarding (decidem o veto). */
   struggles?: readonly StruggleId[] | null;
@@ -165,16 +201,20 @@ export function soulmonCharacterFor(input: CharacterInput): SoulmonCharacter {
   if (!pts || (input.answered ?? 0) < MIN_ANSWERS_FOR_CHARACTER) return { ...NEUTRAL_CHARACTER, mode };
 
   const values = {} as Record<BigFiveDim, number>;
+  const sharp = {} as Record<BigFiveDim, number>;
+  const valueOf = (dim: BigFiveDim, raw: unknown) => soulmonValue(dim, typeof raw === 'number' && Number.isFinite(raw) ? raw : 50, mode);
   for (const dim of BIG_FIVE_DIMS) {
-    const raw = pts[dim];
-    values[dim] = soulmonValue(dim, typeof raw === 'number' && Number.isFinite(raw) ? raw : 50, mode);
+    values[dim] = valueOf(dim, pts[dim]);
+    sharp[dim] = poleOf(values[dim]) === 'mid' && input.facetPoints ? valueOf(dim, input.facetPoints[dim]) : values[dim];
   }
   const traits = {} as Record<BigFiveDim, TraitPole>;
   for (const dim of BIG_FIVE_DIMS) traits[dim] = poleOf(values[dim]);
 
   const vulnerable = isVulnerable(input.struggles);
-  const free = pickArchetype(values, SOULMON_ARCHETYPES);
-  const picked = vulnerable ? pickArchetype(values, SAFE_ARCHETYPES) : free;
+  const votes = tallyVotes(values);
+  const allowed = vulnerable ? SAFE_ARCHETYPES : SOULMON_ARCHETYPES;
+  const free = pickArchetype(votes, SOULMON_ARCHETYPES, mode);
+  const picked = vulnerable ? pickArchetype(votes, allowed, mode) : free;
   // O veto também suaviza o que vai ao chat: nenhuma dimensão que empurre.
   const vetoed = vulnerable && free !== picked;
   if (vulnerable) {
@@ -185,19 +225,30 @@ export function soulmonCharacterFor(input: CharacterInput): SoulmonCharacter {
   // Veto sem voz segura com voto: a mais acolhedora (o mesmo espírito do fallback
   // `casual` + `supportive` de `personality.ts`). Sem voto nenhum, segue neutro.
   const archetype: VoiceArchetype = picked ?? (vulnerable && free ? 'acolhedor' : 'neutro');
-  return { archetype, traits, mode, source: 'test', vetoed };
+  if (archetype === 'neutro') return { archetype, traits, mode, source: 'test', vetoed };
+  const nuance = pickArchetype(tallyVotes(sharp), allowed, mode, archetype, NUANCE_MIN);
+  const petId = input.petId == null ? '' : String(input.petId);
+  return {
+    archetype, traits, mode, source: 'test', vetoed,
+    ...(nuance ? { nuance } : {}),
+    ...(petId ? { manias: maniasFor(petId, archetype) } : {}),
+  };
 }
 
 /**
  * Lê o teste do save e devolve os pontos. `import()` DINÂMICO: o banco de
  * perguntas não entra no chunk de entrada. Resposta ausente/ilegível → `null`.
  */
-export async function loadBigFive(answers: unknown): Promise<{ traitPoints: TraitPoints; answered: number } | null> {
+export async function loadBigFive(answers: unknown): Promise<{ traitPoints: TraitPoints; facetPoints: TraitPoints; answered: number } | null> {
   if (!answers || typeof answers !== 'object') return null;
   try {
     const { scoreProfile } = await import('./soulProfile/personality/scoring');
     const p = scoreProfile(answers as Parameters<typeof scoreProfile>[0]);
-    return { traitPoints: p.traitPoints, answered: p.answeredCount };
+    const facetPoints: TraitPoints = {};
+    for (const t of Object.values(p.traits)) {
+      if (t.facets.length) facetPoints[t.dimension] = t.facets.reduce((s, f) => s + f.score, 0) / t.facets.length;
+    }
+    return { traitPoints: p.traitPoints, facetPoints, answered: p.answeredCount };
   } catch {
     return null;
   }

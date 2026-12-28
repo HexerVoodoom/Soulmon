@@ -20,6 +20,7 @@
  */
 import type { HungerState } from './hunger';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
+import { talentPrice } from './talents';
 import { spendEssences } from './essences';
 import { spendMaterial, stockOf, type BuildingQuestState } from './buildingQuests';
 import { playerDayIso, type PlayerDayAnchor } from './playerDay';
@@ -94,7 +95,7 @@ export function cookRefusal(s: CookState, dishId: string, now: number): CookRefu
   for (const [emoji, n] of Object.entries(d.foods)) if ((s.foodInventory?.[emoji] ?? 0) < n) return 'no-food';
   if (extraOwned(s, d.extra) < d.extra.qty) return 'no-extra';
   if (d.marks && (s.markKitchen?.[d.marks.kind] ?? 0) < d.marks.qty) return 'no-extra';
-  if ((s.gamePoints ?? 0) < d.bits) return 'no-bits';
+  if ((s.gamePoints ?? 0) < talentPrice(s, d.bits)) return 'no-bits';
   return undefined;
 }
 
@@ -124,7 +125,8 @@ export function applyCook<T extends CookState>(prev: T, dishId: string, now: num
     s = { ...s, buildingQuests: { ...bq, materials: spendMaterial(bq.materials, d.extra.id, d.extra.qty) } };
   }
   // Bits: gasta o pago primeiro, como a loja (§373: o prato de combate também aceita o Bit vindo de Crédito).
-  s = spendBitsPaidFirst({ ...s, gamePoints: s.gamePoints - d.bits }, d.bits);
+  const price = talentPrice(prev, d.bits);
+  s = spendBitsPaidFirst({ ...s, gamePoints: s.gamePoints - price }, price);
   // O prato NÃO é servido na hora (16/11/2026, dono): vai para a pastinha, junto com as comidas. Fome e efeito só quando o jogador
   // USA o item (`specialItemUse.ts › applySpecialItem` → `dishItems.ts › serveDish`); aqui só o teto de pratos do dia.
   const day = playerDayIso(new Date(now), prev.playerDayTz);

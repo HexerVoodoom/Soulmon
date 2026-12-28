@@ -109,6 +109,7 @@ export function buildSoulProfile(
     astrologyElements: astrology.distribution.elements,
     astrologyPolarities: astrology.distribution.polarities,
     planetProminence: planetProminence(astrology),
+    timeUnknown: onboarding.timeUnknown,
     numerologyNumbers: [
       numerology.lifePath.value,
       numerology.expression.value,

@@ -10,7 +10,7 @@ import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { xpForLevel } from '../utils/bond';
-import { RESPEC_COST_PER_POINT } from '../utils/talents';
+import { RESPEC_COST_PER_POINT, TALENT_TREE } from '../utils/talents';
 import TalentTree from './TalentTree';
 import TalentTreeCard from './TalentTreeCard';
 
@@ -62,36 +62,42 @@ describe('TalentTree', () => {
     abrir({ totalXP: 0 });
     expect(estadoTxt()).toMatch(/^0\/1 pontos gastos/);
     expect(estadoTxt()).toMatch(/Árvore vazia/);
-    for (const p of ['pvp', 'pve', 'comercio']) expect(document.querySelector(`[data-talent-path="${p}"]`), p).not.toBeNull();
+    for (const p of ['combate', 'tarefas', 'sorte']) expect(document.querySelector(`[data-talent-path="${p}"]`), p).not.toBeNull();
   });
 
   it('gastar o ponto: o pick vale na hora, o botão trava e a tela diz "todos gastos"', () => {
     abrir({ totalXP: 0 });
-    atribuir('tal-pvp-01', 1);
-    expect(estado().picks).toEqual(['tal-pvp-01']);
+    atribuir('com-ataque', 1);
+    expect(estado().picks).toEqual(['com-ataque']);
     expect(estadoTxt()).toMatch(/Todos os pontos estão gastos/);
     expect(document.querySelector('[role="dialog"]')).toBeNull(); // confirmar fecha
-    abrirNo('tal-pvp-01');
+    abrirNo('com-ataque');
     expect(confirmBtn().disabled).toBe(true);
     expect(painel().textContent).toMatch(/Sem pontos livres/);
   });
 
-  it('nenhum nó é "em breve": os 21 têm efeito ligado e botão de +1 (decisão do dono, Tarefa B)', () => {
-    abrir({ totalXP: xpForLevel(10) });
-    expect(document.querySelectorAll('button[data-state="soon"]').length).toBe(0);
-    abrirNo('tal-pvp-04');
-    expect(painel().textContent).not.toMatch(/em breve/);
-    expect(document.querySelector('[data-talent-step="up"]')).not.toBeNull();
+  it('Vínculo 48 com tudo comprado: 48/48 e "Árvore completa"', () => {
+    abrir({ totalXP: xpForLevel(48), talentPicks: TALENT_TREE.flatMap((n) => Array(n.maxRank).fill(n.id)) });
+    expect(estadoTxt()).toMatch(/^48\/48 pontos gastos\. Árvore completa/);
+  });
+
+  it('save da árvore antiga: avisa que mudou, devolve todos os pontos sem cobrar, e o aviso some no primeiro ponto novo', () => {
+    abrir({ totalXP: xpForLevel(5), gamePoints: 70, talentPicks: ['tal-pvp-01', 'tal-pvp-01', 'tal-com-01'] });
+    expect(document.querySelector('[data-talent-changed]')!.textContent).toBe('A árvore mudou. Seus pontos voltaram, escolha de novo.');
+    expect(estadoTxt()).toMatch(/^0\/5 pontos/);
+    atribuir('tar-xp', 1);
+    expect(estado()).toEqual({ picks: ['tar-xp'], bits: 70 });
+    expect(document.querySelector('[data-talent-changed]')).toBeNull();
   });
 
   it('save hostil (picks acima dos pontos do Vínculo) é descartado na carga e a tela mostra a árvore vazia', () => {
-    abrir({ totalXP: 0, talentPicks: ['tal-pvp-01', 'tal-pvp-01', 'tal-pvp-01'] });
+    abrir({ totalXP: 0, talentPicks: ['com-ataque', 'com-ataque'] });
     expect(estado().picks).toEqual([]);
     expect(estadoTxt()).toMatch(/0\/1 pontos/);
   });
 
   it('respec é SEMPRE pago: pede confirmação, cobra Bits (o saldo inteiro, §373) e devolve os pontos', () => {
-    abrir({ totalXP: xpForLevel(3), gamePoints: 500, talentPicks: ['tal-pvp-01', 'tal-pve-01'] });
+    abrir({ totalXP: xpForLevel(3), gamePoints: 500, talentPicks: ['com-ataque', 'tar-xp'] });
     const botao = screen.getByRole('button', { name: /Refazer a árvore\s*\d+\s*Bits/ });
     expect(botao.textContent).toContain(String(2 * RESPEC_COST_PER_POINT));
     act(() => { fireEvent.click(botao); });
@@ -101,10 +107,10 @@ describe('TalentTree', () => {
   });
 
   it('sem Bits suficientes nada muda e o aviso é neutro (sem cobrança)', () => {
-    abrir({ totalXP: xpForLevel(3), gamePoints: 10, talentPicks: ['tal-pvp-01', 'tal-pve-01'] });
+    abrir({ totalXP: xpForLevel(3), gamePoints: 10, talentPicks: ['com-ataque', 'tar-xp'] });
     act(() => { fireEvent.click(screen.getByRole('button', { name: /Refazer a árvore/ })); });
     act(() => { fireEvent.click(screen.getByText('Refazer')); });
-    expect(estado().picks).toEqual(['tal-pvp-01', 'tal-pve-01']);
+    expect(estado().picks).toEqual(['com-ataque', 'tar-xp']);
     expect(estado().bits).toBe(10);
     expect(document.querySelector('[data-talent-aviso]')!.textContent).toMatch(/Você pode voltar quando tiver juntado/);
   });
@@ -122,7 +128,7 @@ describe('TalentTree', () => {
 
   it('D-87: o modal do nó usa o par empilhado (Confirmar em cima, Cancelar embaixo), sem o CTA do site', () => {
     abrir({ totalXP: 0 });
-    abrirNo('tal-pvp-01');
+    abrirNo('com-ataque');
     const conf = confirmBtn();
     const canc = document.querySelector('[data-talent-cancel]')!;
     expect(conf.hasAttribute('data-cta-button')).toBe(false);
@@ -134,117 +140,110 @@ describe('TalentTree', () => {
   });
 });
 
-describe('PR7b: os nós redesenhados na tela', () => {
-  it('Mão aberta (torcida) e Balança aparecem como compráveis, sem "em breve", e sem a palavra câmbio', () => {
-    abrir({ totalXP: xpForLevel(10) });
-    for (const id of ['tal-pvp-05', 'tal-com-05']) {
-      abrirNo(id);
-      expect(painel().textContent).not.toMatch(/em breve/);
-      expect(document.querySelector('[data-talent-step="up"]')).not.toBeNull();
-    }
-    abrirNo('tal-pvp-05');
-    expect(painel().textContent).toMatch(/Só vale quando você torce/);
-    expect(document.querySelector('[data-talent-tree]')!.textContent).not.toMatch(/câmbio|cambio|exchange/i);
-  });
-
-  it('Balança: sem o nó não há botão de tirar um ponto; com o nó, tira UM ponto cobrando o preço de um ponto', () => {
-    abrir({ totalXP: xpForLevel(6), gamePoints: 100, talentPicks: ['tal-pvp-01', 'tal-pvp-01'] });
-    expect(document.querySelector('[data-talent-respec-one]')).toBeNull();
-    cleanup();
-    abrir({ totalXP: xpForLevel(8), gamePoints: 100, talentPicks: ['tal-pvp-01', 'tal-pvp-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05'] });
-    abrirNo('tal-pvp-01');
-    const tirar = document.querySelector<HTMLButtonElement>('[data-talent-respec-one="tal-pvp-01"]')!;
-    expect(tirar.getAttribute('aria-label')).toContain('20 Bits');
+describe('tirar um ponto', () => {
+  it('qualquer nó com grau: tira UM ponto cobrando o preço de um ponto', () => {
+    abrir({ totalXP: xpForLevel(6), gamePoints: 100, talentPicks: ['com-ataque', 'com-ataque', 'com-defesa'] });
+    abrirNo('com-ataque');
+    const tirar = document.querySelector<HTMLButtonElement>('[data-talent-respec-one="com-ataque"]')!;
+    expect(tirar.getAttribute('aria-label')).toContain('25 Bits');
     act(() => { fireEvent.click(tirar); });
-    expect(estado().picks).toEqual(['tal-pvp-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05']);
-    expect(estado().bits).toBe(100 - 20); // ampulheta (com-03 x2) = -20%
+    expect(estado()).toEqual({ picks: ['com-ataque', 'com-defesa'], bits: 75 });
     expect(document.querySelector('[data-talent-aviso]')!.textContent).toMatch(/voltou para você/);
+    // agora a Defesa depende do último grau: o botão trava e diz por quê
+    expect(document.querySelector<HTMLButtonElement>('[data-talent-respec-one]')!.disabled).toBe(true);
+    expect(painel().textContent).toMatch(/Outro nó depende deste grau/);
   });
-
-  it('Balança sem Bits: nada muda e o aviso é neutro', () => {
-    abrir({ totalXP: xpForLevel(8), gamePoints: 3, talentPicks: ['tal-pvp-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05'] });
-    abrirNo('tal-pvp-01');
-    act(() => { fireEvent.click(document.querySelector<HTMLButtonElement>('[data-talent-respec-one="tal-pvp-01"]')!); });
-    expect(estado().picks).toEqual(['tal-pvp-01', 'tal-com-01', 'tal-com-01', 'tal-com-03', 'tal-com-03', 'tal-com-05']);
-    expect(estado().bits).toBe(3);
+  it('sem Bits: nada muda e o aviso é neutro', () => {
+    abrir({ totalXP: xpForLevel(6), gamePoints: 3, talentPicks: ['com-ataque'] });
+    abrirNo('com-ataque');
+    act(() => { fireEvent.click(document.querySelector<HTMLButtonElement>('[data-talent-respec-one]')!); });
+    expect(estado()).toEqual({ picks: ['com-ataque'], bits: 3 });
     expect(document.querySelector('[data-talent-aviso]')!.textContent).toMatch(/Você pode voltar quando tiver juntado/);
   });
 });
 
-describe('legibilidade (11/10/2026): "o que a sua árvore dá agora" e a linha Agora / No grau máximo', () => {
-  it('o resumo mostra, por lugar, o que de fato vale (já com o equipamento e o teto) — vazio é tudo 0, com graus acompanha', () => {
-    abrir({ totalXP: xpForLevel(20), talentPicks: ['tal-pvp-01', 'tal-pvp-01', 'tal-pve-01', 'tal-pve-01', 'tal-pve-02', 'tal-pve-02'] });
-    const ul = document.querySelector('[data-talent-now]')!;
-    const duelo = ul.querySelector('[data-talent-now-path="pvp"]')!.textContent!;
-    const fenda = ul.querySelector('[data-talent-now-path="pve"]')!.textContent!;
-    expect(duelo).toMatch(/Duelo e Torneio/);
-    expect(duelo).toMatch(/dano \+0,8% · defesa \+0% · ritmo \+0%/);
-    expect(fenda).toMatch(/Fenda: dano \+1,2% · defesa \+1,2% · ritmo \+0%/); // 02 é DEFESA de verdade na Fenda
-    expect(fenda).toMatch(/Arena \+2,4% · Pesadelo \+2,4% \(um bônus só\)/);
-    // F5 (beta-2): a regra dos 5% mora UMA vez, atrás do "i" — não repete na lista nem em parágrafo solto
-    expect(ul.textContent).not.toMatch(/5%\./);
+describe('legibilidade: "o que a sua árvore dá agora" e a linha Agora / No grau máximo', () => {
+  const ramo = (id: string) => document.querySelector(`[data-talent-now-path="${id}"]`)!.textContent!;
+  it('o resumo mostra, por ramo, o que de fato vale', () => {
+    abrir({ totalXP: xpForLevel(20), talentPicks: ['com-ataque', 'com-ataque', 'com-defesa', 'tar-xp', 'tar-bits', 'tar-bits', 'sor-desconto'] });
+    expect(ramo('combate')).toMatch(/Duelo, Torneio e Fenda: \+1% de dano · \+0,5% de defesa · \+0% de ritmo/);
+    expect(ramo('combate')).toMatch(/Arena e Pesadelo: \+1,5%/);
+    expect(ramo('tarefas')).toMatch(/\+10% de XP de Vínculo por tarefa e hábito · \+10 Bits no dia completo/);
+    expect(ramo('sorte')).toMatch(/2% de desconto em Bits/);
     fireEvent.click(screen.getByRole('button', { name: 'Como funcionam os talentos' }));
-    expect(document.body.textContent).toMatch(/param em 5% de bônus de combate/);
+    expect(document.body.textContent).toMatch(/até 48.*param em 5% de bônus de combate/);
   });
-
-  it('EN: o mesmo resumo em inglês, sem "challenge"/PT', () => {
-    abrir({ totalXP: xpForLevel(20), talentPicks: ['tal-pvp-01'] }, 'en-US');
+  it('na TELA CHEIA (bare) o resumo e os pontos também aparecem', () => {
+    localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [], totalXP: xpForLevel(5), talentPicks: ['sor-desconto'] }));
+    render(<GameStateProvider><TalentTree language="pt-BR" bare /></GameStateProvider>);
+    expect(estadoTxt()).toMatch(/^1\/5 pontos/);
+    expect(ramo('sorte')).toMatch(/2% de desconto/);
+    expect(ramo('tarefas')).toMatch(/Nada ainda/);
+  });
+  it('EN: o mesmo resumo em inglês', () => {
+    abrir({ totalXP: xpForLevel(20), talentPicks: ['com-ataque'] }, 'en-US');
     const t = document.querySelector('[data-talent-now]')!.textContent!;
-    expect(t).toMatch(/Duel & Tournament/); expect(t).toMatch(/damage \+0\.4%/); expect(t).toMatch(/Endless Rift:/);
-    expect(t).not.toMatch(/Duelo|Fenda|Masmorra/);
+    expect(t).toMatch(/What your tree gives now/); expect(t).toMatch(/Duel, Tournament and Endless Rift: \+0\.5% damage/);
+    expect(t).not.toMatch(/Duelo|Fenda|Nada ainda/);
   });
-
-  it('o modal do nó traz a linha Agora / No grau máximo no grau atual, e muda quando o grau sobe', () => {
-    abrir({ totalXP: xpForLevel(20), talentPicks: ['tal-pve-01', 'tal-pve-01'] });
-    abrirNo('tal-pve-02');
-    expect(painel().querySelector('[data-talent-effect]')!.textContent).toBe('Agora: nada ainda · No grau máximo: +2,4% de defesa.');
+  it('a linha do modal acompanha o grau', () => {
+    abrir({ totalXP: xpForLevel(20), talentPicks: ['tar-xp'] });
+    abrirNo('tar-bits');
+    expect(painel().querySelector('[data-talent-effect]')!.textContent).toBe('Agora: nada ainda. No grau máximo: +15 Bits no dia completo.');
     act(() => { fireEvent.click(document.querySelector('[data-talent-cancel]')!); });
-    atribuir('tal-pve-02', 2);
-    abrirNo('tal-pve-02');
-    expect(painel().querySelector('[data-talent-effect]')!.textContent).toBe('Agora: +1,2% de defesa · No grau máximo: +2,4% de defesa.');
+    atribuir('tar-bits', 2);
+    abrirNo('tar-bits');
+    expect(painel().querySelector('[data-talent-effect]')!.textContent).toBe('Agora: +10 Bits no dia completo. No grau máximo: +15 Bits no dia completo.');
   });
-
-  it('nó do Comércio não tem a linha (o número já está na descrição e não é combate)', () => {
-    abrir({ totalXP: xpForLevel(20) });
-    abrirNo('tal-com-01');
-    expect(painel().querySelector('[data-talent-effect]')).toBeNull();
+  it('avisa ANTES de confirmar quando o ponto de combate passa do teto de 5% (com equipamento)', () => {
+    const equipment = { owned: ['eq-nucleo-t3', 'eq-carapaca-t3', 'eq-rastro-t3'], equipped: { nucleo: 'eq-nucleo-t3', carapaca: 'eq-carapaca-t3', rastro: 'eq-rastro-t3' }, fragments: 0 };
+    abrir({ totalXP: xpForLevel(20), talentPicks: ['com-ataque'], equipment });
+    abrirNo('com-ataque');
+    expect(painel().querySelector('[data-talent-cap]')).toBeNull();
+    act(() => { fireEvent.click(document.querySelector('[data-talent-step="up"]')!); });
+    expect(painel().querySelector('[data-talent-cap]')!.textContent).toMatch(/para em 5%/);
+    cleanup();
+    abrir({ totalXP: xpForLevel(20), talentPicks: ['com-ataque'] });
+    abrirNo('com-ataque');
+    act(() => { fireEvent.click(document.querySelector('[data-talent-step="up"]')!); });
+    expect(painel().querySelector('[data-talent-cap]')).toBeNull();
   });
 });
 
 describe('Tarefa B: a árvore como árvore', () => {
   it('nó trancado diz em TEXTO o que falta; comprar o pré-requisito destranca', () => {
     abrir({ totalXP: xpForLevel(10) });
-    abrirNo('tal-pvp-02');
+    abrirNo('com-defesa');
     expect(document.querySelector('[data-talent-step="up"]')).toHaveProperty('disabled', true);
     expect(confirmBtn().disabled).toBe(true);
-    expect(document.querySelector('[data-talent-missing]')!.textContent).toMatch(/Ponta de lança com 2 graus/);
-    atribuir('tal-pvp-01', 2);
-    expect(document.querySelector('button[data-talent="tal-pvp-02"]')!.getAttribute('data-state')).toBe('available');
-    abrirNo('tal-pvp-02');
+    expect(document.querySelector('[data-talent-missing]')!.textContent).toMatch(/Ataque com 1 grau/);
+    atribuir('com-ataque', 1);
+    expect(document.querySelector('button[data-talent="com-defesa"]')!.getAttribute('data-state')).toBe('available');
+    abrirNo('com-defesa');
     expect(document.querySelector<HTMLButtonElement>('[data-talent-step="up"]')!.disabled).toBe(false);
   });
   it('convergência (um OU outro) e dois pré-requisitos aparecem no texto, em EN também', () => {
     abrir({ totalXP: xpForLevel(10) }, 'en-US');
-    abrirNo('tal-pvp-05');
+    abrirNo('com-resist');
     expect(document.querySelector('[data-talent-missing]')!.textContent).toMatch(/one of: .* or /);
-    abrirNo('tal-pvp-07');
-    expect(document.querySelector('[data-talent-missing]')!.textContent).toMatch(/at rank 3 and .* and /);
+    abrirNo('com-escudo');
+    expect(document.querySelector('[data-talent-missing]')!.textContent).toMatch(/at rank 1 and .* at rank 1/);
   });
   it('as ligações existem e o estado delas segue os nós; todo nó é um botão com rótulo', () => {
-    abrir({ totalXP: xpForLevel(10), talentPicks: ['tal-pvp-01', 'tal-pvp-01'] });
-    expect(document.querySelector('[data-edge="hub>tal-pvp-01"]')!.getAttribute('data-edge-state')).toBe('bought');
-    expect(document.querySelector('[data-edge="tal-pvp-01>tal-pvp-02"]')!.getAttribute('data-edge-state')).toBe('open');
-    expect(document.querySelector('[data-edge="tal-pvp-02>tal-pvp-05"]')!.getAttribute('data-edge-state')).toBe('locked');
+    abrir({ totalXP: xpForLevel(10), talentPicks: ['com-ataque', 'com-ataque'] });
+    expect(document.querySelector('[data-edge="hub>com-ataque"]')!.getAttribute('data-edge-state')).toBe('bought');
+    expect(document.querySelector('[data-edge="com-ataque>com-defesa"]')!.getAttribute('data-edge-state')).toBe('open');
+    expect(document.querySelector('[data-edge="com-defesa>com-cura"]')!.getAttribute('data-edge-state')).toBe('locked');
     const nos = document.querySelectorAll('button[data-talent]');
-    expect(nos.length).toBe(20); // 21 antes da W7-B tirar `tal-com-07` (Moeda coroada)
+    expect(nos.length).toBe(21);
     nos.forEach((b) => expect(b.getAttribute('aria-label')).toMatch(/\S/));
   });
   it('roving tabindex: um só nó na ordem do Tab, e as setas andam', () => {
     abrir({ totalXP: 0 });
     expect(document.querySelectorAll('button[data-talent][tabindex="0"]').length).toBe(1);
-    const a = document.querySelector<HTMLButtonElement>('button[data-talent="tal-pvp-01"]')!;
+    const a = document.querySelector<HTMLButtonElement>('button[data-talent="com-ataque"]')!;
     act(() => { a.focus(); fireEvent.keyDown(a, { key: 'ArrowUp' }); });
-    expect(document.querySelector('button[data-talent][tabindex="0"]')!.getAttribute('data-talent')).not.toBe('tal-pvp-01');
+    expect(document.querySelector('button[data-talent][tabindex="0"]')!.getAttribute('data-talent')).not.toBe('com-ataque');
   });
   it('sem controles de zoom nem escala: a árvore fica a 100%', () => {
     abrir({ totalXP: 0 });
@@ -253,7 +252,7 @@ describe('Tarefa B: a árvore como árvore', () => {
   });
   it('tocar no nó abre o modal acessível; Cancelar e Esc não mudam nada e devolvem o foco ao nó', () => {
     abrir({ totalXP: xpForLevel(3) });
-    abrirNo('tal-pvp-01');
+    abrirNo('com-ataque');
     const d = document.querySelector('[role="dialog"]')!;
     expect(d.getAttribute('aria-modal')).toBe('true');
     expect(d.getAttribute('aria-labelledby')).toBeTruthy();
@@ -261,22 +260,22 @@ describe('Tarefa B: a árvore como árvore', () => {
     expect(document.querySelector('[data-talent-preview]')!.textContent).toMatch(/Grau 0\/\d → 1\/\d/);
     act(() => { fireEvent.click(document.querySelector('[data-talent-cancel]')!); });
     expect(estado().picks).toEqual([]);
-    abrirNo('tal-pvp-01');
+    abrirNo('com-ataque');
     act(() => { fireEvent.keyDown(document.querySelector('[data-talent-backdrop]')!, { key: 'Escape' }); });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(estado().picks).toEqual([]);
   });
   it('toque fora cancela; o stepper vai de 0 ao espaço (grau máximo e pontos livres) e Confirmar aplica N pontos', () => {
     abrir({ totalXP: xpForLevel(10) });
-    abrirNo('tal-pvp-01');
+    abrirNo('com-ataque');
     expect(confirmBtn().disabled).toBe(true); // nada mudou
     for (let i = 0; i < 9; i++) act(() => { fireEvent.click(document.querySelector('[data-talent-step="up"]')!); });
     const max = Number(document.querySelector('[data-talent-qty]')!.textContent);
     expect(max).toBeGreaterThan(1);
-    expect(max).toBeLessThanOrEqual(4);
+    expect(max).toBeLessThanOrEqual(2);
     confirmar();
-    expect(estado().picks).toEqual(Array(max).fill('tal-pvp-01'));
-    abrirNo('tal-pvp-01');
+    expect(estado().picks).toEqual(Array(max).fill('com-ataque'));
+    abrirNo('com-ataque');
     act(() => { fireEvent.click(document.querySelector('[data-talent-backdrop]')!); });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });

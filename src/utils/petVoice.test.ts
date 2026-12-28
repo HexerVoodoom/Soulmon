@@ -10,12 +10,14 @@ import {
   DAY_REACTIONS_MAX, LAGGING_HOUR, type PetVoiceKind, type VoiceLines,
 } from './petVoice';
 import { SOULMON_ARCHETYPES } from './soulmonCharacter';
+import { MANIAS } from '../../functions/api/_manias.js';
 
 const KINDS = Object.keys(PET_VOICE_LINES) as PetVoiceKind[];
 /** Todas as listas: padrão + cada arquétipo. */
 const TODAS: Array<[string, VoiceLines]> = [
   ...KINDS.map((k): [string, VoiceLines] => [`padrão/${k}`, PET_VOICE_LINES[k]]),
   ...SOULMON_ARCHETYPES.flatMap(a => Object.entries(ARCHETYPE_VOICE_LINES[a]).map(([k, v]): [string, VoiceLines] => [`${a}/${k}`, v!])),
+  ...SOULMON_ARCHETYPES.map((a): [string, VoiceLines] => [`manias/${a}`, { pt: MANIAS[a].map(m => m.pt), en: MANIAS[a].map(m => m.en) }]),
 ];
 
 const COBRANCA_PT = /você (deveria|devia)|atrasou|atrasad|falhou|esqueceu|finalmente|até que enfim|preguiçoso|\bculpa|perdeu/i;

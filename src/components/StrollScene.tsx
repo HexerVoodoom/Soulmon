@@ -5,6 +5,7 @@ import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { useGroundDrop } from '../hooks/usePetScale';
 import { prefersReducedMotion } from '../utils/combatFx';
 import { SCENE_FOUND_X, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_RATIO, panOffsetPx, sceneArtOf, sceneFallbackCss } from '../utils/strollScene';
+import { useTurnoDaArte } from '../utils/fundoHorario';
 import { dexElementName } from './ElementDex';
 import type { AdventureFind } from '../utils/adventure';
 import type { Language } from '../utils/i18n';
@@ -103,7 +104,8 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
   }, [phase, reduced]);
 
   const art = sceneArtOf(regionId);
-  const fallback = art ? undefined : sceneFallbackCss(bgId);
+  const turno = useTurnoDaArte();
+  const fallback = art ? undefined : sceneFallbackCss(bgId, turno);
   const trackStyle: CSSProperties = {
     position: 'absolute', top: 0, left: 0, width: trackW, height: trackH,
     transform: `translateX(${offset}px)`, transition: reduced ? 'none' : `transform ${PAN_MS}ms cubic-bezier(.45,.05,.25,1)`,

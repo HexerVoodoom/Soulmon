@@ -126,14 +126,14 @@ export function applyEssences<T extends EssenceState>(prev: T, drops: readonly (
 }
 
 /** A versão da descida AUTOMÁTICA: corta o que passar do teto do dia (`dayKey` = dia do jogador) e conta o que entrou. */
-export function applyEssencesAway<T extends EssenceState>(prev: T, dropOrDrops: EssenceDrop | readonly (EssenceDrop | undefined)[] | undefined, dayKey: string): T {
+export function applyEssencesAway<T extends EssenceState>(prev: T, dropOrDrops: EssenceDrop | readonly (EssenceDrop | undefined)[] | undefined, dayKey: string, extraCap = 0): T {
   const drops = Array.isArray(dropOrDrops) ? dropOrDrops : [dropOrDrops as EssenceDrop | undefined];
   let cur: T = prev;
   for (const drop of drops) {
     if (!drop || !isEssenceId(drop.id) || !(drop.qty >= 1)) continue;
     const away = sanitizeEssenceAway(cur.essenceAway);
     const used = away && away.day === dayKey ? away.count : 0;
-    const room = ESSENCE_AWAY_DAILY_CAP - used;
+    const room = ESSENCE_AWAY_DAILY_CAP + extraCap - used;
     if (room <= 0) break;
     const qty = Math.min(room, Math.floor(drop.qty));
     cur = { ...applyEssences(cur, [{ id: drop.id, qty }]), essenceAway: { day: dayKey, count: used + qty } };

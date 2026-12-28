@@ -114,10 +114,10 @@ export const PUPA_SHAPES: EvoShape[] = [
 
 /** Corpos do perfeito-adulto: besouro, borboleta, mariposa e mistos. */
 export const IMAGO_SHAPES: EvoShape[] = [
-  f('besouro-samurai senhor da lâmina', 'a samurai beetle lord with katana-shaped horn blades', ['industrial', 'planta'], ['harmonia']),
+  f('besouro-samurai de chifres longos', 'a samurai beetle lord with long curved horns', ['industrial', 'planta'], ['harmonia']),
   f('inseto bípede de asas de élitros', 'a bipedal insectoid with wing-case elytra'),
-  f('dragão-besouro de chifre bifurcado', 'a dragon-beetle with a forked horn and armored wing cases'),
-  f('besouro-cavaleiro de carapaça em placas', 'a beetle knight with a plated carapace and one long horn'),
+  f('dragão-besouro de chifre bifurcado', 'a dragon-beetle with a forked horn and hard wing cases'),
+  f('besouro-campeão de carapaça em placas', 'a beetle champion with a plated carapace and one long horn'),
   f('besouro-touro de pinças largas', 'a bull-beetle with broad pincers and a heavy domed shell'),
   f('borboleta de asas de vitral', 'a butterfly with tall stained-glass wings'),
   f('dragão-borboleta de cauda longa', 'a butterfly dragon with a long tail and patterned wings'),
