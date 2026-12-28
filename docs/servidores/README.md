@@ -37,3 +37,11 @@ Campos à mão (`cottonCandy`, `fatia`, `estados`, `prompt`) se editam no `regis
 ## Homologação local
 
 `npm run homolog` builda, migra o D1 local e sobe o Worker em http://localhost:8788 com KV/D1 simulados em disco (`.wrangler/`). Nada vai ao Cloudflare; só o login usa o Firebase real. Segredos de IA/push ficam em `.dev.vars` (sem eles essas funções ficam desligadas). O build mexe em `dist/`: não commitar (`git checkout -- dist && git clean -fdq dist` ao terminar).
+
+## Cotton Candy: rosa claro e delicado (dono, 27/12/2026)
+
+- O pink forte fica para a E-girl; a Cotton Candy é pastel (rosa-bebê, pêssego, lavanda) com texto ameixa.
+- **Peças** (molduras, botões, Files, ranking, barrinha): `node scripts/servidores-recolorir.mjs` recolore a arte Soul Flame atual, grava em `src/assets/servidores/cotton-candy/` e preenche `cottonCandy` no registro. Depois rode `servidores-tokens.mjs` e `servidores.mjs`. Rodar de novo não muda nada. São recolorações automáticas: arte própria pode substituir uma peça depois, mas tire a peça do script, senão ele a sobrescreve.
+- **Cores**: bloco `SERVIDOR COTTON CANDY` no `src/index.css` (contraste AA travado em `cottonCandy.contraste.test.ts`). As folhas que forçam tema escuro por dentro recebem a mesma paleta.
+- **Home**: `src/skins/home/rosa.css` e `src/assets/skins-home/rosa/` foram clareados uma vez.
+- **Ainda com a arte Soul Flame:** mapa, ilhas, prédios, NPCs, ícones, chips, cenários, telas de abertura e carregamento.

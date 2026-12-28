@@ -34,26 +34,26 @@ describe('evento "trocou a skin da Home"', () => {
     expect(aplicar).not.toHaveBeenCalled();
     aoEquiparHomeSkin(null, 'rosa', aplicar);
     aoEquiparHomeSkin('rosa', null, aplicar);
-    expect(aplicar.mock.calls).toEqual([['minimal', 'light'], ['arte', 'dark']]);
+    expect(aplicar.mock.calls).toEqual([['arte', 'light'], ['arte', 'dark']]);
   });
-  it('Rosa liga minimal + claro; Padrão liga base + escuro; cada troca reaplica', () => {
+  it('Rosa liga arte + claro; Padrão liga base + escuro; cada troca reaplica', () => {
     montar();
     expect(estado()).toBe('system|arte');
     act(() => api.equipar('rosa'));
-    expect(estado()).toBe('light|minimal');
+    expect(estado()).toBe('light|arte');
     act(() => api.equipar('padrao'));
     expect(estado()).toBe('dark|arte');
     act(() => api.equipar('rosa'));
-    expect(estado()).toBe('light|minimal');
+    expect(estado()).toBe('light|arte');
   });
   it('a escolha do menu persiste até a próxima troca (re-equipar e reabrir não sobrescrevem)', () => {
     montar();
     act(() => api.equipar('rosa'));
-    act(() => { api.setMode('dark'); api.setSkin('arte'); });
+    act(() => { api.setMode('dark'); api.setSkin('minimal'); });
     act(() => api.equipar('rosa'));
-    expect(estado()).toBe('dark|arte');
+    expect(estado()).toBe('dark|minimal');
     cleanup();
     montar();
-    expect(estado()).toBe('dark|arte');
+    expect(estado()).toBe('dark|minimal');
   });
 });

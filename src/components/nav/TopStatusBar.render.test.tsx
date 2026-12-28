@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
+import { lerCss } from '../../servidores/lerCss';
 import { join } from 'node:path';
 import { MapPage } from './MapPage';
 import { AreaSheet } from './AreaSheet';
@@ -13,7 +14,7 @@ import { aquecerRender, computed, renderWithCss } from '../../test/renderEnv';
 beforeAll(aquecerRender, 60_000);
 afterEach(() => { cleanup(); jogo.atual = null; document.documentElement.style.removeProperty('--sm2-topbar-push'); });
 
-const css = readFileSync(join(__dirname, '../../index.css'), 'utf8');
+const css = lerCss(join(__dirname, '../../index.css'));
 const bloco = (sel: string) => {
   const ini = css.indexOf(`\n${sel} {`);
   if (ini < 0) return '';

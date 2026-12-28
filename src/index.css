@@ -6228,11 +6228,11 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   background-color: var(--sm2-viewport-bg); color: var(--sm2-viewport-ink);
   --sm2-moldura-pad-x: calc(var(--u) * 8.2); --sm2-moldura-pad-t: calc(var(--u) * 36.5); --sm2-moldura-pad-b: calc(var(--u) * 12.5);
 }
-html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__topo { top: calc(var(--u) * -0.83); height: calc(var(--u) * 35); background-image: url('./assets/soulmon/ui/ranking/ranking-topo.webp'); }
-html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__base { height: calc(var(--u) * 13.9); background-image: url('./assets/soulmon/ui/ranking/ranking-base.webp'); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__topo { top: calc(var(--u) * -0.83); height: calc(var(--u) * 35); background-image: var(--sv-soulmon-ui-ranking-ranking-topo); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__base { height: calc(var(--u) * 13.9); background-image: var(--sv-soulmon-ui-ranking-ranking-base); }
 .sm2-moldura-modal--ranking .sm2-moldura-modal__lado { top: calc(var(--u) * 6.5); width: calc(var(--u) * 5.56); } /* começam sob o topo: nenhuma barra acima do ornamento */
-html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__lado--e { background-image: url('./assets/soulmon/ui/ranking/ranking-lado-e.webp'); }
-html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__lado--d { background-image: url('./assets/soulmon/ui/ranking/ranking-lado-d.webp'); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__lado--e { background-image: var(--sv-soulmon-ui-ranking-ranking-lado-e); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__lado--d { background-image: var(--sv-soulmon-ui-ranking-ranking-lado-d); }
 /* Título na placa de bronze da arte (centro y 132 = 18,3u). */
 .sm2-moldura-modal--ranking .sm2-moldura-modal__placa { left: calc(var(--u) * 28); width: calc(var(--u) * 44); top: calc(var(--u) * 14.47); height: calc(var(--u) * 8); }
 .sm2-moldura-modal--ranking .sm2-moldura-modal__titulo { font-size: var(--sm2-text-sm); letter-spacing: .06em; text-transform: uppercase; color: #FBF1D2; }
@@ -6295,11 +6295,11 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
   background-color: var(--sm2-viewport-bg); border: 0; border-radius: 0; color: var(--sm2-viewport-ink);
   --sm2-moldura-pad-x: calc(var(--u) * 5); --sm2-moldura-pad-t: calc(var(--u) * 15); --sm2-moldura-pad-b: calc(var(--u) * 8);
 }
-.sm2-moldura-modal--files .sm2-moldura-modal__topo { top: calc(var(--u) * -4.86); height: calc(var(--u) * 20.28); background-image: url('./assets/soulmon/ui/files/files-topo.webp'); }
-.sm2-moldura-modal--files .sm2-moldura-modal__base { height: calc(var(--u) * 4.03); background-image: url('./assets/soulmon/ui/files/files-base.webp'); }
+.sm2-moldura-modal--files .sm2-moldura-modal__topo { top: calc(var(--u) * -4.86); height: calc(var(--u) * 20.28); background-image: var(--sv-soulmon-ui-files-files-topo); }
+.sm2-moldura-modal--files .sm2-moldura-modal__base { height: calc(var(--u) * 4.03); background-image: var(--sv-soulmon-ui-files-files-base); }
 .sm2-moldura-modal--files .sm2-moldura-modal__lado { width: calc(var(--u) * 3.47); }
-.sm2-moldura-modal--files .sm2-moldura-modal__lado--e { background-image: url('./assets/soulmon/ui/files/files-lado-e.webp'); }
-.sm2-moldura-modal--files .sm2-moldura-modal__lado--d { background-image: url('./assets/soulmon/ui/files/files-lado-d.webp'); }
+.sm2-moldura-modal--files .sm2-moldura-modal__lado--e { background-image: var(--sv-soulmon-ui-files-files-lado-e); }
+.sm2-moldura-modal--files .sm2-moldura-modal__lado--d { background-image: var(--sv-soulmon-ui-files-files-lado-d); }
 /* Sem placa de madeira: o título é do cabeçalho do Files. Fundo = a grade da referência (sem pedra com runas). Linhas discretas a 5% da tinta (o dono pediu a grade sutil de volta). */
 .sm2-moldura-modal--files .sm2-moldura-modal__placa { display: none; }
 .sm2-moldura-modal--files.sm2-moldura-modal--pedra .sm2-moldura-modal__fundo {
@@ -6397,9 +6397,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
 .sm3-files .sm3-mochila-abas button::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-width: 0 calc(44px * 64 / 107);
 }
-html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button::before { border-image: url('./assets/soulmon/ui/files/files-aba.webp') 0 64 fill / 0 calc(44px * 64 / 107) stretch; }
+html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button::before { border-image: var(--sv-soulmon-ui-files-files-aba) 0 64 fill / 0 calc(44px * 64 / 107) stretch; }
 .sm3-files .sm3-mochila-abas button[data-on] { color: var(--sm2-viewport-accent); }
-html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button[data-on]::before { border-image-source: url('./assets/soulmon/ui/files/files-aba-ativa.webp'); }
+html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button[data-on]::before { border-image-source: var(--sv-soulmon-ui-files-files-aba-ativa); }
 .sm3-files .sm3-mochila-abas button[data-on]::after { display: none; }
 .sm3-files .sm3-mochila-abas button:focus-visible { outline-color: var(--sm2-viewport-accent); }
 .sm3-files .sm3-mochila-painel { position: relative; flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; }
@@ -6410,10 +6410,10 @@ html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button[data-on]::befo
   position: relative; display: block; width: 100%; aspect-ratio: 256 / 242; flex-shrink: 0;
   background: center / 100% 100% no-repeat;
 }
-html:not([data-ui="minimal"]) .sm3-item-slot { background-image: url('./assets/soulmon/ui/files/files-slot.webp'); }
-html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot { background-image: url('./assets/soulmon/ui/files/files-slot-sel.webp'); }
-html:not([data-ui="minimal"]) .sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete.webp'); }
-html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete-sel.webp'); }
+html:not([data-ui="minimal"]) .sm3-item-slot { background-image: var(--sv-soulmon-ui-files-files-slot); }
+html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot { background-image: var(--sv-soulmon-ui-files-files-slot-sel); }
+html:not([data-ui="minimal"]) .sm3-item-slot[data-disquete] { background-image: var(--sv-soulmon-ui-files-files-disquete); }
+html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot[data-disquete] { background-image: var(--sv-soulmon-ui-files-files-disquete-sel); }
 .sm3-files .sm3-item {
   min-height: 0; gap: 2px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--sm2-viewport-ink);
   font-family: var(--sm2-font-mono); font-weight: 600;
@@ -7900,7 +7900,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
   align-items: center;
   justify-content: space-between;
   gap: var(--sm2-topbar-gap);
-  background-image: url('./assets/soulmon/icones-ui/barrinha-faixa-fundo.png'), linear-gradient(var(--sm2-topbar-fundo), var(--sm2-topbar-fundo));
+  background-image: var(--sv-soulmon-icones-ui-barrinha-faixa-fundo), linear-gradient(var(--sm2-topbar-fundo), var(--sm2-topbar-fundo));
   background-repeat: no-repeat;
   background-position: left bottom, left bottom;
   background-size: 100% var(--sm2-topbar-h), 100% var(--sm2-topbar-h);
@@ -7934,7 +7934,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
   height: var(--sm2-topbar-slot-h);
   border-style: solid;
   border-width: 0 var(--sm2-topbar-cap);
-  border-image: url('./assets/soulmon/icones-ui/barrinha-slot-bronze.png') 0 20 0 20 fill / 0 var(--sm2-topbar-cap) 0 var(--sm2-topbar-cap) stretch;
+  border-image: var(--sv-soulmon-icones-ui-barrinha-slot-bronze) 0 20 0 20 fill / 0 var(--sm2-topbar-cap) 0 var(--sm2-topbar-cap) stretch;
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -8553,8 +8553,47 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 /* Cage da Padrão (dono, 17/12/2026): topo seco; o degradê de baixo de `CENA_ARTE_MASK` fica. */
 [data-theme="dark"]:not([data-home-skin]) .sm3-cena { --sm3-cena-fade-topo: 0px; }
 
+/* >>> SERVIDOR COTTON CANDY (dono, 27/12/2026: rosa CLARO e delicado; o pink forte é da E-girl).
+   Só visual. Paleta única nos dois temas (o servidor é claro por natureza). A arte das peças vem dos tokens `--sv-*` no fim deste arquivo
+   (`scripts/servidores-recolorir.mjs`); como o miolo das peças é claro, aqui o texto sobre elas vira ameixa. Soul Flame não lê nada daqui. */
+/* As folhas com moldura forçam `data-theme="dark"` por dentro (arte noturna na Soul Flame); aqui o miolo é claro, então recebem a mesma paleta. */
+html[data-servidor="cotton-candy"], html[data-servidor="cotton-candy"] :is([data-theme="light"], .sm2-moldura-modal[data-theme]) {
+  --sm2-bg: #FFF7FA; --sm2-home-marfim: #FFF7FA; --sm2-surface: #FFFFFF; --sm2-surface-2: #FFEFF5; --sm2-line: #F7D9E4;
+  --sm2-ink: #4A2233; --sm2-muted: #82506A;
+  --sm2-primary-ink: #A83A66; --sm2-primary-fill: #F8BFD2; --sm2-primary-deep: #F2A6C0; --sm2-primary-soft: #FFE6EF; --sm2-on-primary: #4A2233;
+  --sm2-hex-slot-on: #F2A6C0;
+  --sm2-gold-ink: #8F5534; --sm2-gold-fill: #F0B79F; --sm2-on-gold: #4A2233;
+  --sm2-danger-ink: #B3261E; --sm2-danger-fill: #F2A5B0; --sm2-on-danger: #4A2233; --sm2-rank-faixa: #F2A5B0;
+  --sm2-key-bancada: #9A6B12; --sm2-key-relampago: #0E7C8A; --sm2-key-quadrantes: #5B6B76; --sm2-key-brejo: #4E7330; --sm2-key-elo: #A3532A; --sm2-key-pena: #7A5BA8;
+  --sm2-credit-ink: #087480; --sm2-haunted: #6B5C80;
+  --sm2-viewport-bg: #FFF0F5; --sm2-viewport-ink: #4A2233; --sm2-viewport-ring: #E79DB8; --sm2-viewport-ring-deep: #C9829E;
+  --sm2-viewport-danger: #B3261E; --sm2-viewport-warn: #8F5534; --sm2-viewport-accent: #A83A66; --sm2-topbar-fundo: #FBD9E4;
+  --sm-bg: #FFF7FA; --sm-surface: #FFFFFF; --sm-ink: #4A2233; --sm-muted: #82506A; --sm-line: #F7D9E4;
+  --sm-primary: #A83A66; --sm-primary-deep: #8C2C53; --sm-primary-soft: #FFE6EF; --sm-gold: #8F5534; --sm-gold-soft: #FFEDE4; --sm-btn-text: #FFFFFF;
+}
+html[data-servidor="cotton-candy"] .sm-app-bg { background: linear-gradient(180deg, #FFF9FB 0%, #FFF1F6 55%, #FDF0FA 100%); }
+html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]) {
+  color: #4A2233 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important;
+}
+html[data-servidor="cotton-candy"]:not([data-ui="minimal"]) :is(.sm2-especial, .sm2-kit-btn-primary, .sm2-kit-btn-outline, button[style*="--sm2-btn-kind"]):not(.sm2-kit-btn-sm, [style*="--sm2-btn-chip"]):is(:disabled, [data-sm2-inativo]) { color: #6F5662 !important; }
+html[data-servidor="cotton-candy"] .sm2-especial .sm2-cta-label, html[data-servidor="cotton-candy"] .sm2-especial [data-energy-cost] { color: inherit; text-shadow: inherit; }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__titulo { color: #6B2A47; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-info-hit::before { color: #6B2A47; }
+/* fundos de pedra/lote e papel de carta são arte escura: aqui o miolo é liso */
+html[data-servidor="cotton-candy"] .sm2-moldura-modal .sm2-moldura-modal__fundo { background: var(--sm2-viewport-bg); }
+html[data-servidor="cotton-candy"] .sm2-moldura-tela::before { background: var(--sm2-viewport-bg); }
+html[data-servidor="cotton-candy"][data-theme] .sm2-topbar { --sm2-topbar-fundo: #FBD9E4; }
+html[data-servidor="cotton-candy"] .sm2-popup-titulo { color: #6B2A47; text-shadow: none; }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal--cristal::after { border-color: #F3B0C7; box-shadow: inset 0 0 calc(var(--sm2-cristal-linha) * 4) rgba(243, 176, 199, .45); }
+html[data-servidor="cotton-candy"] .sm3-files .sm3-mochila-abas button[data-on] { color: #8C2C53; }
+html[data-servidor="cotton-candy"] .sm2-cristal-chama { filter: hue-rotate(160deg) saturate(.55) brightness(1.25); }
+html[data-servidor="cotton-candy"] .sm2-moldura-modal input[type="time"] { color-scheme: light; }
+/* <<< SERVIDOR COTTON CANDY */
+
 /* sv:tokens:inicio (gerado por scripts/servidores-tokens.mjs, não editar) */
 :root {
+  --sv-soulmon-icones-ui-barrinha-faixa-fundo: url('./assets/soulmon/icones-ui/barrinha-faixa-fundo.png');
+  --sv-soulmon-icones-ui-barrinha-slot-bronze: url('./assets/soulmon/icones-ui/barrinha-slot-bronze.png');
   --sv-soulmon-ui-btn-especial-off: url('./assets/soulmon/ui/btn-especial-off.webp');
   --sv-soulmon-ui-btn-especial-press: url('./assets/soulmon/ui/btn-especial-press.webp');
   --sv-soulmon-ui-btn-especial: url('./assets/soulmon/ui/btn-especial.webp');
@@ -8573,6 +8612,16 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
   --sv-soulmon-ui-btn-rift-sec-press: url('./assets/soulmon/ui/btn-rift-sec-press.webp');
   --sv-soulmon-ui-btn-rift-sec: url('./assets/soulmon/ui/btn-rift-sec.webp');
   --sv-soulmon-ui-btn-rift: url('./assets/soulmon/ui/btn-rift.webp');
+  --sv-soulmon-ui-files-files-aba-ativa: url('./assets/soulmon/ui/files/files-aba-ativa.webp');
+  --sv-soulmon-ui-files-files-aba: url('./assets/soulmon/ui/files/files-aba.webp');
+  --sv-soulmon-ui-files-files-base: url('./assets/soulmon/ui/files/files-base.webp');
+  --sv-soulmon-ui-files-files-disquete-sel: url('./assets/soulmon/ui/files/files-disquete-sel.webp');
+  --sv-soulmon-ui-files-files-disquete: url('./assets/soulmon/ui/files/files-disquete.webp');
+  --sv-soulmon-ui-files-files-lado-d: url('./assets/soulmon/ui/files/files-lado-d.webp');
+  --sv-soulmon-ui-files-files-lado-e: url('./assets/soulmon/ui/files/files-lado-e.webp');
+  --sv-soulmon-ui-files-files-slot-sel: url('./assets/soulmon/ui/files/files-slot-sel.webp');
+  --sv-soulmon-ui-files-files-slot: url('./assets/soulmon/ui/files/files-slot.webp');
+  --sv-soulmon-ui-files-files-topo: url('./assets/soulmon/ui/files/files-topo.webp');
   --sv-soulmon-ui-hex-moldura-aco-base: url('./assets/soulmon/ui/hex-moldura/aco-base.webp');
   --sv-soulmon-ui-hex-moldura-aco-lado-d: url('./assets/soulmon/ui/hex-moldura/aco-lado-d.webp');
   --sv-soulmon-ui-hex-moldura-aco-lado-e: url('./assets/soulmon/ui/hex-moldura/aco-lado-e.webp');
@@ -8593,6 +8642,10 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
   --sv-soulmon-ui-moldura-painel-lado-d: url('./assets/soulmon/ui/moldura/painel-lado-d.webp');
   --sv-soulmon-ui-moldura-painel-lado-e: url('./assets/soulmon/ui/moldura/painel-lado-e.webp');
   --sv-soulmon-ui-moldura-painel-topo: url('./assets/soulmon/ui/moldura/painel-topo.webp');
+  --sv-soulmon-ui-ranking-ranking-base: url('./assets/soulmon/ui/ranking/ranking-base.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-d: url('./assets/soulmon/ui/ranking/ranking-lado-d.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-e: url('./assets/soulmon/ui/ranking/ranking-lado-e.webp');
+  --sv-soulmon-ui-ranking-ranking-topo: url('./assets/soulmon/ui/ranking/ranking-topo.webp');
   --sv-soulmon-ui-sm2-sm2-convite-card: url('./assets/soulmon/ui/sm2/sm2-convite-card.webp');
   --sv-soulmon-ui-sm2-sm2-danger-disabled: url('./assets/soulmon/ui/sm2/sm2-danger-disabled.webp');
   --sv-soulmon-ui-sm2-sm2-danger-normal: url('./assets/soulmon/ui/sm2/sm2-danger-normal.webp');
@@ -8608,5 +8661,76 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
   --sv-soulmon-ui-sm2-sm2-primary-pressed: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp');
   --sv-soulmon-ui-sm2-sm2-voltar-press: url('./assets/soulmon/ui/sm2/sm2-voltar-press.webp');
   --sv-soulmon-ui-sm2-sm2-voltar: url('./assets/soulmon/ui/sm2/sm2-voltar.webp');
+}
+html[data-servidor="cotton-candy"] {
+  --sv-soulmon-icones-ui-barrinha-faixa-fundo: url('./assets/servidores/cotton-candy/icones-ui/barrinha-faixa-fundo.webp');
+  --sv-soulmon-icones-ui-barrinha-slot-bronze: url('./assets/servidores/cotton-candy/icones-ui/barrinha-slot-bronze.webp');
+  --sv-soulmon-ui-btn-especial-off: url('./assets/servidores/cotton-candy/btn-especial-off.webp');
+  --sv-soulmon-ui-btn-especial-press: url('./assets/servidores/cotton-candy/btn-especial-press.webp');
+  --sv-soulmon-ui-btn-especial: url('./assets/servidores/cotton-candy/btn-especial.webp');
+  --sv-soulmon-ui-btn-pve-off: url('./assets/servidores/cotton-candy/btn-pve-off.webp');
+  --sv-soulmon-ui-btn-pve-press: url('./assets/servidores/cotton-candy/btn-pve-press.webp');
+  --sv-soulmon-ui-btn-pve: url('./assets/servidores/cotton-candy/btn-pve.webp');
+  --sv-soulmon-ui-btn-pvp-off: url('./assets/servidores/cotton-candy/btn-pvp-off.webp');
+  --sv-soulmon-ui-btn-pvp-press: url('./assets/servidores/cotton-candy/btn-pvp-press.webp');
+  --sv-soulmon-ui-btn-pvp: url('./assets/servidores/cotton-candy/btn-pvp.webp');
+  --sv-soulmon-ui-btn-ranking-off: url('./assets/servidores/cotton-candy/btn-ranking-off.webp');
+  --sv-soulmon-ui-btn-ranking-press: url('./assets/servidores/cotton-candy/btn-ranking-press.webp');
+  --sv-soulmon-ui-btn-ranking: url('./assets/servidores/cotton-candy/btn-ranking.webp');
+  --sv-soulmon-ui-btn-rift-off: url('./assets/servidores/cotton-candy/btn-rift-off.webp');
+  --sv-soulmon-ui-btn-rift-press: url('./assets/servidores/cotton-candy/btn-rift-press.webp');
+  --sv-soulmon-ui-btn-rift-sec-off: url('./assets/servidores/cotton-candy/btn-rift-sec-off.webp');
+  --sv-soulmon-ui-btn-rift-sec-press: url('./assets/servidores/cotton-candy/btn-rift-sec-press.webp');
+  --sv-soulmon-ui-btn-rift-sec: url('./assets/servidores/cotton-candy/btn-rift-sec.webp');
+  --sv-soulmon-ui-btn-rift: url('./assets/servidores/cotton-candy/btn-rift.webp');
+  --sv-soulmon-ui-files-files-aba-ativa: url('./assets/servidores/cotton-candy/files/files-aba-ativa.webp');
+  --sv-soulmon-ui-files-files-aba: url('./assets/servidores/cotton-candy/files/files-aba.webp');
+  --sv-soulmon-ui-files-files-base: url('./assets/servidores/cotton-candy/files/files-base.webp');
+  --sv-soulmon-ui-files-files-disquete-sel: url('./assets/servidores/cotton-candy/files/files-disquete-sel.webp');
+  --sv-soulmon-ui-files-files-disquete: url('./assets/servidores/cotton-candy/files/files-disquete.webp');
+  --sv-soulmon-ui-files-files-lado-d: url('./assets/servidores/cotton-candy/files/files-lado-d.webp');
+  --sv-soulmon-ui-files-files-lado-e: url('./assets/servidores/cotton-candy/files/files-lado-e.webp');
+  --sv-soulmon-ui-files-files-slot-sel: url('./assets/servidores/cotton-candy/files/files-slot-sel.webp');
+  --sv-soulmon-ui-files-files-slot: url('./assets/servidores/cotton-candy/files/files-slot.webp');
+  --sv-soulmon-ui-files-files-topo: url('./assets/servidores/cotton-candy/files/files-topo.webp');
+  --sv-soulmon-ui-hex-moldura-aco-base: url('./assets/servidores/cotton-candy/hex-moldura/aco-base.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-d: url('./assets/servidores/cotton-candy/hex-moldura/aco-lado-d.webp');
+  --sv-soulmon-ui-hex-moldura-aco-lado-e: url('./assets/servidores/cotton-candy/hex-moldura/aco-lado-e.webp');
+  --sv-soulmon-ui-hex-moldura-aco-topo: url('./assets/servidores/cotton-candy/hex-moldura/aco-topo.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-dir: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-dir.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-esq: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-esq.webp');
+  --sv-soulmon-ui-moldura-cristal-placa-titulo-meio: url('./assets/servidores/cotton-candy/moldura-cristal/placa-titulo-meio.webp');
+  --sv-soulmon-ui-moldura-cristal-popup-cristal-1024: url('./assets/servidores/cotton-candy/moldura-cristal/popup-cristal-1024.webp');
+  --sv-soulmon-ui-moldura-card-base: url('./assets/servidores/cotton-candy/moldura/card-base.webp');
+  --sv-soulmon-ui-moldura-card-lado-d: url('./assets/servidores/cotton-candy/moldura/card-lado-d.webp');
+  --sv-soulmon-ui-moldura-card-lado-e: url('./assets/servidores/cotton-candy/moldura/card-lado-e.webp');
+  --sv-soulmon-ui-moldura-card-topo: url('./assets/servidores/cotton-candy/moldura/card-topo.webp');
+  --sv-soulmon-ui-moldura-npc-base: url('./assets/servidores/cotton-candy/moldura/npc-base.webp');
+  --sv-soulmon-ui-moldura-npc-lado-d: url('./assets/servidores/cotton-candy/moldura/npc-lado-d.webp');
+  --sv-soulmon-ui-moldura-npc-lado-e: url('./assets/servidores/cotton-candy/moldura/npc-lado-e.webp');
+  --sv-soulmon-ui-moldura-npc-topo: url('./assets/servidores/cotton-candy/moldura/npc-topo.webp');
+  --sv-soulmon-ui-moldura-painel-base: url('./assets/servidores/cotton-candy/moldura/painel-base.webp');
+  --sv-soulmon-ui-moldura-painel-lado-d: url('./assets/servidores/cotton-candy/moldura/painel-lado-d.webp');
+  --sv-soulmon-ui-moldura-painel-lado-e: url('./assets/servidores/cotton-candy/moldura/painel-lado-e.webp');
+  --sv-soulmon-ui-moldura-painel-topo: url('./assets/servidores/cotton-candy/moldura/painel-topo.webp');
+  --sv-soulmon-ui-ranking-ranking-base: url('./assets/servidores/cotton-candy/ranking/ranking-base.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-d: url('./assets/servidores/cotton-candy/ranking/ranking-lado-d.webp');
+  --sv-soulmon-ui-ranking-ranking-lado-e: url('./assets/servidores/cotton-candy/ranking/ranking-lado-e.webp');
+  --sv-soulmon-ui-ranking-ranking-topo: url('./assets/servidores/cotton-candy/ranking/ranking-topo.webp');
+  --sv-soulmon-ui-sm2-sm2-convite-card: url('./assets/servidores/cotton-candy/sm2/sm2-convite-card.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-danger-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-normal: url('./assets/servidores/cotton-candy/sm2/sm2-danger-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-danger-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-danger-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-fechar-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar-press: url('./assets/servidores/cotton-candy/sm2/sm2-fechar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-fechar: url('./assets/servidores/cotton-candy/sm2/sm2-fechar.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-outline-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-normal: url('./assets/servidores/cotton-candy/sm2/sm2-outline-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-outline-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-outline-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-disabled: url('./assets/servidores/cotton-candy/sm2/sm2-primary-disabled.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-normal: url('./assets/servidores/cotton-candy/sm2/sm2-primary-normal.webp');
+  --sv-soulmon-ui-sm2-sm2-primary-pressed: url('./assets/servidores/cotton-candy/sm2/sm2-primary-pressed.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar-press: url('./assets/servidores/cotton-candy/sm2/sm2-voltar-press.webp');
+  --sv-soulmon-ui-sm2-sm2-voltar: url('./assets/servidores/cotton-candy/sm2/sm2-voltar.webp');
 }
 /* sv:tokens:fim */
