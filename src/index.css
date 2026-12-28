@@ -7370,7 +7370,7 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 /* Ingrediente que falta no Restaurante: apagado, mas AA. A Cotton Candy mantém o .55 dela. */
 html:not([data-servidor="cotton-candy"]) { --sm2-falta-op: .72; }
 /* Skin da Home: folhas de área, Files e ranking seguem com o realce da skin (o `data-theme` do quadro o trocaria pelo do tema). */
-:where(:root[data-home-skin]) .sm2-moldura-modal:is([data-area-sheet], .sm3-files, .sm3-ranking) { --sm2-viewport-accent: inherit; --sm2-check-fill: inherit; }
+:where(:root[data-home-skin]) .sm2-moldura-modal:is([data-area-sheet], .sm3-files, .sm3-ranking) { --sm2-viewport-accent: inherit; --sm2-check-fill: var(--hs-accent, var(--sm2-gold-fill)); }
 .sm2-moldura-modal__fundo, .sm2-moldura-modal__lado, .sm2-moldura-modal__topo, .sm2-moldura-modal__base { position: absolute; pointer-events: none; }
 .sm2-moldura-modal__fundo {
   inset: 0; z-index: -2; background: var(--sm2-moldura-fundo, none) center / cover no-repeat; opacity: var(--sm2-moldura-fill-op, .15);
