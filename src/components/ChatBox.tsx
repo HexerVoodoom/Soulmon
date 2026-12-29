@@ -15,6 +15,7 @@ import { detectMessageCategory } from '../utils/chatKeywords';
 import { ChatActionCard } from './ChatActionCard';
 import { parseChatActions, isCreateAction, type CreateAction } from '../utils/chatActions';
 import { FEEDBACK_ASK, type BehaviorSummary } from '../utils/chatBehavior';
+import { runChatLook, type ChatLookRef } from '../utils/chatLook';
 import { applySpritePose, getSpritePose } from '../utils/spritePose';
 import { readLocal, writeLocal } from '../utils/safeStorage';
 import '../styles/lazy/ChatBox.css';
@@ -44,6 +45,8 @@ interface ChatBoxProps {
   onChatCreate?: (action: CreateAction) => 'ok' | 'cap' | 'declined' | Promise<'ok' | 'cap' | 'declined'>;
   /** A pessoa contou que o dia foi difícil/atípico: o app abre o modal se ela tem direito. */
   onUnusualDay?: () => void;
+  /** Aparência, idioma e som do app para os comandos da conversa (`utils/chatLook.ts`). Sem isto, o pedido segue para a conversa. */
+  appLook?: ChatLookRef;
   /** Resumo agregado do comportamento recente. Lido SÓ quando a pessoa pergunta
    *  como está indo (ou no feedback proativo opt-in) — nunca a cada mensagem. */
   getBehavior?: () => BehaviorSummary | Promise<BehaviorSummary>;
@@ -76,6 +79,7 @@ export function ChatBox({
   aiSettings,
   onChatCreate,
   onUnusualDay,
+  appLook,
   getBehavior,
   chatContext,
   onUserMessage,
@@ -439,6 +443,20 @@ export function ChatBox({
     if (safety.kind === 'local') {
       anotar('pet', safety.reply);
       onSendMessage(safety.reply);
+      return;
+    }
+
+    /* COMANDO de aparência ("modo escuro"): resolvido no aparelho, sem IA e sem rede. */
+    const look = appLook && runChatLook(userMessage, petName, appLook);
+    if (look) {
+      anotar('pet', look.fala);
+      onUserMessage?.();
+      onSendMessage(look.fala);
+      if (look.undo) {
+        // Quando a troca remonta as telas, a conversa e o balão somem: o toast espera e leva a fala.
+        const avisar = () => toast(look.remonta ? look.fala : tx('Pronto.', 'Done.'), { action: { label: tx('Desfazer', 'Undo'), onClick: look.undo! } });
+        if (look.remonta) setTimeout(avisar, 0); else avisar();
+      }
       return;
     }
 

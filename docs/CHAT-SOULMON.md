@@ -90,3 +90,24 @@ sem ferramentas se o corpo tivesse `tool_use_failed`; qualquer outro 400 virava 
 Comportamento agora: 400 com ferramentas (qualquer motivo) -> 2ª chamada SEM ferramentas; 2ª falha -> `502 {error:'ai-upstream'}`
 quando não há Gemini (o ChatBox mostra mensagem calma; "AI unavailable" fica para rede/5xx). Log: só `error.code`,
 `error.type` e o modelo (nunca message, prompt, `failed_generation` ou chave). Se o 400 persistir, o `code` no log diz qual campo.
+
+## 9. Comandos pela conversa (aparência, idioma e som)
+
+`ChatBox.handleSendMessage`: segurança (`chatSafetyDecision`) → comando (`runChatLook`, `src/utils/chatLook.ts`) → IA ou resposta local. O comando é reconhecido no aparelho por `chatCommands.ts`, não chama rede, não gasta cota e funciona com a IA desligada. O nome do Soulmon pode vir na frente ("Pingo, modo escuro"). A troca não entra no `history` enviado à IA.
+
+| Pedido (PT ou EN) | O que muda | Função (a mesma da tela) |
+|---|---|---|
+| "quero a interface minimalista", "interface com arte" | molduras | `useUiSkin().setSkin` |
+| "modo escuro", "light mode" | tema | `useTheme().setMode` |
+| "muda pra inglês", "speak Portuguese" | idioma; o idioma extra é limpo antes | `escolherIdioma` + `trocarIdiomaExtra` |
+| "coloca o Cotton Candy", "Soul Flame" | visual da casa, só se a pessoa já o tem e com `HOME_SKINS_ATIVAS`; nunca compra | `handleSaveHomeDecor` |
+| "desliga o som", "unmute" | sons | `handleToggleSound` |
+| "liga a música" | música | `ligarMusica` / `desligarMusica` |
+| "liga a tela antiga" | tela anos 90 | `ligarFundoCrt` |
+
+- Aplica direto, com fala curta e toast "Desfazer". Já estava assim: só a fala, sem toast.
+- Idioma: a confirmação sai no idioma novo; "Desfazer" devolve o idioma base e o extra. Sair de um idioma extra remonta as telas e fecha a conversa, então nesse caso a fala vai no próprio toast.
+- Visual da casa: "Desfazer" devolve visual, fundo, tema e interface juntos.
+- Jogos, lugares e telas são reconhecidos por `chatCommands.ts`, mas ainda seguem para a conversa.
+
+Régua: `src/components/ChatBox.comandos.render.test.tsx`.
