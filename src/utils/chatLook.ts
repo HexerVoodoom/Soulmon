@@ -8,8 +8,9 @@ import type { ThemeMode } from '../contexts/ThemeContext';
 import type { GameState } from '../contexts/GameStateContext';
 import type { SlotId } from './petStage';
 import type { SalaoGame } from '../components/play/PlaySheets';
-import type { BuildingId } from './gates';
-import type { ViewType } from '../navigation';
+import { areaLockedAt, buildingLockLine, type BuildingId } from './gates';
+import { bondLevelFor } from './bond';
+import { areaView, type ViewType } from '../navigation';
 import { detectChatCommand, type ChatCommand } from './chatCommands';
 import { isDemoHiddenLot, isDemoMode } from './demoMode';
 import { funTicketStatus } from './funTickets';
@@ -66,7 +67,7 @@ export function runChatLook(message: string, petName: string, ref: ChatLookRef):
   const jaEsta = (): ChatLookResult => ({ fala: tx('Já está assim por aqui.', "It's already like that here.") });
   const vamos = (): ChatLookResult => ({ fala: tx('Vamos lá.', "Let's go.") });
   const naDemo = (): ChatLookResult => ({ fala: tx('Isso não está na demo.', "That isn't in the demo.") });
-  if ((c.type === 'go_building' || c.type === 'open_screen' || c.type === 'play_game') && app.tutorial) {
+  if ((c.type === 'go_building' || c.type === 'go_area' || c.type === 'open_screen' || c.type === 'play_game') && app.tutorial) {
     return { fala: tx('Depois do tutorial a gente vai.', "We'll go after the tutorial.") };
   }
 
@@ -152,6 +153,13 @@ export function runChatLook(message: string, petName: string, ref: ChatLookRef):
       const [area, lote] = c.building.split('.');
       if (isDemoMode(app.state) && isDemoHiddenLot(area, lote)) return naDemo();
       app.goToBuilding(c.building as BuildingId); // as travas do prédio são da própria área, que mostra o aviso dela
+      return vamos();
+    }
+    case 'go_area': {
+      // O mesmo cadeado e o mesmo caminho do toque no Mapa (`MapPage`).
+      const locked = areaLockedAt(c.area, bondLevelFor(app.state.totalXP ?? 0));
+      if (locked) return { fala: buildingLockLine(locked, app.language) };
+      app.goTo(areaView(c.area));
       return vamos();
     }
     case 'play_game': {

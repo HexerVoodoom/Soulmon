@@ -17,6 +17,8 @@
  * idioma de quem só queria estudar inglês. `chatCommands.test.ts` trava os dois lados.
  */
 
+import type { AreaId } from '../navigation';
+
 export type ChatGame = 'match3' | 'dino' | 'ppt' | 'barrage';
 export type ChatScreen = 'map' | 'settings' | 'missions' | 'mail' | 'agenda' | 'backpack' | 'guide';
 
@@ -30,6 +32,7 @@ export type ChatCommand =
   | { type: 'set_crt'; value: boolean }
   | { type: 'play_game'; game: ChatGame }
   | { type: 'go_building'; building: string }
+  | { type: 'go_area'; area: AreaId }
   | { type: 'open_screen'; screen: ChatScreen };
 
 /** Texto colado/longo não é comando. */
@@ -189,6 +192,34 @@ const SCREENS: ReadonlyArray<readonly [ChatScreen, string, 0 | 1 | 2]> = [
   ['guide', 'guia|guide', 1],
 ];
 
+/**
+ * Áreas do mapa. Só o que não nomeia prédio nem tela: "abre o mercado" segue sendo a loja e "abre os jogos", o Salão;
+ * essas duas áreas só abrem dizendo "área". As palavras da vida real (arena, forja, lab) não aceitam "quero ir" nem "ir" solto.
+ */
+const INVITE = '(?:vamos|bora|(?:let\'?s )?(?:go|head)(?: back)?|vai|entr(?:a|ar|e)|enter) (?:pr[ao]s?|para|ao?|n[ao]|to|into)|partiu|enter';
+const AREA_HEAD = `(?:(?:pr[ao]s?|para|ao?|n[ao]|to|into) )?(?:(?:o|a|the|minha|meu|my|our) )*`;
+const area = (verbs: string, name: string) => new RegExp(`^(?:(?:${WISH} )?(?:${SHOW})|${verbs}) ${AREA_HEAD}(?:(?:tela|parte) d[ao] )?(?:${name})(?: (?:screen|page))?$`);
+const AREA_NAMES: ReadonlyArray<readonly [AreaId, string, boolean]> = [
+  ['arena', 'arena', true],
+  ['forja', 'forja|forge', true],
+  ['laboratorio', 'laboratorio|laboratory|lab', true],
+  ['exploracao', 'exploracao|exploration', false],
+  ['hall', 'cidadela|citadel', false],
+];
+/** "a área da arena", "the market area": quem diz "área" está falando do mapa. */
+const EXPLICIT: ReadonlyArray<readonly [AreaId, string, string]> = [
+  ['arena', 'arena', 'arena'], ['forja', 'forja', 'forge'], ['laboratorio', 'laboratorio|lab', 'lab|laboratory'],
+  ['exploracao', 'exploracao', 'exploration'], ['hall', 'cidadela', 'citadel'],
+  ['mercado', 'mercado', 'market'], ['jogos', 'jogos', 'games'],
+];
+const GOING = `${INVITE}|(?:${WISH} )?(?:${SEE}|${GO})|${WISH}(?: (?:ir|go))?`;
+const AREAS_RE: ReadonlyArray<readonly [AreaId, RegExp]> = [
+  ...AREA_NAMES.map(([id, name, common]) => [id, area(common ? INVITE : GOING, name)] as const),
+  ...EXPLICIT.map(([id, pt, en]) => [id, area(GOING, `area d[aeo] (?:${pt})|(?:${en}) area`)] as const),
+];
+
+const NAMES_BUILDING = new RegExp(`\\b(?:${BUILDINGS.map(b => b[1]).join('|')})\\b`);
+
 /** Uma vez só: as expressões não dependem da mensagem. `[normal, com "do jogo"]`. */
 const places = <T>(list: ReadonlyArray<readonly [string, string, 0 | 1 | 2]>, make: (id: string) => T) =>
   list.map(([id, name, level]) => [place(name, level), place(name, 0), make(id)] as const);
@@ -213,10 +244,10 @@ export function detectChatCommand(message: string): ChatCommand | null {
   if (direto) return direto;
   const partes = texto.split(/[,.;!?\n]+/).map(p => p.trim()).filter(Boolean);
   if (partes.length < 2 || NOT_NOW.test(texto)) return null;
-  for (const p of [partes[partes.length - 1], partes[0]]) {
-    const c = ORDER.test(`${p.replace(HEAD, '')} `) ? detectWhole(p) : null;
-    if (c) return c;
-  }
+  // Prédio vence área ("i want to duel, open the arena"); área só na última oração ("partiu pra arena, o show começa" é vida real).
+  const [fim, comeco] = [partes[partes.length - 1], partes[0]].map(p => (ORDER.test(`${p.replace(HEAD, '')} `) ? detectWhole(p) : null));
+  const oracao = [fim, comeco].find(c => c && c.type !== 'go_area') ?? (fim?.type === 'go_area' && !NAMES_BUILDING.test(texto) ? fim : null);
+  if (oracao) return oracao;
   // "quais são minhas missões? abre a tela": o alvo está na outra oração.
   if (partes.length === 2 && ANAPHORA.test(partes[1])) {
     const alvo = partes[0].replace(TOPIC, '');
@@ -236,7 +267,9 @@ function detectWhole(texto: string): ChatCommand | null {
   while (TAIL.test(m)) m = m.replace(TAIL, '');
   const polite = inteira !== m;
   const inApp = IN_APP.test(m) || IN_AREA.test(m);
-  m = m.replace(IN_APP, '').replace(IN_AREA, '');
+  m = m.replace(IN_APP, '');
+  const comArea = m; // "a área da arena": o corte abaixo comeria o nome
+  m = m.replace(IN_AREA, '');
 
   for (const [id, re] of GAMES) if (re.test(m)) return { type: 'play_game', game: id };
   for (const re of [...LANGUAGE, ...(asked ? [LANG_ASKED] : []), ...(polite ? [LANG_PLEASE] : [])]) {
@@ -246,5 +279,6 @@ function detectWhole(texto: string): ChatCommand | null {
   for (const [re, command] of [...LOOKS, ...PLAYABLE]) if (re.test(m)) return command;
   if (ARCADE.test(m)) return { type: 'go_building', building: 'jogos.salao' };
   for (const [normal, clear, command] of PLACES) if ((inApp ? clear : normal).test(m)) return command;
+  for (const [id, re] of AREAS_RE) if (re.test(comArea)) return { type: 'go_area', area: id };
   return null;
 }
