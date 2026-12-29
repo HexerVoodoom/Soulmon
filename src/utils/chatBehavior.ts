@@ -19,7 +19,8 @@ export type BehaviorSummary = Partial<{
 
 const WINDOW = 7;
 const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(Math.round(n), lo), hi);
-const partOf = (h: number) => (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : h >= 18 && h < 23 ? 'evening' : 'night');
+/** A parte do dia de uma hora (0–23). */
+export const partOf = (h: number) => (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : h >= 18 && h < 23 ? 'evening' : 'night');
 
 /** "Como estou indo?" — a pergunta que autoriza mandar o resumo. */
 export const FEEDBACK_ASK = /como (eu )?(t[oô]|estou|ando|vou|est[aá]) (indo|me saindo|andando)|meu (progresso|desempenho)|minha (semana|const[aâ]ncia)|feedback|how am i (doing|going)|my (progress|week|consistency)|how('s| is) my week/i;
