@@ -21,6 +21,12 @@ vi.mock('../utils/homeSkin', async (orig) => {
   return { ...real, homeSkinsDoJogador: (s: never) => { const d = new Set(real.homeSkinsDoJogador(s)); if (posse.semRosa) d.delete('rosa'); return d; } };
 });
 
+const cadeado = vi.hoisted(() => ({ area: '' }));
+vi.mock('../utils/gates', async (orig) => {
+  const real = await orig<typeof import('../utils/gates')>();
+  return { ...real, areaLockedAt: (a: string, b: unknown) => (a === cadeado.area ? 3 : real.areaLockedAt(a, b)) };
+});
+
 import { toast } from 'sonner';
 import { Toaster } from './ui/sonner';
 import { ChatBox } from './ChatBox';
@@ -37,6 +43,7 @@ import { trocarIdiomaExtra } from '../utils/i18nLoader';
 import { lerIdiomaExtra } from '../utils/idiomas';
 import { TelasPorIdioma } from '../utils/idiomaVivo';
 import type { ChatLookApp } from '../utils/chatLook';
+import { buildingLockLine } from '../utils/gates';
 
 let app: { readonly current: ChatLookApp };
 /** As funções de navegação do App, espiadas. */
@@ -96,7 +103,7 @@ beforeEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.locale;
   posse.semRosa = false;
-  tutorial = false; semCarta = false;
+  tutorial = false; semCarta = false; cadeado.area = '';
   Object.values(nav).forEach(f => f.mockReset());
   nav.startGame.mockReturnValue(true);
   aiFetch.mockReset(); falas.mockReset(); enviou.mockReset(); rede.mockClear();
@@ -278,15 +285,44 @@ describe('jogos, lugares e telas pela conversa', () => {
     semDesfazer();
   });
 
+  const vinculoAlto = { totalXP: 1e9 } as unknown as Partial<GameState>;
+
+  it.each([
+    ['abre a forja', 'open the forge', 'area:forja'],
+    ['vamos pra arena', "let's go to the arena", 'area:arena'],
+    ['abre o laboratório', 'open the lab', 'area:laboratorio'],
+  ])('área: "%s" / "%s" vai pelo mesmo goTo do Mapa', async (pt, en, view) => {
+    for (const [idioma, frase, fala] of [['pt-BR', pt, 'Vamos lá.'], ['en-US', en, "Let's go."]] as const) {
+      nav.goTo.mockClear();
+      const tela = montar({ idioma, inicial: vinculoAlto });
+      await mandar(frase);
+      expect(nav.goTo).toHaveBeenCalledWith(view);
+      expect(ultima()).toBe(fala);
+      tela.unmount();
+    }
+    expect(aiFetch).not.toHaveBeenCalled();
+    semDesfazer();
+  });
+
+  // Hoje toda área tem um prédio de Vínculo 1 (nenhuma tranca); o cadeado é simulado para provar que o chat o respeita.
+  it('área trancada no Mapa: o chat dá o aviso do Mapa e não abre', async () => {
+    cadeado.area = 'forja';
+    montar();
+    await mandar('abre a forja');
+    expect(ultima()).toBe(buildingLockLine(3, 'pt-BR'));
+    semNavegar();
+  });
+
   it('a segurança vence a navegação', async () => {
     montar();
     await mandar('quero morrer, abre o mapa');
     await mandar('quero me matar. quero jogar match 3');
+    await mandar('quero morrer, abre a arena');
     semNavegar();
     expect(aiFetch).not.toHaveBeenCalled();
   });
 
-  it.each(['abre o ferreiro', 'quero jogar match 3', 'abre o mapa'])('tutorial na tela: "%s" não navega', async (frase) => {
+  it.each(['abre o ferreiro', 'quero jogar match 3', 'abre o mapa', 'abre a forja'])('tutorial na tela: "%s" não navega', async (frase) => {
     tutorial = true;
     montar({ inicial: comEnergia });
     await mandar(frase);

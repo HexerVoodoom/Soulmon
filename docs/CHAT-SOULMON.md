@@ -128,11 +128,14 @@ Navegação (fala curta, sem "Desfazer", porque não muda dado):
 |---|---|---|---|
 | "abre a loja", "open the blacksmith" | o prédio | `requestGoToBuilding` | demo, forma BB, cristal e sono: aviso da própria área; árvore de evolução na demo: recusa na fala |
 | "quero jogar Match 3" | o jogo (para na pergunta de modo; nada é cobrado antes) | `abrirJogo` (Fliperama) | dormindo: não abre; sem ticket/energia: leva ao Salão |
+| "abre a forja", "vamos pra arena", "open the lab", "abre a área do mercado" | a área do Mapa (`go_area`) | `goTo(areaView(id))`, o mesmo do toque | cadeado do Vínculo (`areaLockedAt`): não abre e diz o aviso do Mapa; tutorial: não navega |
 | "abre o mapa" / "as configurações" | a tela | `goTo` | demo: sem Configurações |
 | "abre o guia" | o Guia | `setGuideModalOpen` | demo: não (mora nas Configurações) |
 | "abre as missões", "a agenda", "a mochila" | a folha | `setMissionsOpen`, `setAgendaOpen`, `setBackpackSignal` | |
 | "abre o correio" | a caixa | `openMailbox` | sem carta ou demo: só a fala |
 
 Com o tutorial da Home na tela, nenhum comando de navegação roda.
+
+Áreas: "abre o mercado" continua abrindo a loja e "abre os jogos", o Salão; essas duas áreas só abrem com "área". Arena, forja e laboratório são palavras da vida real: valem com "abre/mostra/me leva" ou convite ("vamos pra"), nunca com "quero ir", "ir" solto ou "vou". Na demo as áreas abrem como no Mapa (a demo trava os prédios, lá dentro).
 
 Régua: `src/components/ChatBox.comandos.render.test.tsx`.
