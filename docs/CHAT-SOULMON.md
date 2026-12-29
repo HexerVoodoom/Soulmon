@@ -68,6 +68,7 @@ para o schema acima. `complete_task`/`list_today` ficaram de fora (o modelo não
 - "Como estou indo?" e "onde tenho dificuldade?" são respondidos no aparelho por `chatScenes.ts`, com IA ligada ou desligada, na voz do arquétipo: até dois fatos do save. Nada do resumo sai do aparelho por causa da pergunta.
 - Num cumprimento de até 3 palavras, o Soulmon pode puxar UMA cena por conta própria (cada cena no máx. 1x por dia). Hábito quieto pode ser citado pelo nome só na tela; no `history` vai "esse hábito".
 - Dia difícil (humor baixo, dia atípico ou notícia ruim contada nesta conversa): só acolhe, nunca propõe nada. A notícia ruim não é gravada.
+- Só PT e EN. Com idioma extra (es-419, ja-JP, ru, zh) não há cena, e a resposta local sai em inglês, como antes.
 - Sem IA: `chatVoiceLines.ts`. Notícia ruim cai em `sad`; frase com mais de 3 palavras sem categoria cai em `defaultLong`, que só escuta (medido em frases inéditas: `sad` reconhece cerca de 6 em 10, e o resto cai na escuta).
 
 ## 5. Provedor

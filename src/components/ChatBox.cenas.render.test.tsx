@@ -22,9 +22,9 @@ const estadoQuieto = () => ({
   activities: [{ id: 'h', name: HABITO, category: 'mente', days: [0, 1, 2, 3, 4, 5, 6], createdAt: new Date(Date.now() - 30 * 864e5).toISOString() }],
   tasks: [], completedTasks: [], habitRhythms: { h: { done: [], shielded: [], missed: [dia(1), dia(2), dia(3)] } },
 });
-const montar = (state: unknown, useAI = false) => {
+const montar = (state: unknown, useAI = false, language: 'pt-BR' | 'en-US' = 'pt-BR') => {
   const appLook = { current: { state } } as unknown as ChatLookRef;
-  return render(<ChatBox petName="Lumo" mood="happy" evolutionStage="rookie" useAI={useAI} onSendMessage={falas} appLook={appLook} language="pt-BR" />);
+  return render(<ChatBox petName="Lumo" mood="happy" evolutionStage="rookie" useAI={useAI} onSendMessage={falas} appLook={appLook} language={language} />);
 };
 async function mandar(texto: string) {
   const campo = screen.getByRole('textbox');
@@ -41,7 +41,7 @@ beforeEach(() => {
   setTxLanguage('pt-BR'); setPetVoiceArchetype('direto');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 });
-afterEach(() => { cleanup(); vi.useRealTimers(); setPetVoiceArchetype('neutro'); setTxLanguage('en-US'); });
+afterEach(() => { cleanup(); delete document.documentElement.dataset.locale; vi.useRealTimers(); setPetVoiceArchetype('neutro'); setTxLanguage('en-US'); });
 
 describe('chat: cenas e voz do arquétipo', () => {
   it('sem IA, a resposta local sai na voz do Soulmon', async () => {
@@ -83,6 +83,23 @@ describe('chat: cenas e voz do arquétipo', () => {
     montar(estadoQuieto(), true);
     aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'claro' }), { status: 200 }));
     expect(await mandar('oi, me explica a loja da Panora')).toBe('claro');
+  });
+
+  it('em inglês: voz, cena e acolhimento saem em inglês', async () => {
+    setTxLanguage('en-US');
+    montar(estadoQuieto(), false, 'en-US');
+    expect(CHAT_VOICE_LINES.direto.compliment.en).toContain(await mandar('so cute'));
+    const r = await mandar('where do I struggle?');
+    expect(SCENE_LINES.habito_quieto.direto.map(l => l[1].replace('%s', HABITO))).toContain(r);
+    expect(CHAT_VOICE_LINES.direto.sad.en).toContain(await mandar('today was awful'));
+    expect(SCENE_LINES.dia_dificil.direto.map(l => l[1])).toContain(await mandar('how am I doing?'));
+  });
+
+  it('com idioma extra, a cena não atropela a IA', async () => {
+    document.documentElement.dataset.locale = 'es-419';
+    montar(estadoQuieto(), true, 'en-US');
+    aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'hola' }), { status: 200 }));
+    expect(await mandar('hola')).toBe('hola');
   });
 
   it('a IA falhou: notícia ruim ainda é acolhida; o resto diz que perdeu o fio', async () => {

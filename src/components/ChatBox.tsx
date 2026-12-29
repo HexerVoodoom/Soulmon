@@ -251,7 +251,8 @@ export function ChatBox({
 
   /** A CENA: o que os fatos do save têm a dizer, em pergunta ("como estou indo?") ou, por conta própria, num "oi". `null` = segue a conversa. */
   const cenaPara = (userMessage: string): SceneResult | null => {
-    if (!appLook) return null;
+    // Idioma extra (es, ja, ru, zh): as cenas só existem em PT e EN; segue a conversa de sempre.
+    if (!appLook || document.documentElement.dataset.locale) return null;
     const pergunta = detectSceneAsk(userMessage);
     const oi = !pergunta && userMessage.trim().split(/\s+/).length <= 3 && detectMessageCategory(userMessage) === 'greeting';
     if (!pergunta && !oi) return null;
