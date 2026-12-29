@@ -308,6 +308,8 @@ interface CompanionHUDProps {
    *  `'cap'` quando o teto do plano recusou (o cartão avisa, sem culpa). */
   onChatCreate?: (action: import('../utils/chatActions').CreateAction) => 'ok' | 'cap' | 'declined' | Promise<'ok' | 'cap' | 'declined'>;
   onUnusualDay?: () => void;
+  /** Repasse ao chat: aparência, idioma e som do app (`utils/chatLook.ts`). */
+  appLook?: import('../utils/chatLook').ChatLookRef;
   /** Resumo agregado do comportamento recente (só é lido quando a pessoa pergunta). */
   getBehavior?: () => import('../utils/chatBehavior').BehaviorSummary | Promise<import('../utils/chatBehavior').BehaviorSummary>;
   /** Uma mensagem foi enviada ao Soulmon no chat (qualquer uma): conta para a missão do dia "Conte como você está se sentindo". */
@@ -415,6 +417,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   useAI,
   aiSettings,
   onChatCreate,
+  appLook,
   onUnusualDay,
   getBehavior,
   onChatSent,
@@ -1366,6 +1369,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         aiSettings={aiSettings}
         onChatCreate={onChatCreate}
         onUnusualDay={onUnusualDay}
+        appLook={appLook}
         getBehavior={getBehavior}
         onUserMessage={onChatSent}
         focusRequest={chatFocusRequest}

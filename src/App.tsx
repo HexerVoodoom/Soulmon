@@ -718,6 +718,7 @@ import { formatarData, localeAtivo } from './utils/formato';
 import { useTheme } from './contexts/ThemeContext';
 import { useUiSkin } from './contexts/UiSkinContext';
 import { aoEquiparHomeSkin } from './utils/uiSkin';
+import type { ChatLookApp } from './utils/chatLook';
 const EvoBanner = lazy(() => import('./components/EvoBanner'));
 const getGuildWarReplay = (...a: Parameters<typeof import('./utils/community').getGuildWarReplay>) => import('./utils/community').then(m => m.getGuildWarReplay(...a));
 const fetchEvoFeed = () => import('./utils/community').then(m => m.getEvoFeed());
@@ -6019,8 +6020,10 @@ export default function App() {
   }, []);
 
   /** SKINS DA HOME (§P5-SKIN-HOME, `utils/homeSkin.ts`): cosmética; compra em Bits na Panora e equipar. Interruptor `HOME_SKINS_ATIVAS`. */
-  const { setMode: setThemeMode } = useTheme();
-  const { setSkin: setUiSkin } = useUiSkin();
+  const temaApp = useTheme();
+  const peleApp = useUiSkin();
+  const { setMode: setThemeMode } = temaApp;
+  const { setSkin: setUiSkin } = peleApp;
   const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(gameStateRef.current.equippedHomeSkin ?? null, id, (ui, tema) => { setUiSkin(ui); setThemeMode(tema); }), [setUiSkin, setThemeMode]);
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
@@ -8007,6 +8010,13 @@ export default function App() {
     // Religar o som não emite nada: não há decisão pendurada nisso.
     if (mudo) trackSoundOff();
   }, [soundMuted]);
+  const escolherIdioma = (lang: Language) => {
+    setLanguage(lang);
+    writeLocal(STORAGE_KEYS.LANGUAGE, lang, { silent: true });
+  };
+  /** Comandos de aparência pelo chat (`utils/chatLook.ts`): ref vivo com as MESMAS funções das telas. */
+  const appLook = useRef<ChatLookApp>(null!);
+  appLook.current = { state: gameState, ui: peleApp, theme: temaApp, language: languageBase, setLanguage: escolherIdioma, saveHome: handleSaveHomeDecor, toggleSound: handleToggleSound };
 
   /**
    * DEMO LOCAL (07/10/2026) — o botão DEMO do portão. Monta o save da demo
@@ -9928,6 +9938,7 @@ export default function App() {
                 aiSettings={chatPersonality}
                 onChatCreate={handleChatCreate}
                 onUnusualDay={abrirAtipicoPeloChat}
+                appLook={appLook}
                 getBehavior={getChatBehavior}
                 language={language}
                 evolutionFlash={evolutionFlash}
@@ -10497,10 +10508,7 @@ export default function App() {
               useAI={useAI}
               onToggleAI={() => setUseAI(!useAI)}
               language={language}
-              onChangeLanguage={(lang) => {
-                setLanguage(lang);
-                writeLocal(STORAGE_KEYS.LANGUAGE, lang, { silent: true });
-              }}
+              onChangeLanguage={escolherIdioma}
               onOpenGuide={() => setGuideModalOpen(true)}
               onReplayWelcomeTour={handleReplayWelcomeTour}
               onOpenGlossary={() => setShowHelpModal(true)}
