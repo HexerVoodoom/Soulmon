@@ -299,8 +299,9 @@ export const NIGHTMARE_KNOBS: NightmareKnobs = {
   basic: 0.4,
   // 20/10/2026 (dono): "basta soltar o especial" — errar o anel (`ruim`) já vale como o acerto parcial.
   ring: { ruim: 1.6, bom: 1.6, otimo: 2 },
-  guardPerCheer: 0.24,
-  guardMax: 0.72,
+  // 29/12/2026 (dono): "deveria ganhar se torcesse" — mesmo contra tipo em vantagem e em ritmo calmo (era 0.24 / 0.72)
+  guardPerCheer: 0.85,
+  guardMax: 0.95,
   foeDamage: NIGHTMARE_FOE_DAMAGE_FACTOR,
 };
 
@@ -324,6 +325,8 @@ export interface NightmareScenario {
   cheerEvery: number | null;
   /** Grade of every special's ring. */
   ring: RingGrade;
+  /** Type matchup of the foe (`typeAdvantage`): -1 = the Soulmon is at a disadvantage. Default 0. */
+  adv?: -1 | 0 | 1;
 }
 /** 24 taps at the 16-per-3-s cap take 4.5 s; a comfortable tapper takes 6. */
 export const CHEER_EVERY_S = 6;
@@ -336,7 +339,7 @@ export function simulateNightmareScenario(cfg: SequenceConfig, top: number, seed
   const p: DungeonPlayerCfg = { combatant: combatantAt(cfg.level, cfg.build, cfg.bonus), family: cfg.family, jeito: cfg.jeito, pesadelo: true };
   let drained = 0;
   let lastT = 0;
-  const f = nightmareFight(p, nightmareFoe(cfg.level, top, cfg.knobs?.foe), dungeonFightSeed(seed, 1, top), () => drained, k);
+  const f = nightmareFight(p, foeWithAdvantage(nightmareFoe(cfg.level, top, cfg.knobs?.foe), sc.adv ?? 0), dungeonFightSeed(seed, 1, top), () => drained, k);
   const g = groupFightSteps(f.player, f.foes, {
     seed: f.seed, startHp: 1, startEnergy: 0, hitScale: f.hitScale, ...f.options,
     cheerDrain: () => {

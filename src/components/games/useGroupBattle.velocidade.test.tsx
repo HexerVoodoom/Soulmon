@@ -139,3 +139,26 @@ describe('Masmorra — avanço rápido e especial automático', () => {
     }
   });
 });
+
+describe('Pesadelo — a torcida acompanha o avanço rápido (dono, 29/12/2026)', () => {
+  const medidor = (speed: number, acompanha: boolean, toques: number): number => {
+    const round = (): GroupRound => {
+      const f = dungeonFight(cfg, enemy.foe, fseed, false);
+      return { player: f.player, foes: f.foes, seed: f.seed, startHp: 1, startEnergy: 0, hitScale: f.hitScale, castScale: f.castScale };
+    };
+    const { result } = renderHook(() => useGroupBattle({
+      running: true, paused: false, reduced: false, runKey: 1, seed: 7, round, scene, speed, torcidaAcompanhaVelocidade: acompanha, onEnd: () => {},
+    }));
+    act(() => { for (let i = 0; i < toques; i++) result.current.cheer(); });
+    const m = result.current.meter;
+    cleanup();
+    return m;
+  };
+  it('em 3x cada toque vale 3; em 1x e nas outras lutas vale 1; o teto por janela (16) continua', () => {
+    vi.useFakeTimers();
+    expect(medidor(3, true, 2)).toBe(6);
+    expect(medidor(1, true, 2)).toBe(2);
+    expect(medidor(3, false, 2)).toBe(2);
+    expect(medidor(3, true, 10)).toBe(16);
+  });
+});

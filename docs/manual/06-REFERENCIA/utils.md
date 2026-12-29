@@ -1753,7 +1753,7 @@ Frascos por pontos e assinatura, lado do app (20/12/2026): `frascosAReceber(pont
 - `DungeonSlotRef` (interface) — um inimigo da sequência: `{slot, floor, nightmare?}` (`nightmare` = força própria do pesadelo).
 - `NightmareKnobs` (interface) — botões do pesadelo (a "sombra"): `basic` (multiplicador dos golpes básicos), `ring` (multiplicador do especial por nota do anel), `guardPerCheer`/`guardMax` (fração de dano barrada por descarga de torcida, e teto), multiplicador do dano do próprio pesadelo.
 - `NIGHTMARE_FOE_DAMAGE_FACTOR` (const) — 0,75: o inimigo do Pesadelo causa 25% menos dano (§392, dono 15/11/2026); só `nightmareFight` lê, Masmorra e Arena não.
-- `nightmareFight` troca a família do especial do jogador por `direct` e zera o `efeitoElemento` (REGISTRO §PESADELO-ESPECIAL-DIRETO, dono 26/12/2026); o nome na tela segue o da ficha.
+- `nightmareFight` troca a família do especial do jogador por `direct` e zera o `efeitoElemento` (REGISTRO §PESADELO-ESPECIAL-DIRETO, dono 26/12/2026); o nome na tela segue o da ficha. Torcida: cada descarga corta 85% do golpe do pesadelo, teto 95% (REGISTRO §PESADELO-TORCIDA-GANHA, 29/12/2026).
 - `NIGHTMARE_OPENING_WINDOW_S` (const) — 1,2 s de janela de abertura do Pesadelo; cliente (`NightmareBattle`) e simulação leem o mesmo valor.
 - `CHEER_EVERY_S` (const) — 6 s entre descargas de torcida no cenário-padrão (24 toques a 16 por 3 s levam 4,5 s; um tocador confortável, 6).
 
