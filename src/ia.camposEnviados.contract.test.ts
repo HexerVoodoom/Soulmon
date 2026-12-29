@@ -32,6 +32,8 @@ const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
     // `history` = as falas anteriores desta conversa (política §2b); `actions` = flag que liga as ferramentas. "Como estou indo?" é respondido no aparelho (cenas): `behavior` não vai mais daqui. `nick` = só um booleano ("tem nick"); o nome não sai.
     'src/components/ChatBox.tsx': [
       ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'actions', 'nick'],
+      // A cena (pacote 7): `scene` = ids de lista fechada, parte do dia e área fixas (`sceneForAi`); o nome do hábito não sai.
+      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'nick', 'scene'],
       // Feedback proativo (opt-in, 1x/dia): sem mensagem; `behavior` = só CONTAGENS
       // inteiras e categorias fixas (nenhum nome de hábito/tarefa) — docs/CHAT-SOULMON.md §Privacidade.
       ['mode', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'behavior', 'nick'],

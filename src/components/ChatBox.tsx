@@ -15,7 +15,7 @@ import { detectMessageCategory, palavras } from '../utils/chatKeywords';
 import { ChatActionCard } from './ChatActionCard';
 import { parseChatActions, isCreateAction, type CreateAction } from '../utils/chatActions';
 import type { BehaviorSummary } from '../utils/chatBehavior';
-import { chatScene, detectSceneAsk, HABIT_MARK, type SceneMemory, type SceneResult } from '../utils/chatScenes';
+import { chatScene, detectSceneAsk, HABIT_MARK, sceneForAi, sceneFromAi, type SceneMemory, type SceneResult } from '../utils/chatScenes';
 import { chatVoiceLine } from '../utils/chatVoiceLines';
 import { getPetVoiceArchetype } from '../utils/petVoice';
 import { comNick, nickDoJogador, porNick } from '../utils/nickDoJogador';
@@ -278,6 +278,26 @@ export function ChatBox({
     return cena;
   };
 
+  /** A IA dá a voz à cena. Falhou, sem cota ou fora do combinado: `null`, e vale a fala pronta. */
+  const vozDaCena = async (cena: SceneResult, userMessage: string) => {
+    const scene = useAI ? sceneForAi(cena) : null;
+    if (!scene || navigator.onLine === false) return null;
+    const controller = new AbortController();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const pedir = async () => {
+      const r = await aiFetch('/api/chat', {
+        message: userMessage, petName, mood, evolutionStage, dominantBranch, language, aiSettings, context: chatContext, history,
+        nick: !!nickDoJogador(), scene,
+      }, { signal: controller.signal });
+      const d = r.ok ? await r.json() : null;
+      return d?.scene === true && typeof d.response === 'string' ? sceneFromAi(cena, d.response) : null;
+    };
+    try {
+      // O prazo cobre também o token do login, que pode pendurar antes do fetch.
+      return await Promise.race([pedir(), new Promise<null>(ok => { timeout = setTimeout(() => { controller.abort(); ok(null); }, 15000); })]);
+    } catch { return null; } finally { clearTimeout(timeout); }
+  };
+
   // AI-powered response using Groq API
   const getAIResponse = async (userMessage: string): Promise<string> => {
     // Contou algo ruim e a IA falhou: acolhe daqui em vez de "perdi o fio".
@@ -429,13 +449,16 @@ export function ChatBox({
       return;
     }
 
-    /* CENA: o fato vem do save e a fala é escolhida no aparelho, sem rede. O nome do hábito fica só na tela. */
+    /* CENA: o fato vem do save por regras; com IA ela só dá a voz, sem IA vale a fala pronta. O nome do hábito fica só na tela. */
     const cena = cenaPara(userMessage);
     if (cena) {
+      setIsLoading(true);
+      const voz = await vozDaCena(cena, userMessage);
+      setIsLoading(false);
       lembrar('user', userMessage);
-      lembrar('assistant', cena.line.split(HABIT_MARK).join(tx('esse hábito', 'that habit')));
+      lembrar('assistant', (voz ?? cena).line.split(HABIT_MARK).join(tx('esse hábito', 'that habit')));
       onUserMessage?.();
-      dizer(comNick(cena.text, Math.random()));
+      dizer(voz ? voz.text : comNick(cena.text, Math.random()));
       return;
     }
 
