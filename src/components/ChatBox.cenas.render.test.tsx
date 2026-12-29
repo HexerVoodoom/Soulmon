@@ -51,10 +51,14 @@ describe('chat: cenas e voz do arquétipo', () => {
     expect(CHAT_VOICE_LINES.direto.defaultLong.pt).toContain(await mandar('a chuva estragou meu piquenique inteiro'));
   });
 
-  it('"onde tenho dificuldade?" cita o hábito na tela, sem rede; ao histórico da IA vai sem o nome', async () => {
+  it('"onde tenho dificuldade?" cita o hábito na tela; à IA vai só o id da cena, e ao histórico, sem o nome', async () => {
     montar(estadoQuieto(), true);
-    expect(await mandar('onde tenho dificuldade?')).toContain(HABITO);
-    expect(aiFetch).not.toHaveBeenCalled();
+    const responde = (corpo: unknown) => aiFetch.mockResolvedValueOnce(new Response(JSON.stringify(corpo), { status: 200 }));
+    responde({ response: 'Bora de { hábito } mini?', scene: true });
+    expect(await mandar('onde tenho dificuldade?')).toBe(`Bora de ${HABITO} mini?`);
+    expect(aiFetch.mock.calls[0][1].scene).toEqual({ ids: ['habito_quieto'] });
+    expect(JSON.stringify(aiFetch.mock.calls[0][1])).not.toContain(HABITO);
+    aiFetch.mockClear();
     aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'oi' }), { status: 200 }));
     await mandar('me explica o que é constância');
     const corpo = JSON.stringify(aiFetch.mock.calls[0][1]);
@@ -62,6 +66,22 @@ describe('chat: cenas e voz do arquétipo', () => {
     expect(corpo).not.toContain(HABITO);
     expect(corpo).not.toContain('%s');
     expect(JSON.stringify({ ...localStorage })).not.toContain(HABITO);
+  });
+
+  it('IA sem marcador, com marcador repetido, no limite, com erro ou fora do ar: vale a fala pronta', async () => {
+    montar(estadoQuieto(), true);
+    const prontas = SCENE_LINES.habito_quieto.direto.map(l => l[0].replace('%s', HABITO));
+    for (const r of [{ response: 'Bora?', scene: true }, { response: '{habit} e {habit}', scene: true }, { response: 'Bora de {habit}?', limited: true }, 500, null]) {
+      if (r === null) aiFetch.mockRejectedValueOnce(new TypeError('rede'));
+      else aiFetch.mockResolvedValueOnce(new Response(JSON.stringify(r), { status: r === 500 ? 500 : 200 }));
+      expect(prontas).toContain(await mandar('onde tenho dificuldade?'));
+    }
+  });
+
+  it('dia difícil não sai do aparelho, mesmo com IA', async () => {
+    montar({ activities: [], tasks: [], diaAtipico: [{ day: new Date().toLocaleDateString('sv'), sim: true, esc: 0, pts: 1 }] }, true);
+    expect(dificil()).toContain(await mandar('como estou indo?'));
+    expect(aiFetch).not.toHaveBeenCalled();
   });
 
   it('num "oi" fala do hábito quieto uma vez só no dia', async () => {
