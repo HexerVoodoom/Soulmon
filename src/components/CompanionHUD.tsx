@@ -10,6 +10,7 @@ import { usePetScale, useGroundDrop } from '../hooks/usePetScale';
 import { petScaleStyle, visibleFillOf } from '../utils/spriteScale';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { petVoiceLine, type PetVoiceKind } from '../utils/petVoice';
+import { chamando } from '../utils/nickDoJogador';
 import { welcomeBackLine } from '../utils/welcomeBack';
 import { PixelIcon } from './ui/PixelIcon';
 import { Icon } from './ui/Icon';
@@ -766,7 +767,7 @@ export const CompanionHUD = memo(function CompanionHUD({
     // WP3.10 — o traço entra aqui, lido do ESTADO (nunca por parâmetro que
     // quem chama possa esquecer). Sem traço, ou sem fala para este gesto, cai
     // na genérica.
-    speak(petVoiceLine(speakSignal.kind, language === 'pt-BR', Math.random(), petPassive), 3500);
+    speak(chamando(petVoiceLine(speakSignal.kind, language === 'pt-BR', Math.random(), petPassive)), 3500);
     // `kind` fora das deps de propósito: quem dispara é a mudança do CONTADOR.
     // Com `kind` na lista, trocar de idioma ou remontar repetiria a fala.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -969,7 +970,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         p.onDicaFalada?.(p.dicaFala.tipo);
         return;
       }
-      speak(getIdlePhrase(), 5000);
+      speak(chamando(getIdlePhrase()), 5000);
       /* Decisão do dono (19/10/2026): fala ociosa é SÓ frase local. A cota inteira
          da IA fica para o chat aberto; 15 falas ociosas esgotavam a cota em ~45 min. */
     }, 180000);
@@ -1013,7 +1014,7 @@ export const CompanionHUD = memo(function CompanionHUD({
     else if (ratio >= 0.35) fallback = petVoiceLine('idle', isPt, Math.random());
     else if (ratio >= 0.1) fallback = petVoiceLine('peckish', isPt, Math.random());
     else fallback = petVoiceLine('starving', isPt, Math.random());
-    speak(fallback, 4000, true);
+    speak(chamando(fallback), 4000, true);
 
     /* Decisão do dono (19/10/2026): o toque no pet é SÓ frase local (sem /api/chat);
        a cota inteira fica para o chat aberto. */

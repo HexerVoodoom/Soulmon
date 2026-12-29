@@ -85,6 +85,22 @@ describe('chat: cenas e voz do arquétipo', () => {
     expect(await mandar('oi, me explica a loja da Panora')).toBe('claro');
   });
 
+  it('chama pelo nick na tela; à IA vai só o marcador, nunca o nome', async () => {
+    localStorage.setItem('soulmon-user-name', 'Corvo Azul');
+    const r = vi.spyOn(Math, 'random').mockReturnValue(0);
+    montar({ activities: [], tasks: [] }, true);
+    aiFetch.mockImplementation(async () => new Response(JSON.stringify({ response: 'Boa, {nick}!' }), { status: 200 }));
+    expect(await mandar('me conta uma história')).toBe('Boa, Corvo Azul!');
+    await mandar('e depois disso?');
+    const corpo = aiFetch.mock.calls[1][1];
+    expect(corpo.nick).toBe(true);
+    expect(JSON.stringify(corpo)).toContain('Boa, {nick}!');
+    expect(JSON.stringify(corpo)).not.toContain('Corvo');
+    aiFetch.mockImplementation(async () => new Response('{}', { status: 503 }));
+    expect(await mandar('hoje foi horrível')).toMatch(/^Corvo Azul, /);
+    r.mockRestore();
+  });
+
   it('em inglês: voz, cena e acolhimento saem em inglês', async () => {
     setTxLanguage('en-US');
     montar(estadoQuieto(), false, 'en-US');

@@ -71,6 +71,11 @@ para o schema acima. `complete_task`/`list_today` ficaram de fora (o modelo não
 - Só PT e EN. Com idioma extra (es-419, ja-JP, ru, zh) não há cena, e a resposta local sai em inglês, como antes.
 - Sem IA: `chatVoiceLines.ts`. Notícia ruim cai em `sad`; frase com mais de 3 palavras sem categoria cai em `defaultLong`, que só escuta (medido em frases inéditas: `sad` reconhece cerca de 6 em 10, e o resto cai na escuta).
 
+### Nick
+
+- O Soulmon chama a pessoa pelo apelido dela (`nickDoJogador.ts`): sempre no cumprimento sem IA, e em cerca de 1 a cada 3 das outras falas do chat e dos balões de gesto, toque e ócio.
+- O nick NÃO vai à IA. O cliente manda só `nick: true`; o modelo escreve `{nick}` e a tela troca. O `history` guarda o marcador. Demo e quem não tem apelido: sem chamado.
+
 ## 5. Provedor
 
 `_llm.js`: Groq `openai/gpt-oss-120b` (produção, tool use — console.groq.com/docs/models, 11/10/2026), troca por var `CHAT_MODEL`. Falha de rede/5xx/429 → Gemini `gemini-2.5-flash` (`GEMINI_API_KEY`, chave em header). 400 `tool_use_failed` → repete sem ferramentas. Sem nenhuma chave: `500 AI not configured`, a UI avisa "o chat inteligente não está ligado agora" e segue com as respostas locais. Kill-switch `CHAT_DISABLED` (BETA-CONTINGENCIA §0.2).

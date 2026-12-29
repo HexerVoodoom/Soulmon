@@ -515,6 +515,12 @@ Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h)
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function idiomaSeguranca(language: string): ChatSafetyLanguage` — função. Idioma de seguranca: o idioma extra ativo (es-419, ja-JP, zh-Hans, zh-Hant, ru) se for um destes (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre.
 
+### `src/utils/nickDoJogador.ts`
+**Dono de:** o Soulmon chamar a pessoa pelo nick sem o nome sair do aparelho (marcador `{nick}`).
+**Exports:** `nickDoJogador()` (lê o apelido; `null` na demo), `comNick(fala, pick)` (põe o marcador em `NICK_RATE` das falas), `porNick(fala, nick)` (troca só para a tela), `chamando(fala)` (os dois juntos, para balões), `NICK`, `NICK_RATE`.
+**Chamado por:** `src/components/ChatBox.tsx`, `src/components/CompanionHUD.tsx`
+**Régua:** `nickDoJogador.test.ts`, `ChatBox.cenas.render.test.tsx`
+
 ### `src/utils/chatVoiceLines.ts`
 **Dono de:** O banco de respostas LOCAIS do chat por arquétipo de voz (7 + `neutro`), PT e EN, e o seletor puro. Usado com a IA desligada ou fora do ar.
 **Exports:**

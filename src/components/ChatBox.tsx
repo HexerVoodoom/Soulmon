@@ -18,6 +18,7 @@ import type { BehaviorSummary } from '../utils/chatBehavior';
 import { chatScene, detectSceneAsk, HABIT_MARK, type SceneMemory, type SceneResult } from '../utils/chatScenes';
 import { chatVoiceLine } from '../utils/chatVoiceLines';
 import { getPetVoiceArchetype } from '../utils/petVoice';
+import { comNick, nickDoJogador, porNick } from '../utils/nickDoJogador';
 import { playerDayIso } from '../utils/playerDay';
 import { runChatLook, type ChatLookRef } from '../utils/chatLook';
 import { applySpritePose, getSpritePose } from '../utils/spritePose';
@@ -245,9 +246,17 @@ export function ChatBox({
   const [randomName] = useState(`chat-${Math.random().toString(36).substring(7)}`);
 
   /** A resposta local (IA desligada ou fora do ar), na voz do arquétipo. */
-  const getPetResponse = (userMessage: string): string => chatVoiceLine({
-    category: detectMessageCategory(userMessage), voice: getPetVoiceArchetype(), isPt, mood, long: palavras(userMessage) > 3, pick: Math.random(), petName,
-  });
+  const getPetResponse = (userMessage: string): string => {
+    const category = detectMessageCategory(userMessage);
+    const fala = chatVoiceLine({ category, voice: getPetVoiceArchetype(), isPt, mood, long: palavras(userMessage) > 3, pick: Math.random(), petName });
+    return category === 'name' ? fala : comNick(fala, category === 'greeting' ? 0 : Math.random());
+  };
+  /** A fala na tela, com o nick no lugar do marcador; O `history` fica com o marcador. */
+  const dizer = (fala: string) => {
+    const texto = porNick(fala, nickDoJogador());
+    anotar('pet', texto);
+    onSendMessage(texto);
+  };
 
   /** A CENA: o que os fatos do save têm a dizer, em pergunta ("como estou indo?") ou, por conta própria, num "oi". `null` = segue a conversa. */
   const cenaPara = (userMessage: string): SceneResult | null => {
@@ -289,6 +298,7 @@ export function ChatBox({
         context: chatContext,
         history,
         actions: true,
+        nick: !!nickDoJogador(), // só "tem nick"; o nome não sai do aparelho
       }, { signal: controller.signal });
 
       if (!response.ok) {
@@ -378,11 +388,11 @@ export function ChatBox({
     try {
       const r = await aiFetch('/api/chat', {
         mode: 'feedback', petName, mood, evolutionStage, dominantBranch, language, aiSettings, context: chatContext,
-        behavior: await getBehavior(),
+        behavior: await getBehavior(), nick: !!nickDoJogador(),
       });
       if (!r.ok) return;
       const d = await r.json();
-      if (typeof d?.response === 'string' && d.response.trim()) { anotar('pet', d.response); onSendMessage(d.response); }
+      if (typeof d?.response === 'string' && d.response.trim()) dizer(d.response);
     } catch { /* silencioso: é um extra */ }
   };
 
@@ -424,9 +434,8 @@ export function ChatBox({
     if (cena) {
       lembrar('user', userMessage);
       lembrar('assistant', cena.line.split(HABIT_MARK).join(tx('esse hábito', 'that habit')));
-      anotar('pet', cena.text);
       onUserMessage?.();
-      onSendMessage(cena.text);
+      dizer(comNick(cena.text, Math.random()));
       return;
     }
 
@@ -452,9 +461,8 @@ export function ChatBox({
 
       lembrar('user', userMessage);
       lembrar('assistant', response);
-      anotar('pet', response);
       onUserMessage?.();
-      onSendMessage(response);
+      dizer(response);
     } catch (error) {
       if (error instanceof SemRede) {
         // Mensagem não saiu: devolve o texto ao campo e avisa por toast.
