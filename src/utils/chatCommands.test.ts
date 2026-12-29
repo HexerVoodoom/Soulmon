@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COMMAND_BUILDINGS, detectChatCommand, type ChatCommand } from './chatCommands';
 import { buildingLot } from '../navigation';
+import frases from './chatCommands.frases.json';
 
 const casa = (frase: string, esperado: ChatCommand) => expect(detectChatCommand(frase), frase).toEqual(esperado);
 const naoCasa = (frase: string) => expect(detectChatCommand(frase), frase).toBeNull();
@@ -145,5 +146,21 @@ describe('ataque de 28/12/2026: frases que disparavam por engano', () => {
     casa('modo anos 90', { type: 'set_crt', value: true });
     casa('check my mail', { type: 'open_screen', screen: 'mail' });
     casa('quero ir na loja do jogo', { type: 'go_building', building: 'mercado.itens' });
+  });
+});
+
+describe('550 frases escritas às cegas (200 comandos, 350 de conversa comum)', () => {
+  const casos = frases as Array<{ text: string; expect: ChatCommand | null }>;
+  const lidos = casos.map(c => ({ ...c, got: detectChatCommand(c.text) }));
+
+  it('nenhuma frase comum dispara', () => {
+    expect(lidos.filter(c => !c.expect && c.got).map(c => c.text)).toEqual([]);
+  });
+
+  it('nenhum pedido vira OUTRO comando, e 95% ou mais são reconhecidos', () => {
+    const pedidos = lidos.filter(c => c.expect);
+    const certos = pedidos.filter(c => c.got && JSON.stringify(c.got) === JSON.stringify(c.expect));
+    expect(pedidos.filter(c => c.got && !certos.includes(c)).map(c => c.text)).toEqual([]);
+    expect(certos.length / pedidos.length).toBeGreaterThanOrEqual(0.95);
   });
 });
