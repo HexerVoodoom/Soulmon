@@ -6074,6 +6074,8 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 **Régua:** `src/utils/chatActions.test.ts`, `functions/api/chatActions.parity.test.js` (paridade com `_chatActions.js`).
 **Regra:** [`docs/CHAT-SOULMON.md`](../../CHAT-SOULMON.md).
 
+**`src/utils/chatCommands.ts`** — `detectChatCommand(mensagem)`: comando dado pela conversa (aparência, idioma, som, jogos, lugares e telas) → ação FECHADA ou `null`. Puro, no aparelho, sem IA. A frase inteira tem que ser o pedido; frase comum nunca dispara. Régua: `chatCommands.test.ts` + `chatCommands.frases.json`. Ainda sem ligação com o chat.
+
 **`src/utils/chatBehavior.ts`** — o resumo AGREGADO do comportamento (só inteiros e categorias fixas) enviado quando a pessoa pergunta como está indo.
 **Exports:** `buildBehaviorSummary`, `FEEDBACK_ASK`, `BehaviorSummary`.
 **Chamado por:** `src/App.tsx` (`getChatBehavior`), `src/components/ChatBox.tsx`.
