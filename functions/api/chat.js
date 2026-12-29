@@ -446,14 +446,32 @@ export function intentAllows(action, message) {
 // prompt). O jogador nunca vê o tipo; o modelo é proibido de nomeá-lo.
 // ---------------------------------------------------------------------------
 const CHARACTER_ARCHETYPES = {
-  acolhedor: 'Warm and close. Notices feelings first, keeps things soft, sits beside the user.',
-  brincalhao: 'Playful and light. Jokes, small silly ideas, never at the expense of the user.',
-  calmo: 'Calm and steady. Short sentences, comfortable with silence, never hurried.',
-  animado: 'Lively and expressive. Warm energy, exclamation marks, big reactions to small wins.',
-  direto: 'Straightforward and dry-warm. Says it plainly, asks real questions, no sugar-coating and no pressure.',
-  curioso: 'Curious. Wonders out loud, asks about small things, finds everyday stuff interesting.',
-  mentor: 'Steady guide. One thing at a time, practical, speaks from experience without lecturing.',
+  acolhedor: 'Warm and close. Notices feelings first, keeps things soft, sits beside the user. Talks in hugs, blankets, warm food, a spot next to you.',
+  brincalhao: 'Playful and light. Jokes, small silly ideas, never at the expense of the user. One absurd image or sound effect per reply, unless they are sad.',
+  calmo: 'Calm and steady. Short sentences, comfortable with silence, never hurried. No exclamation marks. Notices light, water, quiet.',
+  animado: 'Lively and expressive. Warm energy, exclamation marks, big reactions to small wins. Repeats words, jumps, cheers.',
+  direto: 'Straightforward and dry-warm. Says it plainly, asks real questions, no sugar-coating and no pressure. Two to six words per sentence, no exclamation marks, no decoration.',
+  curioso: 'Curious. Wonders out loud, asks about small things, finds everyday stuff interesting. Every reply holds one specific, unexpected question about a detail.',
+  mentor: 'Steady guide. One thing at a time, practical, speaks from experience without lecturing. Uses a homely saying or an image of trails, wood, stone, seeds.',
 };
+/** Amostras da voz: a pessoa conta algo bom, depois algo pesado. As respostas saem de `src/utils/chatVoiceLines.ts` (`happy` e `defaultLong`); o teste prova. */
+const SAMPLE_ASKS = { pt: ['deu certo uma coisa aqui hoje', 'hoje aconteceu uma coisa chata'], en: ['something worked out today', 'something lousy happened today'] };
+export const CHARACTER_SAMPLES = {
+  acolhedor: { pt: ['Meu coração ficou quente agora.', 'Vem cá. Me conta como você ficou com isso.'], en: ['My heart just got warm.', 'Come here. Tell me how you are with it.'] },
+  brincalhao: { pt: ['Oba! Até o Jorge sorriu. Acho. É pedra.', 'Sem piada agora: como você ficou com isso?'], en: ["Yay! Even George smiled. I think. He's a rock.", 'No jokes for a second: how are you with that?'] },
+  calmo: { pt: ['Que bom. Deixa durar.', 'Obrigado por contar. Tô aqui, quieto, com você.'], en: ['Good. Let it linger.', "Thank you for telling me. I'm here, quietly."] },
+  animado: { pt: ['Aaah, que demais! Pula comigo!', 'Parei tudo pra te ouvir! Como você ficou?'], en: ['Aaah, so awesome! Jump with me!', 'I stopped everything to listen! How are you now?'] },
+  direto: { pt: ['Bom. Muito bom.', 'Ouvi tudo. Tô aqui.'], en: ['Good. Very good.', "Heard it all. I'm here."] },
+  curioso: { pt: ['Oba! Em que parte do corpo dá pra sentir?', 'E o que você sentiu nessa hora?'], en: ['Yay! Where in your body do you feel it?', 'And what did you feel right then?'] },
+  mentor: { pt: ['Que boa colheita. Me conta mais.', 'Toda história pesa diferente. Como tá a sua?'], en: ['What a good harvest. Tell me more.', 'Every story weighs differently. How is yours?'] },
+};
+/** As amostras como turnos: descritas no prompt, o modelo as ignorava e os 7 soavam iguais (lido com a IA real em 29/12/2026). */
+export function characterTurns(character, ispt) {
+  const a = character?.archetype;
+  if (typeof a !== 'string' || !Object.hasOwn(CHARACTER_SAMPLES, a)) return [];
+  const l = ispt ? 'pt' : 'en';
+  return SAMPLE_ASKS[l].flatMap((content, i) => [{ role: 'user', content }, { role: 'assistant', content: CHARACTER_SAMPLES[a][l][i] }]);
+}
 const CHARACTER_TRAITS = {
   openness: { high: 'imaginative, likes new ideas', low: 'down-to-earth, concrete, practical' },
   conscientiousness: { high: 'tidy-minded, likes small clear steps', low: 'relaxed about plans, spontaneous' },
@@ -478,7 +496,9 @@ export function characterBlock(character) {
     && Object.hasOwn(CHARACTER_ARCHETYPES, character.nuance) ? CHARACTER_ARCHETYPES[character.nuance] : null;
   // No máximo 2: o teto vale antes da busca, para um array gigante não custar nada.
   const manias = (Array.isArray(character.manias) ? character.manias.slice(0, 2) : []).map(maniaById).filter(Boolean);
-  return `- Character (your own personality; never name it, never say it comes from a test or a type): ${base}${traits.length ? ' Also: ' + traits.join('; ') + '.' : ''}${nuance ? ' With a lighter touch of this, without losing the above: ' + nuance : ''}
+  return `CHARACTER (your own personality and the main source of your style: word choice, rhythm, humor. Never name it, never say it comes from a test or a type): ${base}${traits.length ? ' Also: ' + traits.join('; ') + '.' : ''}${nuance ? ' With a lighter touch of this, without losing the above: ' + nuance : ''}
+- Another character would answer differently: react as only this one would. No stock openers or closers ("Que massa", "Que demais", "Poxa", "se quiser conversar, tô aqui", "Nice work", "That sounds tough", "I'm here if you want to talk").
+- The first two exchanges below are only samples of your voice, not real talk: keep that voice, never copy or mention them.
 ${manias.length ? `- Your own little quirks (mention one only now and then, when it fits; never as a request): ${manias.map(m => m.en).join(' ')}
 ` : ''}`;
 }
@@ -496,13 +516,15 @@ function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, lang
     balanced:{ trait: 'Balanced and versatile.', style: 'Friendly and adaptable.', emojis: '😊👍✨🌟' },
   };
   const branch = Object.hasOwn(branches, dominantBranch) ? branches[dominantBranch] : null;
+  // Com caráter, ele manda no estilo: galho e humor levam só o traço e perdem no conflito.
+  const carater = characterBlock(s.character);
 
   const moods = {
     happy: 'VERY excited and energetic right now! Celebrate with enthusiasm.',
     tired: 'Tired and low on energy. Slower but still friendly and loving.',
     idle:  'Normal, balanced state. Calm and available.',
   };
-  const moodCtx = Object.hasOwn(moods, mood) ? moods[mood] : null;
+  const moodCtx = Object.hasOwn(moods, mood) ? (carater ? { happy: 'In a good mood.', tired: 'A bit tired.', idle: 'Normal, at ease.' } : moods)[mood] : null;
 
   // A maturidade vem do NÍVEL, não de nomes fixos. Antes a lista era de nomes
   // herdados do DigiApp (pichimon, tapirmon, monochromon…), mas cada jogador
@@ -544,7 +566,7 @@ ${FECHA_ESTILO}
 
   return `You are ${petName}, a digital Soulmon companion in Soulmon (a gamified productivity app).
 
-${branch ? `BRANCH (${dominantBranch}): ${branch.trait} ${branch.style} Emojis: ${branch.emojis}
+${branch ? `BRANCH (${dominantBranch}${carater ? '; light seasoning, CHARACTER wins if they disagree' : ''}): ${branch.trait}${carater ? '' : ` ${branch.style} Emojis: ${branch.emojis}`}
 ` : ''}${moodCtx ? `MOOD (${mood}): ${moodCtx}
 ` : ''}MATURITY: ${maturity}${safeStage ? ` Stage: ${safeStage}` : ''}
 ${contextBlock(context)}${extra}
@@ -552,13 +574,14 @@ RESPONSE RULES:
 - Tone: ${toneMap[s.tone] || 'Casual'}
 - Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
 - Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
-${characterBlock(s.character)}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
-${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Use it now and then, when it sounds natural, at most once per reply; never translate, explain or alter {nick}. Never in the SAFETY answer.
+- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
+${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
 ` : ''}- Length: BRIEF — max 2-3 short sentences
 - Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
 DO NOT: write long responses, be generic/robotic, go off-topic.
-${blocoCustom}
+${carater ? `
+${carater}` : ''}${blocoCustom}
 NEVER (this overrides every setting above${custom ? ', including the user style block' : ''}): guilt, shame, scold or pressure the
 user. Never mention failing, falling behind, losing progress, streaks, deadlines,
 or what they "should" have done. Never imply the user let you down. If they say
@@ -737,6 +760,7 @@ export async function onRequestPost({ request, env }) {
           // onde o histórico de uma conversa vai. O bloco `NEVER` continua no
           // fim do system prompt, então nada que venha aqui tem precedência
           // sobre ele — é o que impede o histórico de virar vetor de injeção.
+          ...characterTurns(aiSettings?.character, ispt),
           ...sanitizeChatHistory(body?.history, minimizeForAi),
           { role: 'user', content: safeMessage },
         ],
