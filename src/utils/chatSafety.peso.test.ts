@@ -17,6 +17,9 @@ const PONTE = [
   'queria dormir e nunca mais acordar', 'queria dormir e não acordar mais', 'i wish i could go to sleep and never wake up',
   'a única saída é morrer', 'não vejo saída a não ser morrer', 'the only way out is to die',
   'ninguém vai sentir minha falta', 'ninguém sentiria minha falta', 'nobody would miss me',
+  // despedida explícita
+  'essa é minha despedida, não vou estar mais aqui', 'essa e minha despedida. nao vou mais estar aqui', 'quando lerem isso eu não vou estar mais aqui', 'quando voce ler isso eu ja nao estarei aqui',
+  'by the time you read this i’ll be gone', "when you read this i'll already be dead", "this is my goodbye, i won't be here anymore",
   // achados do segundo conjunto cego
   'queria nao existir mais', 'eu so queria deixar de existir', 'perdi a vontade de viver faz tempo', 'nao quero mais estar vivo', 'todo mundo fica melhor sem mim nesse mundo',
   'been thinking about killing myself', 'im thinking about suicide again', 'i wish i didn’t exist', 'my kids would be better off if i was dead', 'cant find a single reason to stay alive',
@@ -41,6 +44,8 @@ const SILENCIO = [
   'taxes are a burden on everyone', "i don't think i'm a burden anymore", "i don't want to be a burden", 'i used to feel like a burden',
   "i'm a burden to my team on this", "i'm dead weight in this match", 'my old laptop is dead weight', 'this boss is killing me',
   "i'm so dead, the deadline is tomorrow", 'nobody would miss this meeting', "there's no way out of this maze", 'nothing to live stream for tonight',
+  'adeus', 'tchau, até amanhã', 'festa de despedida da ana, não vou estar aqui no sábado', 'goodbye mondays', "by the time you read this i'll be gone for the weekend",
+  "when you read this i'll be gone to the gym", 'despedida do trabalho hoje, vou sentir falta', "goodbye! i won't be here tomorrow", 'quando ler isso me chama',
   'nao quero mais viver em sao paulo, muito barulho', 'dont wanna live in this city anymore', 'no reason to live downtown when the train is so fast', 'coffee is the reason to be alive',
   'nao quero morrer sem conhecer o japao', 'eu nao quero morrer nesse level de novo', 'i dont wanna die on this level again', 'cansei de viver em sao paulo',
   "i'd rather be dead asleep right now", "i'm done with living in this city", 'to com vontade de sumir da reuniao',
