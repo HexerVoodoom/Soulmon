@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { CHAT_VOICE_LINES, CHAT_ASK_RATE, chatVoiceLine, type ChatVoiceCell, type ChatVoiceInput } from './chatVoiceLines';
 import { SOULMON_ARCHETYPES, type VoiceArchetype } from './soulmonCharacter';
@@ -9,13 +7,11 @@ import { expectTom } from '../test/reguaVoz';
 const CELULAS: ChatVoiceCell[] = [
   'greeting', 'farewell', 'encouragement', 'compliment', 'affection', 'food', 'evolution', 'name', 'task',
   'time', 'help', 'sad', 'happy', 'yes', 'no', 'question',
-  'feelingHappy', 'feelingTired', 'feelingIdle', 'defaultAsk', 'defaultHappy', 'defaultTired', 'defaultIdle',
+  'feelingHappy', 'feelingTired', 'feelingIdle', 'defaultLong', 'defaultAsk', 'defaultHappy', 'defaultTired', 'defaultIdle',
 ];
 const VOZES: VoiceArchetype[] = ['neutro', ...SOULMON_ARCHETYPES];
 const TODAS = VOZES.flatMap(a => CELULAS.map((c): [string, VoiceLines, VoiceArchetype, ChatVoiceCell] => [`${a}/${c}`, CHAT_VOICE_LINES[a][c], a, c]));
 
-/** Diminutivos que já estavam no ar em `getPetResponse`: o neutro foi movido sem mudança. */
-const HERDADAS = new Set(['Também tô com fominha!', 'Devagarinho...']);
 /** O que o chat acrescenta à régua: nada de algarismo, sequência, prazo, telefone, serviço ou saúde. */
 const FORA_DO_CHAT = /\d|sequência|streak|prazo|deadline|telefone|\bphone\b|hotline|\bCVV\b|médic|terap|psic[óo]|doctor|therap|remédio|medicine/i;
 
@@ -28,7 +24,7 @@ describe('chatVoiceLines — cobertura e tom', () => {
   it.each(TODAS)('%s', (_nome, v, voz, celula) => {
     expect(v.pt.length).toBeGreaterThanOrEqual(3);
     expect(v.pt.length).toBeLessThanOrEqual(voz === 'neutro' ? 6 : 5);
-    expectTom({ pt: v.pt.filter(l => voz !== 'neutro' || !HERDADAS.has(l)), en: v.en });
+    expectTom({ pt: v.pt, en: v.en });
     expect(v.en.length).toBe(v.pt.length);
     for (const l of [...v.pt, ...v.en]) {
       expect(l).not.toMatch(FORA_DO_CHAT);
@@ -38,7 +34,7 @@ describe('chatVoiceLines — cobertura e tom', () => {
   });
 
   it('nenhuma fala se repete na mesma categoria, entre vozes nem dentro da voz', () => {
-    const grupo = (c: ChatVoiceCell) => c.replace(/(Happy|Tired|Idle|Ask)$/, '');
+    const grupo = (c: ChatVoiceCell) => c.replace(/(Happy|Tired|Idle|Ask|Long)$/, '');
     for (const lang of ['pt', 'en'] as const) {
       const vistas = new Map<string, string>();
       for (const [nome, v, voz, c] of TODAS) for (const l of v[lang]) {
@@ -65,12 +61,10 @@ describe('chatVoiceLines — cobertura e tom', () => {
     for (const v of VOZES) for (const l of [...CHAT_VOICE_LINES[v].sad.pt, ...CHAT_VOICE_LINES[v].sad.en]) expect(l, v).not.toMatch(FORA);
   });
 
-  it('o neutro é o que está em `getPetResponse`, palavra por palavra (sai quando o banco for ligado)', () => {
-    const src = readFileSync(join(process.cwd(), 'src/components/ChatBox.tsx'), 'utf8').split('${petName}').join('%s');
-    const noChat = [...src.slice(src.indexOf('const getPetResponse'), src.indexOf('const getAIResponse')).matchAll(/pick\(\[(.*?)\]\)/g)]
-      .map(m => [...m[1].matchAll(/`([^`]*)`/g)].map(x => x[1]).join('|')).sort();
-    const noBanco = CELULAS.flatMap(c => [CHAT_VOICE_LINES.neutro[c].pt.join('|'), CHAT_VOICE_LINES.neutro[c].en.join('|')]).sort();
-    expect(noBanco).toEqual(noChat);
+  it('o padrão do neutro só escuta: a frase sem categoria pode ser uma notícia ruim', () => {
+    for (const c of ['defaultAsk', 'defaultHappy', 'defaultTired', 'defaultIdle'] as const) {
+      for (const l of [...CHAT_VOICE_LINES.neutro[c].pt, ...CHAT_VOICE_LINES.neutro[c].en]) expect(l).not.toMatch(/!|adorei|legal|massa|que bom|hehe|love|cool|nice|good|zzz/i);
+    }
   });
 });
 
@@ -96,6 +90,12 @@ describe('chatVoiceLine — a escolha', () => {
   it('sem categoria, a fatia de baixo do sorteio pergunta e alcança todas as perguntas', () => {
     const ditas = [0, 0.1, 0.24].map(pick => chatVoiceLine({ ...base, category: null, pick }));
     expect(ditas).toEqual(L.direto.defaultAsk.pt);
+  });
+
+  it('frase comprida sem categoria: só escuta, em qualquer voz e humor', () => {
+    expect(chatVoiceLine({ ...base, category: null, long: true, mood: 'happy' })).toBe(L.direto.defaultLong.pt[0]);
+    expect(chatVoiceLine({ ...base, long: true })).toBe(L.direto.greeting.pt[0]);
+    for (const v of VOZES) for (const l of [...L[v].defaultLong.pt, ...L[v].defaultLong.en]) expect(l).not.toMatch(/adorei|legal|massa|que bom!|hehe|love|cool|nice|great|bora/i);
   });
 
   it('o nome do pet entra no marcador, mesmo com caractere especial', () => {

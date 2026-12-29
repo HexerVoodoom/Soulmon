@@ -97,3 +97,13 @@ describe('limite diário do plano grátis', () => {
     }
   });
 });
+
+describe('nick do jogador', () => {
+  it('só com `nick: true` o prompt pede o marcador; um texto no campo não entra', async () => {
+    expect(await promptDeSistema({ nick: true })).toContain('write exactly {nick}');
+    vi.unstubAllGlobals();
+    const p = await promptDeSistema({ nick: 'Corvo Azul' });
+    expect(p).not.toContain('{nick}');
+    expect(p).not.toContain('Corvo');
+  });
+});
