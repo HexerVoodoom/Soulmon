@@ -280,7 +280,8 @@ export function ChatBox({
 
   /** A IA dá a voz à cena. Falhou, sem cota ou fora do combinado: `null`, e vale a fala pronta. */
   const vozDaCena = async (cena: SceneResult, userMessage: string) => {
-    const scene = useAI ? sceneForAi(cena) : null;
+    // Com idioma extra o servidor só responde em inglês: vale a fala pronta, já traduzida.
+    const scene = useAI && !document.documentElement.dataset.locale ? sceneForAi(cena) : null;
     if (!scene || navigator.onLine === false) return null;
     const controller = new AbortController();
     let timeout: ReturnType<typeof setTimeout> | undefined;
