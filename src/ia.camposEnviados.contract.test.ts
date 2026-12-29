@@ -29,9 +29,9 @@ const SRC = path.join(ROOT, 'src');
 const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
   '/api/chat': {
     // Chat aberto (mensagem digitada). `context` = inteiros de estado (WP3.1);
-    // `history` = as falas anteriores desta conversa (política §2b); `actions` = flag que liga as ferramentas; `behavior` = resumo agregado, só quando a pessoa pergunta como está indo.
+    // `history` = as falas anteriores desta conversa (política §2b); `actions` = flag que liga as ferramentas. "Como estou indo?" é respondido no aparelho (cenas): `behavior` não vai mais daqui.
     'src/components/ChatBox.tsx': [
-      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'actions', 'behavior'],
+      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'actions'],
       // Feedback proativo (opt-in, 1x/dia): sem mensagem; `behavior` = só CONTAGENS
       // inteiras e categorias fixas (nenhum nome de hábito/tarefa) — docs/CHAT-SOULMON.md §Privacidade.
       ['mode', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'behavior'],

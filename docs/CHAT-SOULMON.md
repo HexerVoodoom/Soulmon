@@ -60,8 +60,16 @@ para o schema acima. `complete_task`/`list_today` ficaram de fora (o modelo não
 ## 4. Feedback sobre o comportamento
 
 - Cliente (`chatBehavior.ts`) agrega os últimos 7 dias: dias ativos, hábitos total/feitos/devidos hoje, constância média, hábitos quietos (só a contagem), tarefas feitas/abertas, escudos de descanso, humor médio, faixa do dia e categoria mais ativa. **Só inteiros e categorias fixas.**
-- Só sai quando a pessoa pergunta como está indo (`FEEDBACK_ASK`) ou liga o **Comentário do dia** (Configurações do chat; padrão desligado; no máx. 1x/dia; só ao tocar no campo — nunca push, o nudge das 21h continua removido).
+- Só sai quando a pessoa liga o **Comentário do dia** (Configurações do chat; padrão desligado; no máx. 1x/dia; só ao tocar no campo — nunca push, o nudge das 21h continua removido).
 - Voz (regras no prompt, após o bloco NEVER ter precedência): nomeia o ATO e o efeito, nunca a pessoa (L1, L12); sem veredito, sem "parabéns/você merece"; sem contagem do que não foi feito (L3/L4/L6); um passo pequeno opcional como convite; sem conselho de saúde (L8/L9); 2–3 frases. Humor baixo no dia: acolhe e não propõe tarefa.
+
+### Cenas (respostas no aparelho)
+
+- "Como estou indo?" e "onde tenho dificuldade?" são respondidos no aparelho por `chatScenes.ts`, com IA ligada ou desligada, na voz do arquétipo: até dois fatos do save. Nada do resumo sai do aparelho por causa da pergunta.
+- Num cumprimento de até 3 palavras, o Soulmon pode puxar UMA cena por conta própria (cada cena no máx. 1x por dia). Hábito quieto pode ser citado pelo nome só na tela; no `history` vai "esse hábito".
+- Dia difícil (humor baixo, dia atípico ou notícia ruim contada nesta conversa): só acolhe, nunca propõe nada. A notícia ruim não é gravada.
+- Só PT e EN. Com idioma extra (es-419, ja-JP, ru, zh) não há cena, e a resposta local sai em inglês, como antes.
+- Sem IA: `chatVoiceLines.ts`. Notícia ruim cai em `sad`; frase com mais de 3 palavras sem categoria cai em `defaultLong`, que só escuta (medido em frases inéditas: `sad` reconhece cerca de 6 em 10, e o resto cai na escuta).
 
 ## 5. Provedor
 
@@ -71,7 +79,7 @@ para o schema acima. `complete_task`/`list_today` ficaram de fora (o modelo não
 
 ## 6. Privacidade
 
-Sai do aparelho para Groq (e, na reserva, Google): mensagem (≤500 caracteres, PII removida por `_redact.js`), 3 últimas trocas, nome/estágio/galho/humor da criatura, inteiros de estado, `aiSettings`, e — **novo** — o resumo agregado acima (somente quando pedido/opt-in). Não sai: nomes de hábitos/tarefas, `soulGoal`/`soulStruggle`, save, e-mail. Nada é guardado no servidor (a memória é da sessão). Logs: só contagens/status; corpo de erro do provedor nunca é logado. Ver `PLAY-DATA-SAFETY.md` §2.3 e `PLAY-FICHA.md` §5.
+Sai do aparelho para Groq (e, na reserva, Google): mensagem (≤500 caracteres, PII removida por `_redact.js`), 3 últimas trocas, nome/estágio/galho/humor da criatura, inteiros de estado, `aiSettings`, e — **novo** — o resumo agregado acima (somente no Comentário do dia, opt-in). Não sai: nomes de hábitos/tarefas, `soulGoal`/`soulStruggle`, save, e-mail. Nada é guardado no servidor (a memória é da sessão). Logs: só contagens/status; corpo de erro do provedor nunca é logado. Ver `PLAY-DATA-SAFETY.md` §2.3 e `PLAY-FICHA.md` §5.
 
 ## 7. Operar
 
