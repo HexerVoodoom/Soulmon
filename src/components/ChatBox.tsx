@@ -75,6 +75,7 @@ export function ChatBox({
   onSendMessage,
   aiSettings,
   onChatCreate,
+  onUnusualDay,
   getBehavior,
   chatContext,
   onUserMessage,
