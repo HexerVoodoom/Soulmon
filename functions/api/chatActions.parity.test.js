@@ -14,7 +14,7 @@ const casos = [
   ['create_habit', { name: 'Limpar', category: 'Discipline', cadence: 'every_n_days', every_n_days: 7 }],
   ['create_task', { name: 'Ligar pro médico', category: 'Health', effort: 2, date: '2026-10-12' }],
   ['create_task', { name: 'Pagar luz' }],
-  ['flip_soulmon', {}], ['fly', {}], ['land', {}],
+  ['flip_soulmon', {}], ['fly', {}], ['land', {}], ['unusual_day', {}],
 ];
 
 describe('paridade servidor × cliente', () => {

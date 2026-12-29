@@ -2868,6 +2868,10 @@ export default function App() {
   });
   useEffect(() => { if (atipicoElegivel) setAtipicoAberto(true); }, [atipicoElegivel]);
   const fecharAtipico = () => { setAtipicoAberto(false); setAtipicoAdiado(true); };
+  /* O direito ao dia atípico, sem a hora: nada marcado hoje, sem resposta hoje e com uso na semana. O mesmo do push de dormir. */
+  const atipicoDisponivel = nadaMarcadoHoje && !(gameState.diaAtipico ?? []).some(e => e.day === diaAtipicoHoje) && usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje) < DIA_ATIPICO_POR_SEMANA;
+  /* Pelo chat ("tive um dia difícil"): abre na hora que for, mesmo depois de um "Agora não". Sem direito, não faz nada. */
+  const abrirAtipicoPeloChat = () => { if (!demo && atipicoDisponivel) setAtipicoAberto(true); };
   /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
   const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
@@ -9923,6 +9927,7 @@ export default function App() {
                 useAI={useAI}
                 aiSettings={chatPersonality}
                 onChatCreate={handleChatCreate}
+                onUnusualDay={abrirAtipicoPeloChat}
                 getBehavior={getChatBehavior}
                 language={language}
                 evolutionFlash={evolutionFlash}
@@ -11173,7 +11178,7 @@ export default function App() {
           healthPoints={gameState.healthPoints}
           maxHealthPoints={gameState.maxHealthPoints}
           completedSteps={dailyDone}
-          diaAtipicoDisponivel={nadaMarcadoHoje && !(gameState.diaAtipico ?? []).some(e => e.day === diaAtipicoHoje) && usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje) < DIA_ATIPICO_POR_SEMANA}
+          diaAtipicoDisponivel={atipicoDisponivel}
           /* A meta é min(cadastradas, requisito do estágio) — a MESMA de
              computeDailyReset, e por isso vem de `dailyGoalFor` em vez de uma
              cópia da fórmula. Passar o requisito puro fazia as notificações

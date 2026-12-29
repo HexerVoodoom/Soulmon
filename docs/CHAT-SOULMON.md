@@ -36,6 +36,7 @@ demo, teto de estágio e telemetria `path: ai_chat`). Recusa por teto = aviso se
 | `create_task` | `task: { name ≤60, category (8 enums), effort 1\|2\|3, date? YYYY-MM-DD }` | cartão (Criar / Editar nome / Agora não) |
 | `create_habit` | `habit: { name ≤60, category, schedule, time? HH:MM }`, `schedule` = `{kind:'weekdays',days:[0..6]}` \| `{kind:'timesPerWeek',target:1..7}` \| `{kind:'everyNDays',n:2..60,from:'completion'}` | cartão |
 | `flip_soulmon`, `fly`, `land` | — | leve: aplica direto via `applySpritePose` (`src/utils/spritePose.ts`) com "Desfazer" |
+| `unusual_day` | — | a pessoa contou que o dia foi difícil/atípico: o app abre o modal de dia atípico SE ela tem direito (nada marcado hoje, sem resposta hoje, uso na semana; `abrirAtipicoPeloChat` em `App.tsx`); sem direito, nada abre e o Soulmon só responde |
 
 Argumentos de ferramenta do modelo: `create_habit(name, category?, cadence: daily\|weekdays\|times_per_week\|every_n_days,
 days?, times_per_week?, every_n_days?, time?)` e `create_task(name, category?, effort?, date?)`. O servidor traduz
