@@ -8,12 +8,12 @@
 
 > ## 🟢 LEIA PRIMEIRO — O SOULMON ESTÁ EM PRODUÇÃO (desde 20/10/2026)
 >
-> - **Google Play:** app `com.soulmon` no Play Console (conta Mojoceramon), **teste interno ativo** com o
->   `versionCode 21` (1.3.0-beta1) no ar; o `22` (1.3.0-beta2, com o app travado em retrato e os sprites novos do widget) está preparado para upload. Próximo passo: **teste fechado** com 12+ testadores por 14 dias — o dono
->   está coletando os e-mails e divulgando o vídeo. Ficha da loja (EN), Segurança dos dados, categoria
->   (Jogo › Simulação), produtos e assinatura já estão no Console.
-> - **Servidor:** `https://soulmon.mateus-sprnd.workers.dev` é PRODUÇÃO com usuários de teste reais. O APK
->   carrega essa URL (`server.url`): **todo push na `main` vai direto para quem está testando.**
+> - **Google Play:** app `com.soulmon` (conta Mojoceramon) em **produção**, público na loja (178 países,
+>   11/12/2026); `versionCode 39` (1.4.0-ea7) desde 21/12/2026. ⚰️ Teste interno e teste fechado ficaram para
+>   trás. Lançamento oficial divulgado: 01/01/2027. Ficha no ar em inglês, português e espanhol
+>   (`docs/PLAY-FICHA.md` §0a), categoria Jogo › Simulação. Vídeos publicados: `docs/DIVULGACAO.md`.
+> - **Servidor:** `https://soulmon.mateus-sprnd.workers.dev` é PRODUÇÃO com usuários reais. O APK
+>   carrega essa URL (`server.url`): **todo push na `main` vai direto para quem está usando.**
 > - **Regra de branches a partir de agora** (decisão do dono, 20/10/2026): desenvolvimento novo vai numa
 >   **branch paralela de versão** e só entra na `main` depois de testado. Nada de commit direto na `main`
 >   sem passar pelos portões (`npm run portoes`). *Transição:* o estado de 20/10 ficou como está; a regra
@@ -210,7 +210,7 @@ Repositório: `HexerVoodoom/Soulmon`.
   documentado (algo que só o dono pode decidir/fazer, tipo os itens
   "depende do dono" do `docs/STATUS.md`) — nesse caso avise o dono **uma
   única vez** em vez de ficar reagendando checagens silenciosas.
-- `main` é a branch de produção do **Cloudflare Pages**; o push publica sozinho
+- `main` é a branch de produção do **Cloudflare Workers** (Workers Builds, check "Workers Builds: soulmon"); o push publica sozinho
   em ~2 min. `dist/` **é commitado** (o CF também builda, mas o commit é o que
   garante o conteúdo).
   Em PRs, `dist/` **NÃO entra por padrão**; um PR `chore(dist): rebuild` por lote,
@@ -333,7 +333,7 @@ repetir) · **tarefa = EXECUÇÃO** (o valor está em terminar e sair da cabeça
 | ⚠️ Carga do dia | `plannedEffort` (ponderado) vs `OVERCOMMIT_EFFORT` (7) → `isOvercommitted`. **É AVISO, NUNCA BLOQUEIO** — não impede marcar foco, não recusa criar tarefa, não reagenda nada. O Motion é odiado por decidir no lugar do usuário. Se alguém quiser barrar uma ação com isso, o certo é mudar o TEXTO, não a permissão. |
 | 🧹 Arrumar a pilha | `triageQueue`: tudo atrasado/assombrado, ordenado (vencidas primeiro, mais antiga antes; depois as paradas, da mais parada; desempate por `id` para a fila não trocar de ordem entre renders). UI = fila de cartas com 4 ações grandes (hoje / esta semana / algum dia / deixar pra lá). Terminar rende recompensa: planejar é o que alivia (Masicampo & Baumeister), mais que concluir. |
 | 🛏️ Janela de Descanso | O usuário escolhe a PRÓPRIA janela (`DEFAULT_REST_WINDOW` 23:00–07:00, tolerância `REST_WINDOW_GRACE_MIN` = 45 min no INÍCIO). **Premia o COMPORTAMENTO (deitar no horário), nunca o RESULTADO (dormir bem)** — premiar resultado é a definição operacional de como se fabrica ortossonia (3–14% da população; ~23% dos usuários de 18–35 anos relatam estresse com apps de sono). Média móvel de `REST_WINDOW_DAYS` (7); **noite sem registro é NEUTRA**, sai do denominador (mata o exploit de forjar sono do Pokémon Sleep). **Sem score de sono, sem punição, nenhuma função devolve número que diminui** (há teste). Feedback só de MANHÃ; o único push possível é o de DEITAR (`sleepReminderAt`, 30 min antes). `hideMetrics` esconde números e **preserva as recompensas**. **Sem sensor nenhum** — roda igual na PWA e no APK. |
-| 🌠 Sonhos | **30** no `DREAM_CATALOG` (`utils/restWindow.ts` › `DREAM_CATALOG` — 12 common / 10 rare / 8 legendary; dizia "18" até 26/08/2026), o Sleep Style Dex do Soulmon: cada noite na janela rende uma cena colecionável do pet. **Raridade vem da REGULARIDADE, nunca da duração**; piso `common` — pouca regularidade rende menos prêmio, jamais castigo. `rollDream` é determinístico por seed e prefere sonho ainda não coletado. `dexProgress` só cresce: barra de coleção, não de desempenho. |
+| 🌠 Sonhos | **31** no `DREAM_CATALOG` (dados em `utils/dreamCatalog.data.ts` — 12 common / 10 rare / 9 legendary, conferido em 29/12/2026; dizia "18" até 26/08/2026), o Sleep Style Dex do Soulmon: cada noite na janela rende uma cena colecionável do pet. **Raridade vem da REGULARIDADE, nunca da duração**; piso `common` — pouca regularidade rende menos prêmio, jamais castigo. `rollDream` é determinístico por seed e prefere sonho ainda não coletado. `dexProgress` só cresce: barra de coleção, não de desempenho. |
 | ☀️🌆📅 Rituais | **Check-in** (`needsCheckIn`, 1×/dia civil, sem janela de horário — "matinal" é convite, não tranca): hábitos do dia + até 3 focos + humor, com as **pendências de ontem primeiro** (Shutdown do Sunsama invertido: a dívida nunca fica invisível). **Check-ins do dia** (13/10/2026, REGISTRO §40.4, dono `src/utils/checkIns.ts`): manhã/tarde/noite sobre as janelas do ritmo das refeições (§28), UMA recompensa por janela por dia do jogador (fome +30 · 10 Bits · 10 XP de Vínculo), disponível até a próxima janela, sem penalidade nem leitura de desempenho. **Relatório semanal** (domingo, checado por SEMANA e não por dia): constância por hábito, melhor hábito, categoria dominante, `effortDone` (esforço, não contagem), sonhos + `stackingSuggestion` — que devolve **`null` sem dados suficientes**, e esse silêncio é a metade importante (conselho desacreditado não volta a ser acreditado). Tudo DESCRIÇÃO, nunca veredito. |
 | 🌱 Fresh start | Toda **segunda ou dia 1** (Dai, Milkman & Riis). **NUNCA apaga progresso**: evolução, `perfectDays`, `habitRhythms`/`totalDone` (os marcos) e `rest.dreams` ficam 100% intactos — `applyFreshStart` sequer toca neles, e há teste travando. Limpa só a COBRANÇA: zera `postponedCount` das ativas. Recomeço não é amnésia, é perdão — e a regra geral vale: perda só sobre item recuperável (moedas, escudos), **nunca** sobre identidade ou progresso acumulado. |
 
@@ -488,8 +488,9 @@ Estágios/HP máx: rookie/champion/ultimate=3 · mega=4 · ultra=5. (A árvore *
   são congeladas, só se acrescenta) e o plugin **remove** as antigas, porque
   parar de escrever não apaga o que já está no aparelho. Nenhum teste em `node`
   alcança Kotlin: por isso o guard lê o FONTE.
-- **Desktop (`desktop/`)**: app Electron separado — o pet anda numa faixa
-  transparente na barra de tarefas do Windows. Build próprio
+- **Desktop (`desktop/`)**: app Electron separado — desde 27/12/2026 abre por padrão o
+  **mapa 3D flutuante** (`desktop/renderer/src/map/`); a faixa transparente com o pet na barra
+  de tarefas do Windows virou a **interface clássica**, com alternância. Build próprio
   (`npx vite build -c desktop/vite.config.ts`), `package.json` próprio, NÃO
   entra no bundle do app web. É um **controle remoto** do app: lê e escreve o
   save por `/api/save` (carinho, comida, marcar tarefa, **banho e dormir**) e se
@@ -551,7 +552,7 @@ Estágios/HP máx: rookie/champion/ultimate=3 · mega=4 · ultra=5. (A árvore *
   nunca decide tier/créditos, e **um comprovante de compra vale para uma conta
   só** (`claimOrder`). As duas regras têm testes; se algum cair, alguém ganha
   benefício sem pagar. Ver `docs/BILLING-SETUP.md`.
-  **Assinatura** (D10 + Membership, `docs/ASSINATURA-SPEC.md`; SKUs `soulmon_member_1m`/`6m`/`12m`, compra escondida até a tela Membership): a vigência (`ent.sub.until`)
+  **Assinatura** (D10 + Membership, `docs/ASSINATURA-SPEC.md`; SKUs `soulmon_member_1m`/`3m`/`6m`/`12m`, compra escondida até a tela Membership): a vigência (`ent.sub.until`)
   vem SÓ da Google (`subscriptionsv2`) e **só destrava a vitrine da assinatura** (`bg`/`furniture`, `unlock.kind:'subscription'`,
   fora de `SHOP_ITEMS`); regra de jogo nunca a lê (guard `src/security/subscriptionBoundary.contract.test.ts`, com allowlist).
   Sem trial, sem Créditos, sem cuidado; item resgatado nunca é retirado. RTDN em `functions/api/rtdn.js`.
@@ -852,7 +853,7 @@ das 22h, que chegava em PT para quem tinha escolhido inglês. `resolveLanguage`
      sempre `bondLevelFor(totalXP)`, derivado na leitura. Guardar `bondLevel`
      persistido seria este footgun na sua forma mais cara: duas fontes para o
      mesmo número, uma delas gravada no aparelho de quem já joga. O gate de PvP
-     (`BOND_PVP_MIN_LEVEL` = 5) usa a MESMA derivação nos dois lados — cliente
+     (`BOND_PVP_MIN_LEVEL` = 1, vem de `GATES.pvp.minBond`; o 5 é só da Ranqueada, `BOND_RANKED_MIN_LEVEL`) usa a MESMA derivação nos dois lados — cliente
      (`meetsPvpBond`, `src/utils/bond.ts`) e servidor (`community.js`, ação `profile`) — e é o servidor que
      decide, porque o cliente é editável.
    - **Combate v3 (06/10/2026, run `combate-v3-01`; REGISTRO §24.6, manual 02 §55-B):**

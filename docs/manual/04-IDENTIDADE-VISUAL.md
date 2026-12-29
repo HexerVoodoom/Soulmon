@@ -2,7 +2,7 @@
 
 > **REGRA DE IDENTIDADE (dono, revista em 09/11/2026):** os motivos Soulmon (turquesa ESCURO, cristais da alma com chama, canos de cobre, circuitos, folhinhas, tudo por cabo; nunca engrenagem) valem SÓ para UI (molduras, botões, HUD, painéis), prédios/NPCs/mapas/hub e site/marketing; em cenário de combate, só como acento sutil (1–2 cristais discretos); em itens, poções, chips e ícones de atributo, no máximo UM motivo discreto. NUNCA em criaturas/sprites, FX de ataque e status e ícones de elemento, nem em asset cujo tema não comporte — ali o elemento e a espécie mandam e o prompt traz "no copper pipes, no circuit lines, no leaves, no turquoise crystals unless the element itself calls for it". Texto canônico: `docs/REGRA-IDENTIDADE-SOULMON.md`.
 
-> **Dono:** doc-redator-identidade · **Data:** 09/12/2026 (sincronização `34c8a1b0..cde933cf`: Delta de 09/12/2026 no fim); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: §9.1 os três sons do combate (`arcade`)); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, PRs #189–#197, arte rodada 3: §5.6 recontado, §5.6-A NOVO, §7.2/§7.3/§7.5 atualizados); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: §8.2-A NOVO corvinho e as 11 formas; tokens `--sm-attr-*` renomeados); anterior: 29/09/2026 (sincronização da Guilda, delta `38c3ccb5..b657a340`: §7.5 NOVO — placeholders do Bosque e da Feira, ids de arte pendentes, dois keyframes novos); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: §8.3 o corte do bestiário e o dono do critério; §8.4 o nome da inspiração no `imagePrompt`); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: §5.1 ganha o TERCEIRO caminho de ícone — `PixelIcon` + o pacote `assets/soulmon/icones-ui/` (nove nomes, sem `fill`/`weight`/`tone`), a escala compartilhada e a moldura de texto `chip-moeda`; anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: §10.0 a tagline ÚNICA travada por contrato (#70) e §10.1 a `description` do manifesto; §3 (réguas) ganhou a nota do `UndoToast` sem `className` — desenho inline por token, decisão e não descuido; anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`, QA Rodada 2: §10.2 o ramo Android do gate exige `; wv)` e a CSP por igualdade; o flash de evolução do `CompanionHUD` passou a usar `--sm2-viewport-bg`/`--sm2-viewport-ink` — ⚰️ `#2dd4bf` sobre branco/70, ~1,6:1 — sem seção própria aqui, registrado no `06-REFERENCIA/components.md`)) · **Estado:** verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — §5.1 conferida contra `src/components/ui/PixelIcon.tsx`, `src/assets/soulmon/icones-ui/index.ts` (`UI_ICON_ART` com 9 chaves, `CHIP_MOEDA_SLICE` 18/48/18/48), `iconScale.contract.test.ts` (tag `PixelIcon` no regex) e `iconInventory.contract.test.ts` (`mapa` no `NAO_SAO_ICONES`)); anterior: verificado em 24/09/2026 por doc-verificador (HEAD `78ef5367` — §1 `.sm-bottom-nav-label` ⚰️ e `navRotulo.contract.test.ts` medindo `areaLabel`; §2 `--sm-corner-h: 68px` (`CornerLink` 56px a `--sm2-space-3` = 12px), `.sm-nav-btn` com `--sm-muted`, `--sm-px-cyan` em `.sm-px-chat-btn`/`-send`, `--sm-px-copper` em `.sm-px-field`; §5.4 `.sm3-cuidado` (55%/22%/`--sm2-radius-md`, `.sm3-cuidado-inerte` tracejado) e o CSS de `.sm2-corner-link`/`.sm2-area-back`/`[data-map-area]`; §6 `@keyframes sm3-blink`/`sm3-sobe` e o movimento reduzido de `.sm3-term-cur`/`.sm3-mais`/`.sm3-mochila` — tudo em `src/index.css`, sem correção); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `index.html`, `public/manifest.json`, os dois casos `#70` de `src/deploy/manifest.contract.test.ts` e `src/components/UndoToast.tsx` conferidos); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — `index.html`, `public/_headers` e `CompanionHUD.tsx` conferidos; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §10.1 `name`/`description` do `manifest.json` e §10.2 gate por plataforma conferidos contra `public/manifest.json`, `index.html`, `src/deploy/manifest.contract.test.ts`; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §9 linha da trilha (⚰️ `SettingsModal`) e §10.2 gate de WebView conferidos por grep; `.sm2-notice` do banner de termos não é classe nova (`grep -n "^.sm2-notice" src/index.css`); anterior: delta `9f4e5a7a..f9faf7a7`, QA geral — só as passagens que o diff tocou, conferidas por grep; anterior: delta `dc72579e..9875477b`, conferido em `5ac3d351`: rodada 2 da SQUAD-ARTE, SQUAD-SOM retomada, superfície de suporte do chat) · §9 verificado em 21/09/2026 por doc-verificador (delta `5ac3d351..8d318529`: S16, trilha em duas camadas, escolha do dono nos 3 eventos longos, chaves na `SettingsPage`)
+> **Dono:** doc-redator-identidade · **Data:** 29/12/2026 (delta `c8c639d0..8aba8c29`, só as passagens ligadas ao delta: §2, §2.8, §6.2, §7.2, §8.1, §9.1, §9.1.1, §9.5, §10.2, contagens do Inventário e "Delta de 29/12/2026"; NÃO relidos: demais seções, blocos e tabela de keyframes do Inventário, contagens de classes, ícones e decor, §11 e §12) · **Estado:** verificado em 29/12/2026 por doc-verificador (só as passagens do delta c8c639d0..8aba8c29) · anterior: 09/12/2026 (sincronização `34c8a1b0..cde933cf`: Delta de 09/12/2026 no fim); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: §9.1 os três sons do combate (`arcade`)); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, PRs #189–#197, arte rodada 3: §5.6 recontado, §5.6-A NOVO, §7.2/§7.3/§7.5 atualizados); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: §8.2-A NOVO corvinho e as 11 formas; tokens `--sm-attr-*` renomeados); anterior: 29/09/2026 (sincronização da Guilda, delta `38c3ccb5..b657a340`: §7.5 NOVO — placeholders do Bosque e da Feira, ids de arte pendentes, dois keyframes novos); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: §8.3 o corte do bestiário e o dono do critério; §8.4 o nome da inspiração no `imagePrompt`); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: §5.1 ganha o TERCEIRO caminho de ícone — `PixelIcon` + o pacote `assets/soulmon/icones-ui/` (nove nomes, sem `fill`/`weight`/`tone`), a escala compartilhada e a moldura de texto `chip-moeda`; anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: §10.0 a tagline ÚNICA travada por contrato (#70) e §10.1 a `description` do manifesto; §3 (réguas) ganhou a nota do `UndoToast` sem `className` — desenho inline por token, decisão e não descuido; anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`, QA Rodada 2: §10.2 o ramo Android do gate exige `; wv)` e a CSP por igualdade; o flash de evolução do `CompanionHUD` passou a usar `--sm2-viewport-bg`/`--sm2-viewport-ink` — ⚰️ `#2dd4bf` sobre branco/70, ~1,6:1 — sem seção própria aqui, registrado no `06-REFERENCIA/components.md`)) · **Estado anterior:** verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — §5.1 conferida contra `src/components/ui/PixelIcon.tsx`, `src/assets/soulmon/icones-ui/index.ts` (`UI_ICON_ART` com 9 chaves, `CHIP_MOEDA_SLICE` 18/48/18/48), `iconScale.contract.test.ts` (tag `PixelIcon` no regex) e `iconInventory.contract.test.ts` (`mapa` no `NAO_SAO_ICONES`)); anterior: verificado em 24/09/2026 por doc-verificador (HEAD `78ef5367` — §1 `.sm-bottom-nav-label` ⚰️ e `navRotulo.contract.test.ts` medindo `areaLabel`; §2 `--sm-corner-h: 68px` (`CornerLink` 56px a `--sm2-space-3` = 12px), `.sm-nav-btn` com `--sm-muted`, `--sm-px-cyan` em `.sm-px-chat-btn`/`-send`, `--sm-px-copper` em `.sm-px-field`; §5.4 `.sm3-cuidado` (55%/22%/`--sm2-radius-md`, `.sm3-cuidado-inerte` tracejado) e o CSS de `.sm2-corner-link`/`.sm2-area-back`/`[data-map-area]`; §6 `@keyframes sm3-blink`/`sm3-sobe` e o movimento reduzido de `.sm3-term-cur`/`.sm3-mais`/`.sm3-mochila` — tudo em `src/index.css`, sem correção); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `index.html`, `public/manifest.json`, os dois casos `#70` de `src/deploy/manifest.contract.test.ts` e `src/components/UndoToast.tsx` conferidos); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — `index.html`, `public/_headers` e `CompanionHUD.tsx` conferidos; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §10.1 `name`/`description` do `manifest.json` e §10.2 gate por plataforma conferidos contra `public/manifest.json`, `index.html`, `src/deploy/manifest.contract.test.ts`; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §9 linha da trilha (⚰️ `SettingsModal`) e §10.2 gate de WebView conferidos por grep; `.sm2-notice` do banner de termos não é classe nova (`grep -n "^.sm2-notice" src/index.css`); anterior: delta `9f4e5a7a..f9faf7a7`, QA geral — só as passagens que o diff tocou, conferidas por grep; anterior: delta `dc72579e..9875477b`, conferido em `5ac3d351`: rodada 2 da SQUAD-ARTE, SQUAD-SOM retomada, superfície de suporte do chat) · §9 verificado em 21/09/2026 por doc-verificador (delta `5ac3d351..8d318529`: S16, trilha em duas camadas, escolha do dono nos 3 eventos longos, chaves na `SettingsPage`)
 **Estado:** verificado em 09/12/2026 por doc-verificador (amostra dirigida de 40 blocos de exports + leitura do inventário; resto: cobertura mecânica de nomes); anterior: escrito em 09/12/2026 por doc-redator-identidade a partir da leitura integral do index.css (4 leitores, 8399 linhas); aguarda doc-verificador; anterior: verificado em 16/11/2026 por doc-verificador (delta `b0c1e59c..6b7773143`; contagens refeitas: 115 keyframes, 42 `--sm-*`, 76 `--sm2-*`, 91+78 decor; tokens silver/bronze, `.sm2-cta`, `--carta-w`, `ESTAGIO_ICONE_SET`, `CAMINHO_COR`, `baseColor` do lakeside conferidos); anterior: verificado em 09/11/2026 por doc-verificador (sincronizado até 62f204e1b); anterior: verificado em 29/10/2026 por doc-verificador (delta `f3acead1..HEAD`, só as passagens tocadas — o parágrafo do `CompletionTag` (ex-`UndoToast`) em §2, §5.6 (linhas `areas/` e `mapa/`), §7 (contagem de cenários), §10.2 (splash) e o Delta de 29/10/2026 no fim; conferidas por `grep`/`ls`/`find` contra `index.html`, `src/index.css`, `components/CompletionTag.tsx`, `components/ui/RewardPreview.tsx`, `components/ui/BitsAmount.tsx`, `utils/backgrounds.ts`, `utils/areaLotGeometry.ts`, `assets/soulmon/{areas,mapa}/` e `public/sounds/`; as demais contagens do doc NÃO foram refeitas); anterior: verificado em 01/10/2026 por doc-redator-identidade (delta `bcfe7ca6..e3d55bb8`; sem verificador independente — contagens por `find`/`ls`/`grep -c`, símbolos por `grep` contra o fonte); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — conferido: nomes de `DUNGEON_SCENES` em `dungeonScenes.ts`, `og:locale`/`alternate` e `description` do `index.html`, `description`/`lang` de `public/manifest.json`, `TAGLINE_PT` de `manifest.contract.test.ts`, `grep -c '@keyframes' src/index.css` = 40, `sm-duel-dmg` 850ms `ease-out` + reduced-motion; nomes de fauna/linhas de `DUNGEON_LINE_NAMES` sem divergência); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes)
 > **Verificação:** `npx vitest run src/styles/ src/index.css.contract.test.ts src/utils/sprites.dungeonRoster.test.ts src/utils/loudness.contract.test.ts src/utils/cortes.contract.test.ts src/utils/sonsAssets.contract.test.ts src/components/ui/Viewport.contract.test.tsx src/components/ui/foundation.render.test.tsx src/brand/brandFlame.parity.test.ts src/assets/assets.contract.test.ts` — os 11 arquivos de 09/09/2026 (216 testes, verde) mais os dois que nasceram com a marca vetorizada e a leva de arte de 15/09/2026, mais `sonsAssets.contract.test.ts` (21/09/2026, S16).
 > **Não cobre:** o fluxo entre telas e o que cada superfície mostra (doc `03-FLUXO-DE-TELAS.md`); as regras de jogo por trás dos números que a UI pinta (doc `02-REGRAS-DE-NEGOCIO.md`); a assinatura de cada componente (`06-REFERENCIA/components.md`); o pipeline de build/deploy dos assets (doc `08-INTEGRACOES-E-DEPLOY.md`). Este doc descreve o som — **não** decide nada sobre ele: quem decide é o `REGISTRO-DE-DECISOES.md` (§6.1, S1..S16 — não existe S14).
@@ -73,8 +73,8 @@ humano, e continua sendo.
 ## 2. Os 46 tokens `--sm-*` (eram 55)
 
 Medição: `grep -o -- '--sm-[a-z0-9-]*:' src/index.css | sort -u | wc -l` →
-**46** em 09/12/2026 (eram **41** em 21/09/2026; os acréscimos incluem os escopados `--sm-luz-cor` e `--sm-game-accent`, que são variáveis de componente, não tokens de tema, e `--sm-petstage-h`, `--sm-toast-*`, `--sm-scroll-pt`) (era **55** em 09/09/2026).
-`wc -l src/index.css` → **8399** em 09/12/2026 (era **7516** em 21/09/2026 (7481 em 20/09; era 7678). As 35
+**46** em 29/12/2026 (mesmo valor em 09/12/2026; eram **41** em 21/09/2026; os acréscimos incluem os escopados `--sm-luz-cor` e `--sm-game-accent`, que são variáveis de componente, não tokens de tema, e `--sm-petstage-h`, `--sm-toast-*`, `--sm-scroll-pt`) (era **55** em 09/09/2026).
+`wc -l src/index.css` → **8354** em 29/12/2026 (era 8399 em 09/12/2026; **7516** em 21/09/2026 (7481 em 20/09; era 7678). As 35
 linhas novas são duas classes, `.sm2-chat-support` e `.sm2-chat-support-link`
 (`6ad2e629` e `f3654076`, 21/09/2026): a superfície de suporte do chat, par visual da
 cláusula SAFETY de `functions/api/chat.js`. **Discrição é requisito clínico,
@@ -270,7 +270,7 @@ não órfão dos `--sm-*`.
 ### 2.8 O conjunto `--sm2-*` — para onde os tokens estão indo
 
 Medição: `grep -o -- '--sm2-[a-z0-9-]*:' src/index.css | sort -u | wc -l` →
-**124** em 09/12/2026 (eram **59** em 20/09/2026; dos quais **58** eram tokens (era **50** em 09/09/2026): a
+**125** em 29/12/2026 (124 em 09/12/2026; eram **59** em 20/09/2026; dos quais **58** eram tokens (era **50** em 09/09/2026): a
 59ª linha é `--sm2-btn:`, que não é token — é a custom property que o kit vetor
 usa como SELETOR de variante (`button[style*="--sm2-btn:primary"]`), e o `grep`
 a pega numa menção em comentário. Os **8** novos, todos de 16/09/2026 (canvas
@@ -826,7 +826,7 @@ do DOM.
 
 ### 6.2 Os keyframes
 
-Em 09/12/2026: `grep -o '^@keyframes [a-z0-9-]*' src/index.css | sort -u | wc -l` → **136** (e `grep -c "@keyframes"` → **139**, contando três menções de comentário/aninhadas). A lista por família abaixo é a de 20/09/2026 e NÃO cobre os acréscimos posteriores (Combate v3 `sm-bs-*`, resultado `sm-result-*`, level up `sm-lvup-*`, forja `sm-forge-*`, decoração `sm-decor-*`, Guilda `sm2-grove-*`, nível `sm-lvup-*`, Home B `sm3-*`, invocação `sm-summon-*`, redil `redil-*`, sonho `dream-*`, `visor-hop`, `nm-glitch-shift`, torcida `sm-cheer-*`/`sm-torcida-burst`, `sm-talent-pop`, `sm-xp-gain`), que vivem sob o mesmo `prefers-reduced-motion` canônico. Medição anterior: `grep -c '@keyframes' src/index.css` → **35** em 20/09/2026 (⚠️ **39** em 29/09/2026 e **40** em 30/09/2026 — `sm-duel-dmg`, o número do golpe do `DuelScreen`, 850ms `ease-out`, parado em `prefers-reduced-motion` (aparece sem voar); 38 declarações em 29/09, contando `sm2-grove-bob` e `sm2-fair-drift` da Guilda, §7.5), das quais **34**
+Em 29/12/2026: `grep -o '^@keyframes [a-z0-9-]*' src/index.css | sort -u | wc -l` → **153** (e `grep -c "@keyframes"` → **156**, contando comentários/aninhadas; os keyframes de `src/styles/lazy/` ficam fora dessa conta). A lista por família abaixo é a de 20/09/2026 e NÃO cobre os acréscimos posteriores (Combate v3 `sm-bs-*`, resultado `sm-result-*`, level up `sm-lvup-*`, forja `sm-forge-*`, decoração `sm-decor-*`, Guilda `sm2-grove-*`, nível `sm-lvup-*`, Home B `sm3-*`, invocação `sm-summon-*`, redil `redil-*`, sonho `dream-*`, `visor-hop`, `nm-glitch-shift`, torcida `sm-cheer-*`/`sm-torcida-burst`, `sm-talent-pop`, `sm-xp-gain`), que vivem sob o mesmo `prefers-reduced-motion` canônico. Medição anterior: `grep -c '@keyframes' src/index.css` → **35** em 20/09/2026 (⚠️ **39** em 29/09/2026 e **40** em 30/09/2026 — `sm-duel-dmg`, o número do golpe do `DuelScreen`, 850ms `ease-out`, parado em `prefers-reduced-motion` (aparece sem voar); 38 declarações em 29/09, contando `sm2-grove-bob` e `sm2-fair-drift` da Guilda, §7.5), das quais **34**
 são declarações (`grep -o '@keyframes [a-zA-Z0-9_-]*' | sort -u`): a 35ª é uma
 menção dentro de comentário. (Eram 33/32 em 09/09/2026.) As 34, por família:
 
@@ -1033,7 +1033,7 @@ Cada cenário (`PET_BACKGROUNDS`, `src/utils/backgrounds.ts`) declara:
   ar, quem responde é `fundoHorario.ts › cenaEscura`. **Régua: nenhuma** além do
   guard geral de assets (§5.6).
 
-`PET_BACKGROUNDS` tem **55** entradas em 29/10/2026 (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`; eram 35 em 01/10/2026 e 41 em `f3acead1`) e **55** `horizonY:` (todas): destas, **20** são `bg-mission-*` (`grep -c "^  'bg-mission-" src/utils/backgrounds.ts`; eram 6 — os 14 novos, de `bg-mission-chuva` a `bg-mission-ouro`, entraram depois de `f3acead1`, todos `outdoor`, `horizonY` 74), os 5 `bg-guild-*` e os 2 postais do Passeio; a lista de 22 comuns + 6 missões abaixo é a de 01/10/2026: 22 comuns/comprados + os 6 `bg-mission-*`
+`PET_BACKGROUNDS` tem **57** entradas literais em 29/12/2026, fora os injetados em runtime (entraram `bg-mission-feira` e `bg-throne-room`, "Sala do Trono", `indoor`, prêmio de conquista, nunca vendido; `bg-mission-*` são **21**; eram 55 em 29/10/2026) (`grep -c "^  '[a-z-]*': {" src/utils/backgrounds.ts`; eram 35 em 01/10/2026 e 41 em `f3acead1`) e `grep -c "horizonY:"` → **58** (29/12/2026). Em 29/10/2026, das 55 de então, **20** são `bg-mission-*` (`grep -c "^  'bg-mission-" src/utils/backgrounds.ts`; eram 6 — os 14 novos, de `bg-mission-chuva` a `bg-mission-ouro`, entraram depois de `f3acead1`, todos `outdoor`, `horizonY` 74), os 5 `bg-guild-*` e os 2 postais do Passeio; a lista de 22 comuns + 6 missões abaixo é a de 01/10/2026: 22 comuns/comprados + os 6 `bg-mission-*`
 liberados por missão + os 5 `bg-guild-*` do Bosque (29/09/2026) + os postais `bg-campina` e `bg-cavernas` (30/09/2026, só do Passeio: fora de `shop.ts`/`SHOP_BG_ACCENTS`). ⚰️ **Nenhum é mais gradiente CSS**: em 15/09/2026
 (`559222ed`, leva `cenarios-20260915` da SQUAD-ARTE — C3 em
 `docs/ASSETS-A-GERAR.md` §11) os **19** cenários que eram pilhas de
@@ -1121,8 +1121,12 @@ ficam FORA dele, no painel. Regra e tela: [02 §56-A](02-REGRAS-DE-NEGOCIO.md#gu
 **Toda arte vem de `src/assets/soulmon/`.** `getSpriteForStage`
 (`src/utils/sprites.ts`) responde sempre com arte nossa, por três caminhos:
 
-1. **Modo demo** — se há `demoCharacterId` e ele é uma das linhas, devolve o
-   sprite daquela linha no nível pedido (`ultra` reusa `mega`).
+1. **Modo demo** — se há `demoCharacterId`, `resolveArtLineId` troca antes
+   linha aposentada (`RETIRED_LINE_STAND_IN`) e linha de chefe
+   (`BOSS_LINE_STAND_IN`: `kaelen`, `thalindra`, `igni`, `astrase`) por um
+   inicial; arte de `bosses/` é inimigo e nunca representa um Soulmon
+   (`isBossSprite`, 26/12/2026). Corvinho e os 5 iniciais têm ramo próprio; a
+   forma `bb` usa a arte própria, o cristal ou `BB_GENERICO`, nunca um inicial.
 2. **Árvore em vigor desde 07/09/2026** — `SOULMON_SPRITES` tem as **11** formas (`rookie`,
    `{champion|ultimate|mega}-{power|data|benevolence}`, `ultra`).
 3. **Save legado** — `legacySpriteForStage` escolhe uma das nossas **9** linhas
@@ -1327,22 +1331,22 @@ síntese. A categoria é a que `CATEGORIA_DO_SOM` (`loudness.ts`) lhes atribui:
 | `playPresence` | `presenca` | −16,0 | procedural (o gerador reprovou, `PERGUNTAS-DO-DONO.md` #10) |
 | `playDegenerate` | `degeneracao` | −16,0 | **asset** `public/sounds/degenerate.webm`, fallback procedural |
 | `playVisorTune` | `sintonia` | −19,0 | procedural |
-| `playFeed` | `cuidado` | −19,0 | procedural (reprovado, #10) |
-| `playShower` | `cuidado` | −19,0 | procedural (reprovado, #10) |
+| `playFeed` | `cuidado` | −19,0 | **asset** `feed.webm` (síntese própria, 22/12/2026), fallback procedural |
+| `playShower` | `cuidado` | −19,0 | **asset** `shower.webm` (idem), fallback procedural |
+| `playCarinho` | `presenca` | −16,0 | **asset** `purr.webm` (ronrom, 22/12/2026, revê a S11), fallback procedural; chamado pelo `CompanionHUD` |
 | `playSleep` | `cuidado` | −19,0 | procedural (reprovado, #10) |
 | `playTaskComplete` | `conclusao` | −22,0 | **asset** `public/sounds/task-complete.webm`, fallback procedural |
 
 Mais `isMuted` / `setMuted` (o gate de mudo, lendo `STORAGE_KEYS.SOUND_MUTED`).
 
-**Os três do combate (PR18, 06/10/2026, pedido do dono):** `playAttack` (golpe básico, no impacto), `playSpecial` (sobe e estoura; só em `BattleStage`) e `playVictory` (arpejo que segura a última nota) — todos categoria `arcade` por `CATEGORIA_DO_SOM` (R-CAT: o golpe é o que mais repete e vencer minijogo não é "concluir tarefa" nem "marco"), offsets em `OFFSET_POR_SOM_DB` medidos com `OfflineAudioContext` + K-weighting; **falta o gate humano de escuta** (S8). `playFeed` deixou de ser o "som de vitória" da Masmorra e do Pesadelo. A torcida segue muda.
+**Fora da tabela (29/12/2026):** `playAttack`, `playDefend`, `playAttackRanged` e `playCharge` vêm de `sfxCombate.ts` (`NomeSfxCombate`, arquivos `sfx-combate-*.webm`). `playSpecial` (anúncio do especial), `playVictory` e `playDefeat` deixaram de ser arquivo (os três `.webm` saíram) e são síntese de `utils/sonsInterface.ts`, junto de `playCompra` (`transacao`), `playErro`, `playBotaoPrincipal` e `playBotaoCancelar`; o chunk é pedido pelo `App.tsx` (`prepararSonsInterface`) e, se não chegou, o toque sai mudo. `playImpactoEspecial` e `playAvisoPesadelo` são parciais de `sonsRecompensa.ts`. Os minijogos (Match 3, Mente, Dino, Pedra-papel-tesoura e `playTempoAcabando`) são arquivos `m3-*`, `mente-*`, `dino-*`, `ppt-*` e `tempo-acabando.webm`, carregados por grupo (`GrupoDeJogo`, `prepararGrupo`), com tique de reserva. Onde a categoria não foi dita, é `arcade` (`CATEGORIA_DO_SOM`); o gate humano de escuta (S8) não foi conferido nesta rodada. A torcida segue muda.
 
 ⚠️ **O `AudioContext`-por-chamada não existe mais** ⚰️ — morreu na Fase 2 do run
 `som-01`. A função interna `play` é, desde então, o gate de mudo **e, desde 21/09/2026,
 o aviso de gesto à trilha** (`aoGestoSonoro` de `utils/trilha.ts`, §9.2.1) — nessa ordem,
 e o gate vem ANTES de qualquer construção de nó: com `SOUND_MUTED`, `tocarNa` nunca é
 chamada e **nenhum nó é criado**, nem o barramento. Contexto construído para "não
-tocar" já é plumbing vazando. A função privada `playComAsset` (só `playEvolve`,
-`playDegenerate` e `playTaskComplete` passam por ela) chama `prepararAssets` dentro do
+tocar" já é plumbing vazando. A função privada `playComAsset` (por ela passam os sons com arquivo em `ASSETS_DE_SOM`) chama `prepararAssets` dentro do
 `play` — ou seja, depois do mudo e do gesto — e toca `assetPronto` a ganho 1 se já
 decodificou, senão o procedural **desta vez**: nunca espera, nunca fica mudo.
 
@@ -1352,8 +1356,10 @@ Decisão do dono em 21/09/2026 (`REGISTRO-DE-DECISOES.md` §6.1, **S16**: "só p
 ter pronto; depois melhoramos"): o candidato único de cada evento em que o gerador
 passou na régua entrou no app, com o procedural como fallback, e os cinco sons curtos
 ficaram procedurais porque o gerador reprovou neles. **Manifesto e carga preguiçosa:
-`src/utils/sonsAssets.ts`** (`ASSETS_DE_SOM` para os 3 SFX, `CAMADAS_DA_TRILHA` para a
-trilha). O que está em `public/sounds/` em `73be1a2f` (`ls -l public/sounds/`,
+`src/utils/sonsAssets.ts`** (`ASSETS_DE_SOM`: **37** entradas e **181 697** bytes em
+29/12/2026, sob o teto S6 de 300 KB; além dos três de IA há `feed`, `shower`, `purr` e os
+de minijogo, todos `sintese/propria`; combate e músicas têm manifesto próprio). Os três
+eventos de IA e a trilha removida, como estavam em `73be1a2f` (`ls -l public/sounds/`,
 21/09/2026):
 
 | arquivo | evento | bytes (`bytes` do manifesto) | `duracaoS` |
@@ -1496,10 +1502,11 @@ com uma asserção só: corte novo é uma linha na tabela, não um teste novo.
 
 ### 9.5 O que está congelado
 
-- **S11** — o carinho **não** ganha som próprio: o gesto já tem som (a Presença,
-  1×/sessão por D11). O carinho é o evento mais repetido do app (`rubTick`
-  dispara a cada 2000 ms de arrasto) e motivo que se repete está proibido.
-  **Custo zero**: nenhuma amostra, nenhum byte, nenhuma categoria.
+- **S11** ⚰️ revista pelo dono em 22/12/2026 (comentário de `playCarinho`,
+  `sounds.ts`): o carinho ganhou som próprio, o ronrom, uma vez por gesto
+  (`CompanionHUD`). `SOM.md` já registra a revisão (e o ronrom mais alto, 24/12);
+  ⚠️ `REGISTRO-DE-DECISOES.md` ainda traz o texto
+  antigo ("não ganha som próprio").
 - **S12** — a Arena fica **muda**; se um dia tiver som será a classe `arcade`
   genérica, sem uma única amostra própria.
 - **S13** — o contrato adaptativo E0–E6 da trilha está **CONGELADO** como
@@ -1811,7 +1818,7 @@ Lista fechada, para o `STATUS.md`. Medidas em 09/09/2026, revistas em
 
 ## Inventário do index.css por blocos
 
-Leitura INTEGRAL de 09/12/2026 por 4 leitores (`wc -l src/index.css` → **8399**). Medidas: `grep -o -- '--sm-[a-z0-9-]*:' src/index.css | sort -u | wc -l` → 46; o mesmo com `--sm2-` → 124; `grep -o '^@keyframes [a-z0-9-]*' src/index.css | sort -u | wc -l` → 136 (mais `sm2-elem-new-in`, indentado dentro de `no-preference`); `grep -c 'prefers-reduced-motion' src/index.css` → 20; `grep -c "^\.dark" src/index.css` → 1; `grep -c "@font-face" src/index.css` → 7 (6 blocos reais + 1 comentário-lápide). Âncoras são seletores/comentários, nunca número de linha. Parte do CSS saiu para `src/styles/lazy/` (§Delta 09/12): onde um bloco abaixo não está no `index.css`, ver lá.
+Leitura INTEGRAL de 09/12/2026 por 4 leitores; contagens remedidas em 29/12/2026 (`wc -l src/index.css` → **8354**). Medidas: `grep -o -- '--sm-[a-z0-9-]*:' src/index.css | sort -u | wc -l` → 46; o mesmo com `--sm2-` → 125; `grep -o '^@keyframes [a-z0-9-]*' src/index.css | sort -u | wc -l` → 153 (mais `sm2-elem-new-in`, indentado dentro de `no-preference`); `grep -c 'prefers-reduced-motion' src/index.css` → 20; `grep -c "^\.dark" src/index.css` → 1; `grep -c "@font-face" src/index.css` → 7 (6 blocos reais + 1 comentário-lápide). Âncoras são seletores/comentários, nunca número de linha. Parte do CSS saiu para `src/styles/lazy/` (§Delta 09/12): onde um bloco abaixo não está no `index.css`, ver lá.
 
 ### Blocos (em ordem do arquivo)
 
@@ -1867,7 +1874,7 @@ Leitura INTEGRAL de 09/12/2026 por 4 leitores (`wc -l src/index.css` → **8399*
 
 Cores literais fora de token: `#FBF1D2` (ranking), `#FFFFFF` (`--sm2-btn-arte-ink`), `rgba(4,18,20,.55)` (véus), `rgba(0,0,0,.28)` (sombra do pet), `#08191A`, `#D6453D`, correio e caderno — sem registro de "divergência consciente".
 
-### Keyframes (todos; `^@keyframes` únicos = 136, + `sm2-elem-new-in`)
+### Keyframes (todos; `^@keyframes` únicos = 153 em 29/12/2026, + `sm2-elem-new-in`; a tabela abaixo é a de 09/12/2026)
 
 | Família | Nomes (propósito) |
 |---|---|
@@ -1967,3 +1974,30 @@ Escopo: `src/index.css`, `utils/petStage.ts`, `utils/backgrounds.ts`, `utils/dun
 - **Geração de sprite (`utils/spriteGen.ts`).** Todo pedido tem teto de espera (`SPRITE_REQUEST_TIMEOUT_MS` = `CRYSTAL_ATTEMPT_TIMEOUT_MS`; `timeoutMs` por pedido, a cena da poção usa um menor). `sinalComTeto` monta o aborto à mão (sem `AbortSignal.timeout`/`any`, ausentes em WebView antigo; QA 06/12/2026) e o estouro vira `SpriteGenError('error', 408, 'timeout')`. A poção marca `pocao: true` no corpo (o servidor não devolve a arte-base recente no lugar da alternativa). Na loja desktop (`isDesktopStore()`) o campo `action` não é enviado.
 
 **Não coberto neste delta:** o que mudou DENTRO do `index.css` (reescrita de ~4,7 mil linhas que mistura o corte lazy com blocos de Planejar o dia, Hunt, Soul Link e tema claro) não foi lido bloco a bloco; contagens de `@keyframes`, tokens e ícones; §11 e §12.
+
+## Delta de 29/12/2026 (`c8c639d01..8aba8c290`)
+
+Só o que foi lido no código em 29/12/2026. Tokens (§2, §2.8) e keyframes (§6.2) remedidos no lugar.
+
+**Servidores (só visual).** Dono: `src/servidores/index.ts`. Soul Flame é o padrão; Cotton Candy vale quando a skin da Home equipada é a Rosa (sem campo próprio no save). O CSS escopa em `html[data-servidor="cotton-candy"]` (`src/servidores/cotton-candy.css`): rosa claro, paleta única nos dois temas, texto ameixa. Régua: `src/servidores/cottonCandy.contraste.test.ts` (AA 4,5:1) e `src/servidores/servidores.test.ts`. Slot sem arte própria cai na Soul Flame; NPCs, ícones, chips, cenários, telas de abertura e carregamento seguem com a arte Soul Flame (`docs/servidores/README.md`).
+
+| Token (Cotton Candy) | Valor |
+|---|---|
+| `--sm2-bg` | `#FFF7FA` |
+| `--sm2-surface` / `--sm2-surface-2` | `#FFFFFF` / `#FFEFF5` |
+| `--sm2-ink` / `--sm2-muted` | `#4A2233` / `#82506A` |
+| `--sm2-primary-ink` / `--sm2-primary-fill` / `--sm2-primary-deep` | `#A83A66` / `#F8BFD2` / `#F2A6C0` |
+| `--sm2-gold-ink` / `--sm2-gold-fill` | `#8F5534` / `#F0B79F` |
+| `--sm2-viewport-bg` / `--sm2-topbar-fundo` | `#FFF0F5` / `#FBD9E4` |
+
+**Tokens `--sv-*`.** A arte das peças (botões, molduras, Files) vem de tokens `--sv-soulmon-*` (69 nomes distintos; `grep -ho -- '--sv-[a-z0-9-]*:' src/index.css src/servidores/*.css | sort -u | wc -l`, 29/12/2026). Os fundos do mapa e das áreas saem de `src/servidores/arteMapa.ts`.
+
+**Fundos de dia e de noite.** Dono: `src/utils/fundoHorario.ts`. Automático pelo relógio do aparelho: `turnoDaArte` dá `dia` das 6h às 18h e `noite` no resto; o céu sem cenário segue `periodoDoDia` (`dawn` 5–11, `day` 11–17, `dusk` 17–21, `night`). `assets/backgrounds/horario/` guarda só o outro horário de cada cenário; sem arquivo, vale o original. Arte nova ali: rodar `node scripts/gen-fundo-horario-cores.mjs`.
+
+**Filtro tela anos 90 (CRT).** Dono: `src/utils/fundoCrt.ts`. Só no fundo da Home (nunca no Soulmon nem na UI), desligado por padrão, preferência do aparelho (`STORAGE_KEYS.FUNDO_CRT`).
+
+**CSS lazy novo.** `src/styles/lazy/BattleStage.css` (`BattleStage.tsx`), `HabitoLevelUp.css` (`HabitLevelUpCelebration`, `CatalogLevelInviteModal`) e `Mochila.css` (`Mochila.tsx`): regras dessas telas saem daí, não do `index.css`.
+
+**Palco e decoração.** `petStage.ts`: `furn-ruinas-fiacao-com-musgo` ganhou caixa 56×40 (`CAIXA_CONQUISTA`) e `furn-natal-caixa` é desenhada na metade. `decorArt.ts`: entrou `conq-trono`; as decorações de sonho lendário (`DREAM_DECOR`) usam a arte de `DREAM_ITEM_ART`.
+
+**Boot preso (`index.html`, 23/12/2026).** Se um `<script>` falha antes de o bundle avisar (`window.__soulmonBoot`, `main.tsx`), um script inline rebaixa os arquivos sem cache e recarrega até 3 vezes; depois mostra o botão `#boot-retry` ("Could not load. Try again"; PT se o navegador for `pt`).

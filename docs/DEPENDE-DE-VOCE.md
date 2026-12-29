@@ -1,6 +1,11 @@
 # Depende de você — Soulmon
 
-## Estado em 20/10/2026 (atualizado) — no ar em TESTE FECHADO na Play; próximo passo = PRODUÇÃO
+## Estado em 29/12/2026 — em PRODUÇÃO na Play
+
+O app está público (ver [`PLAY-LANCAMENTO.md`](PLAY-LANCAMENTO.md)). **Tudo abaixo sobre teste interno, teste
+fechado e recrutar testadores é ⚰️ histórico.** Os demais itens não foram reconferidos nesta data.
+
+## ⚰️ Estado em 20/10/2026 (atualizado) — no ar em TESTE FECHADO na Play; próximo passo = PRODUÇÃO
 
 | Feito | Pendente (só você) |
 |---|---|

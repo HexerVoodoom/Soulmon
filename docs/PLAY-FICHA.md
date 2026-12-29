@@ -13,9 +13,211 @@
 > **Quem cola é o dono** (decisão #16). O passo a passo do console, com a ordem e o
 > critério de "feito", está em [`PLAY-LANCAMENTO.md`](PLAY-LANCAMENTO.md) §C.
 >
-> **Atualizado em:** 11/10/2026 (run `beta-play-01`: assinatura em "o que é grátis" PT/EN, IARC com assinatura, guilda/guerra/doação) · antes: 22/09/2026 (QA rodada 1 — fecho, título EN, claims "igual"/"faltou", UGC, §5, D.7). Antes de colar, confira: o nome "dia completo"
+> **Atualizado em:** 29/12/2026 (§0a: a ficha que está no ar) · antes: 11/10/2026 (run `beta-play-01`: assinatura em "o que é grátis" PT/EN, IARC com assinatura, guilda/guerra/doação) · antes: 22/09/2026 (QA rodada 1 — fecho, título EN, claims "igual"/"faltou", UGC, §5, D.7). Antes de colar, confira: o nome "dia completo"
 > (`CLAUDE.md` › Regras do jogo ⭐), o Torneio ainda ligado (`functions/api/community.js`
 > › `match`), e a lista de permissões de `docs/PLAY-DATA-SAFETY.md` §2.4.
+
+---
+
+## 0a. No ar em 29/12/2026 (vale esta seção)
+
+Enviada ao Google em 26/12/2026 com o aval do dono e conferida na página pública em 29/12/2026,
+nos três idiomas. **Substitui os títulos e as descrições das §1 e §2**, que ficam só como
+⚰️ histórico, e estas linhas da §0:
+
+| Campo | Valor no ar |
+|---|---|
+| Categoria | Jogo, Simulação (⚰️ era Estilo de vida) |
+| Tags | Animais de estimação, Simulação de cuidado, RPG, RPG ocioso, Estímulo cerebral |
+| Títulos | EN `Soulmon: evolve your life` · PT `Soulmon: Evolua sua vida!` · ES `Soulmon: evoluciona tu vida` |
+| Idiomas | en-US, pt-BR, es-419 (es-ES não foi criado) |
+| Membership | fora da ficha enquanto a venda estiver fechada (`membershipSaleOpen` em `/api/config`); incluir quando abrir |
+
+Conferência promessa × código (29/12/2026, `doc-verificador`; leitura do fonte, não rodado em aparelho):
+
+| Promessa da ficha | Onde está no código | |
+|---|---|---|
+| A criatura nasce da sua personalidade | `generateOracle` (`utils/oracle.ts`); vale para a exclusiva, a grátis é pronta | ok |
+| Evolui com ações, hábitos e conquistas; tarefas e hábitos reais | `utils/dailyReset.ts`, `create_task`/`create_habit` | ok |
+| Minijogos para habilidades cognitivas | `MenteSheet` (`play/PlaySheets.tsx`) | ok |
+| Sem streak punitivo; perder um dia não reinicia a evolução | sem streak; `MAX_HEARTS_LOST_PER_DAY` = 1. Com o HP já no fim, um dia perdido derruba UM estágio (`getPreviousForm`), sem voltar ao ovo | ⚠️ |
+| Timer da Oficina do Foco; progresso enquanto foca | `utils/focusSession.ts`, `focusJourney.ts` | ok |
+| Sessão de foco dá chave de masmorra | `grantDungeonKey`/`hasDungeonKey` (`utils/focusKey.ts`, 48 h) | ok |
+| Comida e recompensas por tarefa; carinho, banho, comida, dormir, limpar | `handlePet`, `handleShower`, `handleFeed`, `handleSleep` (`App.tsx`), `utils/poopDrain.ts` | ok |
+| Conversar com o Soulmon | `ChatBox`, `functions/api/chat.js` (com cota diária) | ok |
+| Masmorras, criaturas selvagens, recompensas | `DungeonGame` | ok |
+| PvP assíncrono na Arena | `TournamentPage` + `DuelScreen` (`duelStart`); Ranqueada pede Vínculo 5 | ok |
+| Clã: jardim e inimigos em grupo | `functions/api/guild.js` (Bosque, Feira com Chefe) | ok |
+| Melhorar equipamento | `ForgeCard` (Soulsmith), `HexsmithSheet` | ok |
+| Lembretes personalizáveis | `utils/notifications.ts`, `plugins/` de notificação Android | ok |
+| Relatórios diário e semanal, com humor | `DailyReportModal` (humor), `WeeklyRetroModal` | ok |
+| Widget na tela inicial | `android/app/src/main/java/com/soulmon/widget/` | ok |
+| Seis idiomas | PT/EN no código + `utils/idiomas.ts` (es-419, ja, zh-Hans, zh-Hant, ru) | ok |
+| Sincronização celular e computador | cloud save + `desktop/`; o instalador público é o GitHub Release `v0.1.0` (31/07/2026), antigo e sem link no app | ⚠️ |
+| Grátis com criaturas de demonstração | `escolherGratis`/`confirmarDemo` (`SoulmonOnboarding.tsx`); o botão "DEMO sem conta" está desligado (`DEMO_BUTTON_ENABLED = false`) | ok |
+| Soulmon exclusivo pelo Oráculo, compra única | `UnlockAccountModal`, `soulmon.unlock.full` | ok |
+| Entrar na conta dá acesso a cosméticos temáticos | não há cosmético liberado só por login; os temáticos se compram na loja, e a vitrine exclusiva é de assinante (venda fechada) | ⚠️ |
+| Aparência e personalidade geradas por IA | aparência: `functions/api/generate-sprite.js`; a personalidade sai do motor de regras do Oráculo e a IA dá a voz no chat | ⚠️ |
+| Chat dá sugestões e gerencia tarefas | `utils/chatActions.ts` só CRIA tarefa e hábito (com confirmação); não conclui, edita nem apaga | ⚠️ |
+
+### Descrição longa en-US (2522 caracteres)
+
+```
+Soulmon is a virtual pet RPG where your real life powers the game. Your creature is born from your personality and evolves based on your actions, habits, and achievements. More than a companion, it helps you stay organized, build healthier habits, overcome challenges, and reach your goals. As you grow, so does your Soulmon!
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ YOUR DAY, YOUR WAY
+
+• Real tasks and meaningful habits. Your Soulmon helps you stay on track while growing alongside you.
+• Every achievement matters. Your actions fuel your partner's evolution.
+• Grow while having fun! Play mini-games designed to exercise your cognitive skills.
+• Progress at your own pace. No punishing streaks! Missing a day won't reset your Soulmon's evolution.
+
+★ FOCUS WHILE IT GROWS
+
+• Start a timer in the Focus Workshop and work on your own tasks while your Soulmon keeps progressing.
+• Finish a focus session to earn a dungeon key.
+
+★ A LITTLE CARE GOES A LONG WAY
+
+• Complete tasks to earn food and rewards for your companion.
+• Pet, bathe, feed, and put it to sleep. Keep its den clean and cozy!
+• Talk to your Soulmon. It's always ready to listen and interact with you.
+
+★ ADVENTURE BEYOND YOUR ROUTINE
+
+• Explore dungeons, defeat wild creatures, and bring back rewards.
+• Challenge other players in the Arena with asynchronous PvP battles.
+• Join a clan, help your teammates grow their garden, and face powerful enemies together.
+• Upgrade your equipment, collect rewards, and become stronger.
+
+★ DESIGNED AROUND YOUR LIFE
+
+• Customizable reminders to help you stay on track.
+• Daily and weekly reports to reflect on your progress, including mood check-ins.
+• Home screen widget to keep your companion close.
+• Available in English, Portuguese, Spanish, Japanese, Chinese, and Russian.
+• Seamless progress synchronization between mobile and desktop.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ FREE TO START, YOURS TO PERSONALIZE
+
+Start playing for free with one of our demo creatures. Want something truly unique? Unlock your exclusive Soulmon through the Oracle with a one-time purchase. You can also sign in to access themed cosmetics and personalize your experience.
+
+★ POWERED BY AI, MADE FOR YOU
+
+Your exclusive Soulmon's appearance and personality are generated using Artificial Intelligence, making every companion unique. Its personality is shaped by your profile, while its conversational AI allows you to interact directly, receive suggestions, and manage tasks through natural conversation.
+
+Your journey is unique. Your Soulmon should be too.
+```
+
+### Descrição longa pt-BR (2797 caracteres)
+
+```
+Soulmon é um RPG de bichinho virtual em que a sua vida real move o jogo. Sua criatura nasce da sua personalidade e evolui de acordo com suas ações, hábitos e conquistas. Muito mais que um companheiro, ele ajuda você a manter a organização, construir hábitos saudáveis, superar desafios e alcançar seus objetivos. Enquanto você evolui, ele também evolui!
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ SEU DIA, DO SEU JEITO
+
+• Tarefas reais e hábitos significativos. Seu Soulmon ajuda você a manter o foco enquanto cresce ao seu lado.
+• Cada conquista importa! Suas ações impulsionam a evolução do seu companheiro.
+• Desenvolva-se enquanto se diverte! Jogue minigames criados para exercitar suas habilidades cognitivas.
+• Evolua no seu próprio ritmo. Nada de sequências punitivas! Perder um dia não fará seu Soulmon regredir ao ovo.
+
+★ FOQUE ENQUANTO ELE CRESCE
+
+• Ligue o timer da Oficina do Foco e cuide das suas tarefas enquanto seu Soulmon continua progredindo.
+• Conclua uma sessão de foco para ganhar uma chave de masmorra.
+
+★ CUIDAR TAMBÉM FAZ PARTE DA JORNADA
+
+• Complete tarefas para ganhar alimentos e recompensas para seu companheiro.
+• Faça carinho, dê banho, alimente e coloque-o para dormir. Mantenha seu cantinho limpo e aconchegante!
+• Converse com seu Soulmon. Ele está sempre pronto para ouvir e interagir com você.
+
+★ AVENTURAS ALÉM DA ROTINA
+
+• Explore masmorras, vença criaturas selvagens e volte com recompensas.
+• Desafie outros jogadores na Arena em batalhas PvP assíncronas.
+• Entre para uma guilda, ajude seus companheiros a cultivar o jardim e enfrente inimigos poderosos.
+• Aprimore seus equipamentos, conquiste recompensas e fique mais forte.
+
+★ FEITO PARA ACOMPANHAR SUA VIDA
+
+• Lembretes personalizáveis para ajudar você a manter o ritmo.
+• Relatórios diários e semanais para acompanhar sua evolução, incluindo registros de humor.
+• Widget na tela inicial do celular para manter seu companheiro sempre por perto.
+• Disponível em português, inglês, espanhol, japonês, chinês e russo.
+• Sincronização do progresso entre dispositivos móveis e desktop.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ GRÁTIS PARA COMEÇAR, SEU PARA PERSONALIZAR
+
+Comece gratuitamente com uma das criaturas de demonstração. Quer algo realmente único? Desbloqueie seu Soulmon exclusivo através do Oráculo com uma compra única. Você também pode criar uma conta para acessar cosméticos temáticos e personalizar sua experiência.
+
+★ INTELIGÊNCIA ARTIFICIAL FEITA PARA VOCÊ
+
+A aparência e a personalidade do seu Soulmon exclusivo são geradas por Inteligência Artificial, tornando cada companheiro único. Sua personalidade é moldada pelo seu perfil, enquanto a IA conversacional permite interagir diretamente com ele, receber sugestões e gerenciar tarefas por meio de conversas naturais.
+
+Sua jornada é única. Seu Soulmon também deve ser!
+```
+
+### Descrição longa es-419 (2833 caracteres)
+
+```
+Soulmon es un RPG de mascota virtual en el que tu vida real mueve el juego. Tu criatura nace de tu personalidad y evoluciona según tus acciones, hábitos y logros. Más que un compañero, te ayuda a mantenerte organizado, desarrollar hábitos más saludables, superar desafíos y alcanzar tus metas. ¡A medida que creces, también lo hace tu Soulmon!
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ TU DÍA, A TU MANERA
+
+• Tareas reales y hábitos significativos. Tu Soulmon te ayuda a mantenerte enfocado mientras crece contigo.
+• Cada logro cuenta. Tus acciones impulsan la evolución de tu compañero.
+• ¡Crece mientras te diviertes! Juega minijuegos diseñados para ejercitar tus habilidades cognitivas.
+• Avanza a tu propio ritmo. ¡Sin rachas que te perjudiquen! Si te saltas un día, la evolución de tu Soulmon no se reiniciará.
+
+★ CONCÉNTRATE MIENTRAS CRECE
+
+• Inicia el temporizador del Taller de Enfoque y avanza en tus tareas mientras tu Soulmon sigue progresando.
+• Completa una sesión de enfoque para ganar una llave de calabozo.
+
+★ UN POCO DE CUIDADO MARCA LA DIFERENCIA
+
+• Completa tareas para ganar comida y recompensas para tu compañero.
+• Acarícialo, báñalo, aliméntalo y acuéstalo. ¡Mantén su refugio limpio y acogedor!
+• Habla con tu Soulmon. Siempre está listo para escucharte e interactuar contigo.
+
+★ AVENTURA MÁS ALLÁ DE TU RUTINA
+
+• Explora calabozos, vence criaturas salvajes y vuelve con recompensas.
+• Desafía a otros jugadores en la Arena con batallas PvP asíncronas.
+• Únete a un clan, ayuda a tus compañeros a cultivar su jardín y enfréntate a poderosos enemigos juntos.
+• Mejora tu equipo, consigue recompensas y hazte más fuerte.
+
+★ DISEÑADO PARA TU VIDA
+
+• Recordatorios personalizables para ayudarte a mantenerte organizado.
+• Informes diarios y semanales para reflexionar sobre tu progreso, incluyendo un seguimiento de tu estado de ánimo.
+• Widget en la pantalla de inicio para tener a tu compañero siempre cerca.
+• Disponible en español, inglés, portugués, japonés, chino y ruso.
+• Sincronización de progreso perfecta entre el celular y la computadora.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+★ GRATIS PARA EMPEZAR, PERSONALÍZALO A TU GUSTO
+
+Empieza a jugar gratis con una de nuestras criaturas de demostración. ¿Quieres algo realmente único? Desbloquea tu Soulmon exclusivo a través del Oráculo con una compra única. También puedes iniciar sesión para acceder a elementos cosméticos temáticos y personalizar tu experiencia.
+
+★ IMPULSADO POR IA, HECHO PARA TI
+
+La apariencia y personalidad de tu Soulmon exclusivo se generan mediante Inteligencia Artificial, lo que hace que cada compañero sea único. Su personalidad se moldea según tu perfil, mientras que su IA conversacional te permite interactuar directamente, recibir sugerencias y gestionar tareas mediante conversaciones naturales.
+
+Tu aventura es única. Tu Soulmon también debería serlo.
+```
 
 ---
 
@@ -68,7 +270,7 @@ silêncio.
 
 ---
 
-## 1. Ficha PT-BR (Português — Brasil)
+## 1. ⚰️ Ficha PT-BR anterior (substituída pela §0a em 26/12/2026)
 
 ### 1.1 Título — máx. 30 · **28**
 
@@ -153,7 +355,7 @@ Sua criatura nasce das suas respostas — e cresce com o que você faz.
 
 ---
 
-## 2. Ficha EN (English — United States) — idioma padrão
+## 2. ⚰️ Ficha EN anterior (substituída pela §0a em 26/12/2026)
 
 ### 2.1 Title — max 30 · **29**
 

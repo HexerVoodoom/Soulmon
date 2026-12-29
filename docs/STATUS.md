@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/12/2026 — documentação sincronizada com `8aba8c290`
+> - **Feito (pedido do dono):** manual inteiro no delta `c8c639d0..8aba8c290`, ficha da Play que está no ar (`PLAY-FICHA.md` §0a), estado de produção (`PLAY-LANCAMENTO.md`, `CLAUDE.md`), `CHANGELOG.md` e o novo [`DIVULGACAO.md`](DIVULGACAO.md) (vídeos publicados, só links).
+> - **Efeito no app:** o índice de conhecimento do chat (`functions/api/_chatKnowledge.data.js`) foi regenerado (`npm run gen:chat-kb`): o chat passa a responder com as regras novas.
+> - **Não coberto:** cada doc declara no cabeçalho o que não foi relido; a tabela promessa × código da ficha nova (`PLAY-FICHA.md` §0a) marca cinco pontos com ⚠️.
+
 > ## 27/12/2026 — árvore de talentos do Vínculo com 48 pontos (`feat/bond-talentos-v2`, PR em rascunho)
 > - **Feito:** ver REGISTRO `§TALENTOS-48`. Três ramos (Combate, Tarefas e amigos, Sorte), curva do Vínculo mais longa depois do 20, pontos antigos devolvidos, resumo na tela cheia.
 > - **Não verificado:** em aparelho; se alguém em produção está acima do Vínculo 20.
