@@ -108,6 +108,8 @@ quando não há Gemini (o ChatBox mostra mensagem calma; "AI unavailable" fica p
 
 `ChatBox.handleSendMessage`: segurança (`chatSafetyDecision`) → comando (`runChatLook`, `src/utils/chatLook.ts`) → IA ou resposta local. O comando é reconhecido no aparelho por `chatCommands.ts`, não chama rede, não gasta cota e funciona com a IA desligada. O nome do Soulmon pode vir na frente ("Pingo, modo escuro"). A troca não entra no `history` enviado à IA.
 
+**Segurança (30/12/2026):** uma expressão comum ("morrendo de sono") apaga só o próprio trecho; o resto da mensagem ainda é checado. O léxico cobre ser um peso, melhor sem mim, sem razão para viver, dormir e não acordar, sem saída e ninguém sentir falta. Fontes: CVV, Ministério da Saúde, NIMH e 988. Falta revisão de psicólogo.
+
 | Pedido (PT ou EN) | O que muda | Função (a mesma da tela) |
 |---|---|---|
 | "quero a interface minimalista", "interface com arte" | molduras | `useUiSkin().setSkin` |

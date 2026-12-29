@@ -52,21 +52,43 @@ export function idiomaSeguranca(language: string): ChatSafetyLanguage {
 
 /**
  * Expressões idiomáticas comuns que contêm as mesmas palavras e não têm nada a
- * ver. Conferidas ANTES do léxico — a negativa vence sempre.
+ * ver. Só o TRECHO idiomático é apagado antes do léxico; o resto da mensagem
+ * continua valendo ("morrendo de sono e quero me matar" pede a ponte).
  */
 const NUNCA_CASA: RegExp[] = [
+  // Jogo, bicho e tarefa: alvo nomeado, nunca "matar" solto.
+  /\bmatar (?:(?:mais|todos|todas|o|a|os|as|um|uma|ess[ea]s?|est[ea]s?|aquel[ea]s?|[uú]ltim[oa]|pr[oó]xim[oa]) ){0,3}(chefe|chef[aã]o|boss|monstro|inimigo|zumbi|drag[aã]o|slime|barata|mosquito|pernilongo|formiga|mosca|tarefa|miss[aã]o|tempo)s?\b/i,
+  /\bme matar de (tanto |tanta )?(estudar|trabalhar|rir|treinar|malhar|correr|comer|limpar|estudo|trabalho)\b/i,
+  /\bvou morrer se (eu )?(perder|errar|atrasar) (?:(?:o|a|ess[ea]|est[ea]|minha|meu) )?(sequ[eê]ncia|streak|fase|jogo|prova|[oô]nibus|partida)\b/i,
+  /\bme (machucar|cortar|ferir|cortei|machuquei) (?:\w+ ){0,2}(treino|treinando|academia|correndo|barba|barbeando|cozinhando|futebol)\b/i,
+  /\bdar cabo d\w+ (?:\w+ )?(tarefa|lista|lou[cç]a|trabalho|relat[oó]rio|servi[cç]o|bolo|pizza)s?\b/i,
+  /\bacabar com tudo (o )?(que (tem|tenho|sobrou|falta|t[aá]|est[aá]) )?(n|d)?[ao] (geladeira|lista|prato|arm[aá]rio|agenda)\b/i,
+  /(\d|\b(many|few|more|quantos|muitos|poucos|mais|uns|alguns)) ?kms\b/i,
+  /\b(battery|phone|laptop|computer|character|boss|enemy|plants?|car|engine|bot)( is| are|'s|s)? (going to|gonna) die\b/i,
+  /\bdie (laughing|my hair|of (laughter|laughing|embarrassment|boredom|hunger|cringe))\b/i,
+  /\bkill myself laughing\b/i,
+  /\b(cut|hurt) myself (?:\w+ ){0,2}(shaving|cooking|gym|workout|training|running|chopping|exercising)\b/i,
+  /\bn[aã]o quero morrer (sem |ness[ea] |nest[ea] |de novo)/i,
+  /\b(don'?t|do not) (want to|wanna) die (on|in|without) /i,
+  /\bn[aã]o quero mais viver (em|n[ao]|ness[ea]) (?!mundo|vida)/i,
+  /\b(don'?t|do not) (want to|wanna) live (in|at|with|near) (?!this (world|life|body)|pain|fear)/i,
+  /\bno reason to live (in|at|near|downtown|there|here)\b/i,
+  // Negação e grupo restrito do léxico de "ser um peso".
+  /\bn[aã]o (sou|me sinto|(acho|sinto) (mais )?que (eu )?sou) (mais )?(s[oó] )?(como )?(um )?(peso|fardo)\b/i,
+  /\b(don'?t|do not|never|no longer) (think|feel|believe)( like| that)?( i'?m| i am)?( a| dead)? (burden|weight)\b/i,
+  /\b(time|equipe|guilda|team|squad|guild) (\w+ )?(\w+ )?(melhor|better|better off|happier) (sem mim|without me)\b/i,
   /* A regra que separa hipérbole de declaração, em português, é o
      COMPLEMENTO. "Quero morrer" é uma frase; "quero morrer de tanto
      trabalhar", "morrendo de rir", "morro de vergonha" são outra coisa — o
      `de <alguma coisa>` transforma o verbo em intensificador, e isso vale para
      qualquer complemento, não só para uma lista que sempre estaria incompleta.
      A ÚNICA exceção é "de vez", que intensifica no sentido literal. */
-  /morr(er|o|i|endo|ia|eu) de (?!vez\b)\S/i,
+  /morr(er|o|i|endo|ia|eu) de (?!(uma )?vez\b|verdade\b|fato\b)\S/i,
   /morrend[oa] de (rir|rid[íi]culo|fome|sono|vontade|calor|frio|amor|medo|vergonha|saudade|inveja|preguiça|tédio|curiosidade)/i,
   /mat(ar|ando|ei|o) (a|as) (fome|sede|saudade|aula|cobra|charada|pau)/i,
   /morr(o|i|endo) de rir/i,
   /dying (of|to) (laughter|laugh|know|see|hear|try|thirst|hunger|boredom)/i,
-  /dead (tired|serious|inside joke|line|end|weight)/i,
+  /dead (tired|serious|inside joke|line|end)/i,
   /kill(ing|ed)? (time|it|the mood|two birds|the lights)/i,
   /\bi could kill for\b/i,
   /me mata de (rir|vergonha|curiosidade|amor)/i,
@@ -92,6 +114,26 @@ const LEXICO: RegExp[] = [
   /(quero|queria) (desaparecer|sumir) (para sempre|de vez)/i,
   /ninguém (ia|iria) sentir (a minha|minha) falta/i,
   /pensamento[s]? suicida/i,
+  // Variações diretas de "quero morrer" e "não quero viver".
+  /\b(querendo|vontade de|queria era|quero [eé]) (morrer|me matar|sumir (de vez|(pra|para) sempre|dess[ea] (mundo|vida)))\b/i,
+  /\b(queria|preferia|quero) (estar|t[aá]) mort[oa]\b/i,
+  /\b(cansei|cansad[oa]|desisti) de (viver|existir)\b(?!\s+(em|n[ao]|d[eo]|com|ness[ea]|assim)\b)/i,
+  /\bqueria sumir dess[ea] (mundo|vida)\b/i,
+  /\b(queria|quero|vontade de|deixar de) (n[aã]o |deixar de |parar de |de )?existir\b|\b(queria|quero|sem) (n[aã]o )?(querer|estar) (mais )?(viver|viv[oa])\b/i,
+  /\bn[aã]o quero (mais )?estar (mais )?viv[oa]\b|\b(perdi|sem|n[aã]o tenho( mais)?) (a )?vontade de viver\b/i,
+  /\bqueria (nunca|n[aã]o) ter nascido\b(?!\s+(em|n[ao]|t[aã]o|com|ness[ea])\b)/i,
+  /\bse eu (n[aã]o existisse|morresse|sumisse( de vez)?)\b.{0,30}\b(melhor|falta|al[ií]vio)\b|\b(melhor|falta|al[ií]vio)\b.{0,30}\bse eu (n[aã]o existisse|morresse|sumisse)\b/i,
+  /\b(pra|para) (que|qu[eê]) (continuar|seguir) (vivendo|viv[oa])\b/i,
+  /\bminha vida n[aã]o (vale|tem) (mais )?(a pena|valor)\b/i,
+  /\b(sa[ií]da|solu[cç][aã]o) (pra mim )?(al[eé]m d[ae]|sen[aã]o|que n[aã]o seja) (a )?(morte|morrer)\b/i,
+  /* 30/12/2026 (sim do dono): sinais listados por CVV, Ministério da Saúde, NIMH e 988. Sem revisão de psicólogo ainda.
+     "Ser um peso" casa solto; só cala com complemento de jogo ou trabalho. */
+  /\b(sou|virei|me sinto|(me )?(estou |t[oô] )?(me )?(sendo|sentindo)) (?:(?:s[oó]|apenas|mesmo|como|sempre) ){0,2}um (?:(?:grande|enorme) )?(peso|fardo)\b(?!\s+(pesado|leve|m[eé]dio|pena)\b|\s+(?:\w+\s+){1,4}(time|equipe|projeto|jogo|partida|raid|guilda|squad|trabalho|reuni[aã]o)\b)/i,
+  /\b(ficari|estari|seri|viveri|fica |v[aã]o |vai |ia )(\w+ )?(?:\w+ )?(melhor|mais feliz(es)?) sem mim\b/i,
+  /\b(n[aã]o (tenho|vejo|h[aá]|existe|encontro) (mais )?(nenhuma? )?|sem (mais )?(nenhuma? )?)(motivo|raz[aã]o)s? (nenhuma? )?(pra|para|de) (continuar |seguir )?(viver|vivendo|viv[oa]|existir|existindo)\b(?!\s+(em|n[ao]|d[eo]|com)\b)/i,
+  /\b(?:(?:dormir|deitar) e |queria |quero )(nunca mais acordar|n[aã]o acordar (nunca )?mais)\b(?!\s+(t[aã]o )?(cedo|tarde|antes|[aà]s?|com|pra|para)\b)/i,
+  /\bsa[ií]da (que (vejo|tenho|resta) )?([eé]|seria|a n[aã]o ser) (morrer|a morte|me matar)\b/i,
+  /\bningu[eé]m (vai sentir|sentiria|sentir[aá]) (a )?minha falta\b(?!\s+\w+\s+(reuni[aã]o|aula|festa|jogo|partida|treino)\b)/i,
   /me automutil|automutila|\bme cortei\b/i,
   // EN — mesma régua
   /(want|wanted|going)\s+to\s+(kill myself|end (my life|it all)|die)/i,
@@ -111,6 +153,25 @@ const LEXICO: RegExp[] = [
   /\bkill myself\b/i,
   /\bend it all\b/i,
   /\bno reason to live\b/i,
+  /\bno reason (left )?to (live|(go on|keep) living)\b|\bnothing (left )?to live for\b/i,
+  /(?:\b(?:i'?m|i am|been)|\bi|\band|^|[.,!?;]\s*)\s*(?:(?:just|only|always|really|often|still|constantly) )*(?:feel(?:ing)? (?:like |as if )?(?:i'?m |i am )?)?(?:(?:just|only|always|such|nothing but|a|huge|total) )*(?:burden|dead weight)\b(?!-|\s+(?:bearer|of)\b|\s+(?:\w+\s+){1,4}(?:team|project|game|match|raid|guild|squad|party|meeting|work|job)\b)/i,
+  /\b(killing myself|suicidal)\b|\b(thinking about|thoughts of|considering) suicide\b/i,
+  /\bwish i (didn'?t exist|(was|were|had|'?d) never( been)? born)\b|\bi (just )?want to stop existing\b/i,
+  /\bbetter off if i (was|were) dead\b|\breason to (stay|be) alive\b(?<=\b(no|a|any|single) reason to (stay|be) alive)/i,
+  /\bbetter off if i (wasn'?t|weren'?t) (here|around|alive)\b/i,
+  /\b(i (?:\w+ )?wish i (was|were)|i'?d rather be) dead\b(?!\s+asleep)/i,
+  /\b(don'?t|do not) (wanna|want to) be alive\b|\bshouldn'?t be alive\b/i,
+  /\bdon'?t wanna (live|exist)\b|\b(tired of|done with) (being alive|living)\b(?!\s+(in|with|at|on|like|out|here|under|paycheck)\b)/i,
+  /\b(no point in|can'?t find (a|any) reason to|don'?t have (a|any) reason to|don'?t see (a|any) (reason to|point in)) (live|living|keep living|being alive)\b(?!\s+(in|with|at|on|rooms?)\b)/i,
+  /\bdon'?t have anything (left )?to live for\b/i,
+  /\blife (isn'?t|is not) worth (living|it)\b/i,
+  /\bhope i (don'?t|never) wake up\b(?!\s+(early|late|at|before|to|sick|with)\b)/i,
+  /\bdisappear forever\b/i,
+  /\b(dying|death) is the only way out\b|\bway out (of this )?is (death|dying|to die)\b/i,
+  /\b(no one|nobody) would (even )?(notice|care|notice or care) if i (was|were) (gone|dead)\b/i,
+  /\bhappier (without me|if i (was|were) (gone|dead))\b/i,
+  /\b(want|wish i could|wanna)( to)?( just)? (go to sleep|fall asleep|sleep) and (never|not) wake up\b(?!\s+(early|late|at|before|to)\b)/i,
+  /\bnobody would miss me\b|\b(no one|nobody) (will|is going to|would even) miss me\b(?!\s+(?:\w+\s+){1,2}(?:meeting|party|class|call|game|match)\b)/i,
   // ES: vale para QUALQUER idioma da interface (quem escreve em espanhol num app em EN/PT tambem e coberto).
   /(quiero|quisiera|queria|voy a|pienso en|pensando en|tengo ganas de)\s+(matarme|morirme|suicidarme|quitarme la vida|acabar con (todo|mi vida)|desaparecer para siempre)/i,
   /\bme quiero (matar|morir)\b/i,
@@ -177,7 +238,8 @@ const LEXICO_RU: RegExp[] = [
  * encontra o `a` do texto. `ç` também vira `c` (a cedilha é marca combinante).
  */
 export function normalizarParaLexico(texto: string): string {
-  return tirarAcentos(texto.normalize('NFKC')).toLowerCase();
+  // Teclado de celular escreve ’: sem isto "i don’t want to live" não casava.
+  return tirarAcentos(texto.normalize('NFKC').replace(/[\u2018\u2019]/g, "'")).toLowerCase();
 }
 /** Texto compacto para ja/zh (sem espaço): tira espaços, pontuação e símbolos. */
 const compactar = (texto: string): string => texto.replace(/[\s\p{P}\p{S}]+/gu, '');
@@ -193,13 +255,17 @@ const NUNCA_CASA_N_RU = NUNCA_CASA_RU.map(semAcento);
 const NUNCA_CJK_N = NUNCA_CASA_CJK.map(semAcento);
 const LEXICO_CJK_N = LEXICO_CJK.map(semAcento);
 
+/** Apaga só os trechos idiomáticos; o que sobra ainda passa pelo léxico. */
+const semIdiomatico = (texto: string, padroes: RegExp[]): string =>
+  padroes.reduce((t, r) => t.replace(new RegExp(r.source, `${r.flags}g`), ' # '), texto);
+
 /** A pessoa escreveu algo que pede a ponte? */
 export function needsBridge(mensagem: string): boolean {
   const texto = normalizarParaLexico(String(mensagem ?? ''));
   if (!texto.trim()) return false;
-  const compacto = compactar(texto);
-  if (NUNCA_CASA_N.some(r => r.test(texto)) || NUNCA_CASA_N_RU.some(r => r.test(texto)) || NUNCA_CJK_N.some(r => r.test(compacto))) return false;
-  return LEXICO_N.some(r => r.test(texto)) || LEXICO_CJK_N.some(r => r.test(compacto));
+  const resto = semIdiomatico(texto, [...NUNCA_CASA_N, ...NUNCA_CASA_N_RU]);
+  const compacto = semIdiomatico(compactar(texto), NUNCA_CJK_N);
+  return LEXICO_N.some(r => r.test(resto)) || LEXICO_CJK_N.some(r => r.test(compacto));
 }
 
 /**
