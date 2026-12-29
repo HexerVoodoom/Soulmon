@@ -1,7 +1,7 @@
 # Regras de negócio — todas as regras do jogo, por sistema
 
-> **Dono:** doc-redator-regras · **Data:** 09/12/2026 (sincronização lote 1 `34c8a1b..3990a1eb3`: §71 NOVA — Hunt, sonho em tela cheia (§41 recontada), modal Hoje e Planejar o dia, dia atípico, código de criador, Strolls (+10; §43 corrigida), widgets, voz do Soulmon); anterior: 16/11/2026 (sincronização `b0c1e59c..6b7773143`: §69 NOVA — Bit de Crédito paga tudo e pacotes do Cambista, Rift infinito em conjuntos e mapa, companheiro invocado, Coroas da Hexsmith, Ultra com 3 megas, prato na pastinha, retrospectiva de segunda, tarefa bônus, ICE, Foco, convites por carta; §38 vira lápide); anterior: 09/11/2026 (sincronização `5229b1be..62f204e1b`: §68 NOVA — Fenda temática e marcos de 2 camadas, poção/Vesca, formas com elemento e skills, árvore do Centro de Evolução, Arena em escada, efeitos de elemento, Focus/jornada, Mensageiro, amigos por convite, Health Connect e `PRIVACY_VERSION`); anterior: 01/11/2026 (sincronização `8649fa42..5229b1be`: §67 NOVA — vida em pontos, cristal, BB, desgarrados de jogador, Clã por pedido, Hexsmith, Faísca, essências); anterior: 29/10/2026 (sincronização `f3acead1..b93f75e9`: §65 NOVA — tag de feito, recompensa visível, recap da evolução, noite/sono automático/janela sem app, DoT × escudo, Feira com Chefe LIGADA, portões do Vínculo, Forja e Arena, Fenda com score mensal, essências, dificuldade das lutas seguidas, rookie a 50% no render; §40, §42 e §56 corrigidas); anterior: 11/10/2026 (sincronização `e71061b8..f3acead1`: §63 NOVA — gauge de evolução, energia ×2, comida premium, ritmo das refeições, Level Up, descida idle da Masmorra, subitens; D41–D46); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: §55-B: PR14/15 ficha e família estável, PR16 selos/Maldição/Camada N, PR17 básico e par, PR18 torcida/especial/sons, árvore de talentos com os oito nós, prédios por Vínculo); anterior: 30/09/2026 (delta `3532ccf5..bcfe7ca6`: §56 `TERMS_VERSION` sobe para `2026-09-30` (Termos §8, Travessias opcionais), `PRIVACY_VERSION` fica em `2026-09-22`); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: §43 ganha o Passeio + Travessias (implementados), `adventureOfNight` e a exceção à regra 4; §54: a Exploração volta a ter dois lotes (Masmorra + Passeio), sai o ⚠️ "nada implementado"); anterior: 30/09/2026 (delta `4a894f90..cfe27cc7`: §54 marca que "a Exploração fica só com a Masmorra" foi revertido em parte só na decisão (Passeio + Travessias), sem lote novo no código); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: §5 `playerDayIso`; §12 convite ao Refúgio; §46 Bits do Ateliê; §51 `DUNGEON_BITS_FACTOR`; §53 duelo fantasma e desistência = derrota; §54 três prédios, balanço, Refúgio, apoio, anfitriões; §57 estações renomeadas; §60 consulta do entitlement; §59 D40; missões: renome de `mission-perfect-30`); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: §15 lápide do renomeio, ids `harmony`; §60 NOVO Administrador/GM e o corvinho); anterior: 28/09/2026 (sincronização do delta `f465d266..cf8a851d`, PR #133: §22 — criação única e proporcional (8 regras recalibradas por medição)); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: §22 — companheiro na bio do reveal, bio × card de classe do rookie reconciliados pelo elemento); anterior: 28/09/2026 (sincronização do delta `83a9aac6..25fd3c41`, PR #129: §22 Oráculo — o caminho (poder/harmonia/benevolencia) passa a pesar sobre o elemento, `ALIGNMENT_ELEMENT_AFFINITY` em `axes.ts`); anterior: 28/09/2026 (sincronização do delta `8110efc5..83a9aac6`, PR #127: §22 Oráculo — `pickFamilies` passou a usar `familia`/`biologia` da criatura-inspiração (antes só menção textual), cada estágio de evolução ganhou inspiração de imagem própria da linhagem, ponte de família `humanoide`↔`biologia` e o rebalanceio dos 4 bônus fixos de `scoreCreature`, teto 7→14); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: Oráculo — o nome da inspiração vai no prompt da 1ª tentativa (D-B1, reversão do dono) e o pool do bestiário foi cortado para 617; §17 `notified` ⚰️); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d` (balanceamento do oráculo): §22 ganhou a lápide do degrau da criatura favorita (`FAVORITE_STEP`, `ORACLE_DRAFT_VERSION` intacta) e a tabela das quatro frentes de rebalanceamento da leitura (`DOMINANT_SCHOOL_LEAD`, `melhorArquetipo`, `ANCHOR_BASE`/`vileza`, `sombra`) mais o aviso do erro de medição de `normalizeName`. **Nenhuma regra que o jogador VIVE mudou**; anterior: 22/09/2026 (4ª sincronização do dia, delta `fadb1167..89554b5d`: **nenhuma regra de jogo mudou** — §20 ganhou a nota da capacidade DORMENTE do motor de ficha (`ElementPlan`/`ALLOC_FRACTION` em `buildSheet.ts`, sem chamador, ⏸️ parqueada para a v2.0) e a única mudança de comportamento interna: a profissão lê sempre a escala rookie automática quando há plano; anterior: 3ª sincronização do dia, delta `cd66940f..cf6315e1` (execução das 32 respostas do dono — **oito regras de jogo mudaram**): §7 a virada julga o último dia aberto + os quatro campos que ela escreve; §8 as três travas novas do dreno (#58b); §18 uma virada completa antes de re-evoluir (#59); §24 `habitCountsForHeartsOn` (#57b); **§24-A novo** — desfazer a conclusão (#57); §46 Bits por dia completo + teto de minijogo (#61/#63) e o ponteiro do modelo (#55); §48/§49 o 🌀 escreve `missionPerfectDays`; §55 os 11 eventos ganharam emissor (#59b) e a comida ficou de fora; §57-A o 🌀 saiu das conquistas (#41/#60); anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`, QA Rodada 2: §46 cota de chat por tier (provisório #55); §55 `XP_PERFECT_DAY` passou a ser emitido; §7/§18/§46 ganharam só a NOTA "aberto ao dono" dos provisórios #58/#59/#61 — nenhuma regra de jogo mudou)) · **Estado:** verificado em 27/09/2026 por doc-verificador (delta `2336e4e7..8fbf6990` — pool.json medido: 630 criaturas, 13 com `_ponte`, eletricidade/marcial/sombra 5/5/5, 84 `Variado` = 55 "Venenoso" de modificador ambíguo + 29 sem modificador geográfico; símbolos dos dois scripts por grep; âncoras conferidas; `curadoria.contract.test.ts` verde); anterior: verificado em 27/09/2026 por doc-verificador (código em `78ef5367` — §7 `completeDayReached`/`diaCompletoHoje`, §17 incubação (`INCUBATION_MIN_MS`, `incubationFor`, `incubationReady`, `isIncubating`, `birthBatch` só `rookie`, `SpriteOccasion`), §20 `applyRebirth` com `emptyIncubation()`, §47 `mercadoCatalog.ts`, §49 `MissionCategory`/`MISSION_CATEGORIES`, §51 `HEART_DROP_CHANCE`, §54 `playAreaLots.ts`, §59 D3 conferidos símbolo a símbolo; corrigido: `EvoTrail.tsx` inexistente virou lápide); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — `DOMINANT_SCHOOL_LEAD` = 1.15, `melhorArquetipo(lista, ficha.nome)` com `hashString` sobre a lista ordenada por `id`, `ANCHOR_BASE` = 45, `vileza` = `dev('Plutão')*0.55 + dev('Marte')*0.55`, `sombra` com a fatia água+terra ×40 e o deslocamento −20 sob `Math.max(0, …)`, e a ausência de `favoriteCreature` no `OracleInput` montado pelo `SoulmonOnboarding.tsx` — todos conferidos símbolo a símbolo no fonte; os quatro arquivos de régua conferidos por `ls`); anterior: verificado em 22/09/2026 por doc-verificador (delta `fadb1167..89554b5d` — o bloco de capacidade dormente da §20 conferido símbolo a símbolo em `src/utils/soulProfile/ficha/buildSheet.ts` (`ALLOC_FRACTION` = 0.25, `ElementPlan`, `sanitizePlan`, `allocateElementos`, `buildFicha` com `plano` como 6º parâmetro, ramo `stage === 'rookie' && !plano`) e a inércia por `grep` (nenhum chamador); `buildSheet.aloc` + `buildSheet.piso` + `arena.alocacao` + `pipeline` verdes (56 testes, fixture intocada)); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `dailyReset.ts` (`diaJulgado`, `BITS_PER_COMPLETE_DAY`, `podeEvoluirDepoisDaQueda`, `soParaCoracao`), `poopDrain.ts` (`saveDaysLived`/`returnGraceLeft`/`getPreviousForm`), `habitRhythm.ts` (`habitCountsForHeartsOn`/`isWeekClosingDay`), `currencies.ts` (`MINIGAME_BITS_PER_DAY`/`creditMinigameBits`), `missions.ts`, `specialItemUse.ts`, `completionUndo.ts` e os 11 `kind` de `bond.ts` × os emissores do `App.tsx` conferidos símbolo a símbolo; a AUSÊNCIA de `kind` de comida conferida por `grep`); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — `_aiGuard.js` › `AI_LIMITS.chat.perAccountByTier`, `dailyReset.ts` › `awardBondXP(..., { kind: 'perfectDay' })` e os `it.todo` de `regrasDeJogo.qaRodada2.test.ts` conferidos; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §46 cortesia × reembolso (`auditRefunds`/`paidProviderOf`) e §56 versões `2026-09-22` + `qualDocMudou` conferidos símbolo a símbolo contra `_entitlements.js`, `consent.ts`, `termsNotice.ts`; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §46 cortesia, §56 aviso de termos, §57-A `dias-completos-30`/`conquistasHerdadas`, §58-A ⚰️ `SettingsModal` conferidos símbolo a símbolo; anterior: delta `9f4e5a7a..f9faf7a7`, QA geral — só as passagens que o diff tocou, conferidas por grep; anterior: §59 D31–D33 reconferidas no delta `15164e4c..7e5d0ba9` — D32 ⚰️ fechada confere com o `CLAUDE.md` no disco (cinco arquivos, S1..S16) e com `ls public/sounds`; D31 segue ABERTA (o `CLAUDE.md` ainda diz `DÍVIDA`); verificação anterior: §58-A e §59 D32–D33, delta `5ac3d351..8d318529`, som/S16 + chaves na `SettingsPage`; verificação anterior do mesmo dia: só as seções do delta `dc72579e..9875477b` — §2, §3, §8, §10, §12, §45, §48, §59 D31; verificação anterior: 21/09/2026, seções do delta `2580b73a..dc72579e` — §22, §28, §41, §43, §46, §57-A, §57-B, §59 D28–D30; doc inteiro: 10/09/2026, em duas metades)
-> **Estado:** verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (sincronizado até 6b7773143)
+> **Dono:** doc-redator-regras · **Data:** 29/12/2026 (delta `c8c639d0..8aba8c29`: §3, §6, §41, §42, §46, §51, §55, §57-A, §60, §66, §67, §71.3 corrigidas no lugar; §72 a §76 NOVAS — chat do Soulmon, geração e nascimento, Winterveil/retrospectiva do mês/visual da casa, 16 elementos, combate e economia do período); anterior: 09/12/2026 (sincronização lote 1 `34c8a1b..3990a1eb3`: §71 NOVA — Hunt, sonho em tela cheia (§41 recontada), modal Hoje e Planejar o dia, dia atípico, código de criador, Strolls (+10; §43 corrigida), widgets, voz do Soulmon); anterior: 16/11/2026 (sincronização `b0c1e59c..6b7773143`: §69 NOVA — Bit de Crédito paga tudo e pacotes do Cambista, Rift infinito em conjuntos e mapa, companheiro invocado, Coroas da Hexsmith, Ultra com 3 megas, prato na pastinha, retrospectiva de segunda, tarefa bônus, ICE, Foco, convites por carta; §38 vira lápide); anterior: 09/11/2026 (sincronização `5229b1be..62f204e1b`: §68 NOVA — Fenda temática e marcos de 2 camadas, poção/Vesca, formas com elemento e skills, árvore do Centro de Evolução, Arena em escada, efeitos de elemento, Focus/jornada, Mensageiro, amigos por convite, Health Connect e `PRIVACY_VERSION`); anterior: 01/11/2026 (sincronização `8649fa42..5229b1be`: §67 NOVA — vida em pontos, cristal, BB, desgarrados de jogador, Clã por pedido, Hexsmith, Faísca, essências); anterior: 29/10/2026 (sincronização `f3acead1..b93f75e9`: §65 NOVA — tag de feito, recompensa visível, recap da evolução, noite/sono automático/janela sem app, DoT × escudo, Feira com Chefe LIGADA, portões do Vínculo, Forja e Arena, Fenda com score mensal, essências, dificuldade das lutas seguidas, rookie a 50% no render; §40, §42 e §56 corrigidas); anterior: 11/10/2026 (sincronização `e71061b8..f3acead1`: §63 NOVA — gauge de evolução, energia ×2, comida premium, ritmo das refeições, Level Up, descida idle da Masmorra, subitens; D41–D46); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: §55-B: PR14/15 ficha e família estável, PR16 selos/Maldição/Camada N, PR17 básico e par, PR18 torcida/especial/sons, árvore de talentos com os oito nós, prédios por Vínculo); anterior: 30/09/2026 (delta `3532ccf5..bcfe7ca6`: §56 `TERMS_VERSION` sobe para `2026-09-30` (Termos §8, Travessias opcionais), `PRIVACY_VERSION` fica em `2026-09-22`); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: §43 ganha o Passeio + Travessias (implementados), `adventureOfNight` e a exceção à regra 4; §54: a Exploração volta a ter dois lotes (Masmorra + Passeio), sai o ⚠️ "nada implementado"); anterior: 30/09/2026 (delta `4a894f90..cfe27cc7`: §54 marca que "a Exploração fica só com a Masmorra" foi revertido em parte só na decisão (Passeio + Travessias), sem lote novo no código); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: §5 `playerDayIso`; §12 convite ao Refúgio; §46 Bits do Ateliê; §51 `DUNGEON_BITS_FACTOR`; §53 duelo fantasma e desistência = derrota; §54 três prédios, balanço, Refúgio, apoio, anfitriões; §57 estações renomeadas; §60 consulta do entitlement; §59 D40; missões: renome de `mission-perfect-30`); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: §15 lápide do renomeio, ids `harmony`; §60 NOVO Administrador/GM e o corvinho); anterior: 28/09/2026 (sincronização do delta `f465d266..cf8a851d`, PR #133: §22 — criação única e proporcional (8 regras recalibradas por medição)); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: §22 — companheiro na bio do reveal, bio × card de classe do rookie reconciliados pelo elemento); anterior: 28/09/2026 (sincronização do delta `83a9aac6..25fd3c41`, PR #129: §22 Oráculo — o caminho (poder/harmonia/benevolencia) passa a pesar sobre o elemento, `ALIGNMENT_ELEMENT_AFFINITY` em `axes.ts`); anterior: 28/09/2026 (sincronização do delta `8110efc5..83a9aac6`, PR #127: §22 Oráculo — `pickFamilies` passou a usar `familia`/`biologia` da criatura-inspiração (antes só menção textual), cada estágio de evolução ganhou inspiração de imagem própria da linhagem, ponte de família `humanoide`↔`biologia` e o rebalanceio dos 4 bônus fixos de `scoreCreature`, teto 7→14); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: Oráculo — o nome da inspiração vai no prompt da 1ª tentativa (D-B1, reversão do dono) e o pool do bestiário foi cortado para 617; §17 `notified` ⚰️); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d` (balanceamento do oráculo): §22 ganhou a lápide do degrau da criatura favorita (`FAVORITE_STEP`, `ORACLE_DRAFT_VERSION` intacta) e a tabela das quatro frentes de rebalanceamento da leitura (`DOMINANT_SCHOOL_LEAD`, `melhorArquetipo`, `ANCHOR_BASE`/`vileza`, `sombra`) mais o aviso do erro de medição de `normalizeName`. **Nenhuma regra que o jogador VIVE mudou**; anterior: 22/09/2026 (4ª sincronização do dia, delta `fadb1167..89554b5d`: **nenhuma regra de jogo mudou** — §20 ganhou a nota da capacidade DORMENTE do motor de ficha (`ElementPlan`/`ALLOC_FRACTION` em `buildSheet.ts`, sem chamador, ⏸️ parqueada para a v2.0) e a única mudança de comportamento interna: a profissão lê sempre a escala rookie automática quando há plano; anterior: 3ª sincronização do dia, delta `cd66940f..cf6315e1` (execução das 32 respostas do dono — **oito regras de jogo mudaram**): §7 a virada julga o último dia aberto + os quatro campos que ela escreve; §8 as três travas novas do dreno (#58b); §18 uma virada completa antes de re-evoluir (#59); §24 `habitCountsForHeartsOn` (#57b); **§24-A novo** — desfazer a conclusão (#57); §46 Bits por dia completo + teto de minijogo (#61/#63) e o ponteiro do modelo (#55); §48/§49 o 🌀 escreve `missionPerfectDays`; §55 os 11 eventos ganharam emissor (#59b) e a comida ficou de fora; §57-A o 🌀 saiu das conquistas (#41/#60); anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`, QA Rodada 2: §46 cota de chat por tier (provisório #55); §55 `XP_PERFECT_DAY` passou a ser emitido; §7/§18/§46 ganharam só a NOTA "aberto ao dono" dos provisórios #58/#59/#61 — nenhuma regra de jogo mudou)) · **Estado:** verificado em 27/09/2026 por doc-verificador (delta `2336e4e7..8fbf6990` — pool.json medido: 630 criaturas, 13 com `_ponte`, eletricidade/marcial/sombra 5/5/5, 84 `Variado` = 55 "Venenoso" de modificador ambíguo + 29 sem modificador geográfico; símbolos dos dois scripts por grep; âncoras conferidas; `curadoria.contract.test.ts` verde); anterior: verificado em 27/09/2026 por doc-verificador (código em `78ef5367` — §7 `completeDayReached`/`diaCompletoHoje`, §17 incubação (`INCUBATION_MIN_MS`, `incubationFor`, `incubationReady`, `isIncubating`, `birthBatch` só `rookie`, `SpriteOccasion`), §20 `applyRebirth` com `emptyIncubation()`, §47 `mercadoCatalog.ts`, §49 `MissionCategory`/`MISSION_CATEGORIES`, §51 `HEART_DROP_CHANCE`, §54 `playAreaLots.ts`, §59 D3 conferidos símbolo a símbolo; corrigido: `EvoTrail.tsx` inexistente virou lápide); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — `DOMINANT_SCHOOL_LEAD` = 1.15, `melhorArquetipo(lista, ficha.nome)` com `hashString` sobre a lista ordenada por `id`, `ANCHOR_BASE` = 45, `vileza` = `dev('Plutão')*0.55 + dev('Marte')*0.55`, `sombra` com a fatia água+terra ×40 e o deslocamento −20 sob `Math.max(0, …)`, e a ausência de `favoriteCreature` no `OracleInput` montado pelo `SoulmonOnboarding.tsx` — todos conferidos símbolo a símbolo no fonte; os quatro arquivos de régua conferidos por `ls`); anterior: verificado em 22/09/2026 por doc-verificador (delta `fadb1167..89554b5d` — o bloco de capacidade dormente da §20 conferido símbolo a símbolo em `src/utils/soulProfile/ficha/buildSheet.ts` (`ALLOC_FRACTION` = 0.25, `ElementPlan`, `sanitizePlan`, `allocateElementos`, `buildFicha` com `plano` como 6º parâmetro, ramo `stage === 'rookie' && !plano`) e a inércia por `grep` (nenhum chamador); `buildSheet.aloc` + `buildSheet.piso` + `arena.alocacao` + `pipeline` verdes (56 testes, fixture intocada)); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `dailyReset.ts` (`diaJulgado`, `BITS_PER_COMPLETE_DAY`, `podeEvoluirDepoisDaQueda`, `soParaCoracao`), `poopDrain.ts` (`saveDaysLived`/`returnGraceLeft`/`getPreviousForm`), `habitRhythm.ts` (`habitCountsForHeartsOn`/`isWeekClosingDay`), `currencies.ts` (`MINIGAME_BITS_PER_DAY`/`creditMinigameBits`), `missions.ts`, `specialItemUse.ts`, `completionUndo.ts` e os 11 `kind` de `bond.ts` × os emissores do `App.tsx` conferidos símbolo a símbolo; a AUSÊNCIA de `kind` de comida conferida por `grep`); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — `_aiGuard.js` › `AI_LIMITS.chat.perAccountByTier`, `dailyReset.ts` › `awardBondXP(..., { kind: 'perfectDay' })` e os `it.todo` de `regrasDeJogo.qaRodada2.test.ts` conferidos; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §46 cortesia × reembolso (`auditRefunds`/`paidProviderOf`) e §56 versões `2026-09-22` + `qualDocMudou` conferidos símbolo a símbolo contra `_entitlements.js`, `consent.ts`, `termsNotice.ts`; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §46 cortesia, §56 aviso de termos, §57-A `dias-completos-30`/`conquistasHerdadas`, §58-A ⚰️ `SettingsModal` conferidos símbolo a símbolo; anterior: delta `9f4e5a7a..f9faf7a7`, QA geral — só as passagens que o diff tocou, conferidas por grep; anterior: §59 D31–D33 reconferidas no delta `15164e4c..7e5d0ba9` — D32 ⚰️ fechada confere com o `CLAUDE.md` no disco (cinco arquivos, S1..S16) e com `ls public/sounds`; D31 segue ABERTA (o `CLAUDE.md` ainda diz `DÍVIDA`); verificação anterior: §58-A e §59 D32–D33, delta `5ac3d351..8d318529`, som/S16 + chaves na `SettingsPage`; verificação anterior do mesmo dia: só as seções do delta `dc72579e..9875477b` — §2, §3, §8, §10, §12, §45, §48, §59 D31; verificação anterior: 21/09/2026, seções do delta `2580b73a..dc72579e` — §22, §28, §41, §43, §46, §57-A, §57-B, §59 D28–D30; doc inteiro: 10/09/2026, em duas metades)
+> **Estado:** verificado em 29/12/2026 por doc-verificador (só as passagens do delta c8c639d0..8aba8c29); anterior: verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (sincronizado até 6b7773143)
 > **Verificação:** `npx vitest run src/utils src/types src/hooks` — cada sistema abaixo declara a sua régua própria na linha **Régua**. Números medidos trazem o comando na própria linha.
 > **Não cobre:** o porquê estratégico e as linhas vermelhas (→ [`01-VISAO.md`](01-VISAO.md)), telas e navegação (→ `03-FLUXO-DE-TELAS.md`), função por função (→ `06-REFERENCIA/`), formato do save (→ `07-DADOS-E-SAVE.md`), infraestrutura de push, deploy e API (→ `08-INTEGRACOES-E-DEPLOY.md`).
 > **Precedência:** código > teste > `CLAUDE.md` > este documento. Onde discordarem, o código está certo e este doc tem defeito.
@@ -80,7 +80,8 @@ no primeiro commit, o símbolo se reencontra por `grep`.
 [65. Delta de 29/10/2026: tag de feito, recap, noite, DoT × escudo, Feira, portões, Fenda, essências](#delta-2026-10-29) ·
 [67. Delta de 01/11/2026: vida em pontos, cristal, BB, desgarrados de jogador, Clã por pedido, Hexsmith](#delta-2026-11-01) ·
 [69. Delta de 16/11/2026: Bits e Cambista, Rift em conjuntos, companheiro, Coroas, Ultra, retrospectiva](#delta-2026-11-16) ·
-[55. Vínculo e o gate de PvP](#vinculo) · [55-B. Combate v3: level, talentos, equipamento e o teto de 5%](#combate-v3) ·
+[55. Vínculo e o gate de PvP](#vinculo) · [72. Chat](#chat) · [73. Geração e nascimento](#geracao-nascimento) · [74. Winterveil, retrospectiva, visual](#evento-retro-visual) · [75. 16 elementos](#elementos-16) · [76. Combate e economia 12/2026](#combate-economia-2026-12) ·
+[55-B. Combate v3: level, talentos, equipamento e o teto de 5%](#combate-v3) ·
 [56. Comunidade e cooperativo](#comunidade) · [56-A. A Guilda](#guilda) ·
 [57. Estações](#estacoes) ·
 [57-A. Conquistas (emblemas de arte)](#conquistas) ·
@@ -274,6 +275,12 @@ Comida se ganha **concluindo atividade**: `foodForCompletedTask` entrega +1
 comida da categoria da tarefa. Os atributos NÃO vêm de concluir; vêm de
 alimentar.
 
+**Fruto do Grove (dono, 14/12/2026, REGISTRO §FRUTO-ALIMENTO; força em 24/12/2026, §FRUTO-FORTE).** O fruto vai para a
+Mochila (chave `fruit:<especie>:t<1..3>`, `FRUIT_FOOD` e `fruitOfKey` em `src/constants/labels.ts`), não vem de tarefa nem da
+Feira. Comer (`feedFood`) conta no teto por hora, põe a fome em `HUNGER_MAX` **e a energia em 100%**, em qualquer `tier`, e
+soma os atributos da espécie: Cereja +3 Harmonia, Figo-da-índia +3 Poder, Abóbora +3 Benevolência, Pinhão +1 de cada.
+É a **exceção** a "comer não dá energia". O traço Guloso vale sobre ele. Régua: `src/utils/frutoComida.test.ts`.
+
 **Por que o teto é derivado.** Era o literal `5` enquanto mega/ultra pedem 6
 tarefas. Quem fechava as 6 numa sessão só dava 5 comidas e **perdia o dia
 completo tendo feito 100% da própria meta** — punido por ritmo, não por esforço.
@@ -460,8 +467,8 @@ a energia MÁXIMA alcançável é 2 — cobrar 6 ali negava o dia completo a que
 e é por isso que o custo é 1, e não mais: cobrar caro faria brincar competir com
 o dia completo.
 
-**O que NÃO faz.** Não enche com o tempo. Não enche com chip (chip dá só
-atributo). Não é gasta por nada além de brincar.
+**O que NÃO faz.** ⚰️ "Não enche com o tempo" e "só é gasta por brincar" não existem mais desde 13/10/2026 (ver a regra acima).
+Não enche com chip (chip dá só atributo) nem com comida comum; o fruto do Grove é a exceção (§3).
 
 **Onde a UI mostra.** `src/components/pixel/HomeHud.tsx` — a barra segmentada,
 montada de dentro do `src/components/CompanionHUD.tsx`. ⚰️ O `EnergyBar.tsx`
@@ -3476,8 +3483,8 @@ de pesadelo ([§42](#pesadelos)), nunca em notificação noturna.
 <a id="sonhos"></a>
 ## 41. 🌠 Sonhos
 
-**Em uma frase.** Cada manhã com noite registrada rende uma cena colecionável do
-pet dormindo, e a raridade vem da REGULARIDADE — nunca da duração.
+**Em uma frase.** Cada manhã com noite registrada rende um sonho colecionável (um objeto e a cena dele), visto em tela
+cheia, e a raridade vem da REGULARIDADE — nunca da duração.
 
 **A regra.**
 
@@ -3496,7 +3503,7 @@ Constantes em `src/utils/restWindow.ts`: `RARITY_MIN_NIGHTS` = 3,
 `RARITY_RARE_AT` = 0,5, `RARITY_LEGENDARY_AT` = 0,8, `SEASON_DREAM_WEIGHT` = 3.
 
 **O catálogo.** `DREAM_CATALOG` tem **31** sonhos —
-`grep -c "id: 'dream-" src/utils/restWindow.ts` → 31, medido em 09/12/2026
+`grep -c "id: 'dream-" src/utils/dreamCatalog.data.ts` → 31, medido em 29/12/2026 (o dado saiu de `restWindow.ts`, que o reexporta)
 (⚰️ "30", medido em 10/09/2026; o 31º é o lendário `dream-silver-tree-blood-lake`, "Sob a árvore de prata", de 07/12/2026) —,
 sendo 12 `common`, 10 `rare` e 9 `legendary`
 (`grep -c "id: 'dream-.*rarity: '<raridade>'"`, 09/12/2026). Doze deles declaram
@@ -3509,17 +3516,18 @@ sonho da estação corrente entra `SEASON_DREAM_WEIGHT` vezes, e todo sonho da
 faixa continua no pool em qualquer dia do ano. É essa invariante que separa
 estação de battle pass, e ela tem teste.
 
-**A fiação da manhã** (`src/App.tsx`): só com o pet acordado, entre 4h e 12h,
-só se existir uma `RestNight` com a chave do dia do jogador, uma vez por dia
-(trava em `STORAGE_KEYS.MORNING_DREAM_SHOWN` + `dreamShownRef`), com
-`seed = hashString(playerDayKey)`. Sonho inédito conta a missão semanal
-`dream-new`.
+**Um sonho só, em tela cheia (20/12/2026, dono, REGISTRO §SONHO-UNICO).** Aviso "Seu Soulmon está sonhando"
+(`DreamInvite`) → tela cheia `DreamScene` → o item é achado na cena. ⚰️ O modal "Bom dia" (`MorningDream`) e o intersticial
+`dream` não existem mais. O sonho avulso (noite sem convite do Pesadelo) só abre entre 4h e 12h (`DREAM_SCENE_HOURS`,
+`dreamMode` e `standaloneDreamPending` em `src/utils/nightmareWake.ts`); com o slot do sono ocupado, a coleta é silenciosa
+em `rest.dreams`. (O convite do Pesadelo sorteado como sonho abre a qualquer hora.) "Agora não" não consome nada: o sonho volta na próxima abertura do mesmo dia. A Honra
+(`GOOD_DREAM_HONOR`) na cena de sonho vale só na noite sorteada `dream`; o sonho bom do ciclo de 6 (`GoodDream`) também a paga. Sonho inédito conta a missão semanal `dream-new`.
 
-**Modo silencioso (REGISTRO §149).** O MODAL do sonho continua só entre 4h e 12h
-(`DREAM_MODAL_HOURS`). `dreamMode` em `src/utils/nightmareWake.ts` decide: fora
-dessa janela, ou quando o pesadelo (ou o sonho bom) ocupa o slot do dia, o sonho
-é coletado em silêncio no dex (`rest.dreams`), sem modal. "Nunca os dois" segue
-valendo.
+**Cada sonho deixa um OBJETO (20/12/2026, §SONHO-OBJETO).** Os 31 têm objeto próprio (`DREAM_ITEMS`,
+`src/utils/dreamItems.ts`). Só o **lendário**, e só na **primeira vez**, também dá decoração equipável (`DREAM_DECOR`,
+`dreamTwin`/`grantDreamTwin` em `src/utils/dreamDecorTwin.ts`, nunca à venda). ⚰️ O "gêmeo da loja" (`DREAM_DECOR_TWIN`, seis
+pares, 01/10/2026) não existe mais; quem já tinha as peças as mantém. Régua: `dreamItems.test.ts`,
+`DreamScene.render.test.tsx`, `DreamInvite.render.test.tsx`, `nightmareWake.test.ts`.
 
 **Dono.** `src/utils/restWindow.ts` → `DREAM_CATALOG`, `DREAMS_BY_RARITY`,
 `dreamRarity`, `rollDream`, `collectDream`, `dexProgress`. A arte é de
@@ -3607,6 +3615,16 @@ Recompensa de vitória, por raridade: `common` 0 coração / 1 energia / 4 Bits 
 `rare` 0,5 / 1 / 7 · `legendary` 0,5 / 2 / 11, com os corações limitados por
 `NIGHTMARE_MAX_HEART_CURE`; mais a **essência** do elemento Pesadelo (`nightmareRewards.essence`: 1 / 2 / 3 por raridade, [§65](#delta-2026-10-29)). O teto por estágio (`STAGE_TIER_CAP`) impede um
 rookie de encarar acima do próprio tier; o ultra encara no máximo `mega`.
+
+**Torcida no Pesadelo (29/12/2026, dono, REGISTRO §PESADELO-TORCIDA-GANHA: quem torce ganha).** `NIGHTMARE_KNOBS`
+(`src/utils/dungeonFight.ts`): cada descarga de torcida corta `guardPerCheer` = 85% do golpe do pesadelo, até
+`guardMax` = 95% (⚰️ eram 24% e 72%); o dano do inimigo segue em `NIGHTMARE_FOE_DAMAGE_FACTOR` = 0,75. No avanço rápido cada
+toque vale a velocidade da luta (`torcidaAcompanhaVelocidade`, `components/games/useGroupBattle.ts`). Sem torcida nada mudou.
+
+**Especial sempre dano direto (26/12/2026, dono, §PESADELO-ESPECIAL-DIRETO).** Em `nightmareFight` o especial do Soulmon vira
+família `direct` sem efeito de elemento, mesmo que a ficha diga cura, escudo, buff, DoT ou debuff; o nome não muda. Masmorra,
+Arena e Match-3 não mudam. Régua das duas regras: `src/utils/nightmares.pesadelo.test.ts` e
+`src/components/games/useGroupBattle.velocidade.test.tsx`.
 
 **O combate é DELEGADO**: inimigo, stats, escala e sprite são os da Masmorra
 ([§51](#masmorra)) via `buildDungeonWave`. Este módulo decide só QUANTOS e ATÉ
@@ -4062,7 +4080,8 @@ Constantes, todas em `src/utils/currencies.ts` salvo indicação:
 | `EMBLEMS_PER_WIN` | 3 | de Honra por vitória de partida do Torneio |
 | `EMBLEMS_PER_LOSS` | 1 | consolo — jogar sempre rende alguma coisa |
 | `BITS_PER_COMPLETE_DAY` (`src/utils/dailyReset.ts`) | 100 | 💠 creditados pela virada a cada **dia completo** (#61/#63, 22/09/2026). Sem teto próprio: o teto é o calendário |
-| `MINIGAME_BITS_PER_DAY` | 150 | teto de 💠 que **os minijogos** podem render num dia do jogador (#61/#63). Ledger `minigameBits {day, earned}` no save |
+| `MINIGAME_BITS_PER_DAY` | 180 (⚰️ 150 até 24/11/2026) | teto de 💠 que **os minijogos** podem render num dia do jogador (#61/#63). Ledger `minigameBits {day, earned}` no save |
+| `BITS_ORCAMENTO_POR_DIA` / `BITS_ORCAMENTO_DIAS` (`functions/api/_bitsOrcamento.js`) | 1500 / 15 | **corte no servidor** (ligado em 23/12/2026, `BITS_ORCAMENTO_MODO = 'cortar'`): o que o saldo gravado crescer acima da folga acumulada (até 22.500), somados os créditos do próprio servidor, não entra no save. Gasto não é mexido; admin não é cortado. Régua `_bitsOrcamento.test.js` |
 | `BITS_PACKS` | 3 pacotes (200 Bits/200 Diamantes, 500/460 ~8% off, 1.000/800 ~20% off; §373) | **só nesta direção**; desconto derivado (`bitsPackDiscountPct`); espelho `functions/api/_bitsPacks.js` |
 | `BITS_PACK_DAILY_CAP` | 1000 | Bits por dia do JOGADOR (§386; âncora `playerDayTz` presa em `ent.bitsTz`; sem âncora, UTC), contados no servidor (`ent.bitsBuy`); o pacote só passa se couber inteiro |
 | ⚰️ `CREDIT_TO_BITS` / `BITS_EXCHANGE` | 10 / 1·2·4 Diamantes | saíram em §373 (troca livre 1 Diamante = 10 Bits com teto de 25% no cliente) |
@@ -4130,7 +4149,7 @@ As duas metades, e por que são duas:
    = exatamente o catálogo — **quem cuida compra a loja inteira em ~90 dias, e
    só então**. A unidade paga é a que o produto já sanciona (o **dia completo**),
    **nunca** a contagem de tarefas (linha vermelha #16).
-2. **`MINIGAME_BITS_PER_DAY = 150`** (`currencies.ts`), com
+2. **`MINIGAME_BITS_PER_DAY = 180`** (`currencies.ts`), com
    `creditMinigameBits(prev, amount, dayKey)` puro, rodando **dentro** do
    updater e gravando o ledger `minigameBits {day, earned}` no MESMO retorno que
    soma os Bits — a masmorra credita várias vezes por run no mesmo lote do
@@ -4710,7 +4729,7 @@ uma fração do HP máximo (`pve.cura`, o `curaAndar` do ofício + o talento `he
 propósito: a parede calibrada do combate v3 a pressupõe e o ofício/talento dependem dela; o HP do jogador **carrega** entre
 andares. Todo marco (camada múltipla de 5) sorteia **🌀 Glitchtama** com **1%** de chance, **no máximo 1 por semana** do jogador (`utils/glitchtamaDrop.ts`, registro `glitchtamaDrop {week, dropped}` no save; a tela e a descida fora do app usam a mesma regra; REGISTRO §227); a recompensa da run (Vínculo, fragmentos, `dungeonRunsCompleted`) segue 1× por descida, no primeiro marco; o limite de 1 uso por dia e o estoque guardado não mudam (`onGlitchtama({ runReward, drop })`). O marco sobe a base (`setDungeonDifficultyAtLeast(base + 1)`).
 **Teto diário de Bits:** inalterado — o funil único `handleEarnGamePoints` → `creditMinigameBits` (`MINIGAME_BITS_PER_DAY` =
-150, `minigameBits` no save) limita a descida infinita; ao bater, a tela diz "Teto diário de Bits atingido — a descida segue,
+180, `minigameBits` no save) limita a descida infinita; ao bater, a tela diz "Teto diário de Bits atingido — a descida segue,
 só sem Bits." e nada pára. Simulação (`dungeonIdle.test.ts`, 200 descidas, ruler de 15 levels): a dificuldade derruba o
 jogador em média no andar 5,35 (máx 6), a descida dura no máximo ~21 min e o que pagaria sem teto fica em ≤ 131 Bits.
 
@@ -4822,6 +4841,12 @@ mostra a chance de coraçãozinho lendo `HEART_DROP_CHANCE` (exportado para isso
 em %, nunca um número escrito à mão.
 
 ---
+
+**Champion não perde para rookie e avança todo dia (22/12/2026, dono, REGISTRO §RIFT-CHAMPION).** A força do andar usa
+`effectiveFloor(layer, level)` (`src/utils/dungeonIdle.ts`): além da zona de conforto (`comfortLayers`), o rookie sobe 1 andar
+de força por camada e, do champion em diante (level acima de `STAGE_LEVEL_CAPS[0]`), 1/`RIFT_LAYERS_PER_FLOOR` (25) por camada,
+em rampa contínua. Bits, arte e sementes seguem o andar inteiro. Régua: `riftBalanco.sim.test.ts`,
+`dungeonIdle.profundidade.test.ts`.
 
 <a id="bestiario"></a>
 ## 52. 📖 Bestiário
@@ -5221,7 +5246,7 @@ atividade do dia; ⚰️ "a Exploração fica só com a Masmorra" foi revertido 
 mesmo dia: o dono aprovou o Passeio fundido à Aventura e as Travessias
 (`REGISTRO-DE-DECISOES.md` §5.6), implementados em `3532ccf5` — `EXPLORACAO_LOTS` em
 `playAreaLots.ts` tem `masmorra` e `passeio` ([§43](#aventura)). Cada folha de prédio
-mostra "Bits de minijogo hoje: X de `MINIGAME_BITS_PER_DAY`" (150; `BitsHoje`, `PlaySheets.tsx`), em texto
+mostra "Bits de minijogo hoje: X de `MINIGAME_BITS_PER_DAY`" (180; `BitsHoje`, `PlaySheets.tsx`), em texto
 neutro, sem barra nem cor de alerta — o teto é compartilhado e sem a linha o "até
 N Bits" vira promessa falsa depois dele.
 
@@ -5328,7 +5353,9 @@ que precisa passar pela regra de desenho acima — **a trilha não pode pedir a�
 nova**; alimentar já existe no jogo, então ela cabe, mas é decisão de quem for
 implementar, não deste doc.
 
-**O gate de PvP.** `BOND_PVP_MIN_LEVEL` = **5**, e não é número escolhido: os
+**O gate de PvP.** `BOND_PVP_MIN_LEVEL` é `GATES.pvp.minBond` = **1** (`src/utils/gates.ts`; conferido em 29/12/2026); o único
+portão de level acima de 1 entre prédios e modos é a Ranqueada do Torneio (`GATES.ranqueada`, 5); o bebê exige Vínculo 2 para evoluir (`BB_EVOLVE_MIN_BOND`). ⚰️ O texto abaixo era a justificativa do antigo valor
+5 e não descreve mais o código: os
 níveis 1–4 são o funil de retenção D1–D7 e o 5 é o primeiro degrau fora dele
 (`xpForLevel(5)` = 700 XP). O cabeçalho de `src/utils/bond.ts` remete a
 derivação a um `level-de-conta.md` §6 que **não está no repositório** em
@@ -5705,6 +5732,12 @@ telemetria para o convite do Clã (hoje reusa `shop`).
 
 ---
 
+**Colheita do Grove (23/12/2026, dono, REGISTRO §GROVE-FRUTO-POR-ARVORE).** Toda espécie que o clã já completou dá **1 fruto
+por pessoa por semana ISO, para sempre** (até 4 por semana); o `tier` vem do nível da árvore. O recibo é determinístico e um
+selo por pessoa (`claColheitaS:`, `SELO_TTL` 28 dias) impede colher de novo a mesma espécie trocando de clã. A colheita dá o
+fruto (comida, §3) e, na 1ª vez, a decoração; sem Bits. Dono `functions/api/_claPlantio.js` › `colher`; régua
+`_claPlantio.test.js`.
+
 <a id="estacoes"></a>
 ## 57. 🍂 Estações
 
@@ -5794,9 +5827,14 @@ da foto `conquistaBase` (a herança `conquistasHerdadas` só vale sem foto); sem
 elementos vencidos de novo ficam em `conquistaContagem` (`contarEvolucao`, `applyElementsDefeated`). Meta acima do total de elementos é
 inalcançável e nunca abre: nível 2 e 3 de `dex-base-all`, `dex-fused-100`, `dex-fused-all`, `dex-all`; nível 3 de `dex-fused-50`.
 Cada nível paga os Bits e os Pontos do primeiro, uma vez: nível 1 em `conquistasPagas` (nunca repaga após o reset), níveis 2/3 em
-`conquistasNiveisPagas` (`id@2`). A decoração do nível 3 ainda não existe: a Ficha diz "recompensa em breve" e nada é concedido.
+`conquistasNiveisPagas` (`id@2`). ⚰️ "A decoração do nível 3 ainda não existe" não vale mais: `CONQUISTA_DECOR` (`src/utils/conquistaCosmeticos.ts`) dá peça ao
+nível 3 de `rift-depth`, `rift-kills`, `rest-nights` e `forms`, e a vitrine ao Drive completo.
 
-**20/12/2026 (dono, REGISTRO §ECONOMIA-FRASCOS).** Os Bits do nível 1 são 3x os de antes (só para o que abrir depois). A Ficha mostra o nível (I, II, III), a barra até o próximo e o que ele paga. Os **Pontos de Conquista** da tela são os já PAGOS (`pontosDaConta`), a mesma conta do servidor: cada **100 rendem 1 Frasco de Alma**, e assinante ativo recebe 1 extra por mês (`FlaskRewards`, `claim-frascos`). Conquistas novas, pagas em `conquistasExtrasPagas`:
+**20/12/2026 (dono, REGISTRO §ECONOMIA-FRASCOS).** Os Bits do nível 1 são 3x os de antes (só para o que abrir depois). A Ficha mostra o nível (I, II, III), a barra até o próximo e o que ele paga. Os **Pontos de Conquista** da tela são os já PAGOS (`pontosDaConta`), a mesma conta do servidor: ⚰️ "cada 100 rendem 1 Frasco" durou até 22/12/2026. Hoje os pontos andam por **marcos** (`marcoDePontos(n) = 50·n·(n+1)`: 100,
+300, 600, 1000, 1500…, `functions/api/_conquistas.js`): marco **ímpar** dá 1 Frasco de Alma (`marcoDaFrasco`, `claim-frascos`,
+`_flaskShop.js`; quem já recebeu pela regra antiga não perde); o marco 2 dá 150 Bits e o 4º, 300 Bits e a moldura
+`conquista-gloria` (`PONTOS_BITS`, `PONTOS_MOLDURA`); o 5º, a decoração `conq-trono`; o total de pontos possível
+(`PONTOS_MAXIMOS`), o fundo `bg-throne-room`. Assinante ativo (ou vitalício do beta) recebe 1 Frasco extra por mês. Conquistas novas, pagas em `conquistasExtrasPagas`:
 
 | Conquista | Contador | Níveis I / II / III | Pontos por nível | Bits I / II / III |
 |---|---|---|---:|---|
@@ -6399,7 +6437,7 @@ Tudo abaixo é o que o código de `b93f75e9` faz. Decisões: `REGISTRO-DE-DECISO
 
 - **Neutro = só o corvo** (`RAVEN_ENTRY`, `enemyRoster.ts`): forma única, entra na Biblioteca (aba Selvagens) e aparece como inimigo com chance **1/1000 por sorteio** em Masmorra, Calabouço, Pesadelo, Combina 3, Arena livre e Desgarrado do Torneio — pelo portão `withRaven`, sem sorteio a mais. Nenhuma outra criatura é neutra (`corvoNeutro.contract.test.ts`).
 - **Todo inimigo VISTO entra no bestiário** (antes só o abate da masmorra e o Combina 3): Masmorra, Calabouço, Arena e Desgarrado do Torneio chamam `applyBestiarySeen`.
-- Jogador: o Oráculo nunca dá `neutro` (0 exato); só o corvinho do administrador é neutro.
+- Jogador: o Oráculo nunca dá `neutro` (0 exato). ⚰️ "o corvinho do administrador é neutro" acabou em 20/12/2026 (§CORVO-DARKDREAM): ele é `sonho_sombrio` (`CORVO_ELEMENT`) com golpe de projétil mágico no básico e no especial (`CORVO_STRIKES`, `src/utils/corvoPet.ts`; item Hex equipado vence). O corvo INIMIGO do roster segue neutro.
 
 <a id="delta-2026-11-01"></a>
 
@@ -6427,7 +6465,7 @@ Tudo abaixo é o que o código de `5229b1be` faz. Decisões: `REGISTRO-DE-DECISO
 
 **💱 Cambista vende essências (§205).** Aba Essências por **Diamantes**: base = 1, par = 2, 3+ bases = 3 por unidade; pacote de 5 com 10% off arredondado para baixo (4 / 9 / 13). O servidor calcula o preço e cobra (`POST /api/entitlements?action=buy-essence`, `_essenceShop.js`, `opId` idempotente); trancado (lido do `defeatedElements` gravado) = 403. Limite honesto: a essência mora no save do cliente.
 
-**🧪 Poção de Elemento (30/11/2026, substitui §206 "só para a próxima evolução").** Criar gasta a receita (e, só na BÁSICA, 1 Frasco de Alma — composta e Neutro não gastam, 06/12/2026; `soulflask`, 60 Diamantes no servidor: `buy-flask`; 3 de presente 1x por conta no 1º toque em "Criar poção", com a apresentação da Vesca (`VescaFlaskIntro`; falha tenta no próximo toque; demo não recebe): `claim-flask-gift`). Usar (com confirmação) desenha e equipa NA HORA `<estágio-galho>@<elemento>`, com referência em cadeia (`referenciaDaPocao`: anterior equipada → arte do estágio anterior → mais próxima abaixo → arte atual; sem nenhuma aceita, gera sem); gauge intacto; consome só se a arte saiu (ou já estava no acervo); BB/Rookie recusam; Ultra aceita; tetos de geração valem. Degenerar descarta e volta à original. Dono: `utils/potionForm.ts`.
+**🧪 Poção de Elemento (30/11/2026, substitui §206 "só para a próxima evolução").** Criar gasta a receita (e, só na BÁSICA, 1 Frasco de Alma — composta e Neutro não gastam, 06/12/2026; `soulflask`, 60 Diamantes no servidor: `buy-flask`; 3 de presente 1x por conta no 1º toque em "Criar poção", com a apresentação da Vesca (`VescaFlaskIntro`; falha tenta no próximo toque; demo não recebe): `claim-flask-gift`). Usar (com confirmação) põe o Soulmon **no cristal** na Home e a cerimônia só toca com a forma desenhada (14/12/2026, §POCAO-CRISTAL; ⚰️ "desenha e equipa NA HORA"; `pocaoEmCurso` persiste, a poção só sai no fim, Cancelar devolve, falha de desenho não definitiva repete na hora e, da 2ª em diante, a cada 10 min, `registrarFalhaCristal`) para a forma `<estágio-galho>@<elemento>`, com referência em cadeia (`referenciaDaPocao`: anterior equipada → arte do estágio anterior → mais próxima abaixo → arte atual; sem nenhuma aceita, gera sem); gauge intacto; consome só se a arte saiu (ou já estava no acervo); BB/Rookie recusam; Ultra aceita; tetos de geração valem. Degenerar descarta e volta à original. Dono: `utils/potionForm.ts`.
 
 **🥚 Forma BB (§207, §214; Onboarding Velado).** ⚠️ Exceção ao "a árvore nasce em rookie": existe o estágio `bb` ANTES do rookie (`utils/bbStage.ts`, constantes em `types/progression.ts`). HP **1** (um coração; dono, 25/11/2026, era 6; save antigo é aparado para 1 no load, idempotente); sem requisito diário, gauge, perda de coração, dreno de fome/cocô nem folga; evolui para rookie com `bondLevelFor(totalXP) >= 2`. Torneio, Duelo PvP e Guilda recusam o BB com motivo (`bbRefusal` → `'bb-locked'`; servidor em `_duelLoad.js`/`community.js`/`guild.js`, espelho `_velado.js`, paridade `velado.parity.test.js`). `bb` fica FORA de `FORM_REQUIREMENTS`. Interruptor `ONBOARDING_VELADO` (var do Worker; `/api/config` › `onboardingVelado`), **desligado por padrão**. Origem do BB: free = BB do **pool** (280 imagens, `data/bbPool.ts`); quem JÁ ENTRA pagante (entitlement `paid` até o reveal) ganha BB exclusivo gerado (`utils/bbNascimento.ts`, `formId: 'bb'`, espera de 12 s no nascimento). **01/12/2026 (§P5-BB-EXCLUSIVO):** conta completa (pago, beta, admin) nunca recebe o do pool: o cristal espera, avisa e tenta de novo (`hooks/useBBExclusivo`); save com a flag do reset e sem BB próprio troca o do pool pelo exclusivo, em qualquer estágio, uma vez por conta (trava `aiForms.bb` no servidor), fora do teto vitalício (diário e globais valem). Sem identidade (inicial sem `soulmonStages`) não gera: fica o do pool. O nó do bebê fica na árvore depois de evoluir (save com arte `bb` ou nascido BB).
 
@@ -6653,10 +6691,10 @@ Tudo abaixo é o que o código de `3990a1eb3` faz em 09/12/2026. Decisões: `REG
 **Em uma frase.** Um Soulmon selvagem anda num campo hexagonal; a cada turno o jogador bloqueia UMA casa e o selvagem dá um passo pelo caminho mais curto até a borda: prendê-lo rende Bits, deixá-lo chegar à borda encerra a sessão.
 
 **A regra.** Dono: `src/utils/mente/redil.ts` (puro e determinístico pela semente).
-- Campo `REDIL_COLS` × `REDIL_ROWS` = 9 × 13 (⚰️ o 6×6 da proposta original da spec), malha "odd-q" (`neighbors`), seis vizinhos por casa; borda = primeira/última linha ou coluna (`isBorder`).
+- Campo `REDIL_COLS` × `REDIL_ROWS` = 9 × 9 (D-108, 09/12/2026, §D108-HUNT-9X9; ⚰️ era 9 × 13, e o 6×6 da proposta original), malha "odd-q" (`neighbors`), seis vizinhos por casa; borda = primeira/última linha ou coluna (`isBorder`).
 - Quatro tipos de casa (`RedilCell`): `active` (livre; o jogador bloqueia, o selvagem pisa), `inactive` (fixa, o selvagem NÃO pisa), `super` (fixa que o jogador NÃO bloqueia mas o selvagem pisa) e `hole` (buraco, só no interior; age como inativa). O bloqueio do jogador vai para `blocks` e só vale em casa `active` sem o selvagem (`canBlock`).
 - Turno (`playTurn`): o bloqueio entra, depois o selvagem anda (`wildStep`: busca em largura até a borda mais próxima, empate sorteado). Sem caminho = `captured`; pisou na borda = `escaped`; jogada inválida devolve o mesmo tabuleiro.
-- Geração (`redilForLevel`): o selvagem nasce no centro, a pelo menos `REDIL_MIN_START_DIST` = 4 passos da borda (`distToBorder`); inativas fixas sorteadas entre 10 e 14 no nível 1, uma a menos por nível, até o piso `REDIL_INACTIVE_FLOOR` = 6; buracos 3 a 5; superativas 1 a 2. O campo só é aceito se um jogador guloso (`redilBotMove`, `botWins`) o vence em 3 sementes no nível 1, 2 nos níveis 2 e 3, 1 nos níveis 4 e 5, e sem exigência do 6 em diante (mais difícil). Esgotadas as 300 tentativas, devolve campo vazio com aviso no console.
+- Geração (`redilForLevel`): o selvagem nasce no centro, a pelo menos `REDIL_MIN_START_DIST` = 4 passos da borda (`distToBorder`); obstáculos fixos são buracos, `REDIL_OBSTACLES` = 14 a 16 contando as superativas (1 nos níveis 1–3, depois 2), e a fração espalhada pelo campo sobe 25% por nível; ⚰️ as inativas sorteadas (10 a 14, piso `REDIL_INACTIVE_FLOOR`) não existem mais. O campo só é aceito se um jogador guloso (`redilBotMove`, `botWins`) o vence em 3 sementes no nível 1, 2 nos níveis 2 e 3, 1 do nível 4 em diante (D-108b: todo campo é vencível pelo bot; ⚰️ "sem exigência do 6 em diante"). Esgotadas as 300 tentativas, cai para o nível anterior; no nível 1, devolve campo vazio com aviso no console.
 - Recompensa (`redilBits`): `REDIL_BITS_PER_CAPTURE` = 2 Bits por captura, no máximo `REDIL_MAX_BITS` = 20 por sessão, dentro do teto por categoria dos minigames (`MINIGAME_BITS_PER_DAY`, [§46](#moedas)). A tela paga UMA vez ao escapar ou ao sair com capturas, e a captura em curso já conta.
 - Arte (`src/components/mente/huntTileArt.ts`): sete tiles `HuntTile` (`ativo`, `inativo`, `bloqueio`, `superativo`, `faltante`, `destaque`, `saida`) na proporção `HUNT_TILE_RATIO` (25/16); tile sem arquivo cai em placeholder SVG.
 
@@ -6687,9 +6725,10 @@ Tudo abaixo é o que o código de `3990a1eb3` faz em 09/12/2026. Decisões: `REG
 ### 71.3 Modal "Hoje", sapo e grilo, Planejar o dia (SPEC-v4, PD-1 a PD-9, D-39/D-84)
 
 - **"Meu compromisso de hoje"** (`DayGoalsModal`, [§66 do REGISTRO](../REGISTRO-DE-DECISOES.md)): em 09/12/2026 (#1720) as linhas ficam à esquerda, o sapo e o grilo ficam fixos no topo da bandeja e os textos de ajuda saíram; só visual, a regra de marcar o dia não mudou. As tarefas marcadas viram o foco do dia, até `MAX_DAILY_FOCUS` (3).
-- **Sapo e grilo** (`src/utils/dayMarks.ts`: `MarkKind` `frog`/`cricket`, `MARK_KEY`; marcadores `DayMarks` em `dayPlan.ts`): 1 sapo (a mais difícil) e 1 grilo (leva 2 minutos) por dia, em tarefa OU hábito; podem cair no mesmo item; vivem no plano do dia, e plano de outro dia não herda nada (`marksOfToday`). **D-84 (08/12/2026, `§D84-CHAVE-SO-NA-OFICINA`):** ⚰️ salvar o compromisso dava a chave (`newMarkKeys`/`markKeyGrants` saíram). Hoje a chave do dia (`brejo` = sapo, `relampago` = dois minutos, `MARK_KEY`) sai SÓ na Oficina, ao concluir a etapa; os dois cards da Oficina são escolha única (radio) e escolher não marca como feito; a escolha grava o marcador no item (`markInDayPlan`). O tutorial do gesto (`COACH_SAPO_GRILO`) fica em `grants` do save e aponta uma tarefa antes de um hábito (D-40). D-39: ícone do marcador na linha da Home passou de 16 para 32 px.
+- **Sapo e grilo** (`src/utils/dayMarks.ts`: `MarkKind` `frog`/`cricket`, `MARK_KEY`; marcadores `DayMarks` em `dayPlan.ts`): no dia vale **1 sapo OU até 3 grilos** (`MAX_CRICKETS`, `addMark`: marcar um tipo tira o outro; D-115, 10/12/2026, §D115-SAPO-OU-GRILOS; ⚰️ "1 sapo e 1 grilo" no mesmo dia), em tarefa OU hábito; vivem no plano do dia, e plano de outro dia não herda nada (`marksOfToday`). **D-84 (08/12/2026, `§D84-CHAVE-SO-NA-OFICINA`):** ⚰️ salvar o compromisso dava a chave (`newMarkKeys`/`markKeyGrants` saíram). Hoje a chave do dia (`brejo` = sapo, `relampago` = dois minutos, `MARK_KEY`) sai SÓ na Oficina, ao concluir a etapa; os dois cards da Oficina são escolha única (radio) e escolher não marca como feito; a escolha grava o marcador no item (`markInDayPlan`). O tutorial do gesto (`COACH_SAPO_GRILO`) fica em `grants` do save e aponta uma tarefa antes de um hábito (D-40). D-39: ícone do marcador na linha da Home passou de 16 para 32 px.
+- **Ingredientes e pratos (D-115, `src/utils/markKitchen.ts`, `restaurantMenu.ts`):** concluir o item marcado rende 1 ingrediente (`payMarkIngredient`, estoque até `MARK_STOCK_CAP`; desmarcar devolve se ainda não foi gasto). **Sapo Assado** pede 3 sapos (1º chef); **Espetinho de Grilo** pede 9 grilos (2º chef); domingo os dois. Prato do sapo: +`FROG_XP_PCT` (5%) de XP de Vínculo em item não marcado; do grilo: +`CRICKET_REGEN_PCT` (5%) de recuperação de energia; `MARK_BUFF_HOURS` = 12 h; o mesmo renova, os dois coexistem; nada de combate. Espelho `functions/api/_markKitchen.js`.
 - **Planejar o dia** (grade `AgendaSheet`, dado puro em `src/utils/agendaSave.ts`, `GameState.agenda`; espelho de sanitização no servidor `functions/api/_agenda.js`): compromisso de horário, SEPARADO de hábito e tarefa. Não vira `task`, não conta na meta do dia e não entra no plano de reafirmação. Recorrência por dias da semana, `skips` e o check POR DIA `agenda.done` (`{ id, day }`, teto `AGENDA_MAX_DONE` = 200, PD-9, 08/12/2026): o recorrente volta desmarcado no dia seguinte, o check vale também em hora que já passou, e NÃO paga nada. A única coisa que pontua é o hábito "Planejar o dia" (`AGENDA_HABIT_CATALOG_ID` = `proposito-planejar-dia`, semeado uma vez, `agendaSeedAction`/`adotarHabitoAgenda`), e só o botão "Plano ok" o conta: salvar ou apagar compromisso não marca mais o hábito (#1693). Tetos: `AGENDA_MAX_ITEMS` = 100, `AGENDA_MAX_NAME` = 80. Dado sensível como o Caderno: o nome do compromisso nunca sai para IA, telemetria, perfil ou clã.
-- **Pop-ups no padrão central** (SPEC-v4, PR1): criar e editar tarefa/hábito, convite de nível e catálogo abrem em `placement="center"`, sem fechar pelo fundo. Nível de hábito e recompensa seguem as regras da SPEC-v4 (recompensa igual em todos os níveis; nível só muda pelo convite ou pela oferta de leveza).
+- **Pop-ups no padrão central** (SPEC-v4, PR1): criar e editar tarefa/hábito, convite de nível e catálogo abrem em `placement="center"`, sem fechar pelo fundo. Nível de hábito e recompensa seguem as regras da SPEC-v4 (recompensa igual em todos os níveis; nível só muda pelo convite ou pela oferta de leveza). Desde 13/12/2026 o convite de **subir** conta dia sem registro como perdido (`constanciaParaSubir`, `src/utils/catalogLevelSignal.ts`, janela `LEVEL_UP_WINDOW_DAYS`, contada desde o início do nível); o convite de descer segue perdoando ausência.
 
 **Régua.** `src/components/DayGoalsModal.render.test.tsx` (+ `.marks.` e `.demoSuggestions.`), `src/components/AgendaSheet.render.test.tsx`, `src/utils/agendaSave` (testes ao lado), `src/utils/dayPlan` (testes ao lado). **O que NÃO faz:** a agenda não paga Bits nem XP; marcar sapo ou grilo não paga nada além da chave que a Oficina concede.
 
@@ -6754,3 +6793,91 @@ Tudo abaixo é o que o código de `3990a1eb3` faz em 09/12/2026. Decisões: `REG
 **Régua.** `src/utils/petVoice.test.ts`, `src/utils/petVoice.carater.test.ts`, `src/utils/vozSoulmon.contract.test.ts`, `src/plugins/widgetVozDoJogo.contract.test.ts`, `src/utils/dicasDeLoading.test.ts`.
 
 **⚠️ Divergências para o `STATUS.md`:** (1) o REGISTRO não tem decisão própria para D-48 (catálogo remoto), e D-102 aparece uma vez só (conferir se é seção completa). (2) `07-DADOS-E-SAVE.md` precisa dos campos `diaAtipico`, `agenda.done` e `nightmares.outcomes`; este lote não os documenta lá. (3) `docs/design/habitos/` tem SPEC-v4 mas não SPEC-v5, que o código cita para o dia atípico.
+
+---
+
+<a id="chat"></a>
+## 72. 💬 Chat do Soulmon
+
+**Em uma frase.** A mensagem passa por segurança, comando, cena e só então IA. Referência técnica: [`docs/CHAT-SOULMON.md`](../CHAT-SOULMON.md).
+
+**A ordem (`ChatBox.handleSendMessage`).** (1) **Crise** (`chatSafetyDecision`/`needsBridge`, `src/utils/chatSafety.ts`): resposta
+local fixa; a mensagem não sai do aparelho. (2) **Comando** (`runChatLook`, `src/utils/chatLook.ts` + `detectChatCommand`,
+`chatCommands.ts`). (3) **Cena** (`chatScenes.ts`). (4) IA, ou resposta local sem IA (`chatVoiceLines.ts`, `petResponses`).
+
+**Crise (29 e 30/12/2026 nos comentários e commits).** Expressão comum ("morrendo de sono") apaga só o próprio trecho e o resto
+ainda é checado (`semIdiomatico`); **despedida explícita** ("quando você ler isto não vou mais estar aqui") entrou no léxico,
+junto de ser um peso, melhor sem mim, sem motivo para viver, dormir e não acordar e ninguém sentir falta. "Adeus"/"tchau"
+soltos não disparam. O próprio código registra que falta revisão de psicólogo. Régua: `chatSafety.test.ts`,
+`chatSafety.peso.test.ts`.
+
+**Comandos.** Reconhecidos no aparelho, sem IA, cota ou rede; a frase inteira tem de ser o pedido (máx.
+`MAX_COMMAND_LENGTH` = 80). Aparência (interface, tema, idioma PT/EN, visual da casa que a pessoa já tem, sons, música, tela
+anos 90) aplica direto pelas funções da tela e oferece **Desfazer**. Navegação (prédio, área, tela, jogo) respeita as travas
+de cada tela e do Vínculo, não compra nem gasta nada, e não roda durante o tutorial. Criar hábito/tarefa, conta, compra,
+notificação e privacidade **não** são comandos. Régua: `chatCommands.test.ts`, `ChatBox.comandos.render.test.tsx`.
+
+**Cenas.** "Como estou indo?" e "onde tenho dificuldade?" são respondidas no aparelho com fatos do save (`SCENE_IDS`, cada
+fala descansa `LINE_REST_DAYS` = 3 dias). O nome do hábito aparece só na tela; no histórico enviado à IA vai "esse hábito".
+Dia difícil (humor baixo ou dia atípico) acolhe (`isBadDay`). Só PT e EN.
+
+**Nick.** O Soulmon chama a pessoa pelo apelido (`nickDoJogador.ts`, `NICK_RATE` = 1/3 nas falas; sempre no cumprimento local). O nick
+não vai à IA: viaja o marcador `{nick}` e a tela troca. Demo e quem não escolheu: sem chamado.
+
+**Cota de IA** (`AI_LIMITS.chat`, `functions/api/_aiGuard.js`): 20/dia demo, 100/dia paga, 250/dia no total, 4/min por conta.
+
+<a id="geracao-nascimento"></a>
+## 73. 🎨 Geração de arte e nascimento (desde 14/12/2026)
+
+**Sem teto de geração por conta** (dono, §GEN-SEM-TETO): `AI_LIMITS.sprite` tem `perAccount`, `perAccountLifetime` e
+`perFormLifetime` infinitos; ficam os globais `globalDay` 100 e `globalMonth` 800, o teto por ip-hash e os das tentativas do
+bebê. ⚰️ "6 por dia", "15 vitalícias", "1 por forma" e o "Gerar de novo" mensal não existem mais. Forma já desenhada volta do
+cache; redesenhar custa `SPRITE_REGEN_COST_CREDITS` = 50 Diamantes (`src/utils/spriteRegen.ts`, espelho `_spriteRegen.js`).
+
+**Nascimento grátis (dono, 14/12/2026).** Com o início pelo bebê ligado (`inicioBBLigado`), todo jogador grátis, com ou sem a
+vaga do brinde, nasce do **elemento das respostas** (`receptaculo.elemento`), e o rookie pronto é o do mesmo bebê; nunca cai
+direto num rookie pronto (`SoulmonOnboarding.tsx` › `finish`). Quem tem a vaga do brinde leva o rookie exclusivo gerado. O
+bebê evolui para a Rookie do seu elemento (D-28, 10/12/2026) onde há arte (`src/data/rookiesSelvagens.ts`, 80 arquivos em
+29/12/2026); sem ela, cai no elemento do receptáculo ou no inicial. Metamorfose larva → pupa → adulto: ver [§22](#oraculo).
+
+<a id="evento-retro-visual"></a>
+## 74. 🎄 Winterveil, retrospectiva do mês e visual da casa
+
+**Winterveil 2026** (`functions/api/_natal.js`, autoridade; cliente `src/utils/natal.ts`, `natalCatalogo.ts`): de 15/12/2026 a
+05/01/2027, com 7 dias extras para receber o que foi cumprido (`natalConcede`). `NATAL_MARCOS`: fundo com 10 dias jogados em
+dezembro; moldura entre 19 e 25/12; 1 caixa com 10 presentes a amigos, caixas com 25; guirlanda com 3 convidados válidos;
+assinante num dia do evento leva árvore e pisca-pisca (e o fundo com neve na meta). Tudo cosmético.
+
+**Retrospectiva do mês** (09/12/2026, §RETRO-MENSAL; `src/utils/monthlyRetro.ts`): resume o mês anterior (hábitos cumpridos,
+tarefas, dias com algo feito, hábito mais constante), abre na Home do dia 1 ao 7 (`MONTHLY_RETRO_LAST_DAY`; 8 se o 7 for
+segunda), uma vez por mês, depois da semanal, fora da demo, sem bônus, comparação nem número em zero. Card compartilhável. Régua:
+`monthlyRetro.test.ts`. Pedido de avaliação na Play: no máximo 1 por dia e nunca depois de aceito (`canAskReview`,
+`src/utils/playReview.ts`).
+
+**Visual da casa (servidores).** Liberados: **Soul Flame** (`padrao`) e **Cotton Candy** (`rosa`), ambos grátis
+(`HOME_SKINS_LIBERADAS`, `src/utils/homeSkin.ts`); equipar Cotton Candy equipa junto o fundo Cherry Grove, que é grátis desde
+14/12/2026. Cenário, decoração e visual possuídos se equipam em Editar Home, não no Mercado (§D55). **Fundos de dia e noite**
+pelo relógio do aparelho, 6h–18h dia (`src/utils/fundoHorario.ts`, 27/12/2026) e **filtro de tela anos 90** opcional, só na
+arte do fundo, desligado por padrão (`fundoCrt.ts`).
+
+<a id="elementos-16"></a>
+## 75. 🧪 16 elementos promovidos a completos (26/12/2026)
+
+Os 16 do roster 193–204 e 208–211 entraram em `ELEMENTOS_CURADOS` (`CURADOS_PROMOVIDOS_DATA`) com essência, Biblioteca,
+Match-3, masmorra/Rift e Arena (dono, §ELEM-16). Tetos hoje: `ELEMENT_DEX_MAX` = 290 (`elementDex.ts`, espelho
+`_elementDex.js`) e `ESSENCE_MAX_KEYS` = 306. Os totais 261/273/274 citados em seções datadas acima são daquelas datas.
+Receitas de 5 ou mais componentes não saem na evolução (teto 4).
+
+<a id="combate-economia-2026-12"></a>
+## 76. ⚔️ Outras regras que mudaram entre 09/12 e 29/12/2026
+
+- **Vantagem por tipo** (D-110): caminho da forma, ciclo Harmonia > Benevolência > Poder > Harmonia, ±1 golpe no PvE somado ao
+  elemento com teto ±`TYPE_ADVANTAGE_CAP` (2), fora dos 5% (`src/utils/typeAdvantage.ts`); no PvP, peso reduzido (§D110).
+  Rookie não tem tipo. Régua `combate/duel.test.ts`.
+- **Match-3**: o especial "Cruz" saiu do sorteio do Boss (`BOSS_RETIRED`) e "Sem segundo turno" vale para os dois lados
+  (`noExtra`, §M3-BOSS-REGRAS). Na Aventura, duas cores do tabuleiro distam ao menos `M3_MIN_MATIZ` = 40 graus, relaxando se
+  não fecharem 6 (§554, `match3Cores.ts`).
+- **Calabouço**: fechar o app no meio da luta consome o passo como derrota ao reabrir (`pending` em `rogueDungeonSave.ts`,
+  tratado em `rogueDungeon.ts`).
+- **Ritmo do foco**: 15/5, 25/5 (padrão), 50/10 e 90/20 (§RITMO-LAPIS, `FOCO_MODE_IDS`, §61).
+- **Matérias**: 16 gavetas no save, 6 materiais na tela (§ECONOMIA-FRASCOS, `materialCopy.ts`).

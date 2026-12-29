@@ -23,7 +23,14 @@
 > **Atualizado em:** 21/09/2026 (QA geral, etapa 4); **corrigido em 11/10/2026** (run `beta-play-01`, contradições C1-C12 do dossiê).
 > Estado do que já está feito: `docs/STATUS.md` §3.2.
 >
-> ## Estado real (20/10/2026): teste fechado no ar, com usuários reais; próximo = produção
+> ## Estado real (29/12/2026): em PRODUÇÃO na Play
+>
+> O app está público na loja. A versão 35 (1.4.0-ea3) saiu em produção em 11/12/2026, em 178 países,
+> e o `versionCode` 39 (1.4.0-ea7) é a versão do `android/app/build.gradle` e da atualização de
+> 21/12/2026. O lançamento oficial divulgado é 01/01/2027. Ficha no ar: [`PLAY-FICHA.md`](PLAY-FICHA.md)
+> §0a. Vídeos: [`DIVULGACAO.md`](DIVULGACAO.md).
+>
+> ## ⚰️ Estado em 20/10/2026 (superado): teste fechado no ar, com usuários reais; próximo = produção
 >
 > Segundo o dono (20/10/2026), o app está em **teste fechado** na Play e será divulgado para
 > recrutar testadores. Feito, pelos próprios docs e commits: AAB com `versionCode` 21 no teste

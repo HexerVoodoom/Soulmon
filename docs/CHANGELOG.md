@@ -14,6 +14,49 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
 ---
 
+## 2026-12 (9 a 29) — Tipos no combate, Grove que alimenta, talentos novos e chat que entende
+
+- **Combate:** o tipo da forma (Poder, Benevolência, Harmonia) agora dá vantagem; o Pedra, Papel, Tesoura usa os três tipos. O especial ganhou rastro nas cores do elemento, impacto na tela e sons novos. No Pesadelo, quem torce ganha.
+- **Rift:** do estágio Champion em diante a subida ficou gradual, sem parede.
+- **Economia:** conquistas com níveis e novas conquistas, Frasco de Alma por Pontos de Conquista (e um por mês para assinantes), 6 materiais no lugar de 16.
+- **Grove e cozinha:** o fruto das árvores do clã vira comida e enche fome e energia; sapos e grilos viram pratos.
+- **Elementos e criaturas:** mais 16 elementos viram completos, com formas, poções e chips; criaturas larvais novas podem passar por casulo antes de virar besouro, borboleta ou mariposa.
+- **Vínculo:** árvore de talentos refeita, com 48 pontos e três ramos.
+- **Visual:** nova aparência Cotton Candy, cenários de dia e de noite, filtro de tela dos anos 90 opcional, ícones e sonhos com arte nova.
+- **Hábitos:** pontos por categoria equilibrados, categoria obrigatória ao criar, retrospectiva do mês.
+- **Chat:** o Soulmon fala no jeito do seu arquétipo, chama você pelo apelido, abre jogos e lugares, muda aparência, idioma e som a pedido, e responde com cuidado a sinais de crise.
+- **Widget:** lista de compras e relógio.
+- **Convites:** códigos de criador.
+- **Computador:** mapa em 3D na versão desktop, ainda com blocos provisórios.
+- **Correções e segurança:** recompra após estorno, login com Google no Android, aviso quando a nuvem tem um progresso mais novo, botão voltar e foco em telas cheias.
+
+## 2026-12 (1 a 8) — Lançamento antecipado e Natal
+
+- Prêmios por dias ativos no acesso antecipado e evento de Natal, com convite de amigo.
+- Assinatura (Membership) e indicação de amigos.
+- Hábitos com meta por nível, "quanto você fez?" e dia atípico.
+- "Planejar o dia", sonho ou pesadelo em tela cheia, minijogo Hunt.
+- Skins da Home, novos widgets e base de outros idiomas.
+- A moeda paga passa a se chamar **Diamantes**.
+
+## 2026-11 — Formas, Rift, clã e Home nova
+
+- Árvore de evolução com três caminhos, troca de forma grátis e evoluir que nunca reduz.
+- Rift sem teto de nível, com mapa de andares; companheiro invocado no especial.
+- Forja (Hexsmith) com coroas de efeito; a criatura ganha elementos combinados.
+- Amigos por convite, cartas do correio, guerra e prédios do clã.
+- Home redesenhada, Configurações reorganizadas e telas de carregamento.
+- Envio de feedback e pedido de revisão do desenho do seu Soulmon.
+
+## 2026-10 — Teste fechado na Google Play
+
+- Em 20/10/2026 o app entrou em teste fechado na Google Play.
+- Combate refeito: cena em tela cheia, golpes por elemento, torcida e golpe especial.
+- Arena, Torneio, Duelo, Endless Rift e guerra de clãs.
+- Missões diárias e semanais, Vínculo com árvore de talentos, equipamento da Forja.
+- Oficina de Foco, Caderno, Mapa renovado, registro de humor e novos minijogos.
+- Trilha sonora, tour de boas-vindas com o corvo Rook e entrada em inglês primeiro.
+
 ## 2026-09-28 — Catálogo de atividades curado (F1–F4)
 
 - **Onboarding com sugestão inicial**: além das perguntas abertas de sempre

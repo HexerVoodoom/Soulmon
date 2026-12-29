@@ -63,7 +63,8 @@ const OBSOLETAS: Obsoleta[] = [
   { re: /\busePveBattle\b/, motivo: 'hook apagado no PR4 (a Masmorra/Pesadelo usam o núcleo `utils/combate/`)' },
   { re: /\bTIER_BASE\b/, motivo: 'tabela de base por tier apagada no PR4 (`dungeonFoe` é relativo ao level)' },
   { re: /\b(?:hpMult|atkMult|speedBump)\b|\bdmgReduction\s*=\s*min\(/, motivo: 'multiplicadores do motor antigo da Masmorra, apagados no PR4' },
-  { re: /torcida (?:na|no|da|do) (?:Masmorra|Pesadelo)|gauge (?:do|da|de)[^.\n|]{0,24}(?:Masmorra|Pesadelo)|(?:Masmorra|Pesadelo)(?: e (?:o )?(?:Masmorra|Pesadelo))? (?:têm|tem|com|ganha|usa)(?: a)? torcida/i, motivo: 'a Masmorra e o Pesadelo NÃO têm torcida (contexto §2.19, 06/10/2026)' },
+  // O Pesadelo saiu desta regra: ele TEM torcida (`NIGHTMARE_KNOBS.guardPerCheer`; dono 29/12/2026, REGISTRO §PESADELO-TORCIDA-GANHA).
+  { re: /torcida (?:na|da) Masmorra|gauge (?:do|da|de)[^.\n|]{0,24}Masmorra|Masmorra (?:têm|tem|com|ganha|usa)(?: a)? torcida/i, motivo: 'a Masmorra NÃO tem torcida (contexto §2.19, 06/10/2026)' },
   { re: /evocacao[^.\n|]{0,60}escola (?:de )?skill|escola (?:de )?skill[^.\n|]{0,40}evocacao/i, motivo: '`evocacao` deixou de ser escola de SKILL no PR9b (segue só como pontos da ficha)' },
 ];
 
@@ -80,7 +81,7 @@ describe('docs/manual e CLAUDE.md × o que o combate v3 apagou', () => {
     expect(barra('`evocacao` é a escola de skill do mago.')).toBe(true);
     // e a lápide/negação é aceita:
     expect(barra('⚰️ `PLAYER_STATS` saiu no PR4.')).toBe(false);
-    expect(barra('Masmorra e Pesadelo não têm torcida.')).toBe(false);
+    expect(barra('A Masmorra não tem torcida.')).toBe(false);
     expect(barra('o `usePveBattle` foi apagado')).toBe(false);
   });
 
