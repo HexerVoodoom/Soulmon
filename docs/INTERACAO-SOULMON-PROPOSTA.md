@@ -1,9 +1,16 @@
 # Interação com o Soulmon: pesquisa e proposta
 
-> **Estado:** proposta, aguardando decisão do dono (28/12/2026). Nada aqui está implementado.
+> **Estado:** caminho decidido pelo dono em 28/12/2026 (seção 0). Implementação em pacotes (seção 7); cada merge pede novo sim.
 > **Pedido do dono:** comandos pela conversa, personalidade perceptível, e um chat que entenda o que o jogador faz.
 > **Contrato vigente das ações:** `CHAT-SOULMON.md`. Este documento propõe o que vem depois dele.
 > **Limites que não mudam:** o Soulmon não é tratamento, não avalia risco e não faz triagem. A cláusula SAFETY e o bloco NEVER de `functions/api/chat.js` valem para tudo abaixo, inclusive para o motor por regras. O modelo nunca escreve no save.
+
+## 0. Decisões do dono (28/12/2026, em modal)
+
+1. **Caminho:** regras + IA como voz. Custo zero.
+2. **Reserva de IA:** trocar o Gemini gratuito pela IA gratuita da Cloudflare, sem gasto, depois de um teste de 50 conversas em português.
+3. **Comandos:** os quatro grupos aprovados (aparência, idioma e som, jogos, lugares e telas). Conta, compras, notificações e privacidade ficam fora.
+4. **Hábito parado:** o Soulmon pode citar pelo nome o hábito quieto e convidar a uma versão mais leve, quando perguntado **e também por conta própria**, no máximo uma vez por dia e nunca em dia ruim. O nome não sai do aparelho; nunca conta falha nem cobra.
 
 ## Resumo em seis linhas
 
@@ -153,7 +160,7 @@ mensagem
 | Fechou tudo | devidos de hoje todos feitos | nomeia o ato e o efeito, sem "parabéns" |
 | Melhor horário | maioria das conclusões numa parte do dia | comenta o padrão ("de manhã as coisas andam") |
 | Área forte | uma categoria concentra as conclusões | comenta a área |
-| Hábito quieto | um hábito sem registro há 2 dias ou mais | **só quando perguntado**: convida a uma versão mais leve ou a um plano "depois de X, eu faço Y" |
+| Hábito quieto | um hábito sem registro há 2 dias ou mais | quando perguntado, ou por conta própria no máximo 1 vez por dia e nunca em dia difícil (decisão 4): cita o hábito e convida a uma versão mais leve ou a um plano "depois de X, eu faço Y" |
 | Descansou | usou escudo de descanso | trata como cuidado |
 | Muita coisa aberta | muitas tarefas abertas | pergunta qual é a única de hoje; não conta as outras |
 | Pergunta "como estou indo" / "onde tenho dificuldade" | `FEEDBACK_ASK` ampliado | junta até dois fatos acima |
