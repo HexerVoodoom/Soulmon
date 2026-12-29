@@ -483,7 +483,7 @@ ${manias.length ? `- Your own little quirks (mention one only now and then, when
 ` : ''}`;
 }
 
-function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, language, aiSettings, context, extra = '' }) {
+function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, language, aiSettings, context, nick = false, extra = '' }) {
   const s = aiSettings || { tone: 'casual', emojiIntensity: 'medium', motivationStyle: 'balanced', customKeywords: '', temperature: 0.85 };
   const ispt = language === 'pt-BR';
 
@@ -553,7 +553,8 @@ RESPONSE RULES:
 - Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
 - Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
 ${characterBlock(s.character)}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
-- Length: BRIEF — max 2-3 short sentences
+${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Use it now and then, when it sounds natural, at most once per reply; never translate, explain or alter {nick}. Never in the SAFETY answer.
+` : ''}- Length: BRIEF — max 2-3 short sentences
 - Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
 DO NOT: write long responses, be generic/robotic, go off-topic.
@@ -730,7 +731,7 @@ export async function onRequestPost({ request, env }) {
     try {
       result = await callChatModel(env, {
         messages: [
-          { role: 'system', content: buildSystemPrompt({ petName: String(petNameRaw || 'Soulmon').slice(0, 40), mood, evolutionStage, dominantBranch, language, aiSettings, context: sanitizeChatContext(body?.context), extra }) },
+          { role: 'system', content: buildSystemPrompt({ petName: String(petNameRaw || 'Soulmon').slice(0, 40), mood, evolutionStage, dominantBranch, language, aiSettings, context: sanitizeChatContext(body?.context), nick: body?.nick === true, extra }) },
           // A memória de sessão entra ENTRE o sistema e a mensagem nova, que é
           // onde o histórico de uma conversa vai. O bloco `NEVER` continua no
           // fim do system prompt, então nada que venha aqui tem precedência
