@@ -45,7 +45,7 @@ const IN_AREA = / (?:(?:n|d)[oa]|in(?: the)?|at the) (?:arena|exploracao|explora
 
 const WISH = "(?:quero|queria|gostaria de|to querendo|bora|vamos|partiu|posso|i want(?: to)?|i wanna|wanna|i(?:'d| would) like(?: to)?|let me|let'?s|gimme|give me|me da|manda)";
 /** Artigos e preposições: a ÚNICA coisa que cabe entre o verbo e o alvo. */
-const GLUE = "(?:o|a|os|as|um|uma|pro|pra|pros|pras|para|no|na|nos|nas|ao|em|de|do|da|com|the|to|in|on|into|my|your|our|meu|minha|meus|minhas|nosso|nossa|nossos|nossas|some|it|que|back)";
+const GLUE = "(?:o|a|os|as|um|uma|pro|pra|pros|pras|para|no|na|nos|nas|ao|em|de|do|da|com|the|to|in|on|into|my|your|our|meu|minha|meus|minhas|nosso|nossa|nossos|nossas|some|it|que|back|de volta|num|numa|ess[ea]|est[ea]|aquel[ea]|this|that)";
 /** O próprio app como objeto: "deixa O APP no modo escuro". */
 const APP = '(?:app|aplicativo|jogo|game|tela|screen|interface|tudo|everything|isso|visual|tema|theme|fundo|background|casa|house|home)(?: (?:screen|skin))?';
 const SET = '(?:mud(?:a|ar|e)|troc(?:a|ar)|troque|coloc(?:a|ar)|coloque|bot(?:a|ar|e)|poe|por|ponha|deix(?:a|ar|e)|ativ(?:a|ar|e)|lig(?:a|ar)|ligue|us(?:a|ar|e)|volt(?:a|ar|e)|pass(?:a|ar)|switch(?: back)?|change|set|put|make|enable|activate|turn on|go(?: back)?|bring back)';
@@ -54,10 +54,10 @@ const UNSET = '(?:deslig(?:a|ar)|desligue|desativ(?:a|ar|e)|tir(?:a|ar|e)|remov(
 const g = `(?:${GLUE} )*`;
 /** Verbo de ligar/trocar (ou só o desejo) + alvo; `bare` = o nome exato sozinho também vale. */
 const on = (target: string, bare = false) =>
-  new RegExp(`^(?:(?:${WISH} )?(?:${SET} )|${WISH} )${bare ? '?' : ''}${g}(?:${APP} ${g})?(?:${target})(?: on)?$`);
+  new RegExp(`^(?:(?:${WISH} )?(?:${SET} )|${WISH} )${bare ? '?' : ''}${g}(?:${APP} ${g}){0,2}(?:${target})(?: on| thing)?$`);
 /** Verbo de desligar + alvo, ou "turn X off" / "X off". */
 const off = (target: string) =>
-  new RegExp(`^(?:(?:${WISH} )?${UNSET} ${g}(?:${target})|(?:turn |switch )?${g}(?:${target}) off)$`);
+  new RegExp(`^(?:(?:${WISH} )?${UNSET} ${g}(?:${target})(?: thing)?|(?:turn |switch )?${g}(?:${target}) off)$`);
 
 const LOOK = '(?:interface|visual|layout|versao|version|modo|mode|ui|look|design|estilo|style)';
 const MINIMAL = `(?:${LOOK} )?(?:mais |more )?(?:minimalista|minimalist|minimal)(?: ${LOOK})?|${LOOK} (?:mais )?(?:simples|limp[oa]|clean)|(?:simple|clean) ${LOOK}`;
@@ -68,10 +68,10 @@ const LIGHT = '(?:tema|modo|theme|mode) (?:claro|light|diurno|day)|(?:light|day)
 const SKIN = '(?:visual|tema|theme|skin|look|casa|estilo|style)';
 const ROSA = `${SKIN} (?:do |da )?(?:cotton candy|algodao doce|rosa|pink)|(?:cotton candy|pink) ${SKIN}`;
 const ROSA_HOUSE = new RegExp(`^(?:${WISH} )?${SET} ${g}(?:casa|house|home) ${g}(?:rosa|pink)$`);
-const ROSA_NAME = new RegExp(`^(?:(?:${WISH} )?${SET} ${g}(?:${APP} ${g})?(?:cotton candy|algodao doce)|(?:quero|queria) o cotton candy)$`);
+const ROSA_NAME = new RegExp(`^(?:(?:${WISH} )?${SET} ${g}(?:${APP} ${g}){0,2}(?:cotton candy|algodao doce)|(?:quero|queria) o cotton candy)$`);
 const FLAME = `(?:${SKIN} (?:do |da )?)?soul flame(?: ${SKIN})?`;
 const RETRO = '(?:retro|anos 90|dos anos 90|crt|de tubo|90s|old school)';
-const CRT = `(?:(?:modo|efeito|filtro) (?:de )?)?(?:tela|modo|efeito|filtro|visual|tv) (?:antig[oa]|${RETRO})|(?:${RETRO}|old) (?:tv )?(?:screen|mode|look|effect|filter|tv)|crt`;
+const CRT = `(?:(?:modo|efeito|filtro) (?:de )?)?(?:tela|modo|efeito|filtro|visual|tv) (?:antig[oa]|${RETRO})|(?:${RETRO}|old) (?:tv )?(?:screen )?(?:screen|mode|look|effect|filter|tv)|crt`;
 
 const MUSIC = '(?:musica|musiquinha|trilha sonora|music|soundtrack|bgm)(?: de fundo)?|background music';
 const SOUND = 'som|sons|barulhos?|(?:efeitos?(?: sonoros?| de som)?)|audio|sounds?(?: effects?)?|sfx';
@@ -128,7 +128,7 @@ const GAMES: ReadonlyArray<readonly [ChatGame, RegExp]> = [
   ['match3', game('match ?-? ?3|match three|elemental fusion|fusao elemental')],
   ['barrage', game('chuva de almas|soul barrage')],
   ['ppt', game('pedra papel (?:e |ou )?tesoura|rock paper (?:and )?scissors|jokenpo')],
-  ['dino', game('corrida(?: de obstaculos)?|obstacle run|dino(?: run)?|race', true)],
+  ['dino', game('corrida(?: de obstaculos)?|obstacle run|dino(?: run)?|race|running', true)],
 ];
 /** Lugares onde se joga: "quero jogar o Selo Faltante", "bora fazer um duelo". */
 const DO = `^(?:${WISH} )?(?:jog(?:ar|a)|faz(?:er)?|play|do) (?:(?:${GLUE}|${ROUND}) )*`;
@@ -151,7 +151,7 @@ const SHOW = '(?:abr(?:e|ir|a)|open(?: up)?|(?:me )?mostr(?:a|ar|e)|show(?: me)?
 const SEE = '(?:ver|olhar|ve|checar|conferir|see|check(?: out)?|look at|view)';
 const GO = '(?:ir|vai|entr(?:a|ar|e)|visitar|visit|go|enter)';
 const place = (name: string, level: 0 | 1 | 2) => new RegExp(
-  `^(?:(?:${WISH} )?(?:${[SHOW, ...(level < 2 ? [SEE] : []), ...(level < 1 ? [GO] : [])].join('|')})${level ? '|go to' : `|${WISH}(?= (?:pr[ao]s?|para|ao?|to)\\b)`}) ${g}(?:(?:tela|pagina) d[aoe]s? )?(?:${name})(?: (?:screen|page))?$`,
+  `^(?:(?:${WISH} )?(?:${[SHOW, ...(level < 2 ? [SEE] : []), ...(level < 1 ? [GO] : [])].join('|')})${level ? '|go to' : `|${WISH}(?= (?:pr[ao]s?|para|ao?|to)\\b)`}) ${g}(?:(?:tela|pagina|parte) d[aoe]s? ${g})?(?:(?:pet'?s?|soulmon'?s?|forge|arena|hall|lab) )?(?:${name})(?: (?:screen|page|section))?(?: d[eo] (?:meu )?(?:pet|soulmon))?$`,
 );
 const BUILDINGS: ReadonlyArray<readonly [string, string, 0 | 1 | 2]> = [
   ['jogos.salao', 'salao de jogos|jogos|joguinhos|mini ?-?games?|games|arcade|game room|games? hall', 1],
@@ -182,9 +182,9 @@ export const COMMAND_BUILDINGS: readonly string[] = BUILDINGS.map(b => b[0]);
 const SCREENS: ReadonlyArray<readonly [ChatScreen, string, 0 | 1 | 2]> = [
   ['map', 'mapa|map', 1],
   ['settings', 'configurac(?:ao|oes)|config|ajustes|settings', 0],
-  ['missions', 'missoes|missao|missions|quests', 0],
+  ['missions', '(?:missoes|missao|missions|quests)(?: (?:de hoje|do dia|for today))?', 0],
   ['mail', 'correio|cartas|caixa de correio|mail|mailbox|inbox', 1],
-  ['agenda', 'agenda|calendario|calendar', 1],
+  ['agenda', '(?:agenda|calendario|calendar)(?: (?:de hoje|for today))?', 1],
   ['backpack', 'mochila|backpack|inventario|inventory|bag', 1],
   ['guide', 'guia|guide', 1],
 ];
@@ -199,10 +199,29 @@ const PLACES = [
 
 const languageOf = (word: string): ChatCommand => ({ type: 'set_language', value: /ingles|english/.test(word) ? 'en-US' : 'pt-BR' });
 
+/** "tô entediado, quero jogar": a oração do pedido, na ponta da frase, precisa começar por verbo. */
+const ORDER = new RegExp(`^(?:${WISH}|${SET}|${UNSET}|${SHOW}|${START}|jog(?:ar|a)|play|toca|para|pare|stop|mute|check|fal[ae]|respond[ae]|speak|talk) `);
+/** Fala dos outros, plano para depois, condição ou negação: a oração solta não é pedido para agora. */
+const NOT_NOW = /\b(?:nao|nunca|don'?t|not|never|se|quando|if|when|depois|after|amanha|tomorrow|ontem|yesterday|diss\w+|falou|fala|diz|pediu|grit\w+|said|says|told|asked|tipo|like)\b/;
+
 export function detectChatCommand(message: string): ChatCommand | null {
-  let m = String(message ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[’`]/g, "'").replace(/[^\w\s'-]/g, ' ').replace(/\b(?:vc|ce)\b/g, 'voce').replace(/\bin[ -]game (?=\w)/g, '').replace(/\s+/g, ' ').trim();
-  if (!m || m.length > MAX_COMMAND_LENGTH) return null;
+  const texto = String(message ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (texto.trim().length > MAX_COMMAND_LENGTH) return null;
+  const direto = detectWhole(texto);
+  if (direto) return direto;
+  const partes = texto.split(/[,.;!?\n]+/).map(p => p.trim()).filter(Boolean);
+  if (partes.length < 2 || NOT_NOW.test(texto)) return null;
+  for (const p of [partes[partes.length - 1], partes[0]]) {
+    const c = ORDER.test(`${p} `) ? detectWhole(p) : null;
+    if (c) return c;
+  }
+  return null;
+}
+
+function detectWhole(texto: string): ChatCommand | null {
+  let m = texto
+    .replace(/[’`]/g, "'").replace(/[^\w\s'-]/g, ' ').replace(/\b(?:vc|ce)\b/g, 'voce').replace(/\bhj\b/g, 'hoje').replace(/\bin[ -]game (?=\w)/g, '').replace(/\s+/g, ' ').trim();
+  if (!m) return null;
 
   const inteira = m;
   while (HEAD.test(m)) m = m.replace(HEAD, '');
