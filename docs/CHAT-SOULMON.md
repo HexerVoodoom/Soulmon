@@ -91,7 +91,7 @@ Comportamento agora: 400 com ferramentas (qualquer motivo) -> 2ª chamada SEM fe
 quando não há Gemini (o ChatBox mostra mensagem calma; "AI unavailable" fica para rede/5xx). Log: só `error.code`,
 `error.type` e o modelo (nunca message, prompt, `failed_generation` ou chave). Se o 400 persistir, o `code` no log diz qual campo.
 
-## 9. Comandos pela conversa (aparência, idioma e som)
+## 9. Comandos pela conversa (aparência, idioma, som, jogos, lugares e telas)
 
 `ChatBox.handleSendMessage`: segurança (`chatSafetyDecision`) → comando (`runChatLook`, `src/utils/chatLook.ts`) → IA ou resposta local. O comando é reconhecido no aparelho por `chatCommands.ts`, não chama rede, não gasta cota e funciona com a IA desligada. O nome do Soulmon pode vir na frente ("Pingo, modo escuro"). A troca não entra no `history` enviado à IA.
 
@@ -108,6 +108,18 @@ quando não há Gemini (o ChatBox mostra mensagem calma; "AI unavailable" fica p
 - Aplica direto, com fala curta e toast "Desfazer". Já estava assim: só a fala, sem toast.
 - Idioma: a confirmação sai no idioma novo; "Desfazer" devolve o idioma base e o extra. Sair de um idioma extra remonta as telas e fecha a conversa, então nesse caso a fala vai no próprio toast.
 - Visual da casa: "Desfazer" devolve visual, fundo, tema e interface juntos.
-- Jogos, lugares e telas são reconhecidos por `chatCommands.ts`, mas ainda seguem para a conversa.
+
+Navegação (fala curta, sem "Desfazer", porque não muda dado):
+
+| Pedido | O que abre | Função (a mesma da tela) | Trava |
+|---|---|---|---|
+| "abre a loja", "open the blacksmith" | o prédio | `requestGoToBuilding` | demo, forma BB, cristal e sono: aviso da própria área; árvore de evolução na demo: recusa na fala |
+| "quero jogar Match 3" | o jogo (para na pergunta de modo; nada é cobrado antes) | `abrirJogo` (Fliperama) | dormindo: não abre; sem ticket/energia: leva ao Salão |
+| "abre o mapa" / "as configurações" | a tela | `goTo` | demo: sem Configurações |
+| "abre o guia" | o Guia | `setGuideModalOpen` | demo: não (mora nas Configurações) |
+| "abre as missões", "a agenda", "a mochila" | a folha | `setMissionsOpen`, `setAgendaOpen`, `setBackpackSignal` | |
+| "abre o correio" | a caixa | `openMailbox` | sem carta ou demo: só a fala |
+
+Com o tutorial da Home na tela, nenhum comando de navegação roda.
 
 Régua: `src/components/ChatBox.comandos.render.test.tsx`.

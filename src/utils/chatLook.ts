@@ -1,5 +1,5 @@
 /**
- * COMANDOS DE APARÊNCIA PELA CONVERSA (docs/CHAT-SOULMON.md §9): interface, tema, idioma, visual da casa, sons, música e tela anos 90.
+ * COMANDOS PELA CONVERSA (docs/CHAT-SOULMON.md §9): interface, tema, idioma, visual da casa, sons, música, tela anos 90, jogos, lugares e telas.
  * Aplica pelas MESMAS funções das telas, que o App entrega em `ChatLookApp`; no aparelho, sem rede e sem IA.
  * Mora fora do App (teto de bytes da entrada): entra no chunk do ChatBox.
  */
@@ -7,7 +7,12 @@ import type { UiSkin } from './uiSkin';
 import type { ThemeMode } from '../contexts/ThemeContext';
 import type { GameState } from '../contexts/GameStateContext';
 import type { SlotId } from './petStage';
+import type { SalaoGame } from '../components/play/PlaySheets';
+import type { BuildingId } from './gates';
+import type { ViewType } from '../navigation';
 import { detectChatCommand, type ChatCommand } from './chatCommands';
+import { isDemoHiddenLot, isDemoMode } from './demoMode';
+import { funTicketStatus } from './funTickets';
 import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, homeSkinAplicada, homeSkinsDoJogador } from './homeSkin';
 import { fundoCrtLigado, ligarFundoCrt } from './fundoCrt';
 import { desligarMusica, ligarMusica, musicaPreferida } from './musica';
@@ -25,6 +30,18 @@ export interface ChatLookApp {
   setLanguage: (language: Language) => void;
   saveHome: (decor: Partial<Record<SlotId, string>>, background: string | null, skin?: string | null) => void;
   toggleSound: () => void;
+  /** Tutorial da Home na tela: nada de navegar. */
+  tutorial: boolean;
+  goToBuilding: (building: BuildingId) => void;
+  goTo: (view: ViewType) => void;
+  /** `false` = o Soulmon dorme; o aviso é da própria função. */
+  startGame: (game: SalaoGame) => boolean;
+  openMissions: () => void;
+  /** `null` = sem carta (ou demo): a Home nem mostra o envelope. */
+  openMail: (() => void) | null;
+  openAgenda: () => void;
+  openGuide: () => void;
+  openBackpack: () => void;
 }
 export type ChatLookRef = { readonly current: ChatLookApp };
 
@@ -41,12 +58,17 @@ function comandoDe(message: string, petName: string): ChatCommand | null {
   return nome && m.startsWith(nome) && /^[\s,.:;!-]/.test(m.slice(nome.length)) ? detectChatCommand(m.slice(nome.length)) : null;
 }
 
-/** `null` = não é comando de aparência: a mensagem segue para a conversa. */
+/** `null` = não é comando: a mensagem segue para a conversa. */
 export function runChatLook(message: string, petName: string, ref: ChatLookRef): ChatLookResult | null {
   const c = comandoDe(message, petName);
   if (!c) return null;
   const app = ref.current;
   const jaEsta = (): ChatLookResult => ({ fala: tx('Já está assim por aqui.', "It's already like that here.") });
+  const vamos = (): ChatLookResult => ({ fala: tx('Vamos lá.', "Let's go.") });
+  const naDemo = (): ChatLookResult => ({ fala: tx('Isso não está na demo.', "That isn't in the demo.") });
+  if ((c.type === 'go_building' || c.type === 'open_screen' || c.type === 'play_game') && app.tutorial) {
+    return { fala: tx('Depois do tutorial a gente vai.', "We'll go after the tutorial.") };
+  }
 
   switch (c.type) {
     case 'set_ui_skin': {
@@ -126,7 +148,35 @@ export function runChatLook(message: string, petName: string, ref: ChatLookRef):
         undo: () => ligarFundoCrt(!c.value),
       };
     }
-    default:
-      return null; // jogos, lugares e telas ainda seguem para a conversa
+    case 'go_building': {
+      const [area, lote] = c.building.split('.');
+      if (isDemoMode(app.state) && isDemoHiddenLot(area, lote)) return naDemo();
+      app.goToBuilding(c.building as BuildingId); // as travas do prédio são da própria área, que mostra o aviso dela
+      return vamos();
+    }
+    case 'play_game': {
+      const ticket = funTicketStatus(app.state, Date.now());
+      if (!ticket.canPlay) {
+        app.goToBuilding('jogos.salao'); // o Salão mostra o que falta; o chat não compra nem gasta
+        return { fala: ticket.energyMode ? tx('Agora falta energia pra jogar. Te levo ao Salão.', "Not enough energy to play right now. I'll take you to the Hall.") : tx('Pra jogar precisa de ticket. Te levo ao Salão.', "We need a ticket to play. I'll take you to the Hall.") };
+      }
+      // A rodada só é cobrada depois da pergunta de modo, como no botão Jogar.
+      return app.startGame(c.game) ? vamos() : { fala: tx('Ainda estou dormindo. Me acorda e a gente joga.', "I'm still asleep. Wake me and we'll play.") };
+    }
+    case 'open_screen':
+      switch (c.screen) {
+        case 'map': app.goTo('map'); break;
+        case 'settings': if (isDemoMode(app.state)) return naDemo(); app.goTo('page:settings'); break;
+        case 'guide': if (isDemoMode(app.state)) return naDemo(); app.openGuide(); break; // o Guia mora nas Configurações
+        case 'mail':
+          if (isDemoMode(app.state)) return naDemo();
+          if (!app.openMail) return { fala: tx('Não tem carta na caixa agora.', "There's no letter in the box right now.") };
+          app.openMail();
+          break;
+        case 'missions': app.openMissions(); break;
+        case 'agenda': app.openAgenda(); break;
+        case 'backpack': app.openBackpack(); break;
+      }
+      return vamos();
   }
 }

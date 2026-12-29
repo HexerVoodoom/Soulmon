@@ -8014,9 +8014,13 @@ export default function App() {
     setLanguage(lang);
     writeLocal(STORAGE_KEYS.LANGUAGE, lang, { silent: true });
   };
-  /** Comandos de aparência pelo chat (`utils/chatLook.ts`): ref vivo com as MESMAS funções das telas. */
+  /** Jogar do Fliperama (e do chat). `false` = Soulmon dormindo, só o aviso. */
+  const abrirJogo = (g: SalaoGame) => { if (guardWake(g)) return false; setArcadeOpen(false); setArcadeGame(g); setArcadeFromHome(true); goTo(areaView('jogos')); return true; };
+  /** Comandos pelo chat (`utils/chatLook.ts`): ref vivo com as MESMAS funções das telas. */
   const appLook = useRef<ChatLookApp>(null!);
-  appLook.current = { state: gameState, ui: peleApp, theme: temaApp, language: languageBase, setLanguage: escolherIdioma, saveHome: handleSaveHomeDecor, toggleSound: handleToggleSound };
+  appLook.current = { state: gameState, ui: peleApp, theme: temaApp, language: languageBase, setLanguage: escolherIdioma, saveHome: handleSaveHomeDecor, toggleSound: handleToggleSound,
+    tutorial: !!coach, goToBuilding: requestGoToBuilding, goTo, startGame: abrirJogo, openMissions: abrirMissoes, openMail: mostraCarta ? openMailbox : null,
+    openAgenda: () => setAgendaOpen(true), openGuide: () => setGuideModalOpen(true), openBackpack: () => setBackpackSignal(1) };
 
   /**
    * DEMO LOCAL (07/10/2026) — o botão DEMO do portão. Monta o save da demo
@@ -9958,7 +9962,7 @@ export default function App() {
                   setGameState(prev => buyFunTickets(prev, now));
                   return true;
                 }}
-                onStart={(g) => { if (guardWake(g)) return; setArcadeOpen(false); setArcadeGame(g); setArcadeFromHome(true); goTo(areaView('jogos')); }}
+                onStart={abrirJogo}
               />
 
               {/* H7 (02/10/2026): ÚNICA região que rola na Home — tudo abaixo da área

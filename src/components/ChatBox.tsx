@@ -45,7 +45,7 @@ interface ChatBoxProps {
   onChatCreate?: (action: CreateAction) => 'ok' | 'cap' | 'declined' | Promise<'ok' | 'cap' | 'declined'>;
   /** A pessoa contou que o dia foi difícil/atípico: o app abre o modal se ela tem direito. */
   onUnusualDay?: () => void;
-  /** Aparência, idioma e som do app para os comandos da conversa (`utils/chatLook.ts`). Sem isto, o pedido segue para a conversa. */
+  /** Funções do app para os comandos da conversa (`utils/chatLook.ts`). Sem isto, o pedido segue para a conversa. */
   appLook?: ChatLookRef;
   /** Resumo agregado do comportamento recente. Lido SÓ quando a pessoa pergunta
    *  como está indo (ou no feedback proativo opt-in) — nunca a cada mensagem. */
@@ -446,7 +446,7 @@ export function ChatBox({
       return;
     }
 
-    /* COMANDO de aparência ("modo escuro"): resolvido no aparelho, sem IA e sem rede. */
+    /* COMANDO ("modo escuro", "abre o mapa"): resolvido no aparelho, sem IA e sem rede. */
     const look = appLook && runChatLook(userMessage, petName, appLook);
     if (look) {
       anotar('pet', look.fala);

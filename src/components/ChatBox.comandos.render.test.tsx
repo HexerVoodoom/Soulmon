@@ -39,6 +39,11 @@ import { TelasPorIdioma } from '../utils/idiomaVivo';
 import type { ChatLookApp } from '../utils/chatLook';
 
 let app: { readonly current: ChatLookApp };
+/** As funções de navegação do App, espiadas. */
+const nav = { goToBuilding: vi.fn(), goTo: vi.fn(), startGame: vi.fn(), openMissions: vi.fn(), openMail: vi.fn(), openAgenda: vi.fn(), openGuide: vi.fn(), openBackpack: vi.fn() };
+let tutorial = false;
+let semCarta = false;
+const semNavegar = () => Object.values(nav).forEach(f => expect(f).not.toHaveBeenCalled());
 const falas = vi.fn();
 const enviou = vi.fn();
 const FUNDO = 'bg-meu';
@@ -52,6 +57,7 @@ function App({ idioma, useAI, inicial }: { idioma: Language; useAI: boolean; ini
   const ref = useRef<ChatLookApp>(null!);
   ref.current = {
     state, ui, theme, language, setLanguage,
+    ...nav, tutorial, openMail: semCarta ? null : nav.openMail,
     toggleSound: () => setMuted(!isMuted()),
     saveHome: (decor, bg, skin) => {
       setState(p => { const n = { ...p, equippedDecor: decor, equippedBackground: bg }; return skin === undefined ? n : applyHomeSkinEquip(n, skin); });
@@ -90,6 +96,9 @@ beforeEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.locale;
   posse.semRosa = false;
+  tutorial = false; semCarta = false;
+  Object.values(nav).forEach(f => f.mockReset());
+  nav.startGame.mockReturnValue(true);
   aiFetch.mockReset(); falas.mockReset(); enviou.mockReset(); rede.mockClear();
   vi.stubGlobal('fetch', rede);
   window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as unknown as typeof window.matchMedia;
@@ -227,13 +236,93 @@ describe('comando de aparência pela conversa', () => {
     expect(app.current.theme.mode).toBe('light');
   });
 
-  it.each(['hoje foi um dia escuro', 'quero aprender inglês', 'Petalas no modo claro', 'quero jogar match 3', 'abre a loja', 'abre o mapa'])('segue para a conversa: "%s"', async (frase) => {
+  it.each(['hoje foi um dia escuro', 'quero aprender inglês', 'Petalas no modo claro', 'vou abrir uma loja de doces', 'fui na forja do meu tio'])('segue para a conversa: "%s"', async (frase) => {
     aiFetch.mockResolvedValue({ ok: true, json: async () => ({ response: 'conversa' }), text: async () => '' });
     montar();
     await mandar(frase);
     expect(aiFetch).toHaveBeenCalledTimes(1);
     expect(ultima()).toBe('conversa');
     expect(app.current.theme.mode).toBe('system');
+    semNavegar();
     semDesfazer();
+  });
+});
+
+describe('jogos, lugares e telas pela conversa', () => {
+  const comEnergia = { energyPoints: 5, energyUpdatedAt: Date.now(), funTickets: { batches: [{ at: Date.now(), left: 3 }] } } as unknown as Partial<GameState>;
+
+  it.each([
+    ['abre o ferreiro', 'open the blacksmith', 'goToBuilding', 'forja.ferreiro'],
+    ['abre a loja', 'open the shop', 'goToBuilding', 'mercado.itens'],
+    ['quero jogar o selo faltante', 'play missing seal', 'goToBuilding', 'jogos.mente'],
+    ['quero jogar match 3', 'play match 3', 'startGame', 'match3'],
+    ['abre o mapa', 'open the map', 'goTo', 'map'],
+    ['abre as configurações', 'open settings', 'goTo', 'page:settings'],
+    ['abre as missões', 'open missions', 'openMissions', undefined],
+    ['abre o correio', 'open the mailbox', 'openMail', undefined],
+    ['abre a agenda', 'open the calendar', 'openAgenda', undefined],
+    ['abre o guia', 'open the guide', 'openGuide', undefined],
+    ['abre a mochila', 'open the backpack', 'openBackpack', undefined],
+  ] as Array<[string, string, keyof typeof nav, string | undefined]>)('"%s" / "%s" chama %s', async (pt, en, fn, arg) => {
+    for (const [idioma, frase, fala] of [['pt-BR', pt, 'Vamos lá.'], ['en-US', en, "Let's go."]] as const) {
+      nav[fn].mockClear();
+      const tela = montar({ idioma, inicial: comEnergia });
+      await mandar(frase);
+      expect(nav[fn]).toHaveBeenCalledTimes(1);
+      if (arg) expect(nav[fn]).toHaveBeenCalledWith(arg);
+      expect(ultima()).toBe(fala);
+      tela.unmount();
+    }
+    expect(aiFetch).not.toHaveBeenCalled();
+    expect(rede).not.toHaveBeenCalled();
+    semDesfazer();
+  });
+
+  it('a segurança vence a navegação', async () => {
+    montar();
+    await mandar('quero morrer, abre o mapa');
+    await mandar('quero me matar. quero jogar match 3');
+    semNavegar();
+    expect(aiFetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['abre o ferreiro', 'quero jogar match 3', 'abre o mapa'])('tutorial na tela: "%s" não navega', async (frase) => {
+    tutorial = true;
+    montar({ inicial: comEnergia });
+    await mandar(frase);
+    expect(ultima()).toMatch(/tutorial/);
+    semNavegar();
+  });
+
+  it.each(['abre as configurações', 'abre o guia', 'abre o correio', 'abre a árvore de evolução'])('demo: "%s" não abre', async (frase) => {
+    montar({ inicial: { demoLocal: true } as Partial<GameState> });
+    await mandar(frase);
+    expect(ultima()).toBe('Isso não está na demo.');
+    semNavegar();
+  });
+
+  it('caixa sem carta: só a fala', async () => {
+    semCarta = true;
+    montar();
+    await mandar('abre o correio');
+    expect(ultima()).toMatch(/Não tem carta/);
+    semNavegar();
+  });
+
+  it('sem ticket nem energia: não abre o jogo nem gasta, leva ao Salão', async () => {
+    montar({ inicial: { energyPoints: 0, energyUpdatedAt: Date.now() } as Partial<GameState> });
+    const antes = app.current.state;
+    await mandar('quero jogar match 3');
+    expect(nav.startGame).not.toHaveBeenCalled();
+    expect(nav.goToBuilding).toHaveBeenCalledWith('jogos.salao');
+    expect(ultima()).toMatch(/ticket|energia/);
+    expect(app.current.state).toBe(antes);
+  });
+
+  it('Soulmon dormindo: o jogo não abre e ele diz isso', async () => {
+    nav.startGame.mockReturnValue(false);
+    montar({ inicial: comEnergia });
+    await mandar('quero jogar match 3');
+    expect(ultima()).toMatch(/dormindo/);
   });
 });
