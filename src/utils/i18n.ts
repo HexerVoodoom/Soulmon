@@ -42,7 +42,7 @@ export function tx(pt: string, en: string, ctx?: string): string {
 }
 
 /** Texto inglês de catálogo no idioma da tela quando ele não é PT nem EN; nos dois, devolve o próprio inglês (quem chama já escolheu o PT). */
-export const txEn = (en: string): string => (extraLookup && extraLookup(en, en)) || en;
+export const txEn = (en: string, ctx?: string): string => (extraLookup && extraLookup(txKey(en, ctx), en)) || en;
 
 export type FormasPlural = { one: string; other: string };
 const baseRules = { 'pt-BR': new Intl.PluralRules('pt-BR'), 'en-US': new Intl.PluralRules('en-US') };

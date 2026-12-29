@@ -10,6 +10,7 @@
  * de servir também quando a notícia é ruim. Régua: `chatVoiceLines.test.ts`.
  */
 import type { MessageCategory } from './chatKeywords';
+import { txEn } from './i18n';
 import type { VoiceLines } from './petVoice';
 import type { VoiceArchetype } from './soulmonCharacter';
 
@@ -856,5 +857,6 @@ export function chatVoiceLine({ category, voice, isPt, mood, long, pick, petName
   }
   const lines = CHAT_VOICE_LINES[voice][cell][isPt ? 'pt' : 'en'];
   const i = Math.min(lines.length - 1, Math.max(0, Math.floor(p * lines.length)));
-  return lines[i].split('%s').join(petName);
+  // Com idioma extra, `isPt` é falso e a tradução vem do dicionário (`<inglês>##chat`).
+  return (isPt ? lines[i] : txEn(lines[i], 'chat')).split('%s').join(petName);
 }
