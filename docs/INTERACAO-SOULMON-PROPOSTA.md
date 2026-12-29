@@ -190,6 +190,8 @@ Os pacotes 1, 4 (banco) e 5 (motor) podem começar já, porque são arquivos nov
 
 **Pendências achadas no caminho, fora deste escopo:** gravar a escolha de IA ligada ou desligada; decidir se o "Comentário do dia" volta ou sai (hoje é código morto); remover `AISettingsModal` e `LanguageContext` sem uso; aviso visível de que o Soulmon é um personagem e não um profissional; conferir o limite real do Groq no painel.
 
+**Pacote 1, medido em 29/12/2026:** 0 engano em 750 frases comuns, 0 comando trocado em 400 pedidos. Em 100 pedidos inéditos (medidos antes de qualquer ajuste com eles) reconheceu 90; 15 a 20 deles eram parecidos com frases já vistas. Num conjunto anterior mais rebuscado, também inédito, foram 63. As frases são sintéticas, escritas por IA, não de jogadores.
+
 ## 8. Fontes (todas lidas em 28/12/2026)
 
 Preços e limites: console.groq.com/docs/rate-limits · console.groq.com/docs/models · console.groq.com/docs/your-data · developers.cloudflare.com/workers-ai/platform/pricing · developers.cloudflare.com/workers-ai/platform/data-usage · developers.cloudflare.com/workers-ai/features/function-calling · aistudio.google.com/docs/pricing · aistudio.google.com/docs/terms · openrouter.ai/docs/api-reference/limits · docs.mistral.ai/inference/pricing · inference-docs.cerebras.ai/support/rate-limits · developer.chrome.com/docs/ai/prompt-api · developers.google.com/ml-kit/genai.
