@@ -7,7 +7,8 @@ vi.mock('../utils/aiClient', () => ({ aiFetch }));
 
 import { ChatBox } from './ChatBox';
 import { installDomGlobals } from '../test/renderEnv';
-import { setTxLanguage } from '../utils/i18n';
+import { setExtraLookup, setTxLanguage } from '../utils/i18n';
+import es from '../locales/es-419.json';
 import { setPetVoiceArchetype } from '../utils/petVoice';
 import { CHAT_VOICE_LINES } from '../utils/chatVoiceLines';
 import { SCENE_LINES } from '../utils/chatScenes';
@@ -41,7 +42,7 @@ beforeEach(() => {
   setTxLanguage('pt-BR'); setPetVoiceArchetype('direto');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 });
-afterEach(() => { cleanup(); delete document.documentElement.dataset.locale; vi.useRealTimers(); setPetVoiceArchetype('neutro'); setTxLanguage('en-US'); });
+afterEach(() => { cleanup(); setExtraLookup(null); delete document.documentElement.dataset.locale; vi.useRealTimers(); setPetVoiceArchetype('neutro'); setTxLanguage('en-US'); });
 
 describe('chat: cenas e voz do arquétipo', () => {
   it('sem IA, a resposta local sai na voz do Soulmon', async () => {
@@ -111,11 +112,16 @@ describe('chat: cenas e voz do arquétipo', () => {
     expect(SCENE_LINES.dia_dificil.direto.map(l => l[1])).toContain(await mandar('how am I doing?'));
   });
 
-  it('com idioma extra, a cena não atropela a IA', async () => {
-    document.documentElement.dataset.locale = 'es-419';
+  it('com idioma extra, cena e fala local saem no idioma, sem rede', async () => {
+    const dict = es as Record<string, string>;
+    const emEs = (en: readonly string[]) => en.map(l => dict[`${l}##chat`]);
+    document.documentElement.dataset.locale = 'es-419'; setExtraLookup(k => dict[k]);
     montar(estadoQuieto(), true, 'en-US');
-    aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'hola' }), { status: 200 }));
-    expect(await mandar('hola')).toBe('hola');
+    expect(emEs(SCENE_LINES.habito_quieto.direto.map(l => l[1])).map(l => l.replace('%s', HABITO))).toContain(await mandar('¿dónde tengo más dificultad?'));
+    expect(aiFetch).not.toHaveBeenCalled();
+    cleanup();
+    montar({ activities: [], tasks: [] }, false, 'en-US');
+    expect(emEs(CHAT_VOICE_LINES.direto.sad.en)).toContain(await mandar('hoy fue un día horrible'));
   });
 
   it('a IA falhou: notícia ruim ainda é acolhida; o resto diz que perdeu o fio', async () => {

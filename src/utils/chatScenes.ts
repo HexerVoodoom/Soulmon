@@ -16,8 +16,10 @@ import { LIFE_AREA_LABEL, normalizeCategory } from '../types/categories';
 import { MISS_INTERVENTION_AT } from '../types/taskModel';
 import { taskIsForToday } from './atividadesLista';
 import { FEEDBACK_ASK, partOf } from './chatBehavior';
+import { extraNaTela, nomeCaladoExtra, perguntaDeCenaExtra } from './chatKeywordsExtra';
 import { needsBridge, normalizarParaLexico } from './chatSafety';
 import { hiddenOnDay } from './dayPlan';
+import { txEn } from './i18n';
 import { protecaoDoDia } from './diaAtipico';
 import { dayKeyOf, dayKeyToDate, habitCountsForHeartsOn, habitCountsOn } from './habitRhythm';
 import { moodFor } from './mood';
@@ -107,8 +109,10 @@ const PROGRESS_ASK = new RegExp([
 ].map(r => r.source).join('|'));
 
 /** O `FEEDBACK_ASK` ampliado: que pergunta é esta, ou `null`. Fala de crise nunca é pergunta de progresso. */
-export function detectSceneAsk(message: string): SceneAsk | null {
+export function detectSceneAsk(message: string, extra: string | undefined = extraNaTela()): SceneAsk | null {
   if (needsBridge(message)) return null;
+  const noExtra = perguntaDeCenaExtra(message, extra);
+  if (noExtra) return noExtra;
   const t = normalizarParaLexico(message);
   if (DIFFICULTY_ASK.test(t)) return 'difficulty';
   return FEEDBACK_ASK.test(message) || PROGRESS_ASK.test(t) ? 'progress' : null;
@@ -133,7 +137,7 @@ export function speakableHabitName(raw: unknown): string | null {
   if ((name.match(/\p{L}/gu)?.length ?? 0) < 2 || [...name].length > NAME_MAX) return null;
   const t = normalizarParaLexico(name);
   if (/%[spa]|https?:|www\.|\d{5,}/.test(t)) return null;
-  if (needsBridge(name) || [NAME_CRISIS, NAME_HEALTH, NAME_ABSTAIN, NAME_PLACEHOLDER].some(r => r.test(t))) return null;
+  if (needsBridge(name) || nomeCaladoExtra(name) || [NAME_CRISIS, NAME_HEALTH, NAME_ABSTAIN, NAME_PLACEHOLDER].some(r => r.test(t))) return null;
   return name;
 }
 
@@ -291,7 +295,7 @@ export function chatScene(i: SceneInput): SceneResult | null {
   for (const scene of candidates) {
     // Por conta própria, cada cena fala no máximo 1 vez por dia (o hábito quieto é decisão do dono).
     if (!asked && Object.entries(memory).some(([k, d]) => d === today && k.startsWith(`${scene}.`))) continue;
-    const pool = SCENE_LINES[scene][i.voice].map((l, n) => ({ key: `${scene}.${i.voice}.${n}`, line: l[i.isPt ? 0 : 1] }));
+    const pool = SCENE_LINES[scene][i.voice].map((l, n) => ({ key: `${scene}.${i.voice}.${n}`, line: i.isPt ? l[0] : txEn(l[1], 'chat') }));
     let free = pool.filter(p => !(p.key in memory));
     if (!free.length) {
       if (!asked) continue;
@@ -307,10 +311,13 @@ export function chatScene(i: SceneInput): SceneResult | null {
   }
   if (!said.length) return null;
 
-  const lang = i.isPt ? 'pt' : 'en';
+  const fato = (t: { pt: string; en: string }) => (i.isPt ? t.pt : txEn(t.en, 'chat'));
+  const noInicio = (t: string, pos: number, tudo: string) => (/(^|[.!?] )$/.test(tudo.slice(0, pos)) ? t.charAt(0).toUpperCase() + t.slice(1) : t);
   const line = lines.join(' ')
-    .replace(PART_MARK, () => (facts.part ? PART_TEXT[facts.part][lang] : ''))
-    .replace(AREA_MARK, () => (facts.area ? LIFE_AREA_LABEL[facts.area as keyof typeof LIFE_AREA_LABEL][lang] : ''));
+    .replace(PART_MARK, (_m, pos: number, tudo: string) => (facts.part ? noInicio(fato(PART_TEXT[facts.part]), pos, tudo) : ''))
+    .replace(AREA_MARK, () => (facts.area ? fato(LIFE_AREA_LABEL[facts.area as keyof typeof LIFE_AREA_LABEL]) : ''))
+    // ja/zh: sem espaço depois do ponto de largura cheia.
+    .replace(/([。！？])\s+/g, '$1');
   // Função no `replace`: um nome com "$&" não vira padrão.
   const text = said.includes('habito_quieto') ? line.replace(HABIT_MARK, () => at(facts.habits, i.rand())) : line;
   return { scenes: said, line, text, memory };
