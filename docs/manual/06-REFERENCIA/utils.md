@@ -6077,9 +6077,11 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 **`src/utils/chatCommands.ts`** — `detectChatCommand(mensagem)`: comando dado pela conversa (aparência, idioma, som, jogos, lugares e telas) → ação FECHADA ou `null`. Puro, no aparelho, sem IA. A frase inteira tem que ser o pedido; frase comum nunca dispara. Régua: `chatCommands.test.ts` + `chatCommands.frases.json`. Ainda sem ligação com o chat.
 
 **`src/utils/chatBehavior.ts`** — o resumo AGREGADO do comportamento (só inteiros e categorias fixas) enviado quando a pessoa pergunta como está indo.
-**Exports:** `buildBehaviorSummary`, `FEEDBACK_ASK`, `BehaviorSummary`.
+**Exports:** `buildBehaviorSummary`, `FEEDBACK_ASK`, `partOf` (hora → parte do dia), `BehaviorSummary`.
 **Chamado por:** `src/App.tsx` (`getChatBehavior`), `src/components/ChatBox.tsx`.
 **Régua:** `src/utils/chatActions.test.ts` (nenhum texto livre sai), `functions/api/chat.actions.test.js` (`sanitizeBehavior`).
+
+**`src/utils/chatScenes.ts`** — o motor de cenas do chat (`docs/INTERACAO-SOULMON-PROPOSTA.md` §6): lê fatos do save, escolhe a cena de `SCENE_IDS` e devolve a fala no arquétipo (`SCENE_LINES`, PT/EN), por conta própria ou respondendo pergunta (até dois fatos). Puro: relógio, sorteio e memória entram por parâmetro. Exports: `chatScene`, `detectSceneAsk`, `speakableHabitName`, `isQuietHabit`, `isBadDay`. Só `text` leva o nome do hábito e só para a tela; ao servidor e ao histórico da IA vão `scenes` ou `line` (com `%s`). Régua: `chatScenes.test.ts`. Ainda sem ligação com o chat.
 
 **`src/utils/spritePose.ts`** — pose do sprite (`flipX`, `altitude`); dono único (ver a seção própria). O chat lê `getSpritePose` (leitor ligado pelo `GameStateProvider` via `registerSpritePoseReader`) e escreve só por `applySpritePose`.
 **Exports usados:** `getSpritePose`, `applySpritePose`.
