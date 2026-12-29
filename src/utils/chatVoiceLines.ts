@@ -18,7 +18,7 @@ export type ChatMood = 'idle' | 'happy' | 'tired';
 export type ChatVoiceCell =
   | Exclude<MessageCategory, null | 'feeling'>
   | 'feelingHappy' | 'feelingTired' | 'feelingIdle'
-  | 'defaultAsk' | 'defaultHappy' | 'defaultTired' | 'defaultIdle';
+  | 'defaultAsk' | 'defaultLong' | 'defaultHappy' | 'defaultTired' | 'defaultIdle';
 
 export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, VoiceLines>> = {
   neutro: {
@@ -55,8 +55,8 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       en: ['Love you too!', 'Me too!', 'Aww!', 'That makes me happy!'],
     },
     food: {
-      pt: ['Também tô com fominha!', 'Comida é a melhor parte.', 'Adoro a hora do lanche.', 'Que fome, hein!'],
-      en: ["I'm peckish too!", 'Food is the best part.', 'I love snack time.', 'Hungry, huh!'],
+      pt: ['Também tô com fome!', 'Comida é a melhor parte.', 'Adoro a hora do lanche.', 'Que fome, hein!'],
+      en: ["I'm hungry too!", 'Food is the best part.', 'I love snack time.', 'Hungry, huh!'],
     },
     evolution: {
       pt: ['Ainda não, mas tô chegando lá!', 'Mal posso esperar!', 'Sinto que tá vindo!', 'No meu tempo.'],
@@ -98,21 +98,26 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       pt: ['Boa pergunta!', 'Deixa eu pensar... hmm...', 'Nunca tinha pensado nisso!', 'Não sei muito disso, mas quero aprender!', 'O que você acha?'],
       en: ['Good question!', 'Let me think... hmm...', 'Never thought about that!', "I don't know much about it, but I want to learn!", 'What do you think?'],
     },
+    // As falas sem categoria respondem a qualquer frase, até a uma notícia ruim: só escutam, não comemoram.
+    defaultLong: {
+      pt: ['Obrigado por me contar.', 'Tô com você nessa. Como ficou por aí?', 'Ouvi tudo. Quer falar mais disso?'],
+      en: ['Thanks for telling me.', "I'm with you on this. How are things now?", 'I heard all of it. Want to say more?'],
+    },
     defaultAsk: {
-      pt: ['E você?', 'Como tá indo?', 'Me conta mais.', 'Tá tudo bem?', 'Quer conversar?'],
-      en: ['And you?', "How's it going?", 'Tell me more.', 'Are you okay?', 'Want to talk?'],
+      pt: ['Me conta mais?', 'Como foi isso?', 'E como você ficou?', 'Quer conversar?'],
+      en: ['Tell me more?', 'What was that like?', 'How are you after that?', 'Want to talk?'],
     },
     defaultHappy: {
-      pt: ['Adorei!', 'Legal!', 'Hehe!', 'Que bom!', 'Massa!'],
-      en: ['Love it!', 'Cool!', 'Hehe!', "That's good!", 'Nice!'],
+      pt: ['Tô ouvindo.', 'Conta mais, quero saber.', 'Fala, tô aqui.', 'Tô prestando atenção.'],
+      en: ["I'm listening.", 'Tell me more, I want to know.', "Talk to me, I'm here.", 'You have my attention.'],
     },
     defaultTired: {
-      pt: ['Hmm...', 'Tá...', 'Zzz...', 'Devagarinho...'],
-      en: ['Hmm...', 'Okay...', 'Zzz...', 'Slowly...'],
+      pt: ['Hmm. Tô te ouvindo.', 'Fala com calma, tô aqui.', 'Tô mais quieto hoje, mas escuto.'],
+      en: ['Hmm. I hear you.', "Take your time, I'm here.", "I'm quieter today, but I'm listening."],
     },
     defaultIdle: {
-      pt: ['Entendi!', 'Hmm...', 'Me conta mais!', 'Tô ouvindo!', 'Saquei!', 'Fala aí!'],
-      en: ['I see!', 'Hmm...', 'Tell me more!', "I'm listening!", 'Got it!', 'Go on!'],
+      pt: ['Me conta mais.', 'Entendi. E aí?', 'Pode falar, tô ouvindo.', 'Hmm, sei.', 'Continua.'],
+      en: ['Tell me more.', 'I see. And then?', "Go on, I'm listening.", 'Hmm, right.', 'Keep going.'],
     },
   },
 
@@ -193,6 +198,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
     question: {
       pt: ['Não sei, mas gosto de pensar nisso com você.', 'Vem cá, me conta o que você sente sobre isso.', 'Essa eu não sei. Serve um abraço?'],
       en: ["I don't know, but I like thinking about it with you.", 'Come here, tell me how you feel about it.', "That one I don't know. Will a hug do?"],
+    },
+    defaultLong: {
+      pt: ['Que bom que você me contou. Tô do seu lado.', 'Vem cá. Me conta como você ficou com isso.', 'Guardei cada palavra aqui, junto de mim.'],
+      en: ["I'm glad you told me. I'm by your side.", 'Come here. Tell me how you are with it.', 'I kept every word right here, close.'],
     },
     defaultAsk: {
       pt: ['E você, como tá por dentro?', 'Quer me contar mais? Tô bem aqui.', 'Como isso ficou aí no seu peito?'],
@@ -290,6 +299,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       pt: ['Perguntei pro Jorge. Ele ficou em silêncio.', 'A resposta é: pato. Qual era a pergunta?', 'Vou consultar os universitários. Eles são duas nuvens.'],
       en: ['I asked George. He stayed silent.', 'The answer is: duck. What was the question?', "Let me consult the experts. They're two clouds."],
     },
+    defaultLong: {
+      pt: ['Até o Jorge parou pra ouvir. Conta mais?', 'Larguei tudo que eu tinha na pata. Tô ouvindo.', 'Sem piada agora: como você ficou com isso?'],
+      en: ['Even George stopped to listen. Tell me more?', 'I put down everything I was holding. Go on.', 'No jokes for a second: how are you with that?'],
+    },
     defaultAsk: {
       pt: ['Conta mais, que eu já sentei no meu banco imaginário.', 'E aí, o que aconteceu no próximo capítulo?', 'O Jorge quer saber o resto. Eu também, mas finge que é ele.'],
       en: ["Tell me more, I'm sitting on my imaginary stool.", "So, what happens in the next chapter?", "George wants to hear the rest. Me too, but let's say it's him."],
@@ -385,6 +398,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
     question: {
       pt: ['Não sei. Gosto de não saber.', 'Deixa a pergunta boiar um pouco.', 'Hmm. As nuvens também não responderam.'],
       en: ["I don't know. I like not knowing.", 'Let the question float a while.', "Mmm. The clouds didn't answer either."],
+    },
+    defaultLong: {
+      pt: ['Ouvi. Fica o tempo que quiser.', 'Obrigado por contar. Tô aqui, quieto, com você.', 'Hmm. E como isso tá aí dentro?'],
+      en: ['I heard you. Stay as long as you like.', "Thank you for telling me. I'm here, quietly.", 'Mmm. And how does it sit inside?'],
     },
     defaultAsk: {
       pt: ['E aí dentro, tá ventando?', 'Quer falar mais? Tenho tempo.', 'Como tá o céu desse lado?'],
@@ -482,6 +499,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       pt: ['Uau, que pergunta! Não faço ideia!', 'Não sei! Mas já quero saber!', 'Essa é das boas! Fala mais, fala!'],
       en: ["Wow, what a question! No idea!", "I don't know! But now I want to!", 'Ooh, a good one! Say more, say more!'],
     },
+    defaultLong: {
+      pt: ['Ei! Tô aqui com você, viu?!', 'Parei tudo pra te ouvir! Como você ficou?', 'Obrigado por me contar! De verdade!'],
+      en: ["Hey! I'm here with you, okay?!", 'I stopped everything to listen! How are you now?', 'Thank you for telling me! For real!'],
+    },
     defaultAsk: {
       pt: ['E aí, e aí?! O que mais?!', 'Conta mais! Vai, conta!', 'E você? Quero saber! Quero mesmo!'],
       en: ['And then, and then?! What else?!', 'Tell me more! Come on, tell me!', 'And you? I want to know! I really do!'],
@@ -577,6 +598,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
     question: {
       pt: ['Não sei.', 'Sem resposta. Prefiro admitir.', 'Difícil. Seu palpite?'],
       en: ["Don't know.", "No answer. I'd rather admit it.", 'Tough one. Your guess?'],
+    },
+    defaultLong: {
+      pt: ['Ouvi tudo. Tô aqui.', 'E você, como ficou?', 'Obrigado por contar.'],
+      en: ["Heard it all. I'm here.", 'And you, how are you?', 'Good that you told me.'],
     },
     defaultAsk: {
       pt: ['E aí?', 'Resume pra mim?', 'E o resto?'],
@@ -674,6 +699,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       pt: ['Ooh! E por que será?', 'Essa eu também quero saber! Qual seu palpite?', 'Posso guardar essa na minha coleção de perguntas?'],
       en: ['Ooh! Why could that be?', "I want to know that too! What's your guess?", 'Can I keep that one in my question collection?'],
     },
+    defaultLong: {
+      pt: ['Fiquei pensando em você. Como isso ficou aí?', 'Quer me contar mais um pouco?', 'E o que você sentiu nessa hora?'],
+      en: ["That got me thinking of you. How's it now?", 'Want to tell me a little more?', 'And what did you feel right then?'],
+    },
     defaultAsk: {
       pt: ['E depois, o que aconteceu?', 'Como você descobriu isso?', 'Me ensina uma palavra esquisita?'],
       en: ['And then, what happened?', 'How did you find that out?', 'Will you teach me an odd word?'],
@@ -770,6 +799,10 @@ export const CHAT_VOICE_LINES: Record<VoiceArchetype, Record<ChatVoiceCell, Voic
       pt: ['Boa pergunta vale mais que resposta apressada.', 'Não sei. Dizer isso me levou anos de prática.', 'Vou levar essa pra árvore velha. Ela pensa devagar.'],
       en: ['A good question beats a hasty answer.', "I don't know. Saying that took me years of practice.", "I'll take that to the old tree. She thinks slowly."],
     },
+    defaultLong: {
+      pt: ['Ouvi com atenção. Isso pede tempo e companhia.', 'Obrigado pela confiança. Senta, vamos com calma.', 'Toda história pesa diferente. Como tá a sua?'],
+      en: ['I listened closely. This asks for time and company.', 'Thank you for the trust. Sit, take your time.', 'Every story weighs differently. How is yours?'],
+    },
     defaultAsk: {
       pt: ['E o que isso te ensinou?', 'Me conta do começo. Toda história tem raiz.', 'E você, como vê isso, de onde está?'],
       en: ['And what did that teach you?', 'Tell me from the start. Every story has roots.', 'And you, how does it look from where you stand?'],
@@ -800,16 +833,20 @@ export interface ChatVoiceInput {
   voice: VoiceArchetype;
   isPt: boolean;
   mood: ChatMood;
+  /** Mais de 3 palavras: sem categoria, pode ser notícia ruim que ninguém reconheceu. */
+  long?: boolean;
   /** 0..1, `Math.random()` em runtime. */
   pick: number;
   petName: string;
 }
 
 /** Escolhe a fala. PURA: o sorteio entra por parâmetro. */
-export function chatVoiceLine({ category, voice, isPt, mood, pick, petName }: ChatVoiceInput): string {
+export function chatVoiceLine({ category, voice, isPt, mood, long, pick, petName }: ChatVoiceInput): string {
   let cell: ChatVoiceCell;
   let p = pick;
-  if (category === null) {
+  if (category === null && long) {
+    cell = 'defaultLong';
+  } else if (category === null) {
     // Um sorteio só: a fatia de baixo pergunta, e o que sobra escolhe a fala.
     const ask = pick < CHAT_ASK_RATE;
     p = ask ? pick / CHAT_ASK_RATE : (pick - CHAT_ASK_RATE) / (1 - CHAT_ASK_RATE);

@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+const { aiFetch } = vi.hoisted(() => ({ aiFetch: vi.fn() }));
+vi.mock('../utils/aiClient', () => ({ aiFetch }));
+
+import { ChatBox } from './ChatBox';
+import { installDomGlobals } from '../test/renderEnv';
+import { setTxLanguage } from '../utils/i18n';
+import { setPetVoiceArchetype } from '../utils/petVoice';
+import { CHAT_VOICE_LINES } from '../utils/chatVoiceLines';
+import { SCENE_LINES } from '../utils/chatScenes';
+import { dayKeyOf } from '../utils/habitRhythm';
+import type { ChatLookRef } from '../utils/chatLook';
+
+const falas = vi.fn();
+const HABITO = 'Tocar violão';
+const dia = (n: number) => { const d = new Date(); return dayKeyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n)); };
+/** Um hábito diário que passou os 3 últimos dias em branco. */
+const estadoQuieto = () => ({
+  activities: [{ id: 'h', name: HABITO, category: 'mente', days: [0, 1, 2, 3, 4, 5, 6], createdAt: new Date(Date.now() - 30 * 864e5).toISOString() }],
+  tasks: [], completedTasks: [], habitRhythms: { h: { done: [], shielded: [], missed: [dia(1), dia(2), dia(3)] } },
+});
+const montar = (state: unknown, useAI = false) => {
+  const appLook = { current: { state } } as unknown as ChatLookRef;
+  return render(<ChatBox petName="Lumo" mood="happy" evolutionStage="rookie" useAI={useAI} onSendMessage={falas} appLook={appLook} language="pt-BR" />);
+};
+async function mandar(texto: string) {
+  const campo = screen.getByRole('textbox');
+  await act(async () => { fireEvent.focus(campo); });
+  await act(async () => { fireEvent.change(campo, { target: { value: texto } }); });
+  await act(async () => { fireEvent.keyDown(campo, { key: 'Enter' }); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+  return falas.mock.calls.at(-1)?.[0] as string;
+}
+const dificil = () => SCENE_LINES.dia_dificil.direto.map(l => l[0]);
+
+beforeEach(() => {
+  installDomGlobals(); localStorage.clear(); aiFetch.mockReset(); falas.mockReset();
+  setTxLanguage('pt-BR'); setPetVoiceArchetype('direto');
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); setPetVoiceArchetype('neutro'); setTxLanguage('en-US'); });
+
+describe('chat: cenas e voz do arquétipo', () => {
+  it('sem IA, a resposta local sai na voz do Soulmon', async () => {
+    montar({ activities: [], tasks: [] });
+    expect(CHAT_VOICE_LINES.direto.compliment.pt).toContain(await mandar('que fofo'));
+    expect(CHAT_VOICE_LINES.direto.sad.pt).toContain(await mandar('hoje foi horrível'));
+    expect(CHAT_VOICE_LINES.direto.defaultLong.pt).toContain(await mandar('a chuva estragou meu piquenique inteiro'));
+  });
+
+  it('"onde tenho dificuldade?" cita o hábito na tela, sem rede; ao histórico da IA vai sem o nome', async () => {
+    montar(estadoQuieto(), true);
+    expect(await mandar('onde tenho dificuldade?')).toContain(HABITO);
+    expect(aiFetch).not.toHaveBeenCalled();
+    aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'oi' }), { status: 200 }));
+    await mandar('me explica o que é constância');
+    const corpo = JSON.stringify(aiFetch.mock.calls[0][1]);
+    expect(corpo).toContain('esse hábito');
+    expect(corpo).not.toContain(HABITO);
+    expect(corpo).not.toContain('%s');
+    expect(JSON.stringify({ ...localStorage })).not.toContain(HABITO);
+  });
+
+  it('num "oi" fala do hábito quieto uma vez só no dia', async () => {
+    montar(estadoQuieto());
+    expect(await mandar('oi')).toContain(HABITO);
+    expect(await mandar('oi')).not.toContain(HABITO);
+  });
+
+  it('contou que o dia foi ruim: nem o "oi" nem a pergunta propõem nada', async () => {
+    montar(estadoQuieto());
+    await mandar('hoje foi péssimo');
+    expect(dificil()).toContain(await mandar('oi'));
+    const r = await mandar('como estou indo?');
+    expect(r).not.toContain(HABITO);
+    expect(dificil()).toContain(r);
+  });
+
+  it('com IA, um "oi" com assunto junto segue para a conversa', async () => {
+    montar(estadoQuieto(), true);
+    aiFetch.mockResolvedValue(new Response(JSON.stringify({ response: 'claro' }), { status: 200 }));
+    expect(await mandar('oi, me explica a loja da Panora')).toBe('claro');
+  });
+
+  it('a IA falhou: notícia ruim ainda é acolhida; o resto diz que perdeu o fio', async () => {
+    montar({ activities: [], tasks: [] }, true);
+    aiFetch.mockImplementation(async () => new Response('{}', { status: 503 }));
+    expect(CHAT_VOICE_LINES.direto.sad.pt).toContain(await mandar('fui demitido hoje'));
+    expect(await mandar('me conta uma história')).toMatch(/perdi o fio/i);
+  });
+});

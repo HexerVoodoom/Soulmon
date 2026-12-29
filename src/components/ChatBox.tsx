@@ -11,13 +11,17 @@ import { Icon } from './ui/Icon';
 import { toast } from 'sonner';
 import { type AISettings } from './AISettingsModal';
 import { type Language, tx } from '../utils/i18n';
-import { detectMessageCategory } from '../utils/chatKeywords';
+import { detectMessageCategory, palavras } from '../utils/chatKeywords';
 import { ChatActionCard } from './ChatActionCard';
 import { parseChatActions, isCreateAction, type CreateAction } from '../utils/chatActions';
-import { FEEDBACK_ASK, type BehaviorSummary } from '../utils/chatBehavior';
+import type { BehaviorSummary } from '../utils/chatBehavior';
+import { chatScene, detectSceneAsk, HABIT_MARK, type SceneMemory, type SceneResult } from '../utils/chatScenes';
+import { chatVoiceLine } from '../utils/chatVoiceLines';
+import { getPetVoiceArchetype } from '../utils/petVoice';
+import { playerDayIso } from '../utils/playerDay';
 import { runChatLook, type ChatLookRef } from '../utils/chatLook';
 import { applySpritePose, getSpritePose } from '../utils/spritePose';
-import { readLocal, writeLocal } from '../utils/safeStorage';
+import { readJson, readLocal, writeJson, writeLocal } from '../utils/safeStorage';
 import '../styles/lazy/ChatBox.css';
 
 interface ChatBoxProps {
@@ -45,10 +49,9 @@ interface ChatBoxProps {
   onChatCreate?: (action: CreateAction) => 'ok' | 'cap' | 'declined' | Promise<'ok' | 'cap' | 'declined'>;
   /** A pessoa contou que o dia foi difícil/atípico: o app abre o modal se ela tem direito. */
   onUnusualDay?: () => void;
-  /** Aparência, idioma e som do app para os comandos da conversa (`utils/chatLook.ts`). Sem isto, o pedido segue para a conversa. */
+  /** O app para os comandos (`utils/chatLook.ts`) e o save para as cenas (`utils/chatScenes.ts`). Sem isto, tudo segue para a conversa. */
   appLook?: ChatLookRef;
-  /** Resumo agregado do comportamento recente. Lido SÓ quando a pessoa pergunta
-   *  como está indo (ou no feedback proativo opt-in) — nunca a cada mensagem. */
+  /** Resumo agregado do comportamento recente. Lido SÓ no feedback proativo opt-in. */
   getBehavior?: () => BehaviorSummary | Promise<BehaviorSummary>;
   /** A pessoa MANDOU uma mensagem ao Soulmon (qualquer uma; sem olhar o conteúdo). Não dispara na resposta local da ponte nem sem rede. */
   onUserMessage?: () => void;
@@ -62,6 +65,8 @@ interface ChatBoxProps {
 
 /** Chave do dia do último feedback proativo. Só local; nada vai ao servidor. */
 const FEEDBACK_DAY_KEY = 'soulmon-chat-feedback-day';
+/** Falas de cena já ditas (chave da fala → dia). Só local; sem nome de hábito. */
+const SCENE_MEMORY_KEY = 'soulmon-chat-scenes';
 
 /** Sem conexão: o chat não grava a troca nem apaga o texto digitado. */
 class SemRede extends Error {}
@@ -239,79 +244,34 @@ export function ChatBox({
   const [focado, setFocado] = useState(false);
   const [randomName] = useState(`chat-${Math.random().toString(36).substring(7)}`);
 
-  // Soulmon responses based on keywords and mood
-  const getPetResponse = (userMessage: string): string => {
-    const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-    const category = detectMessageCategory(userMessage);
-    // Respostas locais bilíngues. Antes só existiam em inglês, então TODO
-    // usuário brasileiro conversava com um pet que respondia noutro idioma.
-    const pt = language === 'pt-BR';
+  /** A resposta local (IA desligada ou fora do ar), na voz do arquétipo. */
+  const getPetResponse = (userMessage: string): string => chatVoiceLine({
+    category: detectMessageCategory(userMessage), voice: getPetVoiceArchetype(), isPt, mood, long: palavras(userMessage) > 3, pick: Math.random(), petName,
+  });
 
-    switch (category) {
-      case 'greeting':
-        return pt
-          ? pick([`Oi! Como você tá hoje?`, `Ei! Que bom te ver!`, `Olá! Tudo bem por aí?`, `Opa! Você apareceu!`, `Eaí! Como foi o dia?`])
-          : pick([`Hello! How are you today?`, `Hey! Good to see you!`, `Hi! All good over there?`, `Yo! You showed up!`, `Hey! How was your day?`]);
-      case 'farewell':
-        // Sem "não suma!": culpa por ir embora contradiz o perdão de ausência.
-        return pt
-          ? pick([`Até mais!`, `Tchau! Vou ficar por aqui.`, `Até logo!`, `Vai com calma!`, `Volta quando der.`])
-          : pick([`See you!`, `Bye! I'll be around.`, `Later!`, `Take it easy!`, `Come back whenever.`]);
-      case 'feeling':
-        if (mood === 'happy') return pt ? pick([`Muito bem!`, `Ótimo!`, `Tô radiante!`, `Feliz demais!`]) : pick([`Very happy!`, `Great!`, `Feeling amazing!`, `So happy!`]);
-        if (mood === 'tired') return pt ? pick([`Meio cansado...`, `*bocejo*`, `Preciso de energia!`]) : pick([`A bit tired...`, `*yawn*`, `Need some energy!`]);
-        return pt ? pick([`Tô bem!`, `Tranquilo!`, `De boa!`, `Por aqui, tudo certo.`]) : pick([`I'm good!`, `All chill!`, `Doing fine!`, `All good here.`]);
-      case 'encouragement':
-        return pt ? pick([`Bora!`, `Isso!`, `Tamo junto!`, `Vai dar certo!`]) : pick([`Let's go!`, `That's it!`, `We're in this together!`, `It'll work out!`]);
-      case 'compliment':
-        return pt ? pick([`Obrigado!`, `Que fofo!`, `Aww!`, `Você também!`, `Hehe!`]) : pick([`Thank you!`, `How sweet!`, `Aww!`, `You too!`, `Hehe!`]);
-      case 'affection':
-        return pt ? pick([`Também te amo!`, `Eu também!`, `Aww!`, `Fico feliz!`]) : pick([`Love you too!`, `Me too!`, `Aww!`, `That makes me happy!`]);
-      case 'food':
-        // Antes respondia "Complete tasks!" — o pet transformava conversa
-        // casual em cobrança de produtividade.
-        return pt ? pick([`Também tô com fominha!`, `Comida é a melhor parte.`, `Adoro a hora do lanche.`, `Que fome, hein!`]) : pick([`I'm peckish too!`, `Food is the best part.`, `I love snack time.`, `Hungry, huh!`]);
-      case 'evolution':
-        return pt ? pick([`Ainda não, mas tô chegando lá!`, `Mal posso esperar!`, `Sinto que tá vindo!`, `No meu tempo.`]) : pick([`Not yet, but I'm getting there!`, `Can't wait!`, `I feel it coming!`, `In its own time.`]);
-      case 'name':
-        return pt ? pick([`Sou o ${petName}!`, `${petName}!`, `${petName}, ao seu dispor!`]) : pick([`I'm ${petName}!`, `${petName}!`, `${petName}, at your service!`]);
-      case 'task':
-        return pt ? pick([`Uma de cada vez.`, `No seu ritmo.`, `Adoro te ver fazendo as suas coisas.`, `O que der hoje, tá bom.`]) : pick([`One at a time.`, `At your pace.`, `I love watching you do your thing.`, `Whatever fits today is fine.`]);
-      case 'time':
-        return pt ? pick([`Dia novo!`, `O tempo voa!`, `Aproveita!`, `Mais uma volta juntos.`]) : pick([`A new day!`, `Time flies!`, `Enjoy it!`, `Another round together.`]);
-      case 'help':
-        return pt ? pick([`Tô aqui.`, `A gente resolve.`, `Conta comigo.`, `Lado a lado.`]) : pick([`I'm here.`, `We'll figure it out.`, `Count on me.`, `Side by side.`]);
-      case 'sad':
-        // O pool antigo respondia "Don't be sad!", "Cheer up!", "You're
-        // strong!" — invalidação direta do sentimento. O mesmo registro que
-        // utils/mood.test.ts já proíbe no resumo de humor.
-        return pt ? pick([`Tô aqui.`, `Pode falar.`, `Não precisa estar bem agora.`, `Fico com você.`, `Sinto muito.`]) : pick([`I'm here.`, `You can talk.`, `You don't have to be okay right now.`, `I'll stay with you.`, `I'm sorry.`]);
-      case 'happy':
-        return pt ? pick([`Fico feliz também!`, `Que energia boa!`, `Adorei ouvir isso.`, `Tô sorrindo aqui.`]) : pick([`That makes me happy too!`, `What good energy!`, `Love hearing that.`, `I'm smiling here.`]);
-      case 'yes':
-        return pt ? pick([`Isso!`, `Boa!`, `Sabia!`, `Combinado!`]) : pick([`That's it!`, `Nice!`, `I knew it!`, `Deal!`]);
-      case 'no':
-        return pt ? pick([`Tudo bem!`, `Entendi.`, `Sem problema.`, `Beleza.`]) : pick([`That's alright!`, `I understand.`, `No problem.`, `Okay.`]);
-      case 'question':
-        return pt
-          ? pick([`Boa pergunta!`, `Deixa eu pensar... hmm...`, `Nunca tinha pensado nisso!`, `Não sei muito disso, mas quero aprender!`, `O que você acha?`])
-          : pick([`Good question!`, `Let me think... hmm...`, `Never thought about that!`, `I don't know much about it, but I want to learn!`, `What do you think?`]);
-      default: {
-        if (Math.random() < 0.25) {
-          // Sem "fez as tarefas?": o pet parava a conversa para interrogar.
-          return pt
-            ? pick([`E você?`, `Como tá indo?`, `Me conta mais.`, `Tá tudo bem?`, `Quer conversar?`])
-            : pick([`And you?`, `How's it going?`, `Tell me more.`, `Are you okay?`, `Want to talk?`]);
-        }
-        if (mood === 'happy') return pt ? pick([`Adorei!`, `Legal!`, `Hehe!`, `Que bom!`, `Massa!`]) : pick([`Love it!`, `Cool!`, `Hehe!`, `That's good!`, `Nice!`]);
-        if (mood === 'tired') return pt ? pick([`Hmm...`, `Tá...`, `Zzz...`, `Devagarinho...`]) : pick([`Hmm...`, `Okay...`, `Zzz...`, `Slowly...`]);
-        return pt ? pick([`Entendi!`, `Hmm...`, `Me conta mais!`, `Tô ouvindo!`, `Saquei!`, `Fala aí!`]) : pick([`I see!`, `Hmm...`, `Tell me more!`, `I'm listening!`, `Got it!`, `Go on!`]);
-      }
+  /** A CENA: o que os fatos do save têm a dizer, em pergunta ("como estou indo?") ou, por conta própria, num "oi". `null` = segue a conversa. */
+  const cenaPara = (userMessage: string): SceneResult | null => {
+    if (!appLook) return null;
+    const pergunta = detectSceneAsk(userMessage);
+    const oi = !pergunta && userMessage.trim().split(/\s+/).length <= 3 && detectMessageCategory(userMessage) === 'greeting';
+    if (!pergunta && !oi) return null;
+    const now = new Date();
+    let state = appLook.current.state;
+    // Contou aqui que o dia está ruim: vale como dia difícil, só para esta fala (nada vai ao save).
+    if (detectMessageCategory(userMessage) === 'sad' || msgs.some(m => m.de === 'user' && detectMessageCategory(m.texto) === 'sad')) {
+      state = { ...state, diaAtipico: [...(state.diaAtipico ?? []), { day: playerDayIso(now, undefined), sim: true, esc: 0, pts: 1 }] };
     }
+    const cena = chatScene({
+      state, now, rand: Math.random, memory: readJson<SceneMemory>(SCENE_MEMORY_KEY, {}), voice: getPetVoiceArchetype(), isPt, mode: pergunta ?? 'spontaneous',
+    });
+    if (cena) writeJson(SCENE_MEMORY_KEY, cena.memory);
+    return cena;
   };
 
   // AI-powered response using Groq API
   const getAIResponse = async (userMessage: string): Promise<string> => {
+    // Contou algo ruim e a IA falhou: acolhe daqui em vez de "perdi o fio".
+    const falha = (e: Parameters<typeof copiaErro>[0]) => (detectMessageCategory(userMessage) === 'sad' ? getPetResponse(userMessage) : copiaErro(e, isPt));
     // Sem rede de saída: nem tenta; quem chamou devolve o texto ao campo.
     if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new SemRede();
     const controller = new AbortController();
@@ -328,17 +288,15 @@ export function ChatBox({
         context: chatContext,
         history,
         actions: true,
-        // Só vai quando a pessoa PERGUNTA como está indo (minimização).
-        behavior: getBehavior && FEEDBACK_ASK.test(userMessage) ? await getBehavior() : undefined,
       }, { signal: controller.signal });
 
       if (!response.ok) {
         /* 429 = cota do dia (`_aiGuard`) ou os provedores gratuitos no limite
            (`ai-busy`). Não é falha: o próprio Soulmon diz que está cansado. */
-        if (response.status === 429) return copiaErro(CHAT_ERR.busy, isPt);
+        if (response.status === 429) return falha(CHAT_ERR.busy);
         /* 502 'ai-upstream' = o provedor recusou o pedido (4xx) nas duas tentativas.
            Não é a rede do usuário caindo: mesma voz calma do "cansado". */
-        if (response.status === 502) return copiaErro(CHAT_ERR.upstream, isPt);
+        if (response.status === 502) return falha(CHAT_ERR.upstream);
         if (import.meta.env.DEV) console.error('AI API error:', await response.clone().text().catch(() => ''));
         const erro = (await response.clone().json().catch(() => null))?.error;
         /* Conta/acesso/app = toast (fala o app), e o chat local segue respondendo.
@@ -354,7 +312,7 @@ export function ChatBox({
           return getPetResponse(userMessage);
         }
         // Demais 5xx/4xx: o próprio Soulmon diz que perdeu o fio.
-        return copiaErro(CHAT_ERR.serverError, isPt);
+        return falha(CHAT_ERR.serverError);
       }
 
       const data = await response.json();
@@ -386,11 +344,11 @@ export function ChatBox({
       if (typeof data?.response !== 'string' || !data.response.trim()) return getPetResponse(userMessage);
       return data.response;
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return copiaErro(CHAT_ERR.serverError, isPt);
+      if (error instanceof Error && error.name === 'AbortError') return falha(CHAT_ERR.serverError);
       // fetch sem rede rejeita com TypeError.
       if (error instanceof TypeError) throw new SemRede();
       if (import.meta.env.DEV) console.error('Failed to get AI response:', error);
-      return copiaErro(CHAT_ERR.serverError, isPt);
+      return falha(CHAT_ERR.serverError);
     } finally {
       clearTimeout(timeout);
     }
@@ -457,6 +415,17 @@ export function ChatBox({
         const avisar = () => toast(look.remonta ? look.fala : tx('Pronto.', 'Done.'), { action: { label: tx('Desfazer', 'Undo'), onClick: look.undo! } });
         if (look.remonta) setTimeout(avisar, 0); else avisar();
       }
+      return;
+    }
+
+    /* CENA: o fato vem do save e a fala é escolhida no aparelho, sem rede. O nome do hábito fica só na tela. */
+    const cena = cenaPara(userMessage);
+    if (cena) {
+      lembrar('user', userMessage);
+      lembrar('assistant', cena.line.split(HABIT_MARK).join(tx('esse hábito', 'that habit')));
+      anotar('pet', cena.text);
+      onUserMessage?.();
+      onSendMessage(cena.text);
       return;
     }
 

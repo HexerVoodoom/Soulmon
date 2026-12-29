@@ -497,7 +497,8 @@ Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h)
 - `MessageCategory` (type) — `| 'greeting' | 'farewell' | 'feeling' | 'encouragement' | 'compliment' | 'affection' | 'food' | 'evolution' | 'name' | 'task' | 'time' | 'help' | 'sad' | 'happy'`
 - `function detectMessageCategory(message: string): MessageCategory` — Detecta a intenção da mensagem. Reconhece PT e EN no mesmo passo. Antes só havia padrões em inglês: um usuário brasileiro escrevendo "oi", "tô triste" ou "me ajuda" caía sempre no default e recebia resposta genérica em inglês.
 **Chamado por:** `src/components/ChatBox.tsx`
-**Régua:** `chatKeywords.test.ts`
+- `function palavras(message: string): number` — quantas palavras tem a frase. Tristeza é testada antes de tudo; com mais de 6 palavras, categoria de efeito (elogio, carinho, comida...) vira `null`.
+**Régua:** `chatKeywords.test.ts`, `chatKeywords.tristeza.test.ts`
 
 ### `src/utils/chatSafety.ts`
 **Dono de:** A ponte de ajuda do chat (WP3.9, decisão D16): mensagens de risco respondem localmente, sem IA.
@@ -515,13 +516,13 @@ Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h)
 - `function idiomaSeguranca(language: string): ChatSafetyLanguage` — função. Idioma de seguranca: o idioma extra ativo (es-419, ja-JP, zh-Hans, zh-Hant, ru) se for um destes (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre.
 
 ### `src/utils/chatVoiceLines.ts`
-**Dono de:** O banco de respostas LOCAIS do chat por arquétipo de voz (7 + `neutro`), PT e EN, e o seletor puro. Ainda **não ligado**: `getPetResponse` (`ChatBox.tsx`) segue com a cópia das falas do `neutro` até o pacote que liga.
+**Dono de:** O banco de respostas LOCAIS do chat por arquétipo de voz (7 + `neutro`), PT e EN, e o seletor puro. Usado com a IA desligada ou fora do ar.
 **Exports:**
-- `CHAT_VOICE_LINES` — falas por arquétipo e célula. `feeling` e o padrão (sem categoria) se abrem por humor; `defaultAsk` é a pergunta do padrão.
-- `function chatVoiceLine({ category, voice, isPt, mood, pick, petName }): string` — PURA; `pick` 0..1 vem de fora; `%s` vira o nome do pet.
-- `CHAT_ASK_RATE` — 1/4 das respostas sem categoria perguntam (a taxa de `getPetResponse`).
+- `CHAT_VOICE_LINES` — falas por arquétipo e célula. `feeling` e o padrão (sem categoria) se abrem por humor; `defaultAsk` é a pergunta do padrão; `defaultLong` (mais de 3 palavras sem categoria) só escuta, porque pode ser notícia ruim.
+- `function chatVoiceLine({ category, voice, isPt, mood, long, pick, petName }): string` — PURA; `pick` 0..1 vem de fora; `%s` vira o nome do pet.
+- `CHAT_ASK_RATE` — 1/4 das respostas sem categoria perguntam (só nas frases curtas).
 - `ChatVoiceCell`, `ChatMood`, `ChatVoiceInput` (types).
-**Chamado por:** ninguém ainda (só o teste).
+**Chamado por:** `src/components/ChatBox.tsx`
 **Régua:** `chatVoiceLines.test.ts` (cobertura, tom de `src/test/reguaVoz.ts`, sem repetição entre arquétipos, tristeza sem piada nem proposta).
 
 ### `src/utils/cloudRegression.ts`
@@ -6096,7 +6097,7 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 **Chamado por:** `src/App.tsx` (`getChatBehavior`), `src/components/ChatBox.tsx`.
 **Régua:** `src/utils/chatActions.test.ts` (nenhum texto livre sai), `functions/api/chat.actions.test.js` (`sanitizeBehavior`).
 
-**`src/utils/chatScenes.ts`** — o motor de cenas do chat (`docs/INTERACAO-SOULMON-PROPOSTA.md` §6): lê fatos do save, escolhe a cena de `SCENE_IDS` e devolve a fala no arquétipo (`SCENE_LINES`, PT/EN), por conta própria ou respondendo pergunta (até dois fatos). Puro: relógio, sorteio e memória entram por parâmetro. Exports: `chatScene`, `detectSceneAsk`, `speakableHabitName`, `isQuietHabit`, `isBadDay`. Só `text` leva o nome do hábito e só para a tela; ao servidor e ao histórico da IA vão `scenes` ou `line` (com `%s`). Régua: `chatScenes.test.ts`. Ainda sem ligação com o chat.
+**`src/utils/chatScenes.ts`** — o motor de cenas do chat (`docs/INTERACAO-SOULMON-PROPOSTA.md` §6): lê fatos do save, escolhe a cena de `SCENE_IDS` e devolve a fala no arquétipo (`SCENE_LINES`, PT/EN), por conta própria ou respondendo pergunta (até dois fatos). Puro: relógio, sorteio e memória entram por parâmetro. Exports: `chatScene`, `detectSceneAsk`, `speakableHabitName`, `isQuietHabit`, `isBadDay`. Só `text` leva o nome do hábito e só para a tela; ao servidor e ao histórico da IA vão `scenes` ou `line` (com `%s`). Quem liga: `ChatBox.tsx` (`cenaPara`), memória local em `soulmon-chat-scenes`. Réguas: `chatScenes.test.ts`, `ChatBox.cenas.render.test.tsx`.
 
 **`src/utils/spritePose.ts`** — pose do sprite (`flipX`, `altitude`); dono único (ver a seção própria). O chat lê `getSpritePose` (leitor ligado pelo `GameStateProvider` via `registerSpritePoseReader`) e escreve só por `applySpritePose`.
 **Exports usados:** `getSpritePose`, `applySpritePose`.
