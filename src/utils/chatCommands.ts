@@ -10,13 +10,11 @@
  * aqui é reversível ou só navega; o que grava dado (criar hábito/tarefa) e o que
  * mexe em conta, compra, notificação ou privacidade NÃO é comando.
  *
- * ESTRITO de propósito: exige pedido (verbo) + alvo. Na dúvida devolve `null` e
- * a mensagem segue para a conversa normal. Um comando que não dispara custa uma
- * frase a mais; um que dispara sem pedido troca o idioma de quem só queria
- * estudar inglês. `chatCommands.test.ts` trava os dois lados.
- *
- * shortcut: "meus amigos abrem a loja tarde" ainda navega (verbo + alvo em 3ª
- * pessoa); é só navegação, reversível. Se incomodar, exigir o verbo no início.
+ * ESTRITO de propósito: a frase INTEIRA tem que ser cortesia + verbo + alvo +
+ * cauda educada. Sobrou palavra ("abre a loja DE DOCES", "modo escuro DA MINHA
+ * CABEÇA"), devolve `null` e a mensagem segue para a conversa normal. Um comando
+ * que não dispara custa uma frase a mais; um que dispara sem pedido troca o
+ * idioma de quem só queria estudar inglês. `chatCommands.test.ts` trava os dois lados.
  */
 
 export type ChatGame = 'match3' | 'dino' | 'ppt' | 'barrage';
@@ -37,126 +35,190 @@ export type ChatCommand =
 /** Texto colado/longo não é comando. */
 export const MAX_COMMAND_LENGTH = 80;
 
-const NEGATION = /\b(nao|nunca|nem|don'?t|do not|not|never|won'?t)\b/;
-/** Pergunta SOBRE a coisa vai para a base de dúvidas, não executa. */
-const ASKING = /^(o que|oque|como|por ?que|qual|quando|onde|what|how|why|which|when|where|is|does|do you)\b/;
+/* Cascas que não mudam o pedido. Tiradas em laço das pontas antes de casar. */
+const HEAD = /^(?:oi|ola|ei|hey|hi|ok|soulmon|entao|por favor|pfv|pfvr|please|pls|(?:voce )?(?:pode|podia|poderia|consegue)|(?:da|tem como|daria) (?:pra |para )?|can (?:you|u|we|i)|could (?:you|u|we|i)|will (?:you|u)|would you|eu|agora) (?=\S)/;
+const TAIL = / (?:por favor|pfv|pfvr|pf|please|pls|plz|agora|now|ai|vai|ja|la|rapidinho|obrigad[oa]|valeu|vlw|thanks|thank you|thx|pra mim|para mim|for me|de novo|again)$/;
+/** "a loja do jogo": tira a dúvida de que é a loja de verdade. */
+const IN_APP = / (?:(?:do|no|desse|nesse) (?:app|aplicativo|jogo)|(?:in|on|of) the (?:app|game)|in app)$/;
+/** Idem para a área do mapa: "a guerra NA ARENA", "the notebook IN THE FORGE". */
+const IN_AREA = / (?:(?:n|d)[oa]|in(?: the)?|at the) (?:arena|exploracao|exploration|laboratorio|lab|laboratory|forja|forge|hall)$/;
 
-const WANT = /\b(quero|queria|gostaria|muda\w*|mude|troca\w*|troque|coloca\w*|coloque|bota\w*|bote|poe|ponha|deixa\w*|deixe|ativ\w*|usa\w*|use|volta\w*|volte|pode|tira\w*|tire|lig[aou]\w*|deslig\w*|desativ\w*|mut[ae]\w*|silenci\w*|toca\w*|mute|unmute|i want|i'?d like|switch|change|set|make|enable|disable|turn|go back|can you|could you|please|por favor)\b/;
-const NAV = /\b(abr[aei]\w*|open|me leva\w*|leva\w*|take me|go to|ir (?:para|pra|pro|a|ao)|vai (?:para|pra|pro)|vamos (?:para|pra|pro|a|ao)|quero ir|mostra\w*|mostre|show)\b/;
-const PLAY = /\b(jog\w+|play\w*|game|partida|bora|vamos|let'?s)\b/;
-const OFF = /\b(deslig\w*|desativ\w*|tira\w*|tire|sem|mut[ae]\w*|silenci\w*|par[ae] (?:a|o|com)|turn off|off|mute|disable|stop|sai\w* d[ao])\b/;
-const ON = /\b(lig[aou]\w*|ativ\w*|coloca\w*|coloque|bota\w*|toca\w*|toque|quero|volta\w*|turn on|on|unmute|enable|play)\b/;
+const WISH = "(?:quero|queria|gostaria de|to querendo|bora|vamos|partiu|posso|i want(?: to)?|i wanna|wanna|i(?:'d| would) like(?: to)?|let me|let'?s|gimme|give me|me da|manda)";
+/** Artigos e preposições: a ÚNICA coisa que cabe entre o verbo e o alvo. */
+const GLUE = "(?:o|a|os|as|um|uma|pro|pra|pros|pras|para|no|na|nos|nas|ao|em|de|do|da|com|the|to|in|on|into|my|your|our|meu|minha|meus|minhas|nosso|nossa|nossos|nossas|some|it|que|back)";
+/** O próprio app como objeto: "deixa O APP no modo escuro". */
+const APP = '(?:app|aplicativo|jogo|game|tela|screen|interface|tudo|everything|isso|visual|tema|theme|fundo|background|casa|house|home)(?: (?:screen|skin))?';
+const SET = '(?:mud(?:a|ar|e)|troc(?:a|ar)|troque|coloc(?:a|ar)|coloque|bot(?:a|ar|e)|poe|por|ponha|deix(?:a|ar|e)|ativ(?:a|ar|e)|lig(?:a|ar)|ligue|us(?:a|ar|e)|volt(?:a|ar|e)|pass(?:a|ar)|switch(?: back)?|change|set|put|make|enable|activate|turn on|go(?: back)?|bring back)';
+const UNSET = '(?:deslig(?:a|ar)|desligue|desativ(?:a|ar|e)|tir(?:a|ar|e)|remov(?:e|er|a)|sai(?:r|a)?|turn off|switch off|disable|remove|get rid of|exit|leave)';
 
+const g = `(?:${GLUE} )*`;
+/** Verbo de ligar/trocar (ou só o desejo) + alvo; `bare` = o nome exato sozinho também vale. */
+const on = (target: string, bare = false) =>
+  new RegExp(`^(?:(?:${WISH} )?(?:${SET} )|${WISH} )${bare ? '?' : ''}${g}(?:${APP} ${g})?(?:${target})(?: on)?$`);
+/** Verbo de desligar + alvo, ou "turn X off" / "X off". */
+const off = (target: string) =>
+  new RegExp(`^(?:(?:${WISH} )?${UNSET} ${g}(?:${target})|(?:turn |switch )?${g}(?:${target}) off)$`);
+
+const LOOK = '(?:interface|visual|layout|versao|version|modo|mode|ui|look|design|estilo|style)';
+const MINIMAL = `(?:${LOOK} )?(?:mais |more )?(?:minimalista|minimalist|minimal)(?: ${LOOK})?|${LOOK} (?:mais )?(?:simples|limp[oa]|clean)|(?:simple|clean) ${LOOK}`;
+const ARTE = `${LOOK} (?:com (?:a )?arte|with (?:the )?art|arte|artistic[oa]|ilustrad[oa]|complet[oa]|normal|detalhad[oa])|(?:art|artistic|illustrated|full|normal|regular|detailed) ${LOOK}`;
+const DARK = '(?:tema|modo|theme|mode) (?:escuro|dark|noturno|night)|(?:dark|night) (?:theme|mode)';
+const LIGHT = '(?:tema|modo|theme|mode) (?:claro|light|diurno|day)|(?:light|day) (?:theme|mode)';
+/* "I want cotton candy" é doce: sozinho, só com artigo do app ("o Cotton Candy") ou com "tema/visual". */
+const SKIN = '(?:visual|tema|theme|skin|look|casa|estilo|style)';
+const ROSA = `${SKIN} (?:do |da )?(?:cotton candy|algodao doce|rosa|pink)|(?:cotton candy|pink) ${SKIN}`;
+const ROSA_HOUSE = new RegExp(`^(?:${WISH} )?${SET} ${g}(?:casa|house|home) ${g}(?:rosa|pink)$`);
+const ROSA_NAME = new RegExp(`^(?:(?:${WISH} )?${SET} ${g}(?:${APP} ${g})?(?:cotton candy|algodao doce)|(?:quero|queria) o cotton candy)$`);
+const FLAME = `(?:${SKIN} (?:do |da )?)?soul flame(?: ${SKIN})?`;
+const RETRO = '(?:retro|anos 90|dos anos 90|crt|de tubo|90s|old school)';
+const CRT = `(?:(?:modo|efeito|filtro) (?:de )?)?(?:tela|modo|efeito|filtro|visual|tv) (?:antig[oa]|${RETRO})|(?:${RETRO}|old) (?:tv )?(?:screen|mode|look|effect|filter|tv)|crt`;
+
+const MUSIC = '(?:musica|musiquinha|trilha sonora|music|soundtrack|bgm)(?: de fundo)?|background music';
+const SOUND = 'som|sons|barulhos?|(?:efeitos?(?: sonoros?| de som)?)|audio|sounds?(?: effects?)?|sfx';
+const PLAY_SOUND = '(?:toc(?:a|ar)|toque|play|start|unmute|put on)';
+const STOP_SOUND = '(?:par(?:a|ar|e)(?: com)?|mut(?:a|ar)|mute|silenci(?:a|ar|e)|cort(?:a|ar)|stop|kill|sem|no|chega de)';
+const soundOn = (t: string) => new RegExp(`^(?:${WISH} )?(?:${SET}|${PLAY_SOUND}) ${g}(?:${t})$|^(?:turn |switch )?${g}(?:${t}) (?:back )?on$|^(?:quero|i want) (?:a |the )?(?:${t})$`);
+const soundOff = (t: string) => new RegExp(`^(?:${WISH} )?(?:${STOP_SOUND}|${UNSET}) ${g}(?:${t})$|^(?:turn |switch )?${g}(?:${t}) off$`);
+
+type Rule = readonly [RegExp, ChatCommand];
+const LOOKS: readonly Rule[] = [
+  [off(MINIMAL), { type: 'set_ui_skin', value: 'arte' }],
+  [on(MINIMAL, true), { type: 'set_ui_skin', value: 'minimal' }],
+  [on(ARTE, true), { type: 'set_ui_skin', value: 'arte' }],
+  [off(DARK), { type: 'set_theme', value: 'light' }],
+  [off(LIGHT), { type: 'set_theme', value: 'dark' }],
+  [on(DARK, true), { type: 'set_theme', value: 'dark' }],
+  [on(LIGHT, true), { type: 'set_theme', value: 'light' }],
+  // "deixa claro" é "esclarece": claro sem "modo/tema" só com o app nomeado.
+  [new RegExp(`^(?:${WISH} )?${SET} (?:(?:${GLUE}|${APP}) )*(?:escur[oa]|dark)$|^(?:${WISH} )?escurec(?:e|er) ${g}${APP}$`), { type: 'set_theme', value: 'dark' }],
+  [new RegExp(`^(?:${WISH} )?${SET} ${g}(?:app|aplicativo|tela|screen|interface|fundo|background) (?:mais )?(?:clar[oa]|light)$|^(?:${WISH} )?clare(?:ia|ar) ${g}${APP}$`), { type: 'set_theme', value: 'light' }],
+  [off(`${ROSA}|cotton candy`), { type: 'set_home_skin', value: 'padrao' }],
+  [on(ROSA), { type: 'set_home_skin', value: 'rosa' }],
+  [ROSA_HOUSE, { type: 'set_home_skin', value: 'rosa' }],
+  [ROSA_NAME, { type: 'set_home_skin', value: 'rosa' }],
+  [on(FLAME), { type: 'set_home_skin', value: 'padrao' }],
+  [off(CRT), { type: 'set_crt', value: false }],
+  [on(CRT, true), { type: 'set_crt', value: true }],
+  [soundOff(MUSIC), { type: 'set_music', value: false }],
+  [soundOn(MUSIC), { type: 'set_music', value: true }],
+  [soundOff(SOUND), { type: 'set_sound', value: false }],
+  [/^mute$/, { type: 'set_sound', value: false }],
+  [soundOn(SOUND), { type: 'set_sound', value: true }],
+  [/^unmute$/, { type: 'set_sound', value: true }],
+];
+
+/* "quero aprender/falar inglês" NÃO é troca de idioma: ou troca o app, ou manda o Soulmon falar. */
 const LANG = '(ingles|english|portugues|portuguese)';
 const LANGUAGE = [
-  new RegExp(`\\b(idioma|lingua|language)\\b.*\\b${LANG}\\b`),
-  new RegExp(`\\b(muda\\w*|mude|troca\\w*|troque|coloca\\w*|bota\\w*|poe|switch|change|set)(?: \\w+){0,3} (?:pra|para|pro|to|em|in) (?:o )?${LANG}\\b`),
-  new RegExp(`\\b(fal[ae]\\w*|speak|respond[ae]\\w*|talk|answer|reply)(?: \\w+){0,2}(?: (?:em|in))? ${LANG}\\b`),
-  new RegExp(`^(?:em |in )?${LANG}(?: please| por favor)?$`),
+  new RegExp(`^(?:${WISH} )?${SET} (?:(?:${GLUE}|${APP}|idioma|lingua|language) )*${LANG}$`),
+  new RegExp(`^${WISH} (?:(?:${GLUE}|${APP}|idioma|lingua|language) )*(?:em|in) ${LANG}$`),
+  new RegExp(`^(?:quero que voce |quero que )?(?:fal[ae]|respond[ae]|convers[ae]|speak|talk|answer|reply)(?: comigo| to me| me)?(?: em| in)? ${LANG}(?: comigo| with me| to me)?$`),
+  new RegExp(`^(?:em|in|idioma|language) ${LANG}$`),
 ];
+/** Só depois de "pode/can you" (tirado por HEAD) o infinitivo é pedido: "pode falar em inglês?". */
+const LANG_ASKED = new RegExp(`^(?:falar|responder|conversar)(?: comigo)?(?: em)? ${LANG}(?: comigo)?$`);
+const LANG_PLEASE = new RegExp(`^${LANG}$`);
 
-/** Nome único = basta querer; `strict` = palavra comum ("corrida"), exige verbo de jogar. */
-const GAMES: ReadonlyArray<{ game: ChatGame; re: RegExp; strict?: boolean }> = [
-  { game: 'match3', re: /\b(match ?-? ?3|match three|elemental fusion|fusao elemental)\b/ },
-  { game: 'barrage', re: /\b(chuva de almas|soul barrage)\b/ },
-  { game: 'ppt', re: /\b(pedra,? papel|rock,? paper|jokenpo)\b/ },
-  { game: 'dino', re: /\b(corrida|obstacle run|dino)\b/, strict: true },
+const START = '(?:abr(?:e|ir|a)|open(?: up)?|start|launch|inici(?:a|ar)|comec(?:a|ar)|rod(?:a|ar))';
+const ROUND = '(?:um pouco|uma partida|uma rodada|partida|a game of|a round of|jogo|joguinho|game|aquele|aquela|mais)';
+/** Nome único: basta querer. "corrida" é palavra comum: exige jogar/abrir. */
+const game = (name: string, strict = false) =>
+  new RegExp(`^(?:(?:${WISH} )?(?:jog(?:ar|a)|play|${START}) ${strict ? '' : `|${WISH} `})(?:(?:${GLUE}|${ROUND}) )*(?:${name})(?: game)?$`);
+const GAMES: ReadonlyArray<readonly [ChatGame, RegExp]> = [
+  ['match3', game('match ?-? ?3|match three|elemental fusion|fusao elemental')],
+  ['barrage', game('chuva de almas|soul barrage')],
+  ['ppt', game('pedra papel (?:e |ou )?tesoura|rock paper (?:and )?scissors|jokenpo')],
+  ['dino', game('corrida(?: de obstaculos)?|obstacle run|dino(?: run)?|race', true)],
 ];
+/** Lugares onde se joga: "quero jogar o Selo Faltante", "bora fazer um duelo". */
+const DO = `^(?:${WISH} )?(?:jog(?:ar|a)|faz(?:er)?|play|do) (?:(?:${GLUE}|${ROUND}) )*`;
+const PLAYABLE: readonly Rule[] = [
+  [new RegExp(`${DO}(?:eco do pet|pet'?s? echo|trilha do pet|pet'?s? trail|selo faltante|missing seal|hunt|jogos da mente|mind games)$`), { type: 'go_building', building: 'jogos.mente' }],
+  [new RegExp(`${DO}(?:duelo|duel)$|^${WISH} (?:duelar|duel)$`), { type: 'go_building', building: 'arena.duelo' }],
+  [new RegExp(`${DO}(?:torneio|tournament)$`), { type: 'go_building', building: 'arena.torneio' }],
+  [new RegExp(`${DO}(?:calabouco|masmorra|dungeon)$`), { type: 'go_building', building: 'exploracao.dungeon' }],
+  [new RegExp(`${DO}(?:fenda|rift)$`), { type: 'go_building', building: 'exploracao.fenda' }],
+  // Passear sozinho é a vida da pessoa; "com você" é o Passeio.
+  [new RegExp(`^${WISH} (?:dar um passeio|passear|dar uma volta|go (?:on|for) a (?:walk|stroll)) (?:com voce|juntos|with you|together)$`), { type: 'go_building', building: 'exploracao.passeio' }],
+];
+const ARCADE = new RegExp(`^${WISH} (?:jogar|play)(?: (?:um pouco|um jogo|um joguinho|uns jogos|algo|alguma coisa|a game|some games|games|something|jogos))?$`);
 
-const BUILDINGS: ReadonlyArray<[string, RegExp]> = [
-  ['jogos.mente', /\b(eco do pet|pet'?s echo|trilha do pet|pet trail|selo faltante|missing seal|hunt|jogos da mente|mind games)\b/],
-  ['forja.refugio', /\b(refugio|refuge|respira\w*|breath\w*)\b/],
-  ['mercado.itens', /\b(loja|lojinha|shop|store|mercado|market)\b/],
-  ['mercado.conquistas', /\b(conquistas|achievements|trofeus|trophies)\b/],
-  ['arena.torneio', /\b(torneio|tournament)\b/],
-  ['arena.duelo', /\b(duelo|duel)\b/],
-  ['arena.guerra', /\b(guerra|war)\b/],
-  ['exploracao.passeio', /\b(passeio|passear|walk|stroll)\b/],
-  ['exploracao.fenda', /\b(fenda|rift)\b/],
-  ['exploracao.dungeon', /\b(calabouco|dungeon)\b/],
-  ['forja.ferreiro', /\b(ferreiro|blacksmith)\b/],
-  ['forja.oficina', /\b(oficina|workshop)\b/],
-  ['forja.caderno', /\b(caderno|notebook)\b/],
-  ['laboratorio.evolucao', /\b(evolucao|evolution|arvore de evolucao)\b/],
-  ['laboratorio.stats', /\b(vinculo|bond|estatisticas|stats)\b/],
-  ['laboratorio.perfil', /\b(perfil|profile)\b/],
-  ['laboratorio.biblioteca', /\b(biblioteca|library)\b/],
-  ['hall.feira', /\b(feira|fair)\b/],
-  ['hall.guilda', /\b(guilda|guild|cla|clan)\b/],
-  ['laboratorio.amigos', /\b(amigos|friends)\b/],
+/**
+ * Lugares. `level` = quanto a palavra existe fora do app: 0 aceita qualquer verbo
+ * de ir; 1 não aceita "quero IR no mercado"; 2 nem "quero VER meus amigos".
+ */
+const SHOW = '(?:abr(?:e|ir|a)|open(?: up)?|(?:me )?mostr(?:a|ar|e)|show(?: me)?|me lev(?:a|ar|e)|take me|bring me)';
+const SEE = '(?:ver|olhar|ve|checar|conferir|see|check(?: out)?|look at|view)';
+const GO = '(?:ir|vai|entr(?:a|ar|e)|visitar|visit|go|enter)';
+const place = (name: string, level: 0 | 1 | 2) => new RegExp(
+  `^(?:(?:${WISH} )?(?:${[SHOW, ...(level < 2 ? [SEE] : []), ...(level < 1 ? [GO] : [])].join('|')})${level ? '|go to' : `|${WISH}(?= (?:pr[ao]s?|para|ao?|to)\\b)`}) ${g}(?:(?:tela|pagina) d[aoe]s? )?(?:${name})(?: (?:screen|page))?$`,
+);
+const BUILDINGS: ReadonlyArray<readonly [string, string, 0 | 1 | 2]> = [
+  ['jogos.salao', 'salao de jogos|jogos|joguinhos|mini ?-?games?|games|arcade|game room|games? hall', 1],
+  ['jogos.mente', "eco do pet|pet'?s? echo|trilha do pet|pet'?s? trail|selo faltante|missing seal|hunt|jogos da mente|mind games", 0],
+  ['forja.refugio', 'refugio|refuge', 0],
+  ['mercado.itens', 'loja|lojinha|loja de itens|item shop|shop|store|mercado|market', 1],
+  ['mercado.conquistas', 'conquistas|achievements|trofeus|trophies', 0],
+  ['arena.torneio', 'torneio|tournament', 0],
+  ['arena.duelo', 'duelos?|duels?', 0],
+  ['arena.guerra', 'guerra|war', 2],
+  ['exploracao.passeio', 'passeio|walk|stroll', 2],
+  ['exploracao.fenda', 'fenda|rift', 0],
+  ['exploracao.dungeon', 'calabouco|masmorra|dungeon', 0],
+  ['forja.ferreiro', 'ferreiro|blacksmith', 0],
+  ['forja.oficina', 'oficina(?: de foco)?|(?:focus )?workshop', 2],
+  ['forja.caderno', 'caderno|notebook', 2],
+  ['laboratorio.evolucao', '(?:arvore de )?evolucao|evolution(?: tree)?', 0],
+  ['laboratorio.stats', 'vinculo|bond(?: stats)?|estatisticas|stats|statistics', 0],
+  ['laboratorio.perfil', 'perfil|profile', 0],
+  ['laboratorio.biblioteca', 'biblioteca|library', 2],
+  ['laboratorio.amigos', '(?:lista de )?amigos|friends(?: list)?', 2],
+  ['hall.feira', 'feira|fair', 2],
+  ['hall.guilda', 'guilda|guild|cla|clan', 0],
 ];
 /** Ids que este arquivo pode devolver em `go_building` (o chat revalida contra esta lista). */
-export const COMMAND_BUILDINGS: readonly string[] = ['jogos.salao', ...BUILDINGS.map(b => b[0])];
+export const COMMAND_BUILDINGS: readonly string[] = BUILDINGS.map(b => b[0]);
 
-const SCREENS: ReadonlyArray<[ChatScreen, RegExp]> = [
-  ['map', /\b(mapa|map)\b/],
-  ['settings', /\b(configurac\w+|config|ajustes|settings)\b/],
-  ['missions', /\b(missoes|missao|missions)\b/],
-  ['mail', /\b(correio|cartas|mail|mailbox)\b/],
-  ['agenda', /\b(agenda|calendario|calendar)\b/],
-  ['backpack', /\b(mochila|backpack|inventario|inventory|bag)\b/],
-  ['guide', /\b(guia|guide)\b/],
+const SCREENS: ReadonlyArray<readonly [ChatScreen, string, 0 | 1 | 2]> = [
+  ['map', 'mapa|map', 1],
+  ['settings', 'configurac(?:ao|oes)|config|ajustes|settings', 0],
+  ['missions', 'missoes|missao|missions|quests', 0],
+  ['mail', 'correio|cartas|caixa de correio|mail|mailbox|inbox', 1],
+  ['agenda', 'agenda|calendario|calendar', 1],
+  ['backpack', 'mochila|backpack|inventario|inventory|bag', 1],
+  ['guide', 'guia|guide', 1],
 ];
 
+/** Uma vez só: as expressões não dependem da mensagem. `[normal, com "do jogo"]`. */
+const places = <T>(list: ReadonlyArray<readonly [string, string, 0 | 1 | 2]>, make: (id: string) => T) =>
+  list.map(([id, name, level]) => [place(name, level), place(name, 0), make(id)] as const);
+const PLACES = [
+  ...places(BUILDINGS, (building): ChatCommand => ({ type: 'go_building', building })),
+  ...places(SCREENS, (screen): ChatCommand => ({ type: 'open_screen', screen: screen as ChatScreen })),
+];
+
+const languageOf = (word: string): ChatCommand => ({ type: 'set_language', value: /ingles|english/.test(word) ? 'en-US' : 'pt-BR' });
+
 export function detectChatCommand(message: string): ChatCommand | null {
-  const m = String(message ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\w\s',-]/g, ' ').replace(/\s+/g, ' ').trim();
+  let m = String(message ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’`]/g, "'").replace(/[^\w\s'-]/g, ' ').replace(/\b(?:vc|ce)\b/g, 'voce').replace(/\bin[ -]game (?=\w)/g, '').replace(/\s+/g, ' ').trim();
   if (!m || m.length > MAX_COMMAND_LENGTH) return null;
-  if (NEGATION.test(m) || ASKING.test(m)) return null;
 
-  const want = WANT.test(m);
-  const nav = NAV.test(m);
-  const play = PLAY.test(m);
+  const inteira = m;
+  while (HEAD.test(m)) m = m.replace(HEAD, '');
+  const asked = /\b(?:pode|podia|poderia|consegue|da|tem como|daria)\b/.test(inteira.slice(0, inteira.length - m.length));
+  while (TAIL.test(m)) m = m.replace(TAIL, '');
+  const polite = inteira !== m;
+  const inApp = IN_APP.test(m) || IN_AREA.test(m);
+  m = m.replace(IN_APP, '').replace(IN_AREA, '');
 
-  // 1. Jogos: o nome do jogo vence qualquer outra leitura ("trilha", "fusion").
-  for (const g of GAMES) {
-    if (g.re.test(m) && (play || (!g.strict && (want || nav)))) return { type: 'play_game', game: g.game };
+  for (const [id, re] of GAMES) if (re.test(m)) return { type: 'play_game', game: id };
+  for (const re of [...LANGUAGE, ...(asked ? [LANG_ASKED] : []), ...(polite ? [LANG_PLEASE] : [])]) {
+    const hit = re.exec(m);
+    if (hit) return languageOf(hit[1]);
   }
-
-  // 2. Idioma (padrões próprios: "quero aprender inglês" NÃO é troca de idioma).
-  if (!/\b(aprend\w*|estud\w*|learn\w*|study\w*|aula|curso|class|course|ler|read|livro|book)\b/.test(m)) {
-    for (const re of LANGUAGE) {
-      const hit = re.exec(m);
-      if (hit) return { type: 'set_language', value: /ingles|english/.test(hit[hit.length - 1]) ? 'en-US' : 'pt-BR' };
-    }
-  }
-
-  if (want || nav) {
-    // 3. Aparência.
-    if (/\bminimal\w*\b/.test(m) || /\b(interface|visual|layout|versao|version) (simples|limpa|clean|simple)\b/.test(m)) {
-      return { type: 'set_ui_skin', value: OFF.test(m) ? 'arte' : 'minimal' };
-    }
-    if (/\b(interface|visual|layout|versao|version|modo|mode)\b.*\b(arte|art|artistic\w*|ilustrad\w*|completa|normal|full|detalhad\w*)\b/.test(m) || /\b(com arte|with art)\b/.test(m)) {
-      return { type: 'set_ui_skin', value: 'arte' };
-    }
-    if (/\b(cotton candy|algodao doce)\b/.test(m)) return { type: 'set_home_skin', value: 'rosa' };
-    if (/\bsoul flame\b/.test(m)) return { type: 'set_home_skin', value: 'padrao' };
-    // Tema exige a palavra "tema/modo": "quero deixar claro que…" não troca nada.
-    const tema = /\b(?:tema|modo|theme|mode) (escuro|dark|noturno|night|claro|light|diurno|day)\b/.exec(m)
-      ?? /\b(dark|night|light|day) (?:theme|mode)\b/.exec(m);
-    if (tema) return { type: 'set_theme', value: /escuro|dark|noturno|night/.test(tema[1]) ? 'dark' : 'light' };
-    if (/\b(tela (antiga|retro|anos 90|de tubo)|90s screen|retro screen|crt)\b/.test(m)) {
-      return { type: 'set_crt', value: !OFF.test(m) };
-    }
-
-    // 4. Som: precisa dizer ligar ou desligar.
-    const som = /\b(musica|music|trilha sonora|soundtrack)\b/.test(m) ? 'set_music'
-      : /\b(som|sons|efeitos?|sound|sounds|sfx|barulho)\b/.test(m) ? 'set_sound' : null;
-    if (som) {
-      if (OFF.test(m)) return { type: som, value: false };
-      if (ON.test(m)) return { type: som, value: true };
-    }
-  }
-
-  // 5. Lugares e telas: só com verbo de ir/abrir ("quero ver meus amigos" não navega).
-  if (nav) {
-    for (const [building, re] of BUILDINGS) if (re.test(m)) return { type: 'go_building', building };
-    for (const [screen, re] of SCREENS) if (re.test(m)) return { type: 'open_screen', screen };
-  }
-  // "quero jogar", "abre os joguinhos": sem nome, abre o salão.
-  if (/^(quero|bora|vamos|let'?s|i want to)? ?(jogar|play)( um jogo| a game| alguma coisa| something)?$/.test(m)
-    || ((nav || want) && /\b(minigames?|joguinhos?|jogos|arcade|games)\b/.test(m))) {
-    return { type: 'go_building', building: 'jogos.salao' };
-  }
+  for (const [re, command] of [...LOOKS, ...PLAYABLE]) if (re.test(m)) return command;
+  if (ARCADE.test(m)) return { type: 'go_building', building: 'jogos.salao' };
+  for (const [normal, clear, command] of PLACES) if ((inApp ? clear : normal).test(m)) return command;
   return null;
 }

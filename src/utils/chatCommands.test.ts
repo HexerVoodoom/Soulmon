@@ -120,3 +120,30 @@ describe('o que NÃO pode virar comando', () => {
     expect(JSON.stringify(c)).not.toMatch(/script|alert/);
   });
 });
+
+describe('ataque de 28/12/2026: frases que disparavam por engano', () => {
+  for (const f of [
+    'vou abrir uma loja de doces', 'quero ir pra biblioteca estudar hoje', 'quero ouvir musica pra relaxar',
+    'quero dormir sem barulho hoje', 'quero uma vida mais minimalista', 'minha vida ta uma guerra, abre o coração',
+    'bora, hoje vou fazer a corrida de 5k', 'quero sair do modo escuro da minha cabeça',
+    'i want to go to the library more often', "i'd like to be on time, without music",
+    'vamos pra feira no sábado eu e minha irmã', 'quero mostrar o mapa mental pra minha professora',
+    'quero falar inglês fluente um dia', 'meu chefe fala inglês comigo o dia todo', 'i want to speak english better',
+    'preciso responder um email em inglês', 'o torneio abre quando?', 'abri a loja ontem',
+    'quero respirar um pouco', 'quero um duelo', 'quero ir no mercado', 'i want cotton candy', 'inglês', 'quero falar inglês',
+    'deixa claro', 'quero voltar ao normal', 'meus amigos abrem a loja tarde',
+  ]) it(f, () => naoCasa(f));
+
+  it('formas curtas e gírias que não eram reconhecidas', () => {
+    casa('dark mode', { type: 'set_theme', value: 'dark' });
+    casa('modo escuro pls', { type: 'set_theme', value: 'dark' });
+    casa('mute', { type: 'set_sound', value: false });
+    casa('dark mode off', { type: 'set_theme', value: 'light' });
+    casa('gimme dark mode', { type: 'set_theme', value: 'dark' });
+    casa('partiu chuva de almas', { type: 'play_game', game: 'barrage' });
+    casa('para a musica', { type: 'set_music', value: false });
+    casa('modo anos 90', { type: 'set_crt', value: true });
+    casa('check my mail', { type: 'open_screen', screen: 'mail' });
+    casa('quero ir na loja do jogo', { type: 'go_building', building: 'mercado.itens' });
+  });
+});
