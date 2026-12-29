@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { type AISettings } from './AISettingsModal';
 import { type Language, tx } from '../utils/i18n';
 import { detectMessageCategory, palavras } from '../utils/chatKeywords';
+import { extraNaTela } from '../utils/chatKeywordsExtra';
 import { ChatActionCard } from './ChatActionCard';
 import { parseChatActions, isCreateAction, type CreateAction } from '../utils/chatActions';
 import type { BehaviorSummary } from '../utils/chatBehavior';
@@ -279,15 +280,14 @@ export function ChatBox({
 
   /** A IA dá a voz à cena. Falhou, sem cota ou fora do combinado: `null`, e vale a fala pronta. */
   const vozDaCena = async (cena: SceneResult, userMessage: string) => {
-    // Com idioma extra o servidor só responde em inglês: vale a fala pronta, já traduzida.
-    const scene = useAI && !document.documentElement.dataset.locale ? sceneForAi(cena) : null;
+    const scene = useAI ? sceneForAi(cena) : null;
     if (!scene || navigator.onLine === false) return null;
     const controller = new AbortController();
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const pedir = async () => {
       const r = await aiFetch('/api/chat', {
         message: userMessage, petName, mood, evolutionStage, dominantBranch, language, aiSettings, context: chatContext, history,
-        nick: !!nickDoJogador(), scene,
+        nick: !!nickDoJogador(), scene, locale: extraNaTela(),
       }, { signal: controller.signal });
       const d = r.ok ? await r.json() : null;
       return d?.scene === true && typeof d.response === 'string' ? sceneFromAi(cena, d.response) : null;
@@ -319,6 +319,7 @@ export function ChatBox({
         history,
         actions: true,
         nick: !!nickDoJogador(), // só "tem nick"; o nome não sai do aparelho
+        locale: extraNaTela(), // idioma extra: a IA responde nele
       }, { signal: controller.signal });
 
       if (!response.ok) {
@@ -408,7 +409,7 @@ export function ChatBox({
     try {
       const r = await aiFetch('/api/chat', {
         mode: 'feedback', petName, mood, evolutionStage, dominantBranch, language, aiSettings, context: chatContext,
-        behavior: await getBehavior(), nick: !!nickDoJogador(),
+        behavior: await getBehavior(), nick: !!nickDoJogador(), locale: extraNaTela(),
       });
       if (!r.ok) return;
       const d = await r.json();

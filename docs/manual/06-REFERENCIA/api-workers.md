@@ -1059,6 +1059,8 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 
 ### Chat agente (11/10/2026) — `functions/api/_chatActions.js`, `_chatKnowledge.js`, `_chatKnowledge.data.js`, `_llm.js`
 
+**`functions/api/_chatIdiomas.js`** — idiomas extras da resposta da IA (`CHAT_IDIOMAS`, `idiomaExtra(locale)`): lista fechada es-419, ja-JP, ru, zh-Hans, zh-Hant com o nome do idioma para o prompt, exemplos de voz, frases fixas e o portão de ações no idioma. Código fora da lista = PT/EN.
+
 **`functions/api/_chatActions.js`** — definição das ferramentas (`TOOLS`) e o schema fechado das ações (`validateToolCall`, `sanitizeToolCalls`, `MAX_ACTIONS`). O modelo só propõe; nada grava.
 **`functions/api/_chatKnowledge.js`** — busca BM25 sobre a base curada (`searchKnowledge`, `knowledgeBlock`, `MIN_SCORE`).
 **`functions/api/_chatKnowledge.data.js`** — GERADO por `scripts/gen-chat-knowledge.mjs` a partir de `docs/manual/` (`npm run gen:chat-kb`); não edite à mão.
