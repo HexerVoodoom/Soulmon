@@ -404,6 +404,10 @@ their data yourself.
   Refuse bulk ("create 50 habits") by proposing at most one and saying so.
 - flip_soulmon / fly / land: only when the user asks to turn you around, make you
   fly, or put you on the ground.
+- unusual_day: when the user's LAST message says their day was unusual, hard,
+  sick, exhausting or off-routine. The app decides whether anything opens, so
+  never mention a tool, pop-up or check-in: just answer with empathy, and never
+  push tasks. Crisis or self-harm talk follows SAFETY instead, with no tool.
 - You cannot delete or change saves, accounts, plans, purchases or other
   people's data. If asked, say you can't do that and don't call any tool.
 - After a tool call, add ONE short friendly sentence in the user's language.
@@ -424,8 +428,12 @@ facts for it, say you don't know that yet (warmly, one sentence).
 const INTENT_CREATE = /\b(cri[ae]r?|cria|adicion\w*|anot\w*|lembr\w*|coloc\w*|inclu\w*|configur\w*|quero|preciso|add|create|make|new|set up|remind\w*|track|schedule|start)\b|h[aá]bito|tarefa|rotina|habit|task|routine|todo dia|every day|toda\s|every\s/i;
 const INTENT_POSE = /\b(vir[ae]r?|vira|gira\w*|espelh\w*|voa\w*|voar|flutu\w*|pous\w*|desc[ea]\w*|aterriss\w*|ch[aã]o|flip|turn|mirror|fly|float|hover|land|ground|down)\b|outro lado/i;
 
+// Portão FROUXO de propósito: `unusual_day` só abre um modal que a pessoa responde ou fecha sem gastar nada, e o cliente confere o direito.
+const INTENT_UNUSUAL = /dif[ií]cil|ruim|p[eé]ssim|horr[ií]vel|terr[ií]vel|puxad|corrid|pesad|cansa|exaust|esgotad|doente|passei mal|at[ií]pic|diferente|complicad|estress|sobrecarreg|triste|imprevist|n[aã]o (consegui|deu|dei conta)|\b(hard|rough|tough|bad|awful|terrible|tired|drained|sick|ill|unusual|different|unexpected|off day)\b|exhaust|overwhelm|stress|couldn'?t/i;
+
 export function intentAllows(action, message) {
   const m = String(message ?? '');
+  if (action.type === 'unusual_day') return INTENT_UNUSUAL.test(m);
   if (action.type === 'create_task' || action.type === 'create_habit') return INTENT_CREATE.test(m);
   return INTENT_POSE.test(m);
 }
@@ -765,7 +773,10 @@ export async function onRequestPost({ request, env }) {
 
     let response = result.text.trim();
     if (!response) {
-      response = actions.length ? (ispt ? 'Dá uma olhada aí e me diz.' : 'Take a look and tell me.') : '...';
+      // Só `unusual_day`: o modal pode nem abrir (sem direito), então a frase não aponta para nada na tela.
+      response = !actions.length ? '...'
+        : actions.every(a => a.type === 'unusual_day') ? (ispt ? 'Dia puxado, né? Tô aqui com você.' : "Rough day, huh? I'm here with you.")
+        : (ispt ? 'Dá uma olhada aí e me diz.' : 'Take a look and tell me.');
     }
     return Response.json(actions.length ? { response, actions } : { response }, { headers: CORS });
   } catch (err) {

@@ -94,6 +94,14 @@ export const TOOLS = [
       parameters: { type: 'object', properties: {} },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'unusual_day',
+      description: 'The user says TODAY was an unusual, hard, sick, exhausting or off-routine day ("tive um dia difícil", "hoje foi atípico", "rough day"). The app then offers its unusual-day check-in if the user has one left. Not for a question about YOUR day, and never for self-harm or crisis talk.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
 ];
 
 /** Nome livre do modelo/usuário → uma linha, sem marcação, sem PII, ≤ 60. */
@@ -139,7 +147,7 @@ function cleanCategory(v) {
  * @returns {{ ok: true, action: object } | { ok: false, reason: string }}
  */
 export function validateToolCall(name, rawArgs) {
-  if (POSE_TOOLS.has(name)) return { ok: true, action: { type: name } };
+  if (POSE_TOOLS.has(name) || name === 'unusual_day') return { ok: true, action: { type: name } };
   if (name !== 'create_task' && name !== 'create_habit') return { ok: false, reason: 'unknown-tool' };
 
   /** @type {any} */

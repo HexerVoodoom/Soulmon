@@ -180,6 +180,14 @@ describe('rota: ações passam pelo portão de intenção', () => {
     expect(json.actions).toBeUndefined();
   });
 
+  it('dia difícil: `unusual_day` passa, com frase que não aponta para a tela; fora do assunto, cai', async () => {
+    const { json } = await pedir('tive um dia muito difícil hoje', groqTools('', [call('unusual_day', {})]));
+    expect(json.actions).toEqual([{ type: 'unusual_day' }]);
+    expect(json.response).not.toMatch(/olhada|look/i);
+    const fora = await pedir('como foi seu dia?', groqTools('Bom!', [call('unusual_day', {})]));
+    expect(fora.json.actions).toBeUndefined();
+  });
+
   it('sem `actions:true` (fala espontânea) não há ferramenta nenhuma no pedido', async () => {
     const { espiao, json } = await pedir('cria um hábito de ler', groqTools('oi', [call('create_habit', { name: 'x', cadence: 'daily' })]), { actions: false });
     expect(JSON.parse(espiao.mock.calls[0][1].body).tools).toBeUndefined();
@@ -189,7 +197,7 @@ describe('rota: ações passam pelo portão de intenção', () => {
   it('com `actions:true` as 5 ferramentas vão no pedido', async () => {
     const { espiao } = await pedir('oi', groqTools('oi', undefined));
     const nomes = JSON.parse(espiao.mock.calls[0][1].body).tools.map(t => t.function.name);
-    expect(nomes).toEqual(['create_task', 'create_habit', 'flip_soulmon', 'fly', 'land']);
+    expect(nomes).toEqual(['create_task', 'create_habit', 'flip_soulmon', 'fly', 'land', 'unusual_day']);
   });
 
   it('intentAllows é função pura e bilíngue', () => {
@@ -197,6 +205,9 @@ describe('rota: ações passam pelo portão de intenção', () => {
     expect(intentAllows({ type: 'create_habit' }, 'bom dia')).toBe(false);
     expect(intentAllows({ type: 'fly' }, 'voa')).toBe(true);
     expect(intentAllows({ type: 'fly' }, 'bom dia')).toBe(false);
+    for (const m of ['tive um dia difícil', 'hoje foi bem atípico', 'tô exausta, não consegui fazer nada', 'passei mal hoje', 'rough day today', "I was sick and couldn't do anything"])
+      expect(intentAllows({ type: 'unusual_day' }, m)).toBe(true);
+    for (const m of ['bom dia', 'como foi seu dia?', 'voa', 'good morning']) expect(intentAllows({ type: 'unusual_day' }, m)).toBe(false);
   });
 });
 

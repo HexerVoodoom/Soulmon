@@ -42,6 +42,8 @@ interface ChatBoxProps {
   };
   /** Criação proposta pelo chat e CONFIRMADA no cartão. `'cap'` = o teto do plano recusou; `'declined'` = a pessoa respondeu "Você tem razão" ao modal de sugestão de limite (sem aviso). */
   onChatCreate?: (action: CreateAction) => 'ok' | 'cap' | 'declined' | Promise<'ok' | 'cap' | 'declined'>;
+  /** A pessoa contou que o dia foi difícil/atípico: o app abre o modal se ela tem direito. */
+  onUnusualDay?: () => void;
   /** Resumo agregado do comportamento recente. Lido SÓ quando a pessoa pergunta
    *  como está indo (ou no feedback proativo opt-in) — nunca a cada mensagem. */
   getBehavior?: () => BehaviorSummary | Promise<BehaviorSummary>;
@@ -73,6 +75,7 @@ export function ChatBox({
   onSendMessage,
   aiSettings,
   onChatCreate,
+  onUnusualDay,
   getBehavior,
   chatContext,
   onUserMessage,
@@ -364,6 +367,7 @@ export function ChatBox({
       let poseAtual = getSpritePose();
       for (const a of acoes) {
         if (isCreateAction(a)) continue;
+        if (a.type === 'unusual_day') { onUnusualDay?.(); continue; }
         const antes = poseAtual;
         const patch = a.type === 'flip_soulmon' ? { flipX: !antes.flipX } : { altitude: a.type === 'fly' ? 'air' as const : 'ground' as const };
         applySpritePose(patch);

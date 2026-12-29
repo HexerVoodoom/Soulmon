@@ -23,7 +23,9 @@ export type CreateTaskAction = { type: 'create_task'; task: { name: string; cate
 export type CreateHabitAction = { type: 'create_habit'; habit: { name: string; category: ActivityCategory; schedule: Schedule; time?: string } };
 export type PoseAction = { type: 'flip_soulmon' } | { type: 'fly' } | { type: 'land' };
 export type CreateAction = CreateTaskAction | CreateHabitAction;
-export type ChatAction = CreateAction | PoseAction;
+/** "Tive um dia difícil": o app abre o modal de dia atípico SE a pessoa tem direito (`App.tsx`). */
+export type UnusualDayAction = { type: 'unusual_day' };
+export type ChatAction = CreateAction | PoseAction | UnusualDayAction;
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -64,7 +66,7 @@ function schedule(v: unknown): Schedule | null {
 export function parseChatAction(raw: unknown): ChatAction | null {
   if (!isObj(raw)) return null;
   switch (raw.type) {
-    case 'flip_soulmon': case 'fly': case 'land':
+    case 'flip_soulmon': case 'fly': case 'land': case 'unusual_day':
       return { type: raw.type };
     case 'create_task': {
       const t = raw.task;
