@@ -20,7 +20,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Som** — [`audioBus.ts`](#srcutilsaudiobusts), [`loudness.ts`](#srcutilsloudnessts), [`musica.ts`](#srcutilsmusicats), [`sfxCombate.ts`](#srcutilssfxcombatets), [`sfxCombateCarga.ts`](#srcutilssfxcombatecargats), [`somBotaoBloqueado.ts`](#srcutilssombotaobloqueadots), [`sonsInterface.ts`](#srcutilssonsinterfacets), [`sonsInterfaceCarga.ts`](#srcutilssonsinterfacecargats), [`sonsInterfaceEpicos.ts`](#srcutilssonsinterfaceepicosts), [`sonsInterfaceSimples.ts`](#srcutilssonsinterfacesimplests), [`sonsAssets.ts`](#srcutilssonsassetsts), [`sounds.ts`](#srcutilssoundsts), [`trilha.ts`](#srcutilstrilhats)
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
-**Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
+**Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`chatVoiceLines.ts`](#srcutilschatvoicelinests), [`community.ts`](#srcutilscommunityts)
 **Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`formato.ts`](#srcutilsformatots), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomaVivo.tsx`](#srcutilsidiomavivotsx), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
 
 ## Módulos (ordem alfabética)
@@ -513,6 +513,16 @@ Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h)
 **Regra de negócio:** A ponte de ajuda do chat: mensagens de risco respondem localmente, sem passar pela IA. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function idiomaSeguranca(language: string): ChatSafetyLanguage` — função. Idioma de seguranca: o idioma extra ativo (es-419, ja-JP, zh-Hans, zh-Hant, ru) se for um destes (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre.
+
+### `src/utils/chatVoiceLines.ts`
+**Dono de:** O banco de respostas LOCAIS do chat por arquétipo de voz (7 + `neutro`), PT e EN, e o seletor puro. Ainda **não ligado**: `getPetResponse` (`ChatBox.tsx`) segue com a cópia das falas do `neutro` até o pacote que liga.
+**Exports:**
+- `CHAT_VOICE_LINES` — falas por arquétipo e célula. `feeling` e o padrão (sem categoria) se abrem por humor; `defaultAsk` é a pergunta do padrão.
+- `function chatVoiceLine({ category, voice, isPt, mood, pick, petName }): string` — PURA; `pick` 0..1 vem de fora; `%s` vira o nome do pet.
+- `CHAT_ASK_RATE` — 1/4 das respostas sem categoria perguntam (a taxa de `getPetResponse`).
+- `ChatVoiceCell`, `ChatMood`, `ChatVoiceInput` (types).
+**Chamado por:** ninguém ainda (só o teste).
+**Régua:** `chatVoiceLines.test.ts` (cobertura, tom de `src/test/reguaVoz.ts`, sem repetição entre arquétipos, tristeza sem piada nem proposta).
 
 ### `src/utils/cloudRegression.ts`
 
