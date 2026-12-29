@@ -142,6 +142,12 @@ describe('CALIBRAGEM — a vitória é o HP; a dificuldade é o pesadelo derruba
       expect(1 - m.C2, `C2 tier ${m.top}`).toBeGreaterThanOrEqual(0.35);
     }
   });
+  it('D (dono, 29/12/2026): quem torce ganha — >= 95% em ritmo normal (9 s por descarga) e >= 80% devagar (12 s), mesmo com o tipo contra', () => {
+    for (const top of tiers) {
+      expect(taxa(top, { cheerEvery: 9, ring: 'ruim', adv: -1 }), `tier ${top} normal`).toBeGreaterThanOrEqual(0.95);
+      expect(taxa(top, { cheerEvery: 12, ring: 'ruim', adv: -1 }), `tier ${top} devagar`).toBeGreaterThanOrEqual(0.8);
+    }
+  });
   it('determinístico: a mesma ficha, semente e cenário dão a mesma luta', () => {
     const a = simulateNightmareScenario(cfg, 3, 7, SCENARIO_FULL);
     expect(simulateNightmareScenario(cfg, 3, 7, SCENARIO_FULL)).toEqual(a);

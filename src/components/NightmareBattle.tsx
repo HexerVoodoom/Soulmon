@@ -306,7 +306,7 @@ export function NightmareBattle({
   const battle = useGroupBattle({
     running: open && phase === 'fight' && !!enemy && entrou,
     paused: pausado, reduced: reduced.current, runKey: fightKey, seed: seedLuta,
-    round: rodadaDoNucleo, scene: cena, onEnd: aoFimDaLuta, torcida: true, speed,
+    round: rodadaDoNucleo, scene: cena, onEnd: aoFimDaLuta, torcida: true, torcidaAcompanhaVelocidade: true, speed,
   });
   const [abertura, setAbertura] = useState(true); // §413: "dá tempo de torcer" dura a janela de abertura (relógio da cena ÷ velocidade); só UI, o núcleo já atrasa o inimigo
   useEffect(() => {

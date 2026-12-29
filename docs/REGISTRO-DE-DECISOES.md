@@ -7882,3 +7882,9 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 **Emenda do mesmo dia (dono): blocos provisórios.** A primeira versão desenhava prédios detalhados em nuvem de pontos. O dono: "A qualidade não foi a esperada, faremos modelos 3D depois então faça apenas blocos grandes para representá-los". A nuvem saiu; a ilha e os sete mapas internos são caixas grandes (`blocks.ts`), com `DISTRITO` e `predio` (`world.ts`) como ponto de troca. O grão médio ficou como padrão (dono). O Passeio não aparece no mapa da Exploração (R-38).
 
 **Gatilho de revisão.** A chegada dos modelos 3D (formato, carregador e peso).
+
+## §PESADELO-TORCIDA-GANHA — Quem torce no Pesadelo ganha (29/12/2026, dono)
+- **Pedido:** "Pesadelo ta muito forte, mesmo torcendo estou sempre perdendo, deveria ganhar se torcesse".
+- **Causa medida:** (1) o tipo canônico do inimigo (12/12) passou a poder dar desvantagem, e a calibragem não media isso: torcendo devagar (12 s por descarga) com o tipo contra, a vitória era de 14% a 57%; (2) no avanço rápido (3x) o relógio da luta corre mais e o toque continuava valendo 1, um terço da torcida.
+- **Decisão:** cada descarga corta 85% do golpe do pesadelo, teto 95% (eram 24% e 72%); no avanço rápido cada toque do Pesadelo vale a velocidade. Sem torcida nada muda. Masmorra, Arena, Fenda e Bosque não mudam.
+- **Régua:** `utils/nightmares.pesadelo.test.ts` (bloco D) e `games/useGroupBattle.velocidade.test.tsx`. **Rollback:** reverter o PR.

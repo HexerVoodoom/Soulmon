@@ -112,6 +112,8 @@ export interface GroupBattleOptions {
    *  decide a luta pela semente, então o resultado é o mesmo em qualquer fator. Acima de 1 o golpe básico fica no modo reduzido
    *  (flash no alvo; o especial roda em tempo real) para a arte acompanhar o relógio. Pode mudar no meio da luta sem reiniciá-la. */
   speed?: number;
+  /** No avanço rápido cada toque de torcida vale `speed` toques: o relógio da luta corre mais, o dedo não (Pesadelo, 29/12/2026). */
+  torcidaAcompanhaVelocidade?: boolean;
   /** ESPECIAL AUTOMÁTICO (11/10/2026, REGISTRO §36): com ele o anel e a esquiva NÃO abrem — a nota de cada especial vem daqui
    *  (sorteio com semente, `dungeonFight.autoRingGrade/autoDodgeGrade`). Sem ele (Arena, Duelo, Pesadelo) o jogador toca e desliza como antes. */
   autoSpecial?: { ring(n: number): RingGrade; dodge(n: number): DodgeGrade };
@@ -216,13 +218,16 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
     if (phaseRef.current !== 'idle' || optsRef.current.torcida === false) return;
     const live = anchor.current.base + Math.max(0, wallClock() - anchor.current.wall) / 1000;
     const b = Math.floor(live / CHEER.bucketSeconds);
-    const used = buckets.current.get(b) ?? 0;
-    if (used >= CHEER.tapsCapPerBucket) return; // o teto anti-auto-clique: toque a mais não rende
-    buckets.current.set(b, used + 1);
-    const t = cheerTap(mtr.current);
-    mtr.current = t.meter;
-    setMeterS(t.meter);
-    if (t.discharged) discharges.current++;
+    const peso = optsRef.current.torcidaAcompanhaVelocidade ? Math.max(1, Math.floor(optsRef.current.speed ?? 1)) : 1;
+    for (let i = 0; i < peso; i++) {
+      const used = buckets.current.get(b) ?? 0;
+      if (used >= CHEER.tapsCapPerBucket) break; // o teto anti-auto-clique: toque a mais não rende
+      buckets.current.set(b, used + 1);
+      const t = cheerTap(mtr.current);
+      mtr.current = t.meter;
+      if (t.discharged) discharges.current++;
+    }
+    setMeterS(mtr.current);
   }, [wallClock]);
 
   const swipe = useCallback((dir: -1 | 1) => {
