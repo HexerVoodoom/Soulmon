@@ -6091,9 +6091,9 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 **Régua:** `src/utils/chatActions.test.ts`, `functions/api/chatActions.parity.test.js` (paridade com `_chatActions.js`).
 **Regra:** [`docs/CHAT-SOULMON.md`](../../CHAT-SOULMON.md).
 
-**`src/utils/chatCommands.ts`** — `detectChatCommand(mensagem)`: comando dado pela conversa (aparência, idioma, som, jogos, lugares e telas) → ação FECHADA ou `null`. Puro, no aparelho, sem IA. A frase inteira tem que ser o pedido; frase comum nunca dispara. Régua: `chatCommands.test.ts` + `chatCommands.frases.json`. Os de aparência, idioma e som são aplicados por `chatLook.ts`; jogos, lugares e telas ainda não têm ligação.
+**`src/utils/chatCommands.ts`** — `detectChatCommand(mensagem)`: comando dado pela conversa (aparência, idioma, som, jogos, lugares e telas) → ação FECHADA ou `null`. Puro, no aparelho, sem IA. A frase inteira tem que ser o pedido; frase comum nunca dispara. Régua: `chatCommands.test.ts` + `chatCommands.frases.json`. Quem aplica é `chatLook.ts`.
 
-**`src/utils/chatLook.ts`** — `runChatLook(mensagem, nome, ref)`: aplica o comando de aparência, idioma ou som pelas MESMAS funções das telas (ref vivo `ChatLookApp`, montado no `App.tsx`) e devolve a fala e o desfazer; `null` = segue para a conversa. Sem rede e sem IA.
+**`src/utils/chatLook.ts`** — `runChatLook(mensagem, nome, ref)`: aplica o comando (aparência, idioma, som, jogo, lugar ou tela) pelas MESMAS funções das telas (ref vivo `ChatLookApp`, montado no `App.tsx`), respeitando demo, tutorial, sono e ticket, e devolve a fala e o desfazer (navegação não tem); `null` = segue para a conversa. Sem rede e sem IA.
 **Chamado por:** `src/components/ChatBox.tsx`, depois de `chatSafetyDecision`.
 **Régua:** `src/components/ChatBox.comandos.render.test.tsx`.
 **Regra:** [`docs/CHAT-SOULMON.md`](../../CHAT-SOULMON.md) §9.
