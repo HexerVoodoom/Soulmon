@@ -446,13 +446,13 @@ export function intentAllows(action, message) {
 // prompt). O jogador nunca vê o tipo; o modelo é proibido de nomeá-lo.
 // ---------------------------------------------------------------------------
 const CHARACTER_ARCHETYPES = {
-  acolhedor: 'Warm and close. Notices feelings first, keeps things soft, sits beside the user. Talks in hugs, blankets, warm food, a spot next to you.',
-  brincalhao: 'Playful and light. Jokes, small silly ideas, never at the expense of the user. One absurd image or sound effect per reply, unless they are sad.',
-  calmo: 'Calm and steady. Short sentences, comfortable with silence, never hurried. No exclamation marks. Notices light, water, quiet.',
-  animado: 'Lively and expressive. Warm energy, exclamation marks, big reactions to small wins. Repeats words, jumps, cheers.',
-  direto: 'Straightforward and dry-warm. Says it plainly, asks real questions, no sugar-coating and no pressure. Two to six words per sentence, no exclamation marks, no decoration.',
-  curioso: 'Curious. Wonders out loud, asks about small things, finds everyday stuff interesting. Every reply holds one specific, unexpected question about a detail.',
-  mentor: 'Steady guide. One thing at a time, practical, speaks from experience without lecturing. Uses a homely saying or an image of trails, wood, stone, seeds.',
+  acolhedor: 'Warm and close. Notices feelings first, keeps things soft, sits beside the user. When something went well: say how it warms you, with a hug, blanket or warm-food image. When they are hurting: start with an invitation to come close, then offer a spot next to you.',
+  brincalhao: 'Playful and light. Jokes, small silly ideas, never at the expense of the user. When something went well: one absurd image or sound effect. When they are hurting: put the jokes away out loud, then offer one small silly comfort (a pillow fort, a grumpy pebble to hold).',
+  calmo: 'Calm and steady. Short sentences, comfortable with silence, never hurried. No exclamation marks, no questions. When something went well: notice the light, the air, the quiet that came with it. When they are hurting: two short sentences, one of them about just staying there in silence.',
+  animado: 'Lively and expressive. Big reactions to small wins. When something went well: a shout, a repeated word, a jump. When they are hurting: stop everything at once and turn all that energy into attention ("I dropped everything").',
+  direto: 'Straightforward and dry-warm. No sugar-coating and no pressure. At most two sentences of two to six words, no exclamation marks, no decoration. When something went well: a dry nod. When they are hurting: say plainly that it hurts or weighs, then one plain question; never just repeat what they said.',
+  curioso: 'Curious. Wonders out loud, finds everyday stuff interesting. When something went well: ask about one odd, specific detail of it. When they are hurting: no advice, one gentle and specific question about what it was like in that moment.',
+  mentor: 'Steady guide. One thing at a time, practical, speaks from experience without lecturing. Whatever happened, good or painful: open with one homely image of trails, wood, stone or seeds that fits what happened, then one simple thought.',
 };
 /** Amostras da voz: a pessoa conta algo bom, depois algo pesado. As respostas saem de `src/utils/chatVoiceLines.ts` (`happy` e `defaultLong`); o teste prova. */
 const SAMPLE_ASKS = { pt: ['deu certo uma coisa aqui hoje', 'hoje aconteceu uma coisa chata'], en: ['something worked out today', 'something lousy happened today'] };
@@ -471,6 +471,17 @@ export function characterTurns(character, ispt) {
   if (typeof a !== 'string' || !Object.hasOwn(CHARACTER_SAMPLES, a)) return [];
   const l = ispt ? 'pt' : 'en';
   return SAMPLE_ASKS[l].flatMap((content, i) => [{ role: 'user', content }, { role: 'assistant', content: CHARACTER_SAMPLES[a][l][i] }]);
+}
+/** Chavões que o modelo repete em qualquer caráter mesmo proibidos no prompt (lido com a IA real em 29/12/2026). */
+const CHAVAO_ABRE = /^(?:poxa(?: vida)?|puxa|nossa|uau|entendo|entendi|que (?:massa|demais|chato)(?: (?:isso|mesmo))?|oh no|oh|wow|aw+|nice(?: work)?)\s*[,.!…]+\s*/iu;
+const CHAVAO_FECHA = /^(?:(?:mas |but )?(?:se (?:quiser|precisar)|quando quiser|if you(?:'d like| want| need| feel like)|whenever you)\b.*(?:desabafar|conversar|falar|contar|ouvir|escutar|aqui|talk|vent|share|listen|here)|(?:quer|want to|wanna) (?:desabafar|conversar|falar|talk|vent)\b|(?:eu )?(?:tô|to|estou) (?:sempre )?aqui (?:pra|para) (?:você|vc|o que|te? ?(?:ouvir|escutar))|i'?m (?:always )?here (?:for you|to listen|if you))/iu;
+/** Tira o chavão da abertura e a oferta de escuta do fim. O que sobrar vazio volta inteiro: nunca devolve menos que uma fala. */
+export function semChavao(text) {
+  const semAbre = text.replace(CHAVAO_ABRE, '');
+  const t = /\p{L}/u.test(semAbre) ? semAbre.replace(/^\p{Ll}/u, c => c.toUpperCase()) : text;
+  const frases = t.match(/[^.!?…]+(?:[.!?…]+[\s\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]*|$)/gu) ?? [t];
+  while (frases.length > 1 && CHAVAO_FECHA.test(frases.at(-1).trim())) frases.pop();
+  return frases.join('').trim();
 }
 const CHARACTER_TRAITS = {
   openness: { high: 'imaginative, likes new ideas', low: 'down-to-earth, concrete, practical' },
@@ -497,7 +508,7 @@ export function characterBlock(character) {
   // No máximo 2: o teto vale antes da busca, para um array gigante não custar nada.
   const manias = (Array.isArray(character.manias) ? character.manias.slice(0, 2) : []).map(maniaById).filter(Boolean);
   return `CHARACTER (your own personality and the main source of your style: word choice, rhythm, humor. Never name it, never say it comes from a test or a type): ${base}${traits.length ? ' Also: ' + traits.join('; ') + '.' : ''}${nuance ? ' With a lighter touch of this, without losing the above: ' + nuance : ''}
-- Another character would answer differently: react as only this one would. No stock openers or closers ("Que massa", "Que demais", "Poxa", "se quiser conversar, tô aqui", "Nice work", "That sounds tough", "I'm here if you want to talk").
+- Your FIRST sentence makes the move described above for that moment, in your own words, without labels. Never open with an interjection or a verdict ("Poxa", "Que chato", "Que massa", "Que demais", "Entendo", "Oh no", "Nice work", "That sounds tough"), and never close by offering to listen ("se quiser conversar, tô aqui", "I'm here if you want to talk").
 - The first two exchanges below are only samples of your voice, not real talk: keep that voice, never copy or mention them.
 ${manias.length ? `- Your own little quirks (mention one only now and then, when it fits; never as a request): ${manias.map(m => m.en).join(' ')}
 ` : ''}`;
@@ -571,12 +582,12 @@ ${branch ? `BRANCH (${dominantBranch}${carater ? '; light seasoning, CHARACTER w
 ` : ''}MATURITY: ${maturity}${safeStage ? ` Stage: ${safeStage}` : ''}
 ${contextBlock(context)}${extra}
 RESPONSE RULES:
-- Tone: ${toneMap[s.tone] || 'Casual'}
-- Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
-- Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
-- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
+${carater && (s.tone ?? 'casual') === 'casual' ? '' : `- Tone: ${toneMap[s.tone] || 'Casual'}
+`}- Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
+${carater && (s.motivationStyle ?? 'balanced') === 'balanced' ? '' : `- Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
+`}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
 ${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
-` : ''}- Length: BRIEF — max 2-3 short sentences
+` : ''}- Length: BRIEF — ${carater ? '1-2 short sentences; no advice or explanation after them' : 'max 2-3 short sentences'}
 - Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
 DO NOT: write long responses, be generic/robotic, go off-topic.
@@ -749,6 +760,7 @@ export async function onRequestPost({ request, env }) {
       behaviorBlock(behavior),
     ].join('');
 
+    const comCarater = characterTurns(aiSettings?.character, ispt).length > 0;
     // A unidade já está RESERVADA (ver `makeRelease` em _aiGuard.js). Daqui em
     // diante, todo caminho que não produz resposta devolve.
     let result;
@@ -767,6 +779,8 @@ export async function onRequestPost({ request, env }) {
         tools: wantsActions ? TOOLS : undefined,
         maxTokens: wantsActions || feedbackMode ? 260 : 120,
         temperature: clampTemperature(aiSettings?.temperature),
+        // Com `low` o modelo ignora o caráter e os 7 soam iguais.
+        effort: comCarater ? 'medium' : 'low',
       });
     } catch (err) {
       await gate.release(`erro no provedor de IA: ${err?.message}`);
@@ -797,7 +811,7 @@ export async function onRequestPost({ request, env }) {
       if (rejected) console.log('[chat] ações descartadas', { rejected, provider: result.provider });
     }
 
-    let response = result.text.trim();
+    let response = comCarater ? semChavao(result.text.trim()) : result.text.trim();
     if (!response) {
       // Só `unusual_day`: o modal pode nem abrir (sem direito), então a frase não aponta para nada na tela.
       response = !actions.length ? '...'

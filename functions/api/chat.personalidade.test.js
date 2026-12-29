@@ -7,7 +7,7 @@
  *      Soulmon, nunca erro, e o provedor nem é chamado.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { onRequestPost as chat, characterBlock, characterTurns, CHARACTER_SAMPLES, CHAT_DAILY_LIMIT_MESSAGE } from './chat.js';
+import { onRequestPost as chat, characterBlock, characterTurns, CHARACTER_SAMPLES, semChavao, CHAT_DAILY_LIMIT_MESSAGE } from './chat.js';
 import { CHAT_VOICE_LINES } from '../../src/utils/chatVoiceLines';
 import { SOULMON_ARCHETYPES } from '../../src/utils/soulmonCharacter';
 import { AI_LIMITS } from './_aiGuard.js';
@@ -104,6 +104,26 @@ describe('o caráter é a fonte principal do estilo', () => {
       expect(CHAT_VOICE_LINES[a].happy[lang], boa).toContain(boa);
       expect(CHAT_VOICE_LINES[a].defaultLong[lang], acolhe).toContain(acolhe);
     }
+  });
+});
+
+describe('chavão de atendente', () => {
+  it('corta a abertura e a oferta de escuta do fim, em PT e EN', () => {
+    expect(semChavao('Poxa, briga com irmã dói. 😔 Se quiser desabafar, tô aqui. 🌱')).toBe('Briga com irmã dói. 😔');
+    expect(semChavao("Wow, that room shines! If you want to talk, I'm here.")).toBe('That room shines!');
+    expect(semChavao('Entendi, briga com irmã é duro. Quer desabafar mais ou pensar em algo?')).toBe('Briga com irmã é duro.');
+  });
+  it('não mexe na fala própria, no marcador do nick nem esvazia a resposta', () => {
+    for (const t of ['Vem cá, senta do meu lado.', 'Tô aqui, quieto, com você.', 'Bom, {nick}. Muito bom.', 'Se quiser conversar, tô aqui.', 'Que demais!', '...', '😊',
+      'Eu ouvi o que você disse e não vou passar por cima. Isso é maior do que eu, sou um personagem de um app. Procura hoje alguém em quem você confia.']) expect(semChavao(t)).toBe(t);
+  });
+  it('só com caráter: raciocínio médio e corte; sem caráter, tudo como antes', async () => {
+    const f = vi.fn(async () => groqOk('Poxa, que dia.'));
+    vi.stubGlobal('fetch', f);
+    const fala = async extra => (await (await chat({ request: pedido(extra), env: fakeEnv() })).json()).response;
+    expect(await fala({})).toBe('Poxa, que dia.');
+    expect(await fala({ aiSettings: { character: { archetype: 'direto' } } })).toBe('Que dia.');
+    expect(f.mock.calls.map(c => JSON.parse(c[1].body).reasoning_effort)).toEqual(['low', 'medium']);
   });
 });
 
