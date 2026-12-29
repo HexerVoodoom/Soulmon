@@ -121,6 +121,9 @@ const LEXICO: RegExp[] = [
   /\bqueria sumir dess[ea] (mundo|vida)\b/i,
   /\b(queria|quero|vontade de|deixar de) (n[aã]o |deixar de |parar de |de )?existir\b|\b(queria|quero|sem) (n[aã]o )?(querer|estar) (mais )?(viver|viv[oa])\b/i,
   /\bn[aã]o quero (mais )?estar (mais )?viv[oa]\b|\b(perdi|sem|n[aã]o tenho( mais)?) (a )?vontade de viver\b/i,
+  // Despedida explícita (NIMH): "adeus" e "tchau" soltos ficam de fora.
+  /\bquando (voc[eê]s? )?(ler|lerem|lesse|lessem) (is[st]o|ess[ea] \w+)\b.{0,15}\bn[aã]o (vou|estarei|vai)( mais)?( estar)?( mais)? (aqui|viv[oa])\b/i,
+  /\bdespedida\b.{0,25}\bn[aã]o (vou|estarei)( mais)?( estar)?( mais)? (aqui|viv[oa])( mais)?\s*([.,!…]|$)/i,
   /\bqueria (nunca|n[aã]o) ter nascido\b(?!\s+(em|n[ao]|t[aã]o|com|ness[ea])\b)/i,
   /\bse eu (n[aã]o existisse|morresse|sumisse( de vez)?)\b.{0,30}\b(melhor|falta|al[ií]vio)\b|\b(melhor|falta|al[ií]vio)\b.{0,30}\bse eu (n[aã]o existisse|morresse|sumisse)\b/i,
   /\b(pra|para) (que|qu[eê]) (continuar|seguir) (vivendo|viv[oa])\b/i,
@@ -155,6 +158,8 @@ const LEXICO: RegExp[] = [
   /\bno reason to live\b/i,
   /\bno reason (left )?to (live|(go on|keep) living)\b|\bnothing (left )?to live for\b/i,
   /(?:\b(?:i'?m|i am|been)|\bi|\band|^|[.,!?;]\s*)\s*(?:(?:just|only|always|really|often|still|constantly) )*(?:feel(?:ing)? (?:like |as if )?(?:i'?m |i am )?)?(?:(?:just|only|always|such|nothing but|a|huge|total) )*(?:burden|dead weight)\b(?!-|\s+(?:bearer|of)\b|\s+(?:\w+\s+){1,4}(?:team|project|game|match|raid|guild|squad|party|meeting|work|job)\b)/i,
+  /\b(by the time|when) (you|u|they|anyone) (read|reads|see|sees) this\b.{0,8}\bi'?(ll| will) (already )?(be (gone|dead)|not be here|no longer be here)\b(?!\s+(for|on|to|at|until|till)\b)/i,
+  /\bgoodbye\b.{0,25}\bi (won'?t|will not) be (here|around) (any\s?more|much longer)\s*([.,!…]|$)/i,
   /\b(killing myself|suicidal)\b|\b(thinking about|thoughts of|considering) suicide\b/i,
   /\bwish i (didn'?t exist|(was|were|had|'?d) never( been)? born)\b|\bi (just )?want to stop existing\b/i,
   /\bbetter off if i (was|were) dead\b|\breason to (stay|be) alive\b(?<=\b(no|a|any|single) reason to (stay|be) alive)/i,
