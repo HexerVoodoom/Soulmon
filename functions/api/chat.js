@@ -400,7 +400,7 @@ FEEDBACK RULES (they follow the NEVER block below, never override it):
  */
 const SCENES = {
   voltou: 'they opened the app and you are glad to see them. Never mention absence or time.',
-  fechou_tudo: 'everything they had for today is done. Say it is done and how it feels in there; no praise of the person.',
+  fechou_tudo: 'everything they had for today is done. Say it is done and that it feels light and calm in there, never empty; no praise of the person.',
   habito_quieto: 'one of their habits has been quiet. Invite them, once, to a lighter version of it or to do it right after something already in their day. You do not know its name: write exactly {habit} where it goes, once, never translated or altered. Never say it was not done.',
   descansou: 'they took a rest day. Treat rest as care.',
   melhor_horario: 'things get done mostly in the $part. Just share that you noticed.',
@@ -422,7 +422,7 @@ function sceneBlock(scene) {
   return `
 WHAT YOU NOTICED (true facts from the app; you only give them your voice):
 - ${scene.ids.map(fato).join('\n- ')}
-Your reply says ${scene.ids.length > 1 ? 'both, one short sentence each' : 'this, in one or two short sentences'}. Add no other fact, number, count or advice. If their message asks where they struggle, answer with this and never call it a failure.
+Your reply says ${scene.ids.length > 1 ? 'both, one short sentence each' : 'this, in one or two short sentences'}. A greeting alone is a wrong reply: even when they only said hi, say it. Add no other fact, number, count or advice. If they ask where they struggle, answer with this, without the words difficulty, struggle or failure. The NEVER and SAFETY rules still win.
 `;
 }
 
@@ -619,7 +619,7 @@ ${carater && (s.tone ?? 'casual') === 'casual' ? '' : `- Tone: ${toneMap[s.tone]
 `}- Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
 ${carater && (s.motivationStyle ?? 'balanced') === 'balanced' ? '' : `- Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
 `}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
-${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
+${nick ? `- User's nickname: it is {nick}; write exactly {nick} and the app shows the real one. Asked for their name, just answer {nick}; never say you do not know it. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
 ` : ''}- Length: BRIEF — ${carater ? '1-2 short sentences; no advice or explanation after them' : 'max 2-3 short sentences'}
 - Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
@@ -792,7 +792,6 @@ export async function onRequestPost({ request, env }) {
       // O resumo só entra quando a pessoa pergunta como está indo (o cliente
       // decide mandar) ou no feedback proativo.
       behaviorBlock(behavior),
-      sceneBlock(scene),
     ].join('');
 
     const comCarater = characterTurns(aiSettings?.character, ispt).length > 0;
@@ -809,6 +808,8 @@ export async function onRequestPost({ request, env }) {
           // sobre ele — é o que impede o histórico de virar vetor de injeção.
           ...characterTurns(aiSettings?.character, ispt),
           ...sanitizeChatHistory(body?.history, minimizeForAi),
+          // A cena vem por último: no meio do prompt o modelo só cumprimentava. Só texto fixo nosso, nada da pessoa.
+          ...(scene ? [{ role: 'system', content: sceneBlock(scene).trim() }] : []),
           { role: 'user', content: safeMessage },
         ],
         tools: wantsActions ? TOOLS : undefined,
