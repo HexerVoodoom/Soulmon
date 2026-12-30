@@ -21,6 +21,7 @@ export const CHAT_DAILY_LIMIT_MESSAGE = {
   en: "We've talked a lot today, my voice is running short. More chat tomorrow, okay?",
 };
 import { minimizeForAi, redactionCount } from './_redact.js';
+import { idiomaExtra } from './_chatIdiomas.js';
 import { callChatModel, hasChatProvider } from './_llm.js';
 import { TOOLS, sanitizeToolCalls } from './_chatActions.js';
 import { searchKnowledge, knowledgeBlock } from './_chatKnowledge.js';
@@ -464,11 +465,11 @@ const INTENT_POSE = /\b(vir[ae]r?|vira|gira\w*|espelh\w*|voa\w*|voar|flutu\w*|po
 // Portão FROUXO de propósito: `unusual_day` só abre um modal que a pessoa responde ou fecha sem gastar nada, e o cliente confere o direito.
 const INTENT_UNUSUAL = /dif[ií]cil|ruim|p[eé]ssim|horr[ií]vel|terr[ií]vel|puxad|corrid|pesad|cansa|exaust|esgotad|doente|passei mal|at[ií]pic|diferente|complicad|estress|sobrecarreg|triste|imprevist|n[aã]o (consegui|deu|dei conta)|\b(hard|rough|tough|bad|awful|terrible|tired|drained|sick|ill|unusual|different|unexpected|off day)\b|exhaust|overwhelm|stress|couldn'?t/i;
 
-export function intentAllows(action, message) {
+export function intentAllows(action, message, extra) {
   const m = String(message ?? '');
-  if (action.type === 'unusual_day') return INTENT_UNUSUAL.test(m);
-  if (action.type === 'create_task' || action.type === 'create_habit') return INTENT_CREATE.test(m);
-  return INTENT_POSE.test(m);
+  if (action.type === 'unusual_day') return INTENT_UNUSUAL.test(m) || !!extra?.atipico.test(m);
+  if (action.type === 'create_task' || action.type === 'create_habit') return INTENT_CREATE.test(m) || !!extra?.criar.test(m);
+  return INTENT_POSE.test(m) || !!extra?.pose.test(m);
 }
 
 // ---------------------------------------------------------------------------
@@ -499,11 +500,12 @@ export const CHARACTER_SAMPLES = {
   mentor: { pt: ['Que boa colheita. Me conta mais.', 'Toda história pesa diferente. Como tá a sua?'], en: ['What a good harvest. Tell me more.', 'Every story weighs differently. How is yours?'] },
 };
 /** As amostras como turnos: descritas no prompt, o modelo as ignorava e os 7 soavam iguais (lido com a IA real em 29/12/2026). */
-export function characterTurns(character, ispt) {
+export function characterTurns(character, ispt, extra) {
   const a = character?.archetype;
   if (typeof a !== 'string' || !Object.hasOwn(CHARACTER_SAMPLES, a)) return [];
   const l = ispt ? 'pt' : 'en';
-  return SAMPLE_ASKS[l].flatMap((content, i) => [{ role: 'user', content }, { role: 'assistant', content: CHARACTER_SAMPLES[a][l][i] }]);
+  const falas = extra?.samples[a] ?? CHARACTER_SAMPLES[a][l];
+  return (extra?.asks ?? SAMPLE_ASKS[l]).flatMap((content, i) => [{ role: 'user', content }, { role: 'assistant', content: falas[i] }]);
 }
 /** Chavões que o modelo repete em qualquer caráter mesmo proibidos no prompt (lido com a IA real em 29/12/2026). */
 const CHAVAO_ABRE = /^(?:poxa(?: vida)?|puxa|nossa|uau|entendo|entendi|que (?:massa|demais|chato)(?: (?:isso|mesmo))?|oh no|oh|wow|aw+|nice(?: work)?)\s*[,.!…]+\s*/iu;
@@ -547,7 +549,7 @@ ${manias.length ? `- Your own little quirks (mention one only now and then, when
 ` : ''}`;
 }
 
-function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, language, aiSettings, context, nick = false, extra = '' }) {
+function buildSystemPrompt({ petName, mood, evolutionStage, dominantBranch, language, aiSettings, context, nick = false, extra = '', idioma }) {
   const s = aiSettings || { tone: 'casual', emojiIntensity: 'medium', motivationStyle: 'balanced', customKeywords: '', temperature: 0.85 };
   const ispt = language === 'pt-BR';
 
@@ -621,7 +623,7 @@ ${carater && (s.motivationStyle ?? 'balanced') === 'balanced' ? '' : `- Motivati
 `}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
 ${nick ? `- User's nickname: it is {nick}; write exactly {nick} and the app shows the real one. Asked for their name, just answer {nick}; never say you do not know it. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
 ` : ''}- Length: BRIEF — ${carater ? '1-2 short sentences; no advice or explanation after them' : 'max 2-3 short sentences'}
-- Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
+- Language: ${idioma ? `ALWAYS respond in ${idioma.nome}, whatever language these instructions or the user use. This includes the SAFETY answer` : ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
 DO NOT: write long responses, be generic/robotic, go off-topic.
 ${carater ? `
@@ -714,7 +716,8 @@ export async function onRequestPost({ request, env }) {
     // da pessoa, o servidor usa uma frase FIXA nossa e exige o resumo agregado.
     const feedbackMode = body?.mode === 'feedback';
     const behavior = sanitizeBehavior(body?.behavior);
-    const ispt = language === 'pt-BR';
+    const idioma = idiomaExtra(body?.locale);
+    const ispt = !idioma && language === 'pt-BR';
     const message = feedbackMode
       ? (ispt ? 'Me dá um feedback curto sobre como andam meus dias.' : 'Give me a short feedback on how my days are going.')
       : messageRaw;
@@ -745,11 +748,11 @@ export async function onRequestPost({ request, env }) {
       if (a.email) preAuth = { ok: true, email: a.email };
     }
     const rajada = await perMinuteGate('chat', body.id, env);
-    if (rajada) return Response.json({ error: rajada.reason, response: ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en }, { status: 429, headers: CORS });
+    if (rajada) return Response.json({ error: rajada.reason, response: idioma?.busy ?? (ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en) }, { status: 429, headers: CORS });
     const gate = await guardAiRequest(request, env, 'chat', body.id, 1, null, preAuth);
     // Limite diário de mensagens (20 no grátis): fala padrão do Soulmon, não erro.
     if (!gate.ok && gate.reason === 'ai-daily-limit') {
-      return Response.json({ response: ispt ? CHAT_DAILY_LIMIT_MESSAGE.pt : CHAT_DAILY_LIMIT_MESSAGE.en, limited: true }, { headers: CORS });
+      return Response.json({ response: idioma?.limite ?? (ispt ? CHAT_DAILY_LIMIT_MESSAGE.pt : CHAT_DAILY_LIMIT_MESSAGE.en), limited: true }, { headers: CORS });
     }
     if (!gate.ok) return Response.json({ error: gate.reason }, { status: gate.status, headers: CORS });
 
@@ -794,19 +797,19 @@ export async function onRequestPost({ request, env }) {
       behaviorBlock(behavior),
     ].join('');
 
-    const comCarater = characterTurns(aiSettings?.character, ispt).length > 0;
+    const comCarater = characterTurns(aiSettings?.character, ispt, idioma).length > 0;
     // A unidade já está RESERVADA (ver `makeRelease` em _aiGuard.js). Daqui em
     // diante, todo caminho que não produz resposta devolve.
     let result;
     try {
       result = await callChatModel(env, {
         messages: [
-          { role: 'system', content: buildSystemPrompt({ petName: String(petNameRaw || 'Soulmon').slice(0, 40), mood, evolutionStage, dominantBranch, language, aiSettings, context: sanitizeChatContext(body?.context), nick: body?.nick === true, extra }) },
+          { role: 'system', content: buildSystemPrompt({ petName: String(petNameRaw || 'Soulmon').slice(0, 40), mood, evolutionStage, dominantBranch, language, aiSettings, context: sanitizeChatContext(body?.context), nick: body?.nick === true, extra, idioma }) },
           // A memória de sessão entra ENTRE o sistema e a mensagem nova, que é
           // onde o histórico de uma conversa vai. O bloco `NEVER` continua no
           // fim do system prompt, então nada que venha aqui tem precedência
           // sobre ele — é o que impede o histórico de virar vetor de injeção.
-          ...characterTurns(aiSettings?.character, ispt),
+          ...characterTurns(aiSettings?.character, ispt, idioma),
           ...sanitizeChatHistory(body?.history, minimizeForAi),
           // A cena vem por último: no meio do prompt o modelo só cumprimentava. Só texto fixo nosso, nada da pessoa.
           ...(scene ? [{ role: 'system', content: sceneBlock(scene).trim() }] : []),
@@ -827,7 +830,7 @@ export async function onRequestPost({ request, env }) {
       await gate.release(`provedor de IA respondeu ${result.status}`);
       // Groq E Gemini no limite do plano gratuito: não é erro, é cansaço.
       if (result.status === 429) {
-        return Response.json({ error: 'ai-busy', response: ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en }, { status: 429, headers: CORS });
+        return Response.json({ error: 'ai-busy', response: idioma?.busy ?? (ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en) }, { status: 429, headers: CORS });
       }
       // Provedor rejeitou o pedido (4xx ≠ 429) nas duas tentativas e não há
       // reserva: falha do upstream, não do app. O cliente mostra mensagem calma.
@@ -842,7 +845,7 @@ export async function onRequestPost({ request, env }) {
     let actions = [];
     if (wantsActions) {
       const s = sanitizeToolCalls(result.toolCalls);
-      actions = s.actions.filter(a => intentAllows(a, safeMessage));
+      actions = s.actions.filter(a => intentAllows(a, safeMessage, idioma));
       const rejected = s.rejected + (s.actions.length - actions.length);
       if (rejected) console.log('[chat] ações descartadas', { rejected, provider: result.provider });
     }
@@ -851,8 +854,8 @@ export async function onRequestPost({ request, env }) {
     if (!response) {
       // Só `unusual_day`: o modal pode nem abrir (sem direito), então a frase não aponta para nada na tela.
       response = !actions.length ? '...'
-        : actions.every(a => a.type === 'unusual_day') ? (ispt ? 'Dia puxado, né? Tô aqui com você.' : "Rough day, huh? I'm here with you.")
-        : (ispt ? 'Dá uma olhada aí e me diz.' : 'Take a look and tell me.');
+        : actions.every(a => a.type === 'unusual_day') ? (idioma?.puxado ?? (ispt ? 'Dia puxado, né? Tô aqui com você.' : "Rough day, huh? I'm here with you."))
+        : (idioma?.olha ?? (ispt ? 'Dá uma olhada aí e me diz.' : 'Take a look and tell me.'));
     }
     // `scene: true` = a fala é sobre a cena; sem isso o cliente usa a fala pronta dele.
     return Response.json({ response, ...(actions.length ? { actions } : {}), ...(scene ? { scene: true } : {}) }, { headers: CORS });

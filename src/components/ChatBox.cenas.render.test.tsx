@@ -132,13 +132,18 @@ describe('chat: cenas e voz do arquétipo', () => {
     expect(SCENE_LINES.dia_dificil.direto.map(l => l[1])).toContain(await mandar('how am I doing?'));
   });
 
-  it('com idioma extra, cena e fala local saem no idioma, sem rede', async () => {
+  it('com idioma extra, a IA recebe só o código do idioma; se falhar, cena e fala local saem no idioma', async () => {
     const dict = es as Record<string, string>;
     const emEs = (en: readonly string[]) => en.map(l => dict[`${l}##chat`]);
     document.documentElement.dataset.locale = 'es-419'; setExtraLookup(k => dict[k]);
     montar(estadoQuieto(), true, 'en-US');
     expect(emEs(SCENE_LINES.habito_quieto.direto.map(l => l[1])).map(l => l.replace('%s', HABITO))).toContain(await mandar('¿dónde tengo más dificultad?'));
-    expect(aiFetch).not.toHaveBeenCalled();
+    expect(aiFetch.mock.calls[0][1]).toMatchObject({ locale: 'es-419', scene: { ids: ['habito_quieto'] } });
+    expect(JSON.stringify(aiFetch.mock.calls)).not.toContain(HABITO);
+    cleanup(); localStorage.clear();
+    aiFetch.mockResolvedValue(new Response(JSON.stringify({ scene: true, response: '¿Hacemos {habit} hoy?' }), { status: 200 }));
+    montar(estadoQuieto(), true, 'en-US');
+    expect(await mandar('¿dónde tengo más dificultad?')).toBe(`¿Hacemos ${HABITO} hoy?`);
     cleanup();
     montar({ activities: [], tasks: [] }, false, 'en-US');
     expect(emEs(CHAT_VOICE_LINES.direto.sad.en)).toContain(await mandar('hoy fue un día horrible'));
