@@ -503,6 +503,14 @@ Fundo de dia/noite pelo relógio do aparelho. `turnoDaArte` (dia das 6h às 18h)
 - `function palavras(message: string): number` — quantas palavras tem a frase. Tristeza é testada antes de tudo; com mais de 6 palavras, categoria de efeito (elogio, carinho, comida...) vira `null`.
 **Régua:** `chatKeywords.test.ts`, `chatKeywords.tristeza.test.ts`
 
+### `src/utils/chatKeywordsExtra.ts`
+
+**Dono de:** as palavras-chave do chat nos idiomas extras (es-419, ja-JP, ru, zh-Hans, zh-Hant): categoria da mensagem, pergunta de cena e nome de hábito que não se cita (remédio, abstinência). Escritas por IA, sem falante nativo. Crise fica em `chatSafety.ts`.
+
+Exports: `categoriaExtra`, `semNegacaoExtra`, `perguntaDeCenaExtra`, `nomeCaladoExtra`, `extraNaTela`.
+
+**Régua:** `chatKeywordsExtra.test.ts` (inclui: toda fala do chat tem tradução `##chat` nos cinco dicionários)
+
 ### `src/utils/chatSafety.ts`
 **Dono de:** A ponte de ajuda do chat (WP3.9, decisão D16): mensagens de risco respondem localmente, sem IA.
 **Exports:**

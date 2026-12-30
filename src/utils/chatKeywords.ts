@@ -1,3 +1,5 @@
+import { categoriaExtra, extraNaTela, semNegacaoExtra } from './chatKeywordsExtra';
+
 export type MessageCategory =
   | 'greeting'
   | 'farewell'
@@ -60,13 +62,20 @@ const curta = (m: string) => palavras(m) <= 4;
  *
  * Acentos são normalizados, porque ninguém digita "está" no celular com pressa.
  */
-export function detectMessageCategory(message: string): MessageCategory {
-  const c = categoriaPorPalavra(message);
+export function detectMessageCategory(message: string, extra: string | undefined = extraNaTela()): MessageCategory {
+  // Idioma extra na tela: as palavras dele primeiro; PT e EN continuam valendo.
+  const c = categoriaExtra(message, extra, curta(message)) ?? categoriaPorPalavra(semNegacaoExtra(message, extra));
   // Frase longa que só ESBARROU numa palavra ("meu melhor amigo se mudou"): resposta de efeito erraria o assunto. Escuta.
   return c && SO_EM_FRASE_CURTA.has(c) && palavras(message) > 6 ? null : c;
 }
 
-export const palavras = (message: string) => message.trim().split(/\s+/).length;
+/** ja/zh não usam espaço: ~3 kana ou ~1,5 ideograma valem uma palavra. */
+export const palavras = (message: string) => {
+  const kana = message.match(/[\u3040-\u30ff]/g)?.length ?? 0;
+  const han = message.match(/[\u3400-\u9fff]/g)?.length ?? 0;
+  if (!kana && !han) return message.trim().split(/\s+/).length;
+  return Math.ceil(kana / 3 + han / 1.5) + (message.match(/[\p{Script=Latin}\d]+/gu)?.length ?? 0);
+};
 
 const SO_EM_FRASE_CURTA = new Set<MessageCategory>(['greeting', 'farewell', 'feeling', 'encouragement', 'compliment', 'affection', 'food', 'task']);
 
@@ -94,7 +103,7 @@ function categoriaPorPalavra(message: string): MessageCategory {
   if (m.match(/\b(happy|cheerful|glad|excited|pumped|feliz|content|animad|alegre)\b/)) return 'happy';
   if (m.match(/^(yes|yeah|yep|sure|okay|ok|sim|claro|isso|aham|beleza)$/)) return 'yes';
   if (m.match(/^(no|nope|nah|nao|nem|negativo)$/)) return 'no';
-  if (m.endsWith('?')) return 'question';
+  if (/[?？]$/.test(m)) return 'question';
 
   return null;
 }

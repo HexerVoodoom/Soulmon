@@ -17,9 +17,9 @@ export function nickDoJogador(): string | null {
   return nick.length < 2 || /^(visitante|guest)$/i.test(nick) ? null : nick;
 }
 
-const SAUDACAO = /^(oi|ei|olá|opa|eaí|hello|hey|hi|yo)([!.])(?=\s|$)/i;
+const SAUDACAO = /^(oi|ei|olá|opa|eaí|hello|hey|hi|yo|привет)([!.])(?=\s|$)/i;
 /** Começo que não vira minúscula: "I", nome próprio e o próprio marcador; som entre asteriscos não ganha chamado. */
-const MANTEM = /^(I\b|Jorge|George)/;
+const MANTEM = /^(I\b|Jorge|George|Джордж)/;
 
 /** Põe o marcador na fala quando o sorteio (0..1) manda: "Oi, {nick}!" ou "{nick}, tô ouvindo." */
 export function comNick(fala: string, pick: number): string {
