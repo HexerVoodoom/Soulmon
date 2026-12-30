@@ -67,6 +67,8 @@
     { "name": "RL_120", "namespace_id": "1008", "simple": { "limit": 120, "period": 60 } },
     { "name": "RL_600", "namespace_id": "1009", "simple": { "limit": 600, "period": 60 } }
   ],
+  // Reserva do chat (Gemma): teto diário em `_llm.js`, RESERVA_TETO_DIA.
+  "ai": { "binding": "AI" },
   "d1_databases": [
     { "binding": "DB", "database_name": "soulmon-billing", "database_id": "43546903-7f12-4541-9a67-4b0e8ac736da" }
   ]

@@ -420,7 +420,7 @@ Estágios/HP máx: rookie/champion/ultimate=3 · mega=4 · ultra=5. (A árvore *
   do arquivo), **R-EX** e **R-NOVA** (**toda superfície nova nasce muda** — `ArenaGame.tsx`
   reintroduziu dois sons cortados com 3.974 testes verdes; a régua que faltava hoje é
   `src/utils/cortes.contract.test.ts`).
-- IA: `functions/api/chat.js` (Groq `openai/gpt-oss-120b`, reserva Gemini `gemini-2.5-flash`, personalidade via aiSettings; ver `functions/api/_llm.js`).
+- IA: `functions/api/chat.js` (Groq `openai/gpt-oss-120b`, reserva Gemma no Workers AI da Cloudflare com teto diário, personalidade via aiSettings; ver `functions/api/_llm.js`).
 - Push de EVENTO e TETO (§113, 19/10/2026): notificações **vêm ligadas por padrão**
   (save novo, com a permissão do SO pedida 1×). Além das refeições/lembrete de deitar,
   o app agenda push de **fome** (cruza 60, só com comida na pastinha, copy de convite),

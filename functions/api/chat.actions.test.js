@@ -211,30 +211,22 @@ describe('rota: ações passam pelo portão de intenção', () => {
   });
 });
 
-describe('provedor: Groq com fallback para Gemini, num adaptador só', () => {
-  const geminiOk = (parts) => new Response(JSON.stringify({ candidates: [{ content: { parts } }] }), { status: 200 });
+describe('provedor: Groq com reserva no Workers AI, num adaptador só', () => {
+  const reserva = message => ({ run: vi.fn(async () => ({ choices: [{ message }] })) });
 
-  it('Groq 500 + chave Gemini → responde pelo Gemini, com a ferramenta traduzida', async () => {
-    const espiao = vi.fn(async (url) => (String(url).includes('groq.com')
-      ? new Response('boom', { status: 500 })
-      : geminiOk([{ functionCall: { name: 'create_task', args: { name: 'Pagar luz' } } }, { text: 'Anotado!' }])));
-    vi.stubGlobal('fetch', espiao);
+  it('Groq 500 → responde pela reserva, com a ferramenta', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('boom', { status: 500 })));
     const res = await chat({
       request: new Request('https://soulmon.test/api/chat', { method: 'POST', body: JSON.stringify({ message: 'anota uma tarefa: pagar luz', id: SAVE, actions: true }) }),
-      env: fakeEnv({ GEMINI_API_KEY: 'g' }),
+      env: fakeEnv({ AI: reserva({ content: 'Anotado!', tool_calls: [{ function: { name: 'create_task', arguments: '{"name":"Pagar luz"}' } }] }) }),
     });
     const json = await res.json();
     expect(res.status).toBe(200);
     expect(json.actions[0].task.name).toBe('Pagar luz');
-    const [urlG, initG] = espiao.mock.calls[1];
-    expect(String(urlG)).toContain('generativelanguage.googleapis.com');
-    expect(String(urlG)).not.toContain('key=');           // chave em header, não na URL
-    expect(initG.headers['x-goog-api-key']).toBe('g');
   });
 
-  it('só Gemini configurado funciona (sem GROQ_API_KEY)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => geminiOk([{ text: 'oi!' }])));
-    const env = fakeEnv({ GEMINI_API_KEY: 'g' });
+  it('só a reserva configurada funciona (sem GROQ_API_KEY)', async () => {
+    const env = fakeEnv({ AI: reserva({ content: 'oi!' }) });
     delete env.GROQ_API_KEY;
     const res = await chat({ request: new Request('https://soulmon.test/api/chat', { method: 'POST', body: JSON.stringify({ message: 'oi', id: SAVE }) }), env });
     expect((await res.json()).response).toBe('oi!');

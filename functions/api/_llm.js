@@ -1,12 +1,13 @@
 // ---------------------------------------------------------------------------
-// ADAPTADOR ÚNICO DE LLM DO CHAT — Groq (principal) com fallback para Gemini.
+// ADAPTADOR ÚNICO DE LLM DO CHAT — Groq (principal) com reserva no Workers AI.
 //
 // Quem chama (`chat.js`) fala UM formato (OpenAI: messages + tools) e recebe UM
 // formato de volta: `{ ok, text, toolCalls, provider }`. Trocar de provedor ou
 // de modelo não toca em regra de produto.
 //
 // CUSTO ZERO (decisão do dono, 11/10/2026, REGISTRO §32): só o plano GRATUITO
-// do Groq, com o gratuito do Gemini de reserva. Nada aqui exige billing pago.
+// do Groq. A reserva é o Gemma no Workers AI (29/12/2026, §CHAT-RESERVA-GEMMA:
+// o Gemini gratuito podia treinar com as conversas), com teto diário nosso.
 //
 // MODELO PADRÃO = `openai/gpt-oss-120b`. Fonte: console.groq.com/docs/rate-limits
 // (lido em 11/10/2026): gpt-oss-120b 30 RPM · 1.000 RPD · 8K TPM · 200K TPD. O
@@ -18,14 +19,14 @@
 // ferramenta. `reasoning_effort: 'low'` porque o gpt-oss é de raciocínio e o
 // raciocínio conta no TPD. Troca sem deploy: var `CHAT_MODEL`.
 //
-// LIMITE: 429 do Groq cai no Gemini gratuito (`gemini-2.5-flash`; ~10 RPM /
-// ~250 RPD segundo guias de jan/2026 — o Google manda conferir no AI Studio).
-// Se os dois limitarem, `callChatModel` devolve 429 e `chat.js` responde a frase
-// cansada do Soulmon (`AI_BUSY_MESSAGE`), nunca erro.
+// LIMITE: 429 do Groq cai na reserva. Reserva no teto do dia ou limitada devolve
+// 429 e `chat.js` responde a frase cansada do Soulmon (`AI_BUSY_MESSAGE`), nunca erro.
 //
 // LOG: só status e nome do provedor. Corpo de erro do provedor pode ecoar o
 // prompt (texto da pessoa) e NUNCA vai para o log.
 // ---------------------------------------------------------------------------
+
+import { kvOrThrow } from './_kv.js';
 
 /**
  * @typedef {{ messages: Array<{role:string,content:string}>, tools?: any[], temperature: number, maxTokens: number, effort?: 'low'|'medium' }} LlmReq
@@ -33,22 +34,14 @@
  */
 
 export const GROQ_MODEL_DEFAULT = 'openai/gpt-oss-120b';
-// 20/10/2026: `gemini-2.5-flash` passou a responder 404 (modelo aposentado).
-// `gemini-flash-latest` deu 503 (alta demanda) e o 3.8-flash levou 32 s: a reserva
-// é o flash-lite vigente. Troca sem deploy: var `GEMINI_CHAT_MODEL`.
-export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-export function geminiModel(env) {
-  const m = typeof env?.GEMINI_CHAT_MODEL === 'string' ? env.GEMINI_CHAT_MODEL.trim() : '';
-  return /^[\w.-]{3,60}$/.test(m) ? m : GEMINI_MODEL;
-}
+export const RESERVA_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+/** A conta Cloudflare é PAGA e cobra acima de 10.000 neurônios por dia UTC; paramos antes, com folga para testes e corridas. */
+export const RESERVA_TETO_DIA = 7000;
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-// Timeouts separados. O gpt-oss-120b raciocina (mesmo com effort 'low'), então o
-// Groq ganha mais tempo; o Gemini (thinkingBudget 0) é rápido. Soma no pior
-// caso: 12 s + 8 s = 20 s < 25 s do cliente do chat.
+// Timeouts separados: a soma fica abaixo dos 25 s do cliente do chat.
 export const GROQ_TIMEOUT_MS = 10000;
-// 20/10/2026: o Flash vigente raciocina e passou de 8 s; o Groq que falha por
-// conta volta em < 1 s, então o Gemini fica com a maior parte dos 25 s.
-export const GEMINI_TIMEOUT_MS = 14000;
+// O Gemma responde em 1 a 6 s, mas já passou de 40 s.
+export const RESERVA_TIMEOUT_MS = 14000;
 
 /** Chave de API sem caracteres invisíveis. Achado de 20/10/2026: a `GROQ_API_KEY`
  *  do painel foi colada com um `` (Ctrl+V) na frente, e o Groq devolvia 400
@@ -123,7 +116,7 @@ async function logGroqError(env, res) {
 const isAccountFail = st => st === 400 || st === 401 || st === 403 || st === 404;
 
 // Disjuntor em memória do isolate: 2 falhas de conta em 10 min => 10 min direto
-// no Gemini, sem gastar 2 chamadas por mensagem. Sucesso do Groq zera.
+// na reserva, sem gastar 2 chamadas por mensagem. Sucesso do Groq zera.
 const BREAKER_WINDOW_MS = 10 * 60 * 1000;
 /** @type {{ fails: number[], openUntil: number }} */
 const breaker = { fails: [], openUntil: 0 };
@@ -158,73 +151,51 @@ async function groq(env, req) {
   };
 }
 
-/** Esquema OpenAI → subconjunto OpenAPI do Gemini (sem enum inteiro, sem objeto vazio). */
-function geminiSchema(s) {
-  if (!s || typeof s !== 'object') return s;
-  const out = {};
-  for (const [k, v] of Object.entries(s)) {
-    if (k === 'type') out.type = String(v).toUpperCase();
-    else if (k === 'enum' && s.type === 'integer') continue;
-    else if (k === 'properties') out.properties = Object.fromEntries(Object.entries(v).map(([n, p]) => [n, geminiSchema(p)]));
-    else if (k === 'items') out.items = geminiSchema(v);
-    else out[k] = v;
-  }
-  return out;
-}
+/** Neurônios de uma chamada, por CIMA (medido: 22): 4 caracteres por token e a resposta inteira (US$ 0,10 / 0,30 por milhão; 1.000 neurônios = US$ 0,011). */
+const neuronios = (messages, tools, maxTokens) => (JSON.stringify([messages, tools ?? []]).length / 4 * 0.1 + maxTokens * 0.3) / 11;
 
-function geminiTools(tools) {
-  if (!tools?.length) return undefined;
-  return [{
-    functionDeclarations: tools.map(t => {
-      const p = t.function.parameters;
-      const hasProps = p && p.properties && Object.keys(p.properties).length > 0;
-      return {
-        name: t.function.name,
-        description: t.function.description,
-        ...(hasProps ? { parameters: geminiSchema(p) } : {}),
-      };
-    }),
-  }];
+/**
+ * Cobra o teto do dia ANTES de chamar. Sem KV, com erro ou no teto: `false` (nunca gasta sem conta).
+ * shortcut: KV não é atômico, chamadas simultâneas podem passar um pouco; a folga até 10.000 e o teto global do chat (`_aiGuard`) cobrem. Trocar por D1 se esse teto subir.
+ */
+async function cabeNoDia(env, custo) {
+  try {
+    const store = kvOrThrow(env);
+    const chave = `chat-reserva:${new Date().toISOString().slice(0, 10)}`;
+    const novo = Number(await store.get(chave) ?? 0) + custo;
+    if (!(novo <= RESERVA_TETO_DIA)) return false;
+    await store.put(chave, String(Math.ceil(novo)), { expirationTtl: 172800 });
+    return true;
+  } catch { return false; }
 }
 
 /** @param {Record<string, any>} env @param {LlmReq} req @returns {Promise<LlmResult>} */
-async function gemini(env, req) {
-  const { messages, tools, temperature, maxTokens } = req;
-  const system = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
-  const contents = messages.filter(m => m.role !== 'system').map(m => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: String(m.content) }],
-  }));
-  const call = generationConfig => timedFetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel(env)}:generateContent`, {
-    method: 'POST',
-    // Chave em header, não na URL: URL vai parar em log de proxy.
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey(env.GEMINI_API_KEY) },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents,
-      tools: geminiTools(tools),
-      generationConfig,
-    }),
-  }, GEMINI_TIMEOUT_MS);
-  const base = { temperature: Math.min(temperature, 2) };
-  let res = await call({ ...base, maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } });
-  // Modelos novos podem recusar `thinkingBudget: 0` (400): repete sem ele, com folga
-  // para o raciocínio não comer a resposta inteira.
-  if (res.status === 400) res = await call({ ...base, maxOutputTokens: maxTokens + 400 });
-  if (!res.ok) {
-    let hint = '';
-    try { hint = errorHint(JSON.parse(await res.text())?.error?.message); } catch { /* sem corpo */ }
-    console.error('[chat] gemini erro', { status: res.status, hint, model: geminiModel(env) });
-    return { ok: false, status: res.status };
+async function reserva(env, req) {
+  const { messages, tools, temperature } = req;
+  const maxTokens = req.maxTokens + 100; // folga: a resposta de crise não pode sair cortada em russo ou japonês
+  if (!await cabeNoDia(env, neuronios(messages, tools, maxTokens))) {
+    console.error('[chat] reserva no teto do dia');
+    return { ok: false, status: 429 };
   }
-  const data = await res.json();
-  const parts = data.candidates?.[0]?.content?.parts ?? [];
-  return {
-    ok: true,
-    provider: 'gemini',
-    text: parts.filter(p => typeof p.text === 'string').map(p => p.text).join('').trim(),
-    toolCalls: parts.filter(p => p.functionCall).map(p => ({ function: { name: p.functionCall.name, arguments: p.functionCall.args ?? {} } })),
-  };
+  let timer;
+  try {
+    const data = await Promise.race([
+      env.AI.run(RESERVA_MODEL, {
+        messages, temperature, max_completion_tokens: maxTokens,
+        // Pensando, o modelo gastava a resposta inteira e devolvia texto vazio (8 de 30 no P8).
+        chat_template_kwargs: { enable_thinking: false },
+        ...(tools?.length ? { tools, tool_choice: 'auto' } : {}),
+      }),
+      new Promise((_, nao) => { timer = setTimeout(() => nao(Object.assign(new Error('tempo'), { name: 'TimeoutError' })), RESERVA_TIMEOUT_MS); }),
+    ]);
+    const msg = data?.choices?.[0]?.message ?? {};
+    return {
+      ok: true,
+      provider: 'workers-ai',
+      text: typeof msg.content === 'string' ? msg.content.trim() : '',
+      toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [],
+    };
+  } finally { clearTimeout(timer); }
 }
 
 /**
@@ -236,7 +207,7 @@ export async function callChatModel(env, req) {
   /** @type {LlmResult} */
   let last = { ok: false, status: 0 };
   const now = Date.now();
-  const skipGroq = !!env.GEMINI_API_KEY && now < breaker.openUntil;
+  const skipGroq = !!env.AI && now < breaker.openUntil;
   if (env.GROQ_API_KEY && !skipGroq) {
     try {
       const r = await groq(env, req);
@@ -249,20 +220,18 @@ export async function callChatModel(env, req) {
       last = { ok: false, status: 0 };
     }
     // Outro 4xx (ex.: 413/422) é do pedido: trocar de provedor não ajuda.
-    // 400/401/403/404 são de conta/config e caem no Gemini (se houver chave).
+    // 400/401/403/404 são de conta/config e caem na reserva (se houver).
     if (last.status >= 400 && last.status < 500 && last.status !== 429 && !isAccountFail(last.status)) return last;
   }
-  if (env.GEMINI_API_KEY) {
+  if (env.AI) {
     try {
-      const r = await gemini(env, req);
-      if (!r.ok) console.error('[chat] gemini falhou', { status: r.status });
-      return r;
+      return await reserva(env, req);
     } catch (err) {
-      console.error('[chat] gemini rede/timeout', { name: err?.name });
+      console.error('[chat] reserva falhou', { name: err?.name });
       return { ok: false, status: 0 };
     }
   }
   return last;
 }
 
-export const hasChatProvider = env => !!(env?.GROQ_API_KEY || env?.GEMINI_API_KEY);
+export const hasChatProvider = env => !!(env?.GROQ_API_KEY || env?.AI);

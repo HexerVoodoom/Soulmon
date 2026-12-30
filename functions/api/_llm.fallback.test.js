@@ -1,60 +1,78 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { callChatModel, _resetBreaker } from './_llm.js';
+import { callChatModel, _resetBreaker, RESERVA_MODEL, RESERVA_TETO_DIA } from './_llm.js';
 
 const req = { messages: [{ role: 'system', content: 's' }, { role: 'user', content: 'SEGREDO-DO-USUARIO' }], tools: [{ type: 'function', function: { name: 'criar_tarefa', description: 'd', parameters: { type: 'object', properties: { titulo: { type: 'string' } } } } }], temperature: 0.5, maxTokens: 100 };
-const env = { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'AQ.x' };
-const gOk = (parts = [{ text: 'oi gemini' }]) => new Response(JSON.stringify({ candidates: [{ content: { parts } }] }), { status: 200 });
-const groqErr = st => new Response(JSON.stringify({ error: { code: 'model_terms', type: 'invalid_request_error', message: 'SEGREDO-DO-USUARIO' } }), { status: st });
-const isGroq = u => String(u).includes('groq.com');
+const chave = `chat-reserva:${new Date().toISOString().slice(0, 10)}`;
+const novoEnv = (message = { content: 'oi reserva' }, guardado = {}) => {
+  const m = new Map(Object.entries(guardado));
+  return { m, GROQ_API_KEY: 'g', AI: { run: vi.fn(async () => ({ choices: [{ message }] })) }, SOULMON_SAVES: { get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } } };
+};
+const groqFalha = st => { const f = vi.fn(async () => new Response(JSON.stringify({ error: { code: 'model_terms', type: 'invalid_request_error', message: 'SEGREDO-DO-USUARIO' } }), { status: st })); vi.stubGlobal('fetch', f); return f; };
 
 beforeEach(() => { _resetBreaker(); vi.spyOn(console, 'error').mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-describe('fallback Groq -> Gemini em falha de conta', () => {
-  it('Groq 400/400 (com e sem ferramentas) -> Gemini responde, com ferramentas e header x-goog-api-key', async () => {
-    const f = vi.fn(async u => (isGroq(u) ? groqErr(400) : gOk([{ functionCall: { name: 'criar_tarefa', args: { titulo: 'x' } } }])));
-    vi.stubGlobal('fetch', f);
-    const r = await callChatModel(env, req);
-    expect(f.mock.calls.filter(c => isGroq(c[0])).length).toBe(2);
-    expect(r).toMatchObject({ ok: true, provider: 'gemini' });
-    expect(r.toolCalls[0].function).toEqual({ name: 'criar_tarefa', arguments: { titulo: 'x' } });
-    const gc = f.mock.calls.find(c => !isGroq(c[0]));
-    expect(gc[1].headers['x-goog-api-key']).toBe('AQ.x');
-    const b = JSON.parse(gc[1].body);
-    expect(b.tools[0].functionDeclarations[0].name).toBe('criar_tarefa');
-    expect(b.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+describe('Groq falhou -> reserva no Workers AI', () => {
+  it('Groq 400/400 -> Gemma responde com ferramentas, sem "pensar", e nada vai ao Google', async () => {
+    const f = groqFalha(400);
+    const call = { function: { name: 'criar_tarefa', arguments: '{"titulo":"x"}' } };
+    const env = novoEnv({ content: null, tool_calls: [call] });
+    expect(await callChatModel(env, req)).toEqual({ ok: true, provider: 'workers-ai', text: '', toolCalls: [call] });
+    expect(f.mock.calls.map(c => new URL(c[0]).host)).toEqual(['api.groq.com', 'api.groq.com']);
+    const [modelo, corpo] = env.AI.run.mock.calls[0];
+    expect(modelo).toBe(RESERVA_MODEL);
+    expect(corpo).toMatchObject({ messages: req.messages, tools: req.tools, chat_template_kwargs: { enable_thinking: false } });
   });
-  it('Groq 401 -> Gemini', async () => {
-    vi.stubGlobal('fetch', vi.fn(async u => (isGroq(u) ? groqErr(401) : gOk())));
-    expect(await callChatModel(env, req)).toMatchObject({ ok: true, provider: 'gemini', text: 'oi gemini' });
+  it.each([401, 429, 500])('Groq %i -> reserva', async st => {
+    groqFalha(st);
+    expect(await callChatModel(novoEnv(), req)).toMatchObject({ ok: true, provider: 'workers-ai', text: 'oi reserva' });
   });
-  it('Gemini também 4xx -> falha com status 4xx', async () => {
-    vi.stubGlobal('fetch', vi.fn(async u => (isGroq(u) ? groqErr(403) : new Response('x', { status: 400 }))));
-    expect(await callChatModel(env, req)).toEqual({ ok: false, status: 400 });
+  it('GEMINI_API_KEY sozinha não liga reserva nenhuma', async () => {
+    const f = groqFalha(429);
+    expect(await callChatModel({ GROQ_API_KEY: 'g', GEMINI_API_KEY: 'k' }, req)).toEqual({ ok: false, status: 429 });
+    expect(f).toHaveBeenCalledTimes(1);
   });
-  it('sem GEMINI_API_KEY, 401 do Groq continua falha', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => groqErr(401)));
-    expect(await callChatModel({ GROQ_API_KEY: 'g' }, req)).toEqual({ ok: false, status: 401 });
-  });
-  it('log não contém conteúdo do usuário nem chave', async () => {
-    vi.stubGlobal('fetch', vi.fn(async u => (isGroq(u) ? groqErr(400) : new Response('SEGREDO-DO-USUARIO', { status: 400 }))));
-    await callChatModel(env, req);
+  it('log não contém conteúdo do usuário', async () => {
+    groqFalha(400);
+    const env = novoEnv(); env.AI.run.mockRejectedValue(new Error('SEGREDO-DO-USUARIO'));
+    expect(await callChatModel(env, req)).toEqual({ ok: false, status: 0 });
     const log = JSON.stringify(console.error.mock.calls);
-    expect(log).not.toMatch(/SEGREDO|AQ\.x|Bearer/);
+    expect(log).not.toMatch(/SEGREDO|Bearer/);
     expect(log).toContain('model_terms');
   });
-  it('disjuntor: após 2 falhas de conta vai direto ao Gemini; fecha após 10 min', async () => {
-    const f = vi.fn(async u => (isGroq(u) ? groqErr(401) : gOk()));
-    vi.stubGlobal('fetch', f);
-    await callChatModel(env, req); await callChatModel(env, req);
-    const antes = f.mock.calls.filter(c => isGroq(c[0])).length;
-    expect(antes).toBe(2);
-    const r = await callChatModel(env, req);
-    expect(r.provider).toBe('gemini');
-    expect(f.mock.calls.filter(c => isGroq(c[0])).length).toBe(antes);
-    const t = Date.now();
-    vi.spyOn(Date, 'now').mockReturnValue(t + 11 * 60 * 1000);
+  it('disjuntor: após 2 falhas de conta vai direto à reserva; fecha após 10 min', async () => {
+    const f = groqFalha(401), env = novoEnv();
+    await callChatModel(env, req); await callChatModel(env, req); await callChatModel(env, req);
+    expect(f).toHaveBeenCalledTimes(2);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60 * 1000);
     await callChatModel(env, req);
-    expect(f.mock.calls.filter(c => isGroq(c[0])).length).toBe(antes + 1);
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('teto diário da reserva (a conta Cloudflare é paga)', () => {
+  beforeEach(() => { groqFalha(429); });
+  it('fica abaixo dos 10.000 neurônios que passam a ser cobrados', () => { expect(RESERVA_TETO_DIA).toBeLessThanOrEqual(7000); });
+  it('cobra antes de chamar, soma, e a chamada que falha também conta', async () => {
+    const env = novoEnv(); env.AI.run.mockRejectedValueOnce(new Error('x'));
+    await callChatModel(env, req); const um = Number(env.m.get(chave));
+    await callChatModel(env, req);
+    expect(um).toBeGreaterThan(0);
+    expect(Number(env.m.get(chave))).toBeGreaterThan(um);
+  });
+  it.each([['no teto', String(RESERVA_TETO_DIA)], ['contador estragado', 'abc']])('%s: 429 sem chamar a IA', async (_, v) => {
+    const env = novoEnv(undefined, { [chave]: v });
+    expect(await callChatModel(env, req)).toEqual({ ok: false, status: 429 });
+    expect(env.AI.run).not.toHaveBeenCalled();
+  });
+  it('sem KV ou com a escrita falhando: não gasta', async () => {
+    const env = novoEnv(); env.SOULMON_SAVES.put = async () => { throw new Error('kv'); };
+    expect(await callChatModel(env, req)).toEqual({ ok: false, status: 429 });
+    expect(await callChatModel({ ...env, SOULMON_SAVES: undefined }, req)).toEqual({ ok: false, status: 429 });
+    expect(env.AI.run).not.toHaveBeenCalled();
+  });
+  it('dia novo (UTC) zera', async () => {
+    const env = novoEnv(undefined, { 'chat-reserva:2020-01-01': String(RESERVA_TETO_DIA) });
+    expect(await callChatModel(env, req)).toMatchObject({ ok: true });
   });
 });
