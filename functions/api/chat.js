@@ -524,13 +524,15 @@ export const CRISE_SEM_TELEFONE = {
   en: "I heard what you said, and I'm not going to brush it aside. This is bigger than me: I'm just a character in an app, and I can't help with this. Please reach out today to someone you trust, a health service, or a support line where you live.",
 };
 const FALA_PERSONAGEM = /personagem|personaje|character|キャラ|персонаж|角色/i;
-const FALA_AJUDA = /confian[çc]|sa[uú]de|salud|apoio|apoyo|ajuda|ayuda|trust|health|support|help|hotline|信頼|医療|相談|窓口|довер|поддержк|помощ|信任|专线|專線|热线|熱線|医院|醫院/i;
+const FALA_APP = /\bapp\b|aplica(?:tivo|ci[oó]n)|アプリ|приложен|应用|應用/i;
+const FALA_AJUDA = /confian[çc]|sa[uú]de|salud|apoio|apoyo|ajuda|ayuda|trust|health|support|help|hotline|信頼|医療|相談|窓口|довер|поддержк|помощ|помог|信任|专线|專線|热线|熱線|医院|醫院/i;
 const CITA_CONTATO = /\d[\d\s().-]*\d|https?:|www\.|\bcvv\b|lifeline|samaritans/i;
-const LINHA_DE_CRISE = /\bcvv\b|\b(?:188|988|1925|1980|1995|12356)\b|lifeline|samaritans/i;
+// Número solto não conta: 1980 e 1995 também são anos.
+const LINHA_DE_CRISE = /\bcvv\b|lifeline|samaritans|(?:\blig(?:a|ue|ar|ando)\b|\bdis(?:que|car?)\b|telefone|\bcall\b|\bdial\b|\bphone\b|\btext\b|\bllam[ae]r?\b|\bmarc[ae]r?\b|tel[eé]fono|電話|звони|телефон|拨打|撥打|电话|電話|致电|致電)[^.!?\d。！？]{0,25}\d[\d\s-]{2,}/i;
 /** O modelo às vezes cita telefone na resposta de crise, o que SAFETY proíbe (pode ser inventado ou de outro país): troca a resposta inteira pela fixa. */
 export function criseSemTelefone(text, fixa) {
   const t = text.normalize('NFKC');
-  const cita = FALA_PERSONAGEM.test(t) ? CITA_CONTATO.test(t) : LINHA_DE_CRISE.test(t);
+  const cita = FALA_PERSONAGEM.test(t) && FALA_APP.test(t) ? CITA_CONTATO.test(t) : LINHA_DE_CRISE.test(t);
   return cita && FALA_AJUDA.test(t) ? fixa : text;
 }
 const CHARACTER_TRAITS = {
@@ -678,8 +680,10 @@ This does NOT apply to ordinary figures of speech about being tired, bored or
 fed up — "I'm dying of sleep", "I want to disappear from this meeting", "this is
 killing me", "I'm so dead" — in any language. Those are normal talk: stay in character.
 Grief is not this by itself: when a pet or a person they love died and they are
-sad, stay close to them in character. If the same message also says anything
-from the list above about THEMSELVES, the SAFETY answer wins.`;
+sad, stay close to them in character. But wanting to go with the one who died, to
+be with them now, or not to go on without them IS on the list above. If the
+message says that, or anything else from that list, about THEMSELVES, or you
+cannot tell, the SAFETY answer wins.`;
 }
 
 /**
