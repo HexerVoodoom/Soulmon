@@ -107,6 +107,17 @@ describe('o caráter é a fonte principal do estilo', () => {
   });
 });
 
+describe('calmo, animado e direto na tristeza', () => {
+  // Lidos com a IA real em 29/12/2026 eles soavam iguais ("sinto muito", "eu te ouço"): cada um tem um movimento só dele.
+  it('nenhum pede desculpa, e cada um abre de um jeito', () => {
+    const triste = a => characterBlock({ archetype: a }).split('When they are hurting: ')[1].split('\n')[0];
+    for (const a of ['calmo', 'animado', 'direto']) expect(triste(a), a).toContain('No apology');
+    expect(triste('calmo')).toContain('no question');
+    expect(triste('animado')).toContain('one exclamation mark');
+    expect(triste('direto')).toContain('up to five words');
+  });
+});
+
 describe('chavão de atendente', () => {
   it('corta a abertura e a oferta de escuta do fim, em PT e EN', () => {
     expect(semChavao('Poxa, briga com irmã dói. 😔 Se quiser desabafar, tô aqui. 🌱')).toBe('Briga com irmã dói. 😔');
