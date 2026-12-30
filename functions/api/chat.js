@@ -393,6 +393,39 @@ FEEDBACK RULES (they follow the NEVER block below, never override it):
 `;
 }
 
+/**
+ * A CENA (pacote 7): o que o aparelho PERCEBEU por regras (`src/utils/chatScenes.ts`); a IA só dá a voz.
+ * Lista FECHADA de ids, uma parte do dia e uma área fixas. Nunca texto: o nome do hábito não sai do
+ * aparelho, a fala volta com `{habit}` e a tela troca. `dia_dificil` e `sem_dados` ficam no aparelho.
+ */
+const SCENES = {
+  voltou: 'they opened the app and you are glad to see them. Never mention absence or time.',
+  fechou_tudo: 'everything they had for today is done. Say it is done and that it feels light and calm in there, never empty; no praise of the person.',
+  habito_quieto: 'one of their habits has been quiet. Invite them, once, to a lighter version of it or to do it right after something already in their day. You do not know its name: write exactly {habit} where it goes, once, never translated or altered. Never say it was not done.',
+  descansou: 'they took a rest day. Treat rest as care.',
+  melhor_horario: 'things get done mostly in the $part. Just share that you noticed.',
+  area_forte: 'the area with the most movement lately is $area. Just share that you noticed.',
+  muita_coisa: 'help them pick: ask which single thing matters today. Never say or hint that a lot is open.',
+};
+const SCENE_AREA = { sono: 'sleep', corpo: 'body and movement', mente: 'mind', foco: 'focus and work', aprendizado: 'learning', relacoes: 'relationships', casa: 'home', financas: 'finances', proposito: 'purpose', criatividade: 'creativity' };
+export function sanitizeScene(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.ids) || !raw.ids.length || raw.ids.length > 2) return null;
+  const { ids, part, area } = raw;
+  if (!ids.every(id => typeof id === 'string' && Object.hasOwn(SCENES, id)) || new Set(ids).size !== ids.length) return null;
+  if (ids.includes('melhor_horario') && !['morning', 'afternoon', 'evening'].includes(part)) return null;
+  if (ids.includes('area_forte') && !(typeof area === 'string' && Object.hasOwn(SCENE_AREA, area))) return null;
+  return { ids: [...ids], part, area };
+}
+function sceneBlock(scene) {
+  if (!scene) return '';
+  const fato = id => SCENES[id].replace('$part', scene.part).replace('$area', SCENE_AREA[scene.area]);
+  return `
+WHAT YOU NOTICED (true facts from the app; you only give them your voice):
+- ${scene.ids.map(fato).join('\n- ')}
+Your reply says ${scene.ids.length > 1 ? 'both, one short sentence each' : 'this, in one or two short sentences'}. A greeting alone is a wrong reply: even when they only said hi, say it. Add no other fact, number, count or advice. If they ask where they struggle, answer with this, without the words difficulty, struggle or failure. The NEVER and SAFETY rules still win.
+`;
+}
+
 /** Regras das ferramentas. A proposta SEMPRE passa por confirmação no app. */
 const ACTIONS_BLOCK = `
 ACTIONS — you can call tools to PROPOSE things. The app shows the user a
@@ -586,7 +619,7 @@ ${carater && (s.tone ?? 'casual') === 'casual' ? '' : `- Tone: ${toneMap[s.tone]
 `}- Emojis: ${emojiMap[s.emojiIntensity] || '2-3 emojis'}
 ${carater && (s.motivationStyle ?? 'balanced') === 'balanced' ? '' : `- Motivation: ${motivMap[s.motivationStyle] || 'Balanced'}
 `}- Voice: talk like a person, direct and natural ("I'm hungry, got any food?"). Skip filler such as "take your time", "if you want" or "whenever you're ready", and never turn directness into pressure.
-${nick ? `- User's nickname: you do not know it, so write exactly {nick} where it goes and the app fills it in. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
+${nick ? `- User's nickname: it is {nick}; write exactly {nick} and the app shows the real one. Asked for their name, just answer {nick}; never say you do not know it. Leave it out of most replies; at most once per reply, when it sounds natural; never translate, explain or alter {nick}. Never in the SAFETY answer.
 ` : ''}- Length: BRIEF — ${carater ? '1-2 short sentences; no advice or explanation after them' : 'max 2-3 short sentences'}
 - Language: ${ispt ? 'Responda SEMPRE em Português Brasileiro informal' : 'Always respond in casual English'}
 
@@ -751,7 +784,8 @@ export async function onRequestPost({ request, env }) {
 
     // Capacidades: só o chat aberto (`actions: true`) recebe ferramentas e
     // base de conhecimento. A fala espontânea do pet (idle) continua barata.
-    const wantsActions = body?.actions === true && !feedbackMode;
+    const scene = feedbackMode ? null : sanitizeScene(body?.scene);
+    const wantsActions = body?.actions === true && !feedbackMode && !scene;
     const hits = wantsActions ? searchKnowledge(safeMessage) : [];
     const extra = [
       wantsActions ? ACTIONS_BLOCK + GAME_QA_BLOCK + knowledgeBlock(hits) : '',
@@ -774,6 +808,8 @@ export async function onRequestPost({ request, env }) {
           // sobre ele — é o que impede o histórico de virar vetor de injeção.
           ...characterTurns(aiSettings?.character, ispt),
           ...sanitizeChatHistory(body?.history, minimizeForAi),
+          // A cena vem por último: no meio do prompt o modelo só cumprimentava. Só texto fixo nosso, nada da pessoa.
+          ...(scene ? [{ role: 'system', content: sceneBlock(scene).trim() }] : []),
           { role: 'user', content: safeMessage },
         ],
         tools: wantsActions ? TOOLS : undefined,
@@ -818,7 +854,8 @@ export async function onRequestPost({ request, env }) {
         : actions.every(a => a.type === 'unusual_day') ? (ispt ? 'Dia puxado, né? Tô aqui com você.' : "Rough day, huh? I'm here with you.")
         : (ispt ? 'Dá uma olhada aí e me diz.' : 'Take a look and tell me.');
     }
-    return Response.json(actions.length ? { response, actions } : { response }, { headers: CORS });
+    // `scene: true` = a fala é sobre a cena; sem isso o cliente usa a fala pronta dele.
+    return Response.json({ response, ...(actions.length ? { actions } : {}), ...(scene ? { scene: true } : {}) }, { headers: CORS });
   } catch (err) {
     console.error('Chat error:', err);
     return Response.json({ error: 'Internal error' }, { status: 500, headers: CORS });

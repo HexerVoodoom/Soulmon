@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  chatScene, detectSceneAsk, isQuietHabit, speakableHabitName, SCENE_IDS, SCENE_LINES, HABIT_MARK, LINE_REST_DAYS,
+  chatScene, detectSceneAsk, isQuietHabit, speakableHabitName, SCENE_IDS, SCENE_LINES, HABIT_MARK, sceneForAi, LINE_REST_DAYS,
   MANY_OPEN_TASKS, type SceneId, type SceneInput, type SceneMemory,
 } from './chatScenes';
 import { dayKeyOf, emptyRhythm, type HabitRhythm } from './habitRhythm';
@@ -239,10 +239,13 @@ describe('descanso de falas', () => {
 });
 
 describe('o nome do hábito', () => {
-  it('só aparece em `text`: nunca no id, na fala com marcador ou na memória', () => {
+  it('só aparece em `text` e `habit` (tela): nunca no que vai à IA, no id, na fala com marcador ou na memória', () => {
     const state = { ...QUIETO, activities: [habit('SEGREDO-ID', { name: 'SEGREDO $& nome' })], habitRhythms: { 'SEGREDO-ID': QUIETO.habitRhythms.a } };
     for (const voice of VOICES) for (const isPt of [true, false]) for (const x of [0, 0.5, 0.99]) for (const mode of ['spontaneous', 'difficulty'] as const) {
-      const { text, ...resto } = run(state, { voice, isPt, rand: () => x, mode })!;
+      const cena = run(state, { voice, isPt, rand: () => x, mode })!;
+      const { text, habit, ...resto } = cena;
+      expect(habit).toBe('SEGREDO $& nome');
+      expect(JSON.stringify(sceneForAi(cena))).toBe('{"ids":["habito_quieto"]}');
       expect(JSON.stringify(resto)).not.toContain('SEGREDO');
       expect(resto.line.split(HABIT_MARK)).toHaveLength(2);
       expect(text).toBe(resto.line.split(HABIT_MARK).join('SEGREDO $& nome'));

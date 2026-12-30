@@ -60,12 +60,39 @@ export interface SceneResult {
   /** A fala pronta, com o nome do hábito. Só para a tela. */
   text: string;
   memory: SceneMemory;
+  /** O nome do hábito citado. SÓ para a tela, como `text`. */
+  habit: string | null;
+  /** Fatos fechados que podem ir à IA. */
+  part: string | null;
+  area: string | null;
 }
 
 /** Mesmo marcador do `pending` de `petVoiceLines.ts`. */
 export const HABIT_MARK = '%s';
 const PART_MARK = '%p';
 const AREA_MARK = '%a';
+
+/** O marcador do nome na fala da IA (`sceneBlock` de `functions/api/chat.js`), com as variações que o modelo escreve. */
+const HABIT_AI = /[{[]\s*(?:habit|h[aá]bito)\s*[}\]]/gi;
+/** Ficam no aparelho: dia difícil é delicado (fala fixa, revisada) e em "sem dados" a IA inventaria. */
+const SCENES_LOCAL: readonly SceneId[] = ['dia_dificil', 'sem_dados'];
+
+/** O que vai à IA: ids e fatos fechados, nunca o nome do hábito. `null` = a cena fica no aparelho. */
+export function sceneForAi(c: SceneResult): { ids: SceneId[]; part?: string; area?: string } | null {
+  if (c.scenes.some(s => SCENES_LOCAL.includes(s))) return null;
+  return {
+    ids: c.scenes,
+    ...(c.part && c.scenes.includes('melhor_horario') ? { part: c.part } : {}),
+    ...(c.area && c.scenes.includes('area_forte') ? { area: c.area } : {}),
+  };
+}
+
+/** A fala da IA com o nome no lugar (`text`) e no formato do histórico (`line`). `null` se o marcador falta, sobra ou repete: vale a fala pronta. */
+export function sceneFromAi(c: SceneResult, fala: string): Pick<SceneResult, 'text' | 'line'> | null {
+  const marcas = fala.match(HABIT_AI)?.length ?? 0;
+  if (!fala.trim() || marcas !== (c.habit === null ? 0 : 1)) return null;
+  return { line: fala.replace(HABIT_AI, HABIT_MARK), text: fala.replace(HABIT_AI, () => c.habit ?? '') };
+}
 
 /** Dias que uma fala descansa antes de poder voltar. */
 export const LINE_REST_DAYS = 3;
@@ -312,8 +339,9 @@ export function chatScene(i: SceneInput): SceneResult | null {
     .replace(PART_MARK, () => (facts.part ? PART_TEXT[facts.part][lang] : ''))
     .replace(AREA_MARK, () => (facts.area ? LIFE_AREA_LABEL[facts.area as keyof typeof LIFE_AREA_LABEL][lang] : ''));
   // Função no `replace`: um nome com "$&" não vira padrão.
-  const text = said.includes('habito_quieto') ? line.replace(HABIT_MARK, () => at(facts.habits, i.rand())) : line;
-  return { scenes: said, line, text, memory };
+  const habit = said.includes('habito_quieto') ? at(facts.habits, i.rand()) : null;
+  const text = habit === null ? line : line.replace(HABIT_MARK, () => habit);
+  return { scenes: said, line, text, memory, habit, part: facts.part, area: facts.area };
 }
 
 // ---------------------------------------------------------------------------
