@@ -7888,3 +7888,10 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Causa medida:** (1) o tipo canônico do inimigo (12/12) passou a poder dar desvantagem, e a calibragem não media isso: torcendo devagar (12 s por descarga) com o tipo contra, a vitória era de 14% a 57%; (2) no avanço rápido (3x) o relógio da luta corre mais e o toque continuava valendo 1, um terço da torcida.
 - **Decisão:** cada descarga corta 85% do golpe do pesadelo, teto 95% (eram 24% e 72%); no avanço rápido cada toque do Pesadelo vale a velocidade. Sem torcida nada muda. Masmorra, Arena, Fenda e Bosque não mudam.
 - **Régua:** `utils/nightmares.pesadelo.test.ts` (bloco D) e `games/useGroupBattle.velocidade.test.tsx`. **Rollback:** reverter o PR.
+
+## §CHAT-RESERVA-GEMMA — A reserva do chat sai do Gemini gratuito e vai para o Gemma na Cloudflare (29/12/2026, dono em modal)
+- **Motivo:** o plano gratuito do Gemini pode usar as conversas para treinar. Muda o "custo zero só com planos gratuitos" (§32) na reserva: a conta Cloudflare é paga, então há teto.
+- **Decisão:** Groq falhou → `@cf/google/gemma-4-26b-a4b-it`, sem "pensar". Teto nosso de 7.000 neurônios por dia UTC (cobrança só acima de 10.000), cobrado por estimativa antes da chamada; no teto, fala cansada.
+- **Teste (P8, português):** sem pensar, 28 de 28 casos certos, crise incluída. Granite 4.0 micro reprovado (falhou em crise); Qwen3 30B aposentado.
+- **Pontos fracos:** 2 de 28 passaram de 40 s (o servidor desiste em 14 s); "meu cachorro morreu" recebeu a resposta de crise.
+- **Régua:** `functions/api/_llm.fallback.test.js`. **Rollback:** reverter o PR (a `GEMINI_API_KEY` continua no painel).

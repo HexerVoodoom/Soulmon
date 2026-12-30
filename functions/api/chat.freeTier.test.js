@@ -1,8 +1,8 @@
 /**
  * CUSTO ZERO no chat (decisão do dono, 11/10/2026, REGISTRO §32): só o plano
- * GRATUITO do Groq, com o Gemini gratuito de reserva. Critérios:
+ * GRATUITO do Groq, com o Gemma no Workers AI de reserva (teto diário nosso). Critérios:
  *  (a) modelo padrão = o que mais rende no gratuito com tool use (gpt-oss-120b);
- *  (b) 429 do Groq cai no Gemini;
+ *  (b) 429 do Groq cai na reserva;
  *  (c) os dois no limite → 429 `ai-busy` com a fala cansada do Soulmon, sem 500;
  *  (d) a cota diária cabe no gratuito para ~15 testadores.
  */
@@ -17,8 +17,9 @@ function fakeEnv(extra = {}) {
   const store = new Map([[ENT_PREFIX + SAVE, JSON.stringify({ tier: 'paid' })]]);
   return { GROQ_API_KEY: 'k', DIGIAPP_SAVES: { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } }, ...extra };
 }
+const noTeto = () => ({ get: async k => (k.startsWith('chat-reserva:') ? '7000' : k === ENT_PREFIX + SAVE ? JSON.stringify({ tier: 'paid' }) : null), put: async () => {} });
 const pedido = (lang = 'pt-BR') => new Request('https://soulmon.test/api/chat', { method: 'POST', body: JSON.stringify({ message: 'oi', id: SAVE, language: lang }) });
-const geminiOk = text => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
+const reserva = run => ({ AI: { run: vi.fn(run) } });
 const groqOk = text => new Response(JSON.stringify({ choices: [{ message: { content: text } }] }), { status: 200 });
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -43,21 +44,21 @@ describe('chat no plano gratuito', () => {
     expect(JSON.parse(f.mock.calls[0][1].body).reasoning_effort).toBeUndefined();
   });
 
-  it('(b) Groq 429 → Gemini gratuito responde', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('fetch', vi.fn(async url => (String(url).includes('groq.com') ? new Response('rate', { status: 429 }) : geminiOk('pelo gemini'))));
-    const res = await chat({ request: pedido(), env: fakeEnv({ GEMINI_API_KEY: 'g' }) });
-    expect(res.status).toBe(200);
-    expect((await res.json()).response).toBe('pelo gemini');
-  });
-
-  it('(c) Groq 429 e Gemini 429 → 429 ai-busy com a fala cansada (PT e EN), nunca 500', async () => {
+  it('(b) Groq 429 → a reserva responde', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn(async () => new Response('rate', { status: 429 })));
-    let res = await chat({ request: pedido('pt-BR'), env: fakeEnv({ GEMINI_API_KEY: 'g' }) });
+    const res = await chat({ request: pedido(), env: fakeEnv(reserva(async () => ({ choices: [{ message: { content: 'pela reserva' } }] }))) });
+    expect(res.status).toBe(200);
+    expect((await res.json()).response).toBe('pela reserva');
+  });
+
+  it('(c) Groq 429 e reserva no teto do dia → 429 ai-busy com a fala cansada (PT e EN), nunca 500', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('rate', { status: 429 })));
+    let res = await chat({ request: pedido('pt-BR'), env: fakeEnv({ ...reserva(async () => ({})), DIGIAPP_SAVES: noTeto() }) });
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'ai-busy', response: AI_BUSY_MESSAGE.pt });
-    res = await chat({ request: pedido('en-US'), env: fakeEnv({ GEMINI_API_KEY: 'g' }) });
+    res = await chat({ request: pedido('en-US'), env: fakeEnv({ ...reserva(async () => ({})), DIGIAPP_SAVES: noTeto() }) });
     expect((await res.json()).response).toBe(AI_BUSY_MESSAGE.en);
     expect(AI_BUSY_MESSAGE.pt).toMatch(/cansad/);
   });

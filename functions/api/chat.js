@@ -729,7 +729,7 @@ export async function onRequestPost({ request, env }) {
     // transitória, é estado permanente — e debitar antes dela fazia toda
     // requisição queimar cota contra um endpoint que nunca ia funcionar. Mesma
     // ordenação que `generate-sprite.js` já usa (direito antes de volume).
-    // Groq OU Gemini: basta um provedor (ver `_llm.js`).
+    // Groq OU a reserva (Workers AI): basta um provedor (ver `_llm.js`).
     // Kill-switch `CHAT_DISABLED` (`_killSwitch.js`): antes de qualquer cota.
     if (isChatDisabled(env)) return Response.json({ error: 'chat-disabled', message: CHAT_DISABLED_MESSAGE }, { status: 503, headers: CORS });
     if (!hasChatProvider(env)) return Response.json({ error: 'AI not configured' }, { status: 500, headers: CORS });
@@ -828,7 +828,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!result.ok) {
       await gate.release(`provedor de IA respondeu ${result.status}`);
-      // Groq E Gemini no limite do plano gratuito: não é erro, é cansaço.
+      // Groq no limite E a reserva no teto do dia: não é erro, é cansaço.
       if (result.status === 429) {
         return Response.json({ error: 'ai-busy', response: idioma?.busy ?? (ispt ? AI_BUSY_MESSAGE.pt : AI_BUSY_MESSAGE.en) }, { status: 429, headers: CORS });
       }
