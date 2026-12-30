@@ -29,14 +29,14 @@ const SRC = path.join(ROOT, 'src');
 const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
   '/api/chat': {
     // Chat aberto (mensagem digitada). `context` = inteiros de estado (WP3.1);
-    // `history` = as falas anteriores desta conversa (política §2b); `actions` = flag que liga as ferramentas. "Como estou indo?" é respondido no aparelho (cenas): `behavior` não vai mais daqui. `nick` = só um booleano ("tem nick"); o nome não sai.
+    // `history` = as falas anteriores desta conversa (política §2b); `actions` = flag que liga as ferramentas. "Como estou indo?" é respondido no aparelho (cenas): `behavior` não vai mais daqui. `nick` = só um booleano ("tem nick"); o nome não sai. `locale` = código do idioma extra em uso (ex.: ja-JP), para a IA responder nele.
     'src/components/ChatBox.tsx': [
-      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'actions', 'nick'],
+      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'actions', 'nick', 'locale'],
       // A cena (pacote 7): `scene` = ids de lista fechada, parte do dia e área fixas (`sceneForAi`); o nome do hábito não sai.
-      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'nick', 'scene'],
+      ['message', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'history', 'nick', 'scene', 'locale'],
       // Feedback proativo (opt-in, 1x/dia): sem mensagem; `behavior` = só CONTAGENS
       // inteiras e categorias fixas (nenhum nome de hábito/tarefa) — docs/CHAT-SOULMON.md §Privacidade.
-      ['mode', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'behavior', 'nick'],
+      ['mode', 'petName', 'mood', 'evolutionStage', 'dominantBranch', 'language', 'aiSettings', 'context', 'behavior', 'nick', 'locale'],
     ],
     // 19/10/2026: fala ociosa e toque no pet viraram locais; o CompanionHUD não chama /api/chat.
   },
