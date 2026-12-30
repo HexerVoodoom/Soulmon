@@ -28,7 +28,7 @@
 // ---------------------------------------------------------------------------
 
 /**
- * @typedef {{ messages: Array<{role:string,content:string}>, tools?: any[], temperature: number, maxTokens: number }} LlmReq
+ * @typedef {{ messages: Array<{role:string,content:string}>, tools?: any[], temperature: number, maxTokens: number, effort?: 'low'|'medium' }} LlmReq
  * @typedef {{ ok: true, provider: string, text: string, toolCalls: any[] } | { ok: false, status: number }} LlmResult
  */
 
@@ -83,7 +83,7 @@ async function callGroq(env, req, withTools) {
   // gpt-oss raciocina antes de responder; `low` gasta menos do TPD gratuito.
   // O raciocínio conta dentro de `max_completion_tokens`: sem folga, uma resposta de 120
   // tokens podia sair VAZIA (tudo gasto pensando). +300 de folga.
-  if (/^openai\/gpt-oss/.test(body.model)) { body.reasoning_effort = 'low'; body.max_completion_tokens = maxTokens + 300; }
+  if (/^openai\/gpt-oss/.test(body.model)) { body.reasoning_effort = req.effort ?? 'low'; body.max_completion_tokens = maxTokens + (req.effort === 'medium' ? 600 : 300); }
   if (withTools && tools?.length) { body.tools = tools; body.tool_choice = 'auto'; }
   const res = await timedFetch(GROQ_URL, {
     method: 'POST',
