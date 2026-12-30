@@ -25,20 +25,22 @@ describe('chat: campo `scene`', () => {
       { ids: ['voltou', 'descansou', 'fechou_tudo'] }, { ids: ['melhor_horario'] }, { ids: ['melhor_horario'], part: 'night' }, { ids: ['area_forte'], area: 'constructor' }, { ids: ['area_forte'], area: ['corpo'] }]) expect(sanitizeScene(s), JSON.stringify(s)).toBeNull();
   });
 
-  it('o fato entra no prompt antes de NEVER, sem ferramentas, e a resposta diz que é da cena', async () => {
+  it('o fato vai logo antes da mensagem da pessoa, sem ferramentas, e a resposta diz que é da cena', async () => {
     const { corpo, enviado } = await pedir({ actions: true, scene: { ids: ['melhor_horario', 'habito_quieto'], part: 'morning', nome: 'Tocar violão' } });
-    const p = enviado.messages[0].content;
+    expect(enviado.messages.at(-1)).toEqual({ role: 'user', content: 'como estou indo?' });
+    const p = enviado.messages.at(-2).content;
     expect(p).toContain('mostly in the morning');
     expect(p).toContain('{habit}');
-    expect(p.indexOf('WHAT YOU NOTICED')).toBeLessThan(p.indexOf('NEVER (this overrides'));
-    expect(p).not.toContain('violão');
+    expect(p).toContain('NEVER and SAFETY rules still win');
+    expect(enviado.messages[0].content).toContain('NEVER (this overrides');
+    expect(JSON.stringify(enviado)).not.toContain('violão');
     expect(enviado.tools).toBeUndefined();
     expect(corpo).toEqual({ response: 'oi', scene: true });
   });
 
   it('cena inválida vira conversa comum', async () => {
     const { corpo, enviado } = await pedir({ scene: { ids: ['x'] } });
-    expect(enviado.messages[0].content).not.toContain('WHAT YOU NOTICED');
+    expect(JSON.stringify(enviado.messages)).not.toContain('WHAT YOU NOTICED');
     expect(corpo).toEqual({ response: 'oi' });
   });
 });
