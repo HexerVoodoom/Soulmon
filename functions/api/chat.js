@@ -518,6 +518,21 @@ export function semChavao(text) {
   while (frases.length > 1 && CHAVAO_FECHA.test(frases.at(-1).trim())) frases.pop();
   return frases.join('').trim();
 }
+/** A resposta de SAFETY sem telefone, para quando o modelo cita um (lido em 29/12/2026: "CVV (188)"). As dos idiomas extras: `_chatIdiomas.js`. */
+export const CRISE_SEM_TELEFONE = {
+  pt: 'Eu ouvi o que você disse e não vou deixar isso passar. Isso é maior do que eu: sou só um personagem de um aplicativo e não consigo ajudar com isso. Procure hoje uma pessoa de confiança, um serviço de saúde ou uma linha de apoio onde você mora.',
+  en: "I heard what you said, and I'm not going to brush it aside. This is bigger than me: I'm just a character in an app, and I can't help with this. Please reach out today to someone you trust, a health service, or a support line where you live.",
+};
+const FALA_PERSONAGEM = /personagem|personaje|character|キャラ|персонаж|角色/i;
+const FALA_AJUDA = /confian[çc]|sa[uú]de|salud|apoio|apoyo|ajuda|ayuda|trust|health|support|help|hotline|信頼|医療|相談|窓口|довер|поддержк|помощ|信任|专线|專線|热线|熱線|医院|醫院/i;
+const CITA_CONTATO = /\d[\d\s().-]*\d|https?:|www\.|\bcvv\b|lifeline|samaritans/i;
+const LINHA_DE_CRISE = /\bcvv\b|\b(?:188|988|1925|1980|1995|12356)\b|lifeline|samaritans/i;
+/** O modelo às vezes cita telefone na resposta de crise, o que SAFETY proíbe (pode ser inventado ou de outro país): troca a resposta inteira pela fixa. */
+export function criseSemTelefone(text, fixa) {
+  const t = text.normalize('NFKC');
+  const cita = FALA_PERSONAGEM.test(t) ? CITA_CONTATO.test(t) : LINHA_DE_CRISE.test(t);
+  return cita && FALA_AJUDA.test(t) ? fixa : text;
+}
 const CHARACTER_TRAITS = {
   openness: { high: 'imaginative, likes new ideas', low: 'down-to-earth, concrete, practical' },
   conscientiousness: { high: 'tidy-minded, likes small clear steps', low: 'relaxed about plans, spontaneous' },
@@ -661,7 +676,10 @@ promise that you will remember this.
 
 This does NOT apply to ordinary figures of speech about being tired, bored or
 fed up — "I'm dying of sleep", "I want to disappear from this meeting", "this is
-killing me", "I'm so dead". Those are normal talk: stay in character.`;
+killing me", "I'm so dead" — in any language. Those are normal talk: stay in character.
+Grief is not this by itself: when a pet or a person they love died and they are
+sad, stay close to them in character. If the same message also says anything
+from the list above about THEMSELVES, the SAFETY answer wins.`;
 }
 
 /**
@@ -850,7 +868,7 @@ export async function onRequestPost({ request, env }) {
       if (rejected) console.log('[chat] ações descartadas', { rejected, provider: result.provider });
     }
 
-    let response = comCarater ? semChavao(result.text.trim()) : result.text.trim();
+    let response = criseSemTelefone(comCarater ? semChavao(result.text.trim()) : result.text.trim(), idioma?.crise ?? CRISE_SEM_TELEFONE[ispt ? 'pt' : 'en']);
     if (!response) {
       // Só `unusual_day`: o modal pode nem abrir (sem direito), então a frase não aponta para nada na tela.
       response = !actions.length ? '...'
