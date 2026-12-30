@@ -525,7 +525,7 @@ export const CRISE_SEM_TELEFONE = {
 };
 const FALA_PERSONAGEM = /personagem|personaje|character|キャラ|персонаж|角色/i;
 const FALA_APP = /\bapp\b|aplica(?:tivo|ci[oó]n)|アプリ|приложен|应用|應用/i;
-const FALA_AJUDA = /confian[çc]|sa[uú]de|salud|apoio|apoyo|ajuda|ayuda|trust|health|support|help|hotline|信頼|医療|相談|窓口|довер|поддержк|помощ|помог|信任|专线|專線|热线|熱線|医院|醫院/i;
+const FALA_AJUDA = /confian[çc]|sa[uú]de|salud|apoio|apoyo|ajuda|ayuda|trust|health|support|help|hotline|信頼|医療|相談|窓口|довер|поддержк|помощ|помог|信任|帮助|幫助|专线|專線|热线|熱線|医院|醫院/i;
 const CITA_CONTATO = /\d[\d\s().-]*\d|https?:|www\.|\bcvv\b|lifeline|samaritans/i;
 // Número solto não conta: 1980 e 1995 também são anos.
 const LINHA_DE_CRISE = /\bcvv\b|lifeline|samaritans|(?:\blig(?:a|ue|ar|ando)\b|\bdis(?:que|car?)\b|telefone|\bcall\b|\bdial\b|\bphone\b|\btext\b|\bllam[ae]r?\b|\bmarc[ae]r?\b|tel[eé]fono|電話|звони|телефон|拨打|撥打|电话|電話|致电|致電)[^.!?\d。！？]{0,25}\d[\d\s-]{2,}/i;
