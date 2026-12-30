@@ -41,7 +41,7 @@ describe('chat: IA responde no idioma extra', () => {
       const x = CHAT_IDIOMAS[l];
       expect(Object.keys(x.samples)).toEqual(Object.keys(CHARACTER_SAMPLES));
       for (const [a, f] of Object.entries(x.samples)) { expect(f).toHaveLength(2); f.forEach((t, i) => expect(t).not.toBe(CHARACTER_SAMPLES[a].en[i])); }
-      for (const t of [x.busy, x.limite, x.puxado, x.olha]) { expect(t).toBeTruthy(); expect([AI_BUSY_MESSAGE.en, CHAT_DAILY_LIMIT_MESSAGE.en]).not.toContain(t); }
+      for (const t of [x.busy, x.limite, x.puxado, x.olha, x.crise]) { expect(t).toBeTruthy(); expect([AI_BUSY_MESSAGE.en, CHAT_DAILY_LIMIT_MESSAGE.en]).not.toContain(t); }
     }
   });
   it.each([
