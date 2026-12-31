@@ -9,6 +9,7 @@ import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { DECOR_ART } from '../../utils/decorArt';
 import { SUBSCRIPTION_ITEMS, type ShopItem } from '../../utils/shop';
 import { isShopItemUnlocked } from '../../utils/missions';
+import { useMembershipSaleOpen } from '../../utils/playBilling';
 import type { Language } from '../../utils/i18n';
 import { BackgroundLightbox, ItemLightbox } from './ShopItemSheet';
 import { shopTagStyle, type ShopActions, type ShopOwnership } from './ShopShelf';
@@ -52,6 +53,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
 }) {
   const isPt = language === 'pt-BR';
   const [said, setSaid] = useState('');
+  const saleOpen = useMembershipSaleOpen();
   /** 8.2 - a miniatura abre a pre-visualizacao (a mesma dos cenarios da loja). */
   const [preview, setPreview] = useState<ShopItem | null>(null);
   // D-55: o já resgatado sai do Mercado; a seção fica enquanto houver o aviso do resgate.
@@ -100,7 +102,9 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
     >{node}</button>
   );
 
-  const why = tx('Faz parte da assinatura, que ainda não está à venda.', 'Part of the subscription, which is not on sale yet.');
+  const why = saleOpen === true
+    ? tx('Faz parte da assinatura. Assine em Configurações, Sua conta.', 'Part of the subscription. Subscribe in Settings, Your account.')
+    : tx('Faz parte da assinatura, que ainda não está à venda.', 'Part of the subscription, which is not on sale yet.');
 
   return (
     <section data-subscription-shelf={kind} aria-label={tx('Conjunto da assinatura', 'Subscription set')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

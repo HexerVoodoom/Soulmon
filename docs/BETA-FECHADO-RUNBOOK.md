@@ -401,8 +401,8 @@ beta ninguém é cobrado (licença de teste), mas o preço aparece na folha da P
 
 ### 6.3 Assinaturas (Membership) `[SQUAD pode fazer via Chrome com confirmação]`
 
-Criar `soulmon_member_1m`, `soulmon_member_6m` e `soulmon_member_12m` (um plano base cada, **sem oferta/trial**):
-tabela e preços em `BILLING-SETUP.md` §8.1. **Verificação:** os 3 produtos e planos *Ativos*, sem oferta.
+Criar `soulmon_member_1m`, `soulmon_member_3m`, `soulmon_member_6m` e `soulmon_member_12m` (um plano base cada, **sem oferta/trial**):
+tabela e preços em `BILLING-SETUP.md` §8.1. **Verificação:** os 4 produtos e planos criados, sem oferta, e **inativos** até abrir a venda (`BILLING-SETUP.md` §8.6).
 A compra está escondida no app até a tela Membership.
 
 ---

@@ -10,6 +10,7 @@ import { SHOP_ITEMS } from '../../utils/shop';
 import { FRAMES } from '../../utils/frames';
 
 vi.mock('../../utils/playBilling', () => ({
+  useMembershipSaleOpen: () => false,
   isBillingAvailable: () => false, useStoreOpen: () => true, getLocalizedPrice: async () => null, billingDisabledMessage: () => '',
 }));
 

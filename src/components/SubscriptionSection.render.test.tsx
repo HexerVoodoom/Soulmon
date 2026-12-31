@@ -149,6 +149,7 @@ describe('Mercado — a vitrine "Do trimestre"', () => {
   const furn = SUBSCRIPTION_ITEMS.find(i => i.kind === 'furniture')!;
 
   it('sem assinatura: o item APARECE escurecido e diz o porquê — nunca some em silêncio', () => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(false);
     abrir({ stall: 'background' });
     const s = shelf('bg')!;
     // P3 7.2: sem título visível; só o rótulo neutro de acessibilidade.
@@ -162,9 +163,19 @@ describe('Mercado — a vitrine "Do trimestre"', () => {
     expect(within(s).queryByRole('button', { name: /Resgatar/ })).toBeNull();
   });
 
-  it('EN: locked explanation', () => {
+  it.each([false, null])('EN: sale open = %s says it is not on sale yet', open => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(open);
     abrir({ stall: 'background', language: 'en-US' });
     expect(shelf('bg')!.textContent).toMatch(/not on sale yet/);
+  });
+
+  it('venda aberta: diz que faz parte da assinatura e onde assinar', () => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(true);
+    abrir({ stall: 'background' });
+    const row = shelf('bg')!.querySelector('[data-state="locked"]')!;
+    expect(row.textContent).toMatch(/Faz parte da assinatura\. Assine em Configurações, Sua conta\./);
+    expect(row.getAttribute('aria-label')).toMatch(/Assine em Configurações/);
+    expect(shelf('bg')!.textContent).not.toMatch(/ainda não está à venda/);
   });
 
   it('com assinatura: "Resgatar" chama o resgate com o id — sem preço, sem Bits', () => {
