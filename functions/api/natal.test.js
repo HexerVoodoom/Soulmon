@@ -178,3 +178,64 @@ describe('§P5-NATAL-PREMIUM', () => {
   });
 });
 
+describe('§ALEM-DOS-PORTOES: moldura do assinante de janeiro', () => {
+  const ms = (d) => Date.parse(d);
+  const cadeia = (since, until, extra = {}) => ({ sub: { product: 'soulmon_member_1m', tokenHash: 't', since: ms(since), startedAt: ms(since), until: ms(until), ...extra } });
+  const kv = (ent) => ({ DIGIAPP_SAVES: { get: async (k) => (k === `ent:${A}` ? JSON.stringify(ent) : null) } });
+  const direito = (ent, quando, gravado, betaFull) => srv.arcoDeJaneiro(kv(ent), A, gravado, ms(quando), betaFull);
+  const DONO = { natalPremios: [srv.ARCO] };
+
+  it.each([
+    ['assinou em 31/01 23:59 de Brasília', cadeia('2027-02-01T02:59:00Z', '2027-03-01T03:00:00Z'), true],
+    ['assinou em 01/02', cadeia('2027-02-01T03:00:00Z', '2027-03-01T03:00:00Z'), false],
+    ['vinha de dezembro e venceu em 02/01', cadeia('2026-12-02T03:00:00Z', '2027-01-02T03:00:00Z'), true],
+    ['venceu antes de janeiro', cadeia('2026-12-01T03:00:00Z', '2027-01-01T03:00:00Z'), false],
+    ['nunca chegou a valer (since 0)', { sub: { product: 'soulmon_member_1m', tokenHash: 't', since: 0, startedAt: ms('2027-01-05T00:00:00Z'), until: ms('2027-02-05T00:00:00Z') } }, false],
+    ['outro produto', cadeia('2027-01-05T03:00:00Z', '2027-02-05T03:00:00Z', { product: 'outra_coisa' }), false],
+    ['sem assinatura', {}, false],
+  ])('%s', async (_n, ent, tem) => {
+    expect((await direito(ent, '2027-02-02T12:00:00Z')).arco).toBe(tem);
+  });
+
+  it('só a partir de 01/01, com carência até 07/02 para quem ainda não tem', async () => {
+    const ent = cadeia('2026-12-20T03:00:00Z', '2027-06-20T03:00:00Z');
+    expect((await direito(ent, '2027-01-01T02:59:59Z')).arco).toBe(false);
+    expect((await direito(ent, '2027-01-01T03:00:00Z')).arco).toBe(true);
+    expect((await direito(ent, '2027-02-08T03:00:00Z')).arco).toBe(false);
+  });
+
+  it('beta tester: o do navegador em janeiro e o vitalício gravado', async () => {
+    expect((await direito({}, '2027-01-10T00:00:00Z', undefined, true)).arco).toBe(true);
+    expect((await direito({}, '2027-02-03T00:00:00Z', undefined, true)).arco).toBe(false);
+    expect((await direito({ orderDetails: [{ productId: 'beta-lifetime' }] }, '2027-01-10T00:00:00Z')).arco).toBe(true);
+  });
+
+  it('a posse é do servidor: concede, sobrevive ao cancelamento, e o cliente não forja', async () => {
+    const ganhou = srv.enforceNatal({}, undefined, ms('2027-01-20T12:00:00Z'), 0, { arco: true });
+    expect(ganhou.state.ownedFrames).toEqual([srv.ARCO]);
+    expect(ganhou.info.premios).toEqual([srv.ARCO]);
+    const depois = srv.enforceNatal({}, DONO, ms('2027-08-01T12:00:00Z'), 0, await direito({}, '2027-08-01T12:00:00Z', DONO));
+    expect(depois.state.ownedFrames).toEqual([srv.ARCO]);
+    const forjado = srv.enforceNatal({ natalPremios: [srv.ARCO], ownedFrames: [srv.ARCO] }, undefined, ms('2027-01-20T12:00:00Z'), 0, { arco: false });
+    expect(forjado.state.ownedFrames).toEqual([]);
+    expect(FRAME_IDS.has(srv.ARCO)).toBe(true);
+  });
+
+  it('reembolso que cruza janeiro retira e desequipa (servidor e cliente), sem mexer no premium de dezembro', async () => {
+    const { aplicarNatal } = await import('../../src/utils/natal.ts');
+    const jan = [ms('2027-01-05T00:00:00Z'), ms('2027-02-05T00:00:00Z')], marco = [ms('2027-03-05T00:00:00Z'), ms('2027-04-05T00:00:00Z')];
+    const d = await direito(cadeia('2027-01-05T00:00:00Z', '2027-02-05T00:00:00Z', { estornos: [jan] }), '2027-03-01T00:00:00Z', DONO);
+    expect(d).toEqual({ arco: false, arcoEstornado: true });
+    const gravado = { natalPremios: ['furn-natal-arvore', srv.ARCO] };
+    const r = srv.enforceNatal({ equippedFrame: srv.ARCO, ownedFrames: [srv.ARCO] }, gravado, ms('2027-03-01T00:00:00Z'), 0, d);
+    expect(r.state).toMatchObject({ equippedFrame: null, ownedFrames: [], natalPremios: ['furn-natal-arvore'] });
+    expect(aplicarNatal({ natalPremios: gravado.natalPremios, ownedFrames: [srv.ARCO], equippedFrame: srv.ARCO }, r.info))
+      .toMatchObject({ equippedFrame: null, ownedFrames: [], natalPremios: ['furn-natal-arvore'] });
+    expect((await direito(cadeia('2027-01-05T00:00:00Z', '2027-04-05T00:00:00Z', { estornos: [marco] }), '2027-04-01T00:00:00Z', DONO)).arcoEstornado).toBe(false);
+  });
+
+  it('entitlement indisponível: nem concede nem tira', async () => {
+    const env = { DIGIAPP_SAVES: { get: async () => { throw new Error('kv'); } } };
+    expect(await srv.arcoDeJaneiro(env, A, DONO, ms('2027-01-10T00:00:00Z'))).toEqual({ arco: false, arcoEstornado: false });
+  });
+});

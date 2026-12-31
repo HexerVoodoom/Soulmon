@@ -62,7 +62,7 @@ import { avatarIdOrNull } from './_avatares.js';
 import { homeSkinIdOrNull, clampOwnedHomeSkins } from './_homeSkins.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
-import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
+import { enforceNatal, natalConcede, assinaturaNoNatal, arcoDeJaneiro } from './_natal.js';
 import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
@@ -794,7 +794,10 @@ async function onRequestBruto({ request, env }) {
           }
         }
       }
-      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora, (await verifiedBetaFull(env, request, saveId)).betaFull), convidados).info ?? undefined;
+      const { betaFull } = await verifiedBetaFull(env, request, saveId);
+      // Moldura de janeiro (§ALEM-DOS-PORTOES): mesma máquina, janela própria.
+      const direitos = { ...await assinaturaNoNatal(env, saveId, gravado, state, agora, betaFull), ...await arcoDeJaneiro(env, saveId, gravado, agora, betaFull) };
+      natal = enforceNatal(state, gravado, agora, contados, direitos, convidados).info ?? undefined;
     }
     await ligarAmizadePendente(env, saveId); // D-72: amizade da indicação que ficou pendente no cadastro (nunca lança)
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria

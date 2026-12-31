@@ -6,11 +6,19 @@
 // LIMITE HONESTO: o horário das conclusões é escrito pelo cliente. Cosmético puro.
 import { diaBrasilia } from './_earlyAccess.js';
 import { readEntitlement, isMemberActive, isBetaLifetime, subChains } from './_entitlements.js';
+import { MEMBER_SKUS } from './_billing.js';
 
 const PREMIUM = ['furn-natal-arvore', 'furn-natal-pisca', 'natal-fundo-neve'];
 // A janela em horário de Brasília (UTC-3).
 const INICIO_MS = Date.parse('2026-12-15T03:00:00Z');
 const FIM_MS = Date.parse('2027-01-06T03:00:00Z');
+
+// MOLDURA DE JANEIRO ("Arco do Portão", §ALEM-DOS-PORTOES): mesma máquina do premium, janela própria (01 a 31/01/2027, Brasília).
+export const ARCO = 'moldura-arco-do-portao';
+const ARCO_INICIO_MS = Date.parse('2027-01-01T03:00:00Z');
+const ARCO_FIM_MS = Date.parse('2027-02-01T03:00:00Z');
+// shortcut: quem assinou em janeiro e só gravou depois de 07/02 não recebe sozinho; se aparecer caso real, alongar.
+const ARCO_CARENCIA_MS = ARCO_FIM_MS + 7 * 86400_000;
 
 const DEZEMBRO = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
 export function natalAtivo(dayKey) {
@@ -32,7 +40,32 @@ export const NATAL_MARCOS = [
   { premio: 'furn-natal-arvore', campo: 'ownedFurniture', ganhou: (c) => c.membro },
   { premio: 'furn-natal-pisca', campo: 'ownedFurniture', ganhou: (c) => c.membro },
   { premio: 'natal-fundo-neve', campo: 'ownedBackgrounds', ganhou: (c) => (c.membro || c.antes.includes('furn-natal-arvore')) && fundoNatalLiberado(c.dias) },
+  // Janeiro: só `arcoDeJaneiro` (assinatura no servidor) concede; `sempre` = não depende da janela do Natal.
+  { premio: ARCO, campo: 'ownedFrames', sempre: true, ganhou: (c) => c.arco },
 ];
+
+/** Teve assinatura vigente em algum instante de janeiro de 2027 (cadeia paga que cruza a janela). `since` = 0: nunca chegou a valer. */
+export function assinouEmJaneiro(ent) {
+  return subChains(ent).some((s) => MEMBER_SKUS.includes(s.product) && Number(s.since) > 0
+    && Number(s.since) < ARCO_FIM_MS && Number(s.until) > ARCO_INICIO_MS);
+}
+
+/** A moldura de janeiro neste save: `arco` concede, `arcoEstornado` retira. Cancelar ou vencer não muda nada. */
+export async function arcoDeJaneiro(env, saveId, gravado, agora, betaFull = false) {
+  const nada = { arco: false, arcoEstornado: false };
+  if (agora < ARCO_INICIO_MS) return nada;
+  const tem = lista(gravado?.natalPremios).includes(ARCO);
+  if (!tem && agora >= ARCO_CARENCIA_MS) return nada;
+  try {
+    const ent = await readEntitlement(env, saveId);
+    const vitalicio = isBetaLifetime(ent) || (betaFull && agora < ARCO_FIM_MS);
+    const arcoEstornado = !vitalicio && natalEstornado(ent, ARCO_INICIO_MS, ARCO_FIM_MS);
+    return { arco: vitalicio || (!arcoEstornado && assinouEmJaneiro(ent)), arcoEstornado };
+  } catch (err) {
+    console.warn('janeiro: entitlement indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+    return nada; // na dúvida, nem concede nem tira
+  }
+}
 /** Assinatura vista pelo Natal premium (cosmético): `membro` concede, `estornado` retira. */
 export async function assinaturaNoNatal(env, saveId, gravado, state, agora, betaFull = false) {
   const nada = { membro: false, estornado: false };
@@ -56,10 +89,10 @@ export async function assinaturaNoNatal(env, saveId, gravado, state, agora, beta
 }
 
 /** Um período ESTORNADO cruza o evento, e nenhuma assinatura sem estorno o cobre. Estorno de outro mês não tira nada. */
-export function natalEstornado(ent) {
+export function natalEstornado(ent, inicio = INICIO_MS, fim = FIM_MS) {
   const chains = subChains(ent);
-  const cruza = (s) => !!s.estornos?.some(([de, ate]) => de < FIM_MS && ate > INICIO_MS);
-  return chains.some(cruza) && !chains.some((s) => !s.estornos && Number(s.startedAt) < FIM_MS && Number(s.until) >= INICIO_MS);
+  const cruza = (s) => !!s.estornos?.some(([de, ate]) => de < fim && ate > inicio);
+  return chains.some(cruza) && !chains.some((s) => !s.estornos && Number(s.startedAt) < fim && Number(s.until) >= inicio);
 }
 export const NATAL_PREMIOS = NATAL_MARCOS.map((m) => m.premio);
 
@@ -72,7 +105,7 @@ const inteiro = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
  * Muta o `state` que vai ser gravado. `gravado` = o save no KV (ou undefined); `contados` = presentes no contador do servidor.
  * `info` = o que o POST devolve (`null` fora da janela para quem não ganhou nada).
  */
-export function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false } = {}, convidadosContados = 0) {
+export function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false, arco = false, arcoEstornado = false } = {}, convidadosContados = 0) {
   const hoje = diaBrasilia(agora);
   const concede = natalConcede(hoje);
   // Antes da janela nada vale como ganho, nem o que já estiver no KV (gravado antes desta regra existir).
@@ -82,12 +115,14 @@ export function enforceNatal(state, gravado, agora, contados = 0, { membro = fal
   const convidados = comecou ? Math.max(inteiro(gravado?.natalConvidados), inteiro(convidadosContados)) : 0;
   const antes = comecou ? ids(gravado?.natalPremios) : [];
   // `membro` vem do entitlement do servidor e só vale dentro da janela (a carência não abre premium novo).
-  const c = { dias: d, hoje, presentes, convidados, antes, membro: membro === true && natalAtivo(hoje) };
-  const premios = NATAL_MARCOS.filter((m) => !(estornado && PREMIUM.includes(m.premio)) && (antes.includes(m.premio) || (concede && m.ganhou(c)))).map((m) => m.premio);
-  if (estornado) { // sai também do que estiver equipado
-    if (PREMIUM.includes(state.equippedBackground)) state.equippedBackground = null;
+  const c = { dias: d, hoje, presentes, convidados, antes, membro: membro === true && natalAtivo(hoje), arco: arco === true };
+  const tirar = [...(estornado ? PREMIUM : []), ...(arcoEstornado ? [ARCO] : [])]; // reembolso
+  const premios = NATAL_MARCOS.filter((m) => !tirar.includes(m.premio) && (antes.includes(m.premio) || ((concede || m.sempre) && m.ganhou(c)))).map((m) => m.premio);
+  if (tirar.length) { // sai também do que estiver equipado
+    if (tirar.includes(state.equippedBackground)) state.equippedBackground = null;
+    if (tirar.includes(state.equippedFrame)) state.equippedFrame = null;
     if (state.equippedDecor && typeof state.equippedDecor === 'object') {
-      state.equippedDecor = Object.fromEntries(Object.entries(state.equippedDecor).filter(([, id]) => !PREMIUM.includes(id)));
+      state.equippedDecor = Object.fromEntries(Object.entries(state.equippedDecor).filter(([, id]) => !tirar.includes(id)));
     }
   }
   const avisados = premios.filter((id) => ids(state.natalAvisados).includes(id) || ids(gravado?.natalAvisados).includes(id));
@@ -102,6 +137,6 @@ export function enforceNatal(state, gravado, agora, contados = 0, { membro = fal
   if (presentes) state.natalPresentes = presentes; else delete state.natalPresentes;
   if (convidados) state.natalConvidados = convidados; else delete state.natalConvidados;
   if (avisados.length) state.natalAvisados = avisados; else delete state.natalAvisados;
-  const info = concede || premios.length || estornado ? { dias: d, premios, presentes, convidados, ...(estornado ? { estornados: PREMIUM } : {}) } : null;
+  const info = concede || premios.length || tirar.length ? { dias: d, premios, presentes, convidados, ...(tirar.length ? { estornados: tirar } : {}) } : null;
   return { state, info };
 }

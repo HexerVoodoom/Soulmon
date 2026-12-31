@@ -146,8 +146,8 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
   });
   return (
     <ul data-frame-selector style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {/* A de beta tester e a de Natal só aparecem para quem as tem (Natal: nada visível a quem não ganhou, §P3-NATAL). */}
-      {FRAMES.filter(f => elementShopVisible(f, petElement, ctx.owned) && ((f.id !== BETA_AVATAR_FRAME_ID && f.id !== 'natal-moldura') || ctx.owned.includes(f.id))).map(f => {
+      {/* A de beta tester e a de Natal só aparecem para quem as tem (Natal e a de janeiro: nada visível a quem não ganhou, §P3-NATAL). */}
+      {FRAMES.filter(f => elementShopVisible(f, petElement, ctx.owned) && ((f.id !== BETA_AVATAR_FRAME_ID && f.id !== 'natal-moldura' && f.id !== 'moldura-arco-do-portao') || ctx.owned.includes(f.id))).map(f => {
         const ok = frameAvailable(f, ctx);
         const price = bitsPrice(f.price ?? 0);
         const on = ok && equipped === f.id;
