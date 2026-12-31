@@ -47,10 +47,17 @@ class SoulmonWallpaperService : WallpaperService() {
 
         private var shown = false
         private var loadedKey = ""
+        private var failed = false
         private var pet: Bitmap? = null
         private var fx: Map<String, Bitmap?> = emptyMap()
         private var hungryIcon: Bitmap? = null
         private var starvingIcon: Bitmap? = null
+
+        private var foes: Map<String, Bitmap?> = emptyMap()
+        private var map: Bitmap? = null
+        private var spots: List<WallpaperHome.Spot> = emptyList()
+        /** O achado que ele está segurando: id e arte. */
+        private var find: Pair<String, Bitmap?>? = null
 
         private var reaction: Reaction? = null
         private var line: String? = null
@@ -59,6 +66,12 @@ class SoulmonWallpaperService : WallpaperService() {
         /** As marcas aparecem na altura do toque: se ali estava vazio, é a linha com menos ícones. */
         private var markY = 0f
         private var held = false
+        /** O mapa que aparece depois do carinho; tocar nele manda explorar. */
+        private var mapUntil = 0L
+        private var mapX = 0f
+        /** Fala durante a viagem, quando ele não interrompe o que está fazendo. */
+        private var tripLine: String? = null
+        private var tripLineAt = 0L
 
         private val frame = Runnable { tick() }
         private val open = Runnable { openApp() }
@@ -100,6 +113,7 @@ class SoulmonWallpaperService : WallpaperService() {
             if (visible) return wake()
             main.removeCallbacks(frame)
             release()
+            if (failed) loadedKey = ""
         }
 
         override fun onSharedPreferenceChanged(p: SharedPreferences?, key: String?) {
@@ -152,7 +166,7 @@ class SoulmonWallpaperService : WallpaperService() {
         /** À noite, ou quando a pessoa o pôs para dormir no app. */
         private fun isAsleep(now: Long) = widget.getBoolean("pet_sleeping", false) || WallpaperScene.isSleeping(hourOf(now))
 
-        private fun idle(now: Long, asleep: Boolean) = if (asleep) WallpaperScene.sleeping(now) else WallpaperScene.wandering(now)
+        private fun idle(now: Long, asleep: Boolean) = if (asleep) WallpaperHome.sleeping(now, spots) else WallpaperHome.idle(now, spots)
 
         private fun poseAt(now: Long, asleep: Boolean): WallpaperScene.Pose {
             val base: (Long) -> WallpaperScene.Pose = { idle(it, asleep) }
@@ -174,26 +188,53 @@ class SoulmonWallpaperService : WallpaperService() {
             marksUntil = now + WallpaperReactions.MARK_SHOW_MS
             markY = y.coerceIn(painter.h * 0.12f, painter.h * 0.9f)
             val asleep = isAsleep(now)
-            val near = abs(x - poseAt(now, asleep).x * painter.w) < painter.size * 0.6f &&
-                y in painter.floorY - painter.size * 1.2f..painter.floorY + painter.size * 0.2f
+            val trip = store.trip
+            if (trip != null) return sayOnTrip(now, getString(R.string.wallpaper_trip_back_in, Expedition.durationText(Expedition.remainingMs(trip, now))))
+            if (now < mapUntil && abs(x - mapX) < painter.size * 0.35f && abs(y - mapY()) < painter.size * 0.35f) {
+                mapUntil = 0
+                reaction = null
+                store.sendOut(now)
+                return
+            }
+            val petX = poseAt(now, asleep).x
+            val near = abs(x - petX * painter.w) < painter.size * 0.6f &&
+                y in painter.floorY - painter.size * 1.6f..painter.floorY + painter.size * 0.2f
             when {
-                near -> react(Kind.PET, now, say = if (asleep) null else WidgetRenderer.say(app, if (food(now) == FoodTier.FED) R.array.widget_say_fine else R.array.widget_say_hungry))
+                near && !asleep -> {
+                    mapUntil = now + MAP_SHOW_MS
+                    mapX = (petX + (if (petX > 0.5f) -0.3f else 0.3f)) * painter.w
+                    react(Kind.PET, now, say = art.finds.firstOrNull { it.id == store.newFind }?.let { getString(R.string.wallpaper_found, it.title) }
+                        ?: WidgetRenderer.say(app, if (food(now) == FoodTier.FED) R.array.widget_say_fine else R.array.widget_say_hungry))
+                    store.newFind = null
+                }
+                near -> react(Kind.PET, now)
                 asleep -> wake()
                 else -> react(Kind.VISIT, now, to = (x / painter.w).coerceIn(0.15f, 0.85f))
             }
         }
 
+        private fun mapY() = painter.floorY - painter.size * 0.75f
+
+        private fun sayOnTrip(now: Long, say: String) {
+            tripLine = say
+            tripLineAt = now
+            wake()
+        }
+
         /** Comemora o que apareceu concluído desde a última olhada, no app ou no widget. */
         private fun cheerIfNew(now: Long) {
             if (isPreview) return
-            val done = widget.getInt("completed_tasks", 0) + WidgetEventQueue.pendingDoneKeys(WidgetEventQueue.Store.read(app)).size
+            val counted = widget.getInt("completed_tasks", 0)
+            val done = counted + WidgetEventQueue.pendingDoneKeys(WidgetEventQueue.Store.read(app)).size
             val seen = store.seenDone
             if (done == seen) return
             store.seenDone = done
             if (!WallpaperReactions.shouldCheer(seen, done, lastCheerAt, now)) return
             lastCheerAt = now
-            val all = done >= widget.getInt("total_tasks", 0)
-            react(Kind.CHEER, now, say = WidgetRenderer.say(app, if (all) R.array.widget_say_task else R.array.wallpaper_say_cheer))
+            // Com check do widget ainda na fila, a contagem pode ser de ontem: só o app sabe que o dia fechou.
+            val all = done == counted && done >= widget.getInt("total_tasks", 0)
+            val say = WidgetRenderer.say(app, if (all) R.array.widget_say_task else R.array.wallpaper_say_cheer)
+            if (store.trip == null) react(Kind.CHEER, now, say = say) else sayOnTrip(now, say)
         }
 
         private fun tick() {
@@ -203,35 +244,64 @@ class SoulmonWallpaperService : WallpaperService() {
             // Parado, o quadro é sempre o mesmo: um instante fixo, para ele não mudar de lugar a cada conferência.
             val now = clock()
             val asleep = isAsleep(now)
-            loadIfNeeded(WallpaperScene.isDay(hourOf(now)))
-            if (still) reaction = null else cheerIfNew(now)
-            val pose = compose(if (still) STILL_AT else now, asleep, if (still) FoodTier.FED else food(now))
+            val trip = tripNow(now)
+            loadIfNeeded(WallpaperScene.isDay(hourOf(now)), trip?.let { Expedition.scene(it, now) })
+            if (!still) cheerIfNew(now)
+            val moving = when {
+                still -> composeStill(asleep)
+                trip != null -> composeTrip(trip, now, asleep)
+                else -> compose(now, asleep)
+            }
             painter.flush(surfaceHolder)
-            val moving = pose.moving || reaction != null
             main.postDelayed(frame, WallpaperScene.frameDelayMs(asleep && !moving, moving, still) ?: STILL_RECHECK_MS)
         }
 
+        /** A viagem em andamento; a que acabou vira achado aqui, na primeira vez que a tela aparece depois da hora. */
+        private fun tripNow(now: Long): Expedition.Trip? {
+            val trip = store.trip ?: return null
+            if (!Expedition.isBack(trip, now)) return trip
+            if (!isPreview) store.finish(trip, art.finds[Expedition.findIndex(trip, art.finds.map { it.rarity })].id)
+            return null
+        }
+
         /** Troca de cenário, turno, altura ou sprite: prepara os bitmaps fora do desenho e redesenha quando ficam prontos. */
-        private fun loadIfNeeded(day: Boolean) {
-            val scene = widget.getString("vpet_bg", null)
+        private fun loadIfNeeded(day: Boolean, away: String?) {
+            val scene = away ?: widget.getString("vpet_bg", null)
+            val decor = if (away == null) widget.getString("decor", null) else null
+            val carried = if (away == null) store.newFind else null
             val ground = store.ground
             val (w, h) = painter.w to painter.h
-            val key = listOf(w, h, scene, day, ground, widget.getString("own_sprite_key", null), widget.getString("pet_line", null),
+            val key = listOf(w, h, scene, day, ground, decor, carried, away != null, widget.getString("own_sprite_key", null), widget.getString("pet_line", null),
                 widget.getString("current_stage", null)).joinToString("|")
             if (key == loadedKey) return
             loadedKey = key
             loader.execute {
                 try {
-                    val bg = art.background(art.scene(scene, day), w, h, ground)
+                    val pieces = WallpaperHome.equipped(decor).mapNotNull { (slot, id) -> art.bitmap("decor/${art.artId(id)}")?.let { Triple(slot, id, it) } }
+                    val placed = WallpaperHome.place(pieces.associate { it.first to it.second }, w, h, ground) { id -> pieces.first { it.second == id }.third.let { it.width to it.height } }
+                    val bg = art.background(art.scene(scene, day), w, h, ground, placed.map { p -> pieces.first { it.second == p.id }.third to p.box })
+                    val rivals = if (away == null) emptyMap() else foes.ifEmpty { Expedition.FOES.associateWith { id -> art.bitmap("foe/$id")?.let(art::trimmed) } }
+                    val brought = carried?.let { it to art.bitmap("find/$it") }
                     val sprite = WidgetRenderer.petBitmap(app, SPRITE_PX)?.let(art::trimmed)
                     val sheets = fx.ifEmpty { FX.associateWith { art.bitmap("fx/$it") } }
+                    val mapArt = map ?: art.bitmap("find/adv-mapa-rasgado")
                     val icons = listOf(R.drawable.vpet_fome_medio, R.drawable.vpet_fome_faminto).map { BitmapFactory.decodeResource(app.resources, it) }
                     main.post {
                         if (key != loadedKey) return@post
+                        // Girou ou dobrou enquanto carregava: esta carga já nasceu velha.
+                        if (w != painter.w || h != painter.h) {
+                            loadedKey = ""
+                            return@post wake()
+                        }
+                        failed = false
                         painter.resize(w, h, ground)
                         painter.background(bg)
                         pet = sprite
                         fx = sheets
+                        map = mapArt
+                        foes = rivals
+                        find = brought
+                        spots = WallpaperHome.spots(placed, w, h)
                         hungryIcon = icons[0]
                         starvingIcon = icons[1]
                         wake()
@@ -239,19 +309,54 @@ class SoulmonWallpaperService : WallpaperService() {
                 } catch (e: Exception) {
                     // Arte ilegível não pode derrubar o processo do app: fica o fundo anterior e tenta de novo na próxima vez que aparecer.
                     Log.w("SoulmonWallpaper", "arte", e)
-                    main.post { loadedKey = "" }
+                    main.post { failed = true }
                 }
             }
         }
 
-        private fun compose(now: Long, asleep: Boolean, tier: FoodTier): WallpaperScene.Pose {
+        /** Economia de bateria: um quadro só, sem nada que dependa da hora. */
+        private fun composeStill(asleep: Boolean): Boolean {
+            reaction = null
+            marksUntil = 0
+            mapUntil = 0
+            pet?.let { painter.pet(it, if (asleep) WallpaperHome.sleeping(0, spots) else WallpaperScene.resting(0, 0.5f, false)) }
+            return false
+        }
+
+        private fun composeTrip(trip: Expedition.Trip, now: Long, asleep: Boolean): Boolean {
+            reaction = null
+            val p = painter
+            val s = p.size
+            if (now < marksUntil) p.marks(markY, held)
+            val shot = Expedition.shot(trip, now)
+            val pose = if (asleep) WallpaperScene.sleeping(now) else shot.pet
+            val head = p.floorY - s * (1.05f + pose.lift)
+            if (!asleep) shot.foe?.let { f -> foes[Expedition.foeAt(trip, now)]?.let { p.pet(it, f, shot.foeAlpha, 0.85f) } }
+            pet?.let { p.pet(it, pose) }
+            if (asleep) sleepZ(now, pose)
+            else shot.hit?.let { t -> fx["anim-sparkle-pop"]?.let { p.cell(it, t, (if (shot.hitFoe) shot.foe!!.x - 0.06f else pose.x + 0.06f) * p.w, p.floorY - s * 0.5f, s * 0.6f, lit = true) } }
+            if (shot.won && !asleep) fx["anim-sparkle-pop"]?.let { p.cell(it, now % 700 / 700f, pose.x * p.w + s * 0.5f, head, s * 0.45f, lit = true) }
+            tripLine?.takeIf { now - tripLineAt in 0..TRIP_LINE_MS }?.let { p.say(it, pose.x.coerceIn(0.2f, 0.8f), p.floorY - s * 1.5f) }
+            return !asleep && (pose.moving || shot.foe != null)
+        }
+
+        private fun sleepZ(now: Long, pose: WallpaperScene.Pose) = fx["anim-sleep-z"]?.let { sheet ->
+            val s = painter.size
+            val t = (now % 3600) / 3600f
+            painter.cell(sheet, t, pose.x * painter.w + s * (0.33f + 0.12f * t), painter.floorY - s * (0.8f + pose.lift + 0.25f * t), s * 0.3f, lit = true)
+        }
+
+        /** Em casa. `true` = algo se mexe e pede mais quadros. */
+        private fun compose(now: Long, asleep: Boolean): Boolean {
+            val tier = food(now)
             val reacting = poseAt(now, asleep)
             val pose = if (tier == FoodTier.STARVING && reaction == null && !asleep) WallpaperScene.droopy(reacting) else reacting
             val p = painter
             val s = p.size
             val x = pose.x * p.w
-            val head = p.floorY - s * 1.05f
+            val head = p.floorY - s * (1.05f + (if (reaction == null) pose.lift else 0f))
             if (now < marksUntil) p.marks(markY, held)
+            if (now < mapUntil) map?.let { p.badge(it, mapX, mapY(), s * 0.45f) }
             pet?.let { p.pet(it, pose) }
             val r = reaction
             when {
@@ -263,15 +368,16 @@ class SoulmonWallpaperService : WallpaperService() {
                     }
                     line?.let { if (now >= r.at + r.goMs && now < r.holdUntil) p.say(it, pose.x, head - s * 0.32f) }
                 }
-                asleep -> fx["anim-sleep-z"]?.let { sheet ->
-                    val t = (now % 3600) / 3600f
-                    p.cell(sheet, t, x + s * (0.33f + 0.12f * t), head + s * (0.25f - 0.25f * t), s * 0.3f, lit = true)
-                }
+                asleep -> sleepZ(now, pose)
+                find != null -> find?.second?.let { p.badge(it, x, head - s * 0.3f, s * 0.42f) }
                 // Um lembrete de tempos em tempos, nunca o tempo todo.
                 tier != FoodTier.FED && now % 20_000 < 7_000 -> (if (tier == FoodTier.STARVING) starvingIcon else hungryIcon)
                     ?.let { p.cell(it, 0f, x + s * 0.4f, head - s * 0.02f, s * 0.36f) }
+                else -> WallpaperHome.admiring(now, spots)?.let { (box, since) ->
+                    fx["anim-sparkle-pop"]?.let { p.cell(it, since % 800 / 800f, (box.l + box.r) / 2, box.t + box.h * 0.3f, s * 0.4f, lit = true) }
+                }
             }
-            return pose
+            return pose.moving || reaction != null
         }
     }
 
@@ -279,7 +385,8 @@ class SoulmonWallpaperService : WallpaperService() {
         /** O relógio do papel de parede. Só o app de teste (`src/papel`) o adianta, para mostrar a noite sem esperar. */
         var clock: () -> Long = System::currentTimeMillis
         private const val SPRITE_PX = 512
-        private const val STILL_AT = 13_000L
+        private const val MAP_SHOW_MS = 7_000L
+        private const val TRIP_LINE_MS = 4_000L
         private const val STILL_RECHECK_MS = 60_000L
         private val FX = listOf("anim-sleep-z", "anim-heart-burst", "anim-sparkle-pop")
     }

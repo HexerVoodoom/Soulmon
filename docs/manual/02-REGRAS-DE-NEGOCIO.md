@@ -6881,3 +6881,13 @@ Receitas de 5 ou mais componentes não saem na evolução (teto 4).
   tratado em `rogueDungeon.ts`).
 - **Ritmo do foco**: 15/5, 25/5 (padrão), 50/10 e 90/20 (§RITMO-LAPIS, `FOCO_MODE_IDS`, §61).
 - **Matérias**: 16 gavetas no save, 6 materiais na tela (§ECONOMIA-FRASCOS, `materialCopy.ts`).
+
+## 77. 🖼️ Papel de parede vivo (Android, 31/12/2026)
+
+Decisão: REGISTRO §PAPEL-DE-PAREDE. Nativo (`com.soulmon.wallpaper`), alimentado pelos mesmos dados dos widgets.
+
+- **Cenário e hora:** o cenário equipado, versão de dia das 6h às 18h do aparelho e de noite no resto. O Soulmon dorme das 22h às 6h, ou quando a pessoa o põe para dormir no app.
+- **Reações:** comemora quando a contagem de tarefas concluídas sobe (no app ou no check do widget), no máximo uma vez a cada 20 s. Com fome mostra um ícone de tempos em tempos; nunca cobra nem tira nada.
+- **Casa:** a decoração equipada (`equippedDecor`). Senta no sofá, na poltrona e no trono; admira as outras peças de chão.
+- **Exploração:** 2 horas (`Expedition.DURATION_MS`). Volta sempre com um achado do Passeio (comum 70%, raro 25%, lendário 5%); nunca perde nem se machuca. Chamar de volta antes da hora não rende achado nem Bits.
+- **Bits:** 5 por volta, no máximo 2 voltas pagas por dia UTC, decididos por `/api/wallpaper-return` e entregues por carta.

@@ -66,18 +66,20 @@ class WallpaperPainter(context: Context) {
 
     fun add(bounds: RectF, draw: (Canvas) -> Unit) { ops.add(bounds to draw) }
 
-    fun pet(b: Bitmap, pose: WallpaperScene.Pose) {
+    fun pet(b: Bitmap, pose: WallpaperScene.Pose, alpha: Float = 1f, scale: Float = 1f) {
         val cx = pose.x * w
-        val s = size
+        val s = size * scale
         val k = s / maxOf(b.width, b.height)
         add(RectF(cx - s * 0.7f, floorY - s * (1.15f + pose.lift), cx + s * 0.7f, floorY + s * 0.08f)) { c ->
             val sw = s * 0.32f * (1 - pose.lift)
-            c.drawOval(cx - sw, floorY - s * 0.035f, cx + sw, floorY + s * 0.035f, shadow)
+            if (alpha == 1f) c.drawOval(cx - sw, floorY - s * 0.035f, cx + sw, floorY + s * 0.035f, shadow)
             c.save()
             c.translate(cx, floorY - pose.lift * s)
             c.rotate(pose.tilt)
             c.scale(if (pose.facingLeft) -pose.scaleX else pose.scaleX, pose.scaleY)
+            sprite.alpha = (alpha * 255).toInt()
             c.drawBitmap(b, null, RectF(-b.width * k / 2, -b.height * k, b.width * k / 2, 0f), sprite)
+            sprite.alpha = 255
             c.restore()
         }
     }
@@ -88,6 +90,16 @@ class WallpaperPainter(context: Context) {
         val i = (t * n).toInt().coerceIn(0, n - 1)
         val r = RectF(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
         add(r) { c -> c.drawBitmap(sheet, Rect(i * sheet.height, 0, (i + 1) * sheet.height, sheet.height), r, if (lit) bright else sprite) }
+    }
+
+    /** Uma arte inteira num disco escuro, para se ler em qualquer cenário (achado, mapa). */
+    fun badge(b: Bitmap, cx: Float, cy: Float, side: Float) {
+        val rad = side * 0.62f
+        add(RectF(cx - rad, cy - rad, cx + rad, cy + rad)) { c ->
+            c.drawCircle(cx, cy, rad, bubble)
+            val k = side * 0.8f / maxOf(b.width, b.height)
+            c.drawBitmap(b, null, RectF(cx - b.width * k / 2, cy - b.height * k / 2, cx + b.width * k / 2, cy + b.height * k / 2), sprite)
+        }
     }
 
     /** Balão com [say] em cima da criatura, sempre inteiro na tela. */

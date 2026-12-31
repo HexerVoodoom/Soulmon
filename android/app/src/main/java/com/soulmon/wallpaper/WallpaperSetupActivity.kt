@@ -5,8 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,6 +19,7 @@ import com.soulmon.R
 /** Ajustes do papel de parede vivo: abre a prévia do Android e guarda a altura. */
 class WallpaperSetupActivity : AppCompatActivity() {
     private lateinit var store: WallpaperStore
+    private val art by lazy { WallpaperArt(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +43,37 @@ class WallpaperSetupActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(bar: SeekBar) {}
             })
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        showTrip()
+    }
+
+    /** A viagem e o último achado. O papel de parede é quem encerra a viagem; aqui só se lê, manda ou chama de volta. */
+    private fun showTrip() {
+        val now = SoulmonWallpaperService.clock()
+        val trip = store.trip
+        findViewById<TextView>(R.id.wallpaper_trip_status).text = when {
+            trip == null -> getString(R.string.wallpaper_trip_home)
+            Expedition.isBack(trip, now) -> getString(R.string.wallpaper_trip_back)
+            else -> getString(R.string.wallpaper_trip_away, Expedition.durationText(Expedition.remainingMs(trip, now)))
+        }
+        findViewById<Button>(R.id.wallpaper_trip_button).apply {
+            visibility = if (trip != null && Expedition.isBack(trip, now)) View.GONE else View.VISIBLE
+            setText(if (trip == null) R.string.wallpaper_trip_send else R.string.wallpaper_trip_recall)
+            setOnClickListener {
+                if (store.trip == null) store.sendOut(SoulmonWallpaperService.clock()) else store.callBack()
+                showTrip()
+            }
+        }
+        val last = art.finds.firstOrNull { it.id == store.lastFind }
+        findViewById<View>(R.id.wallpaper_find).visibility = if (last == null) View.GONE else View.VISIBLE
+        if (last == null) return
+        findViewById<ImageView>(R.id.wallpaper_find_art).setImageBitmap(art.bitmap("find/${last.id}"))
+        findViewById<TextView>(R.id.wallpaper_find_title).text = last.title
+        findViewById<TextView>(R.id.wallpaper_find_text).text = last.text
+        findViewById<TextView>(R.id.wallpaper_find_count).text = getString(R.string.wallpaper_find_count, store.finds.size, art.finds.size)
     }
 
     private fun openPreview() {

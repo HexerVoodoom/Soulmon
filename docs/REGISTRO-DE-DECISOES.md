@@ -7895,3 +7895,13 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Teste (P8, português):** sem pensar, 28 de 28 casos certos, crise incluída. Granite 4.0 micro reprovado (falhou em crise); Qwen3 30B aposentado.
 - **Pontos fracos:** 2 de 28 passaram de 40 s (o servidor desiste em 14 s); "meu cachorro morreu" recebeu a resposta de crise.
 - **Régua:** `functions/api/_llm.fallback.test.js`. **Rollback:** reverter o PR (a `GEMINI_API_KEY` continua no painel).
+
+## §PAPEL-DE-PAREDE — Papel de parede vivo no Android, em três níveis (31/12/2026, dono em modal)
+- **Decisão:** (1) o cenário e o Soulmon do jogador atrás dos ícones, com dia e noite; (2) ele comemora tarefa concluída, mostra fome e responde ao toque; (3) a casa com a decoração equipada, com a opção de mandá-lo explorar por 2 horas e voltar com um achado do Passeio.
+- **Bits:** "poucos Bits por dia, com limite" (dono). 5 por volta, 2 voltas pagas por dia UTC do servidor (`RETURN_BITS`, `RETURNS_PER_DAY` em `functions/api/wallpaper-return.js`), por carta do Papus. O aparelho só pede. Exceção à regra "achado de passeio não paga nada" (`utils/adventure.ts`): lá continua valendo, aqui quem paga é a volta.
+- **Grátis**, com os cenários e a decoração que a pessoa já tem.
+- **Bateria:** só desenha com a tela visível (15, 8 ou 5 quadros por segundo) e só o retângulo que mudou; em economia de bateria fica parado. Sem serviço em segundo plano, sem rede e sem permissão nova: a viagem é calculada pela hora ao voltar.
+- **Toque:** nunca abre o app com um toque simples, só com dois dedos segurados em duas marcas. O nome da tarefa nunca aparece, porque a tela de bloqueio é pública.
+- **Alternativas que perderam:** exploração validada no servidor desde a partida (exigiria rede ao mandar explorar; com teto de 10 Bits por dia o ganho não paga o custo).
+- **Limite honesto:** o servidor não sabe se a viagem aconteceu; quem adulterar o aparelho ganha no máximo os mesmos 10 Bits por dia. A volta feita com uma conta e entregue já em outra paga na outra, dentro do mesmo teto.
+- **Régua:** `functions/api/wallpaper-return.test.js`, `src/utils/wallpaperReturns.test.ts` e o JUnit de `com.soulmon.wallpaper`. **Rollback:** reverter o PR; as chaves `wallret:` vencem em 30 dias.

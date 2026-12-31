@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import org.json.JSONObject
+import java.util.Locale
 
 /** Leitura da arte embutida (`assets/wallpaper/`, gerada por tools/gen-wallpaper-art.mjs). Só roda fora do desenho. */
 class WallpaperArt(private val context: Context) {
@@ -25,6 +26,15 @@ class WallpaperArt(private val context: Context) {
     /** O id que tem arte própria (cenários e peças do trimestre usam a pintura de outro). */
     fun artId(id: String): String = aliases.optString(id, id)
 
+    data class Find(val id: String, val rarity: String, val title: String, val text: String)
+
+    /** Os achados do passeio do jogo, no idioma do aparelho. */
+    val finds by lazy {
+        val lang = if (Locale.getDefault().language == "pt") "Pt" else "En"
+        val a = index.getJSONArray("finds")
+        (0 until a.length()).map(a::getJSONObject).map { Find(it.getString("id"), it.getString("rarity"), it.getString("title$lang"), it.getString("text$lang")) }
+    }
+
     /** O cenário no turno; sem a variante do turno usa a outra, e sem cenário nenhum, o quarto grátis. */
     fun scene(id: String?, day: Boolean): Bitmap {
         val turns = if (day) listOf("dia", "noite") else listOf("noite", "dia")
@@ -33,8 +43,8 @@ class WallpaperArt(private val context: Context) {
         error("cenário padrão ausente")
     }
 
-    /** O fundo pronto na resolução da tela: a arte com o chão em [ground] e as pontas emendadas na cor dela. */
-    fun background(scene: Bitmap, w: Int, h: Int, ground: Float): Bitmap {
+    /** O fundo pronto na resolução da tela: a arte com o chão em [ground], as pontas emendadas na cor dela e a decoração já pintada. */
+    fun background(scene: Bitmap, w: Int, h: Int, ground: Float, decor: List<Pair<Bitmap, WallpaperScene.Rect>> = emptyList()): Bitmap {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val r = WallpaperScene.artRect(w, h, scene.width, scene.height, ground)
@@ -51,6 +61,9 @@ class WallpaperArt(private val context: Context) {
             p.color = bottom
             c.drawRect(0f, r.b, w.toFloat(), h.toFloat(), p)
         }
+        p.shader = null
+        p.alpha = 255
+        for ((b, box) in decor) c.drawBitmap(b, null, RectF(box.l, box.t, box.r, box.b), p)
         return out
     }
 

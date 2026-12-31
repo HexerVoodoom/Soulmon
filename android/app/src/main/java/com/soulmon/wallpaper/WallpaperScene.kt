@@ -51,7 +51,7 @@ object WallpaperScene {
     /** `x` = centro em fração da largura; `lift` = quanto sai do chão, em fração do tamanho dela. */
     data class Pose(val x: Float, val lift: Float, val scaleX: Float, val scaleY: Float, val tilt: Float, val facingLeft: Boolean, val moving: Boolean)
 
-    private const val LEG_MS = 14_000L
+    const val LEG_MS = 14_000L
     private const val X_MIN = 0.2f
     private const val X_MAX = 0.8f
 
@@ -63,7 +63,11 @@ object WallpaperScene {
         return ((z xor (z ushr 31)) ushr 40).toFloat() / (1L shl 24)
     }
 
-    private fun stopOf(leg: Long) = X_MIN + (X_MAX - X_MIN) * noise(leg)
+    private fun stopOf(leg: Long, fixed: (Long) -> Float?) = fixed(leg) ?: (X_MIN + (X_MAX - X_MIN) * noise(leg))
+
+    /** Quanto tempo da etapa ele passa andando. */
+    fun walkMs(leg: Long, fixed: (Long) -> Float? = { null }) =
+        2500 + (abs(stopOf(leg, fixed) - stopOf(leg - 1, fixed)) * 9000).toLong()
 
     private fun smooth(t: Float) = t * t * (3 - 2 * t)
 
@@ -72,12 +76,12 @@ object WallpaperScene {
         return Pose(0.5f, 0f, 1.06f - 0.015f * b, 0.86f + 0.03f * b, 0f, false, false)
     }
 
-    /** Anda até o próximo ponto e descansa ali, respirando, até a etapa acabar. */
-    fun wandering(nowMs: Long): Pose {
+    /** Anda até o próximo ponto e descansa ali, respirando, até a etapa acabar. [fixed] = parada marcada de uma etapa (peça da casa). */
+    fun wandering(nowMs: Long, fixed: (Long) -> Float? = { null }): Pose {
         val leg = Math.floorDiv(nowMs, LEG_MS)
-        val from = stopOf(leg - 1)
-        val to = stopOf(leg)
-        val walkMs = 2500 + (abs(to - from) * 9000).toLong()
+        val from = stopOf(leg - 1, fixed)
+        val to = stopOf(leg, fixed)
+        val walkMs = walkMs(leg, fixed)
         val t = Math.floorMod(nowMs, LEG_MS)
         return if (t < walkMs) walking(nowMs, from + (to - from) * smooth(t.toFloat() / walkMs), to < from)
         else resting(nowMs, to, to < from)

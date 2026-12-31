@@ -9,6 +9,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.soulmon.MainActivity
+import com.soulmon.wallpaper.Expedition
 import com.soulmon.wallpaper.SoulmonWallpaperService
 import com.soulmon.wallpaper.WallpaperSetupActivity
 import com.soulmon.wallpaper.WallpaperStore
@@ -44,6 +45,9 @@ class PainelActivity : AppCompatActivity() {
         botao("Deixar com fome") { widget.edit().putLong("hungry_at", 1).remove("starving_at").apply() }
         botao("Deixar faminto") { widget.edit().putLong("hungry_at", 1).putLong("starving_at", 1).apply() }
         botao("Dar comida") { widget.edit().remove("hungry_at").remove("starving_at").apply() }
+        botao("Trocar os móveis") { gira("decor", CASAS) }
+        botao("Mandar explorar") { WallpaperStore(this).run { callBack(); sendOut(SoulmonWallpaperService.clock()) } }
+        botao("Adiantar a volta") { relogio.edit().putLong(RelogioProvider.OFFSET, relogio.getLong(RelogioProvider.OFFSET, 0L) + Expedition.DURATION_MS).apply(); redesenhar() }
         texto("Opcional", 18f)
         botao("Abrir o jogo e entrar com e-mail e senha") { startActivity(Intent(this, MainActivity::class.java)) }
         botao("Voltar ao Soulmon de exemplo") { exemplo() }
@@ -71,7 +75,7 @@ class PainelActivity : AppCompatActivity() {
 
     private fun exemplo() = widget.edit().clear()
         .putString("pet_name", "Lumo").putString("current_stage", "rookie").putString("pet_line", "nascente")
-        .putString("vpet_bg", CENARIOS[0]).putInt("completed_tasks", 0).putInt("total_tasks", 5)
+        .putString("vpet_bg", CENARIOS[0]).putInt("completed_tasks", 0).putInt("total_tasks", 5).putString("decor", CASAS[0])
         .apply()
 
     private fun hora(h: Int) {
@@ -89,6 +93,11 @@ class PainelActivity : AppCompatActivity() {
     private fun redesenhar() = WallpaperStore(this).run { prefs.edit().putLong("teste", SoulmonWallpaperService.clock()).apply() }
 
     private companion object {
-        val CENARIOS = listOf("bg-campina", "bg-lakeside", "bg-forest", "bg-room", "bg-cozy-loft", "bg-cavernas", "bg-snow")
+        val CASAS = listOf(
+            "rug=furn-rug;floor-left=furn-sofa;floor-right=furn-lamp;wall=furn-window",
+            "rug=furn-grass;floor-left=furn-campfire;floor-right=furn-tent",
+            "rug=conq-tapete;floor-left=furn-arcade-cab;floor-right=conq-trono;trophy=furn-crystal;wall=furn-garland",
+        )
+        val CENARIOS = listOf("bg-cozy-loft", "bg-campina", "bg-lakeside", "bg-forest", "bg-room", "bg-cavernas", "bg-snow")
     }
 }

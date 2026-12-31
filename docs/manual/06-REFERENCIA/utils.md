@@ -7929,3 +7929,7 @@ Gerado por `scripts/element-cores.py`: cores externas e internas de cada ícone 
 
 ### `src/utils/soulProfile/ficha/nomeEspecial.data.ts` (27/12/2026)
 **Dono de:** `SUBSTANTIVOS_ESPECIAL`, `SUBSTANTIVOS_EFEITO` e `SUBSTANTIVOS_LEGADO` (só dados). A regra e a reexportação ficam em `nomeEspecial.ts`.
+
+### `src/utils/wallpaperReturns.ts`
+
+`deliverWallpaperReturns(saveId)`: lê as voltas guardadas no aparelho, entrega a `/api/wallpaper-return` e confirma no plugin só as que o servidor tratou (`handled`). Devolve os Bits pagos agora (por carta); 0 sem rede ou em APK sem o recurso. Decisão: REGISTRO §PAPEL-DE-PAREDE. **Régua:** `wallpaperReturns.test.ts`.

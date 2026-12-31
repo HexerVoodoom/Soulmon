@@ -121,4 +121,14 @@ Tap to add items in the game</string>
         <item>I saw that. Well done!</item>
     </string-array>
     <string name="wallpaper_open_help">To open the app from the wallpaper: tap an empty spot and hold one finger on each of the two circles.</string>
+    <string name="wallpaper_trip_title">Exploring</string>
+    <string name="wallpaper_trip_home">Your Soulmon is home, among the furniture you equipped.</string>
+    <string name="wallpaper_trip_away">Out exploring. Back in %s.</string>
+    <string name="wallpaper_trip_back">Back with a find! Go to your home screen and tap your Soulmon.</string>
+    <string name="wallpaper_trip_send">Send it exploring</string>
+    <string name="wallpaper_trip_recall">Call it back (no find)</string>
+    <string name="wallpaper_trip_back_in">Back in %s!</string>
+    <string name="wallpaper_found">Look what I found: %s</string>
+    <string name="wallpaper_find_count">%1$d of %2$d finds</string>
+    <string name="wallpaper_trip_bits">It explores for 2 hours and brings back a find. A return can also earn a few Bits, with a daily limit. They arrive by mail when you open the app.</string>
 </resources>
