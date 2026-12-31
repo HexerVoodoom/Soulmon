@@ -2857,6 +2857,8 @@ export default function App() {
   useEffect(() => { void fetchServerConfig().then(c => setLugaresDatas(c.lugares)); }, []);
   const [lugarConvite, setLugarConvite] = useState<LugarId | null>(null);
   const [lugarVisita, setLugarVisita] = useState<LugarId | null>(null);
+  /** Aberta pela aba Evento: a fila espera, para nada entrar por cima da cena. */
+  const visitaPorGesto = lugarVisita !== null && lugarConvite === null;
   const lugarOferecidoRef = useRef(false);
   const lugarElegivel = hasCompletedOnboarding && hasCompletedTutorial && !demo && currentView === 'home' && !showIntro ? lugarAConvidar(gameState, lugaresDatas) : null;
   useEffect(() => {
@@ -2907,8 +2909,7 @@ export default function App() {
     holdDayStart: dayWakePending,
     live: presentationLive,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
-    // Visita aberta pela aba Evento (gesto): a fila espera, para nada entrar por cima da cena.
-    ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela || (lugarVisita !== null && lugarConvite === null), {
+    ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela || visitaPorGesto, {
       welcomeTour: welcomeTourOpen,
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       skinCoach: skinCoachAberto || skinCoachElegivel,

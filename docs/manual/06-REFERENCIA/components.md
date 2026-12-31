@@ -3562,3 +3562,10 @@ Todo texto de UI dos componentes passa por `tx(pt, en, ctx?)` de `src/utils/i18n
 
 ### `src/components/play/FocoRitmo.tsx` (20/12/2026 — REGISTRO §RITMO-LAPIS)
 O ritmo do foco: mostra o atual ("25/5") com um lápis (botão 44 px, `aria-expanded`, rótulo "Editar ritmo / Edit rhythm") que abre 4 faixas prontas (`Segment`, radiogroup). Props `mode`, `onChange`. Usado em `FocusBoard.tsx` e `OficinaPlano.tsx`; ao escolher, fecha e devolve o foco ao lápis.
+
+### `src/components/VisitaLugar.tsx` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** a visita em tela cheia: `VisitaLugar` usa `DreamScene` na primeira vez (o Soulmon anda até o achado) e `DreamSceneViewer` nas seguintes. `ConviteLugar` é o convite da fila (`visitaLugar`).
+**Régua:** `src/components/VisitaLugar.render.test.tsx`.
+
+### `src/components/LugaresLista.tsx` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** a seção "Além dos Portões" da aba Evento das Missões: `LugaresLista({ abertos, visitado, onVisitar })`, só com os lugares já abertos.

@@ -7929,3 +7929,13 @@ Gerado por `scripts/element-cores.py`: cores externas e internas de cada ícone 
 
 ### `src/utils/soulProfile/ficha/nomeEspecial.data.ts` (27/12/2026)
 **Dono de:** `SUBSTANTIVOS_ESPECIAL`, `SUBSTANTIVOS_EFEITO` e `SUBSTANTIVOS_LEGADO` (só dados). A regra e a reexportação ficam em `nomeEspecial.ts`.
+
+### `src/utils/lugares.ts` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** a tabela dos quatro lugares de "Além dos Portões" (nome, achado, data embutida), quem está aberto (`lugaresAbertos`), o convite (`lugarAConvidar`, `conviteDoLugar`) e a entrega única do achado (`entregarAchado`). Visitado = o achado já é da pessoa (`lugarVisitado`).
+**Régua:** `src/utils/lugares.test.ts` e `functions/api/lugares.parity.test.js` (a data embutida é igual à do servidor).
+
+### `src/utils/lugaresArte.ts` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** `cenaDoLugar(id)`, a URL do panorama de cada visita (`assets/lugares/`). Separado para a arte ficar fora do JS de entrada.
+
+### `src/utils/janeiroCatalogo.ts` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** o catálogo visual de janeiro de 2027: `JANEIRO_ACHADOS`, `MARGEM_CENARIO`, `ARTE_JANEIRO_DECOR` e `ARCO_MOLDURA`. Chunk lazy, registrado por `catalogosNovos.ts`.

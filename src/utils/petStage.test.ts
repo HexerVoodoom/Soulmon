@@ -3,6 +3,7 @@ import {
   GROUND_Y, DECOR_SLOTS, SLOT_ORDER, decorRenderBox, DECOR_RENDER_SCALE, decorFitsSetting, slotBoxStyle, slotParaItem, applyDecorEquip, type SlotId,
 } from './petStage';
 import { PET_BACKGROUNDS } from './backgrounds';
+import { LUGARES } from './lugares';
 import { ALL_SHOP_ITEMS, isGuildReward, isConquistaReward } from './shop';
 
 // A composição do palco só funciona enquanto TODAS as peças concordam sobre a
@@ -186,10 +187,12 @@ describe('itens de decoração', () => {
     // esvaziaria o sentido de ganhar troféu.
     // A única exceção é a CONQUISTA da Guilda (`GUILD_ITEMS`, Concha da Maré): não se compra com
     // moeda nenhuma — só o resgate da Feira a concede (`shopBuy` a recusa: 'not-for-sale').
-    const vitrines = decor.filter(i => i.slot === 'trophy' && !isGuildReward(i) && !isConquistaReward(i));
+    // Os achados dos lugares (§ALEM-DOS-PORTOES) também não têm moeda: só a visita os dá.
+    const semMoeda = (i: (typeof decor)[number]) => isGuildReward(i) || isConquistaReward(i) || LUGARES.some(l => l.achado.id === i.id);
+    const vitrines = decor.filter(i => i.slot === 'trophy' && !semMoeda(i));
     expect(vitrines.length).toBeGreaterThan(0);
     for (const v of vitrines) expect(v.currency, v.id).toBe('emblems');
-    for (const g of decor.filter(i => i.slot === 'trophy' && (isGuildReward(i) || isConquistaReward(i)))) expect(g.price, g.id).toBe(0);
+    for (const g of decor.filter(i => i.slot === 'trophy' && semMoeda(i))) expect(g.price, g.id).toBe(0);
   });
 });
 

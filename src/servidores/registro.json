@@ -3655,6 +3655,19 @@
       ]
     },
     {
+      "slot": "soulmon.molduras.moldura.arco.do.portao",
+      "categoria": "moldura",
+      "soulFlame": "src/assets/soulmon/molduras/moldura-arco-do-portao.png",
+      "cottonCandy": null,
+      "dimensoes": "192x192",
+      "fatia": "",
+      "estados": "normal",
+      "prompt": "",
+      "referencias": [
+        "src/components/EarlyAccessAvisoModal.tsx:16"
+      ]
+    },
+    {
       "slot": "soulmon.molduras.natal.moldura",
       "categoria": "moldura",
       "soulFlame": "src/assets/soulmon/molduras/natal-moldura.png",
