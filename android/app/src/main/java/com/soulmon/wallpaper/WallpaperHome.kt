@@ -89,7 +89,7 @@ object WallpaperHome {
         return WallpaperScene.sleeping(now).copy(x = bed.x, lift = bed.lift, facingLeft = bed.lookLeft)
     }
 
-    /** O passeio normal, em que mais ou menos metade das paradas é numa peça da casa. */
+    /** A caminhada normal, em que mais ou menos metade das paradas é numa peça da casa. */
     fun idle(now: Long, spots: List<Spot>): Pose {
         if (spots.isEmpty()) return WallpaperScene.wandering(now)
         val leg = Math.floorDiv(now, WallpaperScene.LEG_MS)

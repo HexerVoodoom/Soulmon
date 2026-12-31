@@ -28,7 +28,7 @@ class WallpaperArt(private val context: Context) {
 
     data class Find(val id: String, val rarity: String, val title: String, val text: String)
 
-    /** Os achados do passeio do jogo, no idioma do aparelho. */
+    /** Os achados do jogo (`wallpaper/finds.json`), no idioma do aparelho. */
     val finds by lazy {
         val lang = if (Locale.getDefault().language == "pt") "Pt" else "En"
         val a = index.getJSONArray("finds")

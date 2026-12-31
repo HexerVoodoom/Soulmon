@@ -35,7 +35,7 @@ object WallpaperReactions {
             if (h >= HOP_MS * r.kind.hops) return rest
             return rest.copy(lift = r.kind.height * sin(PI * (h % HOP_MS) / HOP_MS).toFloat(), moving = true)
         }
-        // Volta para onde ele estaria AO CHEGAR, para não dar salto quando o passeio normal reassume.
+        // Volta para onde ele estaria AO CHEGAR, para não dar salto quando a caminhada normal reassume.
         var end = r.holdUntil
         repeat(3) { end = r.holdUntil + 200 + (abs(idle(end).x - r.to) * 5200).toLong() }
         if (now >= end) return null
