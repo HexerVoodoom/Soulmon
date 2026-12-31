@@ -8,8 +8,8 @@ import { tx } from '../utils/i18n';
  * D-123 (dono, 11/12/2026): Laboratório > Perfil > Arquivo, tocar num sonho salvo REABRE a cena dele. Só a cena: o panorama em tela
  * cheia que desliza para os lados (rolagem horizontal nativa), SEM Soulmon, SEM item, SEM Honra e sem fase de "pegar".
  */
-export function DreamSceneViewer({ dreamId, label, onClose }: { dreamId: string; label: string; onClose: () => void }) {
-  const art = dreamSceneArt(hashDayKey(`dream-view|${dreamId}`), dreamId);
+export function DreamSceneViewer({ dreamId, src, label, onClose }: { dreamId: string; /** Outra pintura no lugar da do sonho (lugar já visitado). */ src?: string; label: string; onClose: () => void }) {
+  const art = src ?? dreamSceneArt(hashDayKey(`dream-view|${dreamId}`), dreamId);
   useBackLayer(true, onClose);
   const ref = useDialogA11y<HTMLDivElement>(true, onClose);
   return (

@@ -29,6 +29,8 @@ export interface DreamSceneProps {
   /** A decoração gêmea da cena (já creditada com o sonho, `utils/dreamDecorTwin.ts`); com `onEquip`, o "Equipar" aparece na recompensa. */
   decor?: { namePt: string; nameEn: string };
   onEquip?: () => void;
+  /** VISITA a um lugar de Além dos Portões (`VisitaLugar.tsx`): mesma cena, com o título, a pintura e o achado do lugar. */
+  visita?: { titulo: string; arte?: string; item: { nome: string; icon: string; arte?: string }; fala: string };
   /** Semente da noite: escolhe a cena. */
   seed: number;
   /** Colhe a Honra e fecha (o botão final e o × fazem o mesmo). */
@@ -63,7 +65,7 @@ const vignette: CSSProperties = {
   background: 'linear-gradient(rgba(11,22,32,.55), transparent 140px), radial-gradient(ellipse 80% 75% at 50% 55%, transparent 50%, rgba(11,22,32,.6) 100%)',
 };
 
-export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, seed, onClaim, language }: DreamSceneProps) {
+export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, visita, seed, onClaim, language }: DreamSceneProps) {
   const reduced = prefersReducedMotion();
   const [phase, setPhase] = useState<Phase>('walk');
   const [moved, setMoved] = useState(reduced); // o 1º quadro nasce no ponto de partida; o deslize começa no seguinte
@@ -103,9 +105,11 @@ export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, see
   const gapPct = ((petSize + itemSize) / 2 / trackW) * 100 + 1;
   const offset = panOffsetPx(moved ? SCENE_FOUND_X - gapPct / 2 : SCENE_PLAYER_X, trackW, vp.w);
   const petX = moved ? SCENE_FOUND_X - gapPct : SCENE_PLAYER_X;
-  const art = dreamSceneArt(seed, dream?.id);
-  const title = tx('Um bom sonho', 'A good dream');
-  const label = dream ? dreamItemName(dream, language === 'pt-BR') : tx('Algo brilhante', 'Something shiny'); // o OBJETO do sonho, não a cena
+  const art = visita ? visita.arte : dreamSceneArt(seed, dream?.id);
+  const itemArt = visita ? visita.item.arte : dream ? DREAM_ITEM_ART[dream.id] : undefined;
+  const itemEmoji = visita?.item.icon ?? dream?.emoji ?? '✨';
+  const title = visita?.titulo ?? tx('Um bom sonho', 'A good dream');
+  const label = visita ? visita.item.nome : dream ? dreamItemName(dream, language === 'pt-BR') : tx('Algo brilhante', 'Something shiny'); // o OBJETO do sonho, não a cena
   const tr = reduced ? 'none' : `${WALK_MS}ms cubic-bezier(.45,.05,.25,1)`;
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);
 
@@ -124,9 +128,9 @@ export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, see
           position: 'absolute', left: `${SCENE_FOUND_X}%`, top: groundPx - itemSize - Math.round(petSize * 0.03), width: itemSize, height: itemSize, transform: 'translateX(-50%)',
           ['--dream-item-px' as string]: `${itemSize}px`, lineHeight: `${itemSize}px`, textAlign: 'center', filter: 'drop-shadow(0 0 14px rgba(255,255,255,.7))', pointerEvents: 'none',
         }}>
-          {dream && DREAM_ITEM_ART[dream.id]
-            ? <img data-dream-item-art src={DREAM_ITEM_ART[dream.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' }} />
-            : (dream?.emoji ?? '✨')}
+          {itemArt
+            ? <img data-dream-item-art src={itemArt} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' }} />
+            : itemEmoji}
         </div>
       </div>
 
@@ -151,17 +155,18 @@ export function DreamScene({ petSprite, dream, honor, isNew, decor, onEquip, see
           <RitualDialog label={tx('Você ganhou', 'You got')} onClose={noop} zIndex={5} maxWidth={340} cristal={{ title: tx('Você ganhou', 'You got') }}>
             <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
               <MiniGlass size={96}>
-                {dream && DREAM_ITEM_ART[dream.id]
-                  ? <img data-reward-art src={DREAM_ITEM_ART[dream.id]} alt="" width={72} height={72} draggable={false} style={{ display: 'block', imageRendering: 'pixelated' }} />
-                  : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-2xl)', lineHeight: 1 }}>{dream?.emoji ?? '✨'}</span>}
+                {itemArt
+                  ? <img data-reward-art src={itemArt} alt="" width={72} height={72} draggable={false} style={{ display: 'block', imageRendering: 'pixelated' }} />
+                  : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-2xl)', lineHeight: 1 }}>{itemEmoji}</span>}
               </MiniGlass>
               <p data-reward-label style={{ ...sm2Text, margin: 0, fontWeight: 700, fontSize: 'var(--sm2-text-xl)' }}>{label}</p>
               {honor > 0 && <span data-reward-honor style={{ fontSize: 'var(--sm2-text-2xl)', fontWeight: 700 }}>
                 <RewardPreview items={[{ kind: 'honor', amount: honor }]} mode="after" language={language} size={28} />
               </span>}
               {decor && <p data-dream-decor style={{ ...sm2Hint, margin: 0 }}>{language === 'pt-BR' ? `Com ela veio a decoração ${decor.namePt} — já está com você.` : `The ${decor.nameEn} decoration came with it — it is already yours.`}</p>}
+              {visita && <p data-visita-fala style={{ ...sm2Hint, margin: 0 }}>{visita.fala}</p>}
               <button type="button" data-scene-next="reward" autoFocus onClick={() => setPhase('exit')} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
-              {decor && onEquip && <button type="button" data-dream-equip onClick={() => { onEquip(); setPhase('exit'); }} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Equipar', 'Equip')}</button>}
+              {(decor || visita) && onEquip && <button type="button" data-dream-equip onClick={() => { onEquip(); setPhase('exit'); }} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Equipar', 'Equip')}</button>}
             </div>
           </RitualDialog>
         </div>

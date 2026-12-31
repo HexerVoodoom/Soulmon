@@ -19,11 +19,13 @@ import type { FirstDayProgress } from '../../utils/firstDay';
 import { tx } from '../../utils/i18n';
 import { natalAtivo } from '../../utils/natalMissoes';
 import type { NatalEstado } from '../../utils/natal';
+import type { Lugar, LugarId } from '../../utils/lugares';
 import type { AchievementProgressMap } from '../AchievementLevelList';
 
 const WeeklyMissionList = lazy(() => import('../mercado/ShopShelf').then(m => ({ default: m.WeeklyMissionList })));
 const ConquistasSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.ConquistasSheet })));
 const NatalSheet = lazy(() => import('../NatalSheet').then(m => ({ default: m.NatalSheet })));
+const LugaresLista = lazy(() => import('../LugaresLista').then(m => ({ default: m.LugaresLista })));
 const DailyMissionBoard = lazy(() => import('./DailyMissionBoard').then(m => ({ default: m.DailyMissionBoard })));
 
 export type MissionsTab = 'event' | 'daily' | 'weekly' | 'achievements';
@@ -38,9 +40,11 @@ const ORDER: readonly MissionsTab[] = ['daily', 'weekly', 'achievements'];
  * O Passeio é a EXCEÇÃO (07/10/2026, "Stroll fica com o NPC"): a experiência inteira vive no lote dele; aqui só há a linha
  * "Take a stroll" (`strollEntries`, dentro do `DailyMissionBoard`) — aponta, fica pronta quando o NPC concluiu, resgata.
  */
-export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special, natal, saveId, achievementProgress }: {
+export function MissionsSheet({ initialTab = 'daily', open, onClose, language, crossings, onClaimStroll, onDoneStroll, onGoStroll, todayKey, weekly, onClaimWeekly, missionProgress, marks, buildings, dailies, firsts, missionsClaimed, onClaimMission, bondLevel = 1, onGoBuilding, firstDay, special, natal, saveId, achievementProgress, lugares }: {
   /** O save, para a aba "Evento" (Winterveil, §P3-NATAL); ausente (demo) ou fora da janela = sem aba. */
   natal?: NatalEstado;
+  /** Os lugares abertos de Além dos Portões (`utils/lugares.ts`): seção da aba "Evento", que não expira. Ausente ou vazio = sem seção. */
+  lugares?: { abertos: readonly Lugar[]; visitado: (l: Lugar) => boolean; onVisitar: (id: LugarId) => void };
   /** As conquistas com nível (`achievementProgress`): a aba Conquistas lista junto das missões. */
   achievementProgress?: AchievementProgressMap;
   /** Para o convite de amigo do evento. */
@@ -84,8 +88,9 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
 }) {
   const isPt = language === 'pt-BR';
   const naJanela = !!natal && natalAtivo(new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10));
-  const order: readonly MissionsTab[] = naJanela ? ['event', ...ORDER] : ORDER;
-  const [tab, setTab] = useState<MissionsTab>(initialTab === 'event' && !naJanela ? 'daily' : initialTab);
+  const temEvento = naJanela || !!lugares?.abertos.length;
+  const order: readonly MissionsTab[] = temEvento ? ['event', ...ORDER] : ORDER;
+  const [tab, setTab] = useState<MissionsTab>(initialTab === 'event' && !temEvento ? 'daily' : initialTab);
   const [seen, setSeen] = useState<ReadonlySet<MissionsTab>>(() => new Set([tab]));
   const nav: MissionNav | undefined = onGoBuilding ? { bondLevel, onGo: onGoBuilding } : undefined;
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
@@ -144,11 +149,18 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
           onPointerCancel={() => { swipeRef.current = null; }}
         >
           <Suspense fallback={null}>
-            {naJanela && natal && seen.has('event') && (
+            {temEvento && seen.has('event') && (
               <div role="tabpanel" aria-label={names.event} hidden={tab !== 'event'} data-missions-panel="event">
-                <Section title="Winterveil" mark={null} glyph={false} isPt={isPt} id="event">
-                  <NatalSheet natal={natal} saveId={saveId} />
-                </Section>
+                {!!lugares?.abertos.length && (
+                  <Section title={tx('Além dos Portões', 'Beyond the Gates')} mark={null} glyph={false} isPt={isPt} id="lugares">
+                    <LugaresLista {...lugares} />
+                  </Section>
+                )}
+                {naJanela && natal && (
+                  <Section title="Winterveil" mark={null} glyph={false} isPt={isPt} id="event">
+                    <NatalSheet natal={natal} saveId={saveId} />
+                  </Section>
+                )}
               </div>
             )}
             {seen.has('daily') && (
