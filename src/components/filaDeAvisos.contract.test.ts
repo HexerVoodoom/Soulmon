@@ -204,6 +204,9 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
     expect(app).toContain("{interstitial === 'groveMilestone' && grovePendente && grove?.pending && (");
   });
 
+  it('visita aberta pela aba Evento segura a fila (nada entra por cima da cena)', () => {
+    expect(app).toContain('(lugarVisita !== null && lugarConvite === null), {');
+  });
   it('a cadeia ternária antiga NÃO existe mais (uma fila só, sem sistema paralelo)', () => {
     expect(app).not.toContain('const interstitial:');
     expect(app).not.toMatch(/\? 'groveMilestone'/);
