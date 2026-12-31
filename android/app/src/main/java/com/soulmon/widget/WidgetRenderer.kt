@@ -146,6 +146,14 @@ object WidgetRenderer {
         }
     }
 
+    /** O Soulmon que os widgets mostram agora (próprio, corvo ou inicial), para o papel de parede vivo. */
+    fun petBitmap(context: Context, maxPx: Int): Bitmap? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val id = resolveSprite(context, prefs.getString("current_stage", "") ?: "", prefs.getString("egg_type", "") ?: "", prefs.getString("branch_type", "") ?: "")
+        return WidgetOwnSprite.load(context, maxPx)
+            ?: BitmapFactory.decodeResource(context.resources, id, BitmapFactory.Options().apply { inScaled = false })
+    }
+
     private fun spriteBitmap(context: Context, spriteId: Int, sizeDp: Int, maxPx: Int = Int.MAX_VALUE): Bitmap? {
         val px = (sizeDp * context.resources.displayMetrics.density).toInt().coerceIn(1, maxPx)
         // O sprite PRÓPRIO do jogador (gerado/equipado) vence o inicial de reserva.
@@ -314,7 +322,7 @@ object WidgetRenderer {
     }
 
     /** One line from the game's own pool for this situation (owner, 08/12/2026: widget and game speak alike). */
-    private fun say(context: Context, arrayId: Int): String {
+    fun say(context: Context, arrayId: Int): String {
         // Personalidade (dono, 08/12/2026): as listas que o app mandou (`voice_json`); sem elas, o padrão do strings.xml.
         val key = when (arrayId) {
             R.array.widget_say_hungry -> "hungry"

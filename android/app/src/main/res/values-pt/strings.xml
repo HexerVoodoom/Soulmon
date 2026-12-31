@@ -102,4 +102,28 @@ Toque para adicionar itens no jogo</string>
     <string name="widget_screen_label">Soulmon Tela</string>
     <string name="alarm_channel_name">Alarmes do Soulmon</string>
     <string name="alarm_channel_description">Alarmes das tarefas do Soulmon</string>
+    <string name="wallpaper_label">Papel de parede vivo do Soulmon</string>
+    <string name="wallpaper_description">Seu Soulmon mora atrás dos seus ícones.</string>
+    <string name="wallpaper_intro">Seu Soulmon passeia atrás dos ícones, segue a hora do dia e dorme à noite.</string>
+    <string name="wallpaper_height">Altura na tela</string>
+    <string name="wallpaper_height_help">Suba se os ícones cobrirem o seu Soulmon.</string>
+    <string name="wallpaper_activate">Ver e usar o papel de parede</string>
+    <string name="wallpaper_unsupported">Este celular não aceita papel de parede vivo.</string>
+    <string-array name="wallpaper_say_cheer">
+        <item>Mais uma feita. Boa!</item>
+        <item>Você conseguiu!</item>
+        <item>Essa já saiu da lista.</item>
+        <item>Eu vi. Mandou bem!</item>
+    </string-array>
+    <string name="wallpaper_open_help">Para abrir o app pelo papel de parede: toque num espaço vazio e segure um dedo em cada um dos dois círculos.</string>
+    <string name="wallpaper_trip_title">Exploração</string>
+    <string name="wallpaper_trip_home">Seu Soulmon está em casa, entre os móveis que você equipou.</string>
+    <string name="wallpaper_trip_away">Explorando. Volta em %s.</string>
+    <string name="wallpaper_trip_back">Voltou com um achado! Vá à tela inicial e toque no seu Soulmon.</string>
+    <string name="wallpaper_trip_send">Mandar explorar</string>
+    <string name="wallpaper_trip_recall">Chamar de volta (sem achado)</string>
+    <string name="wallpaper_trip_back_in">Volto em %s!</string>
+    <string name="wallpaper_found">Olha o que eu achei: %s</string>
+    <string name="wallpaper_find_count">%1$d de %2$d achados</string>
+    <string name="wallpaper_trip_bits">Ele explora por 2 horas e traz um achado. A volta também pode render alguns Bits, com limite por dia. Eles chegam por carta quando você abre o app.</string>
 </resources>

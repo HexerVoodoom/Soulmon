@@ -1636,6 +1636,13 @@ Protocolo interno de falha de geração (06/12/2026, `docs/design/PROTOCOLO-FALH
 **Exports adicionais (cobertura 09/12/2026):**
 - `onRequest` (function) — roteia por método: GET lista (admin), POST registra falha de geração; outro método = 405.
 
+### `functions/api/wallpaper-return.js`
+
+Volta da exploração do papel de parede vivo: recebe os ids das viagens, aplica o teto do dia e paga por carta. Decisão: REGISTRO §PAPEL-DE-PAREDE. **Régua:** `functions/api/wallpaper-return.test.js`.
+
+- `RETURN_BITS` (5) e `RETURNS_PER_DAY` (2): os dois números da economia.
+- `onRequest` (function): `POST /api/wallpaper-return?id=` `{ ids }` → `{ paid, left, handled }`; uma carta por pedido, e o aparelho apaga só `handled`; dono autenticado (`authorizeSaveAccess`), rate limit 20/min, até 20 ids. Cada id vale uma vez (`wallret:<id>`), e o `mid` por vaga do dia (`wall:<dia>:<n>`) impede pagar em dobro.
+
 ### `functions/api/focus-journey.js`
 
 Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o relógio do servidor e o razão do dia por recibo; a 1ª conclusão do dia devolve a chave da masmorra e grava o dia no razão da semanal `focus-days` (`_missionEvents.js`, §309). Decisão: REGISTRO §247. **Régua:** `functions/api/focus-journey.test.js`.

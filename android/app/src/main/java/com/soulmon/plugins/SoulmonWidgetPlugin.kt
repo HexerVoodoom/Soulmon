@@ -1,6 +1,10 @@
 package com.soulmon.plugins
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import com.soulmon.wallpaper.WallpaperSetupActivity
+import com.soulmon.wallpaper.WallpaperStore
 import com.soulmon.widget.WidgetEventQueue
 import com.soulmon.widget.WidgetFrameStore
 import com.soulmon.widget.WidgetHomeTasks
@@ -152,6 +156,10 @@ class SoulmonWidgetPlugin : Plugin() {
         val voice = com.soulmon.widget.WidgetVoice.sanitize(call.getString("voiceJson"))
         if (voice != null) editor.putString("voice_json", voice) else editor.remove("voice_json")
 
+        // A decoração equipada, para a casa do papel de parede vivo: chave NOVA, filtrada na leitura por WallpaperHome.equipped; ausente = remove.
+        val decor = call.getString("decor")
+        if (!decor.isNullOrEmpty()) editor.putString("decor", decor) else editor.remove("decor")
+
         editor.apply()
 
         // O sprite PRÓPRIO (gerado/equipado): baixa/guarda em segundo plano; vazio apaga e volta ao inicial.
@@ -205,6 +213,32 @@ class SoulmonWidgetPlugin : Plugin() {
         val eids = (0 until arr.length()).mapNotNull { arr.optString(it, null) }.filter { it.isNotEmpty() }
         WidgetEventQueue.Store.ack(context, eids)
         WidgetRenderer.updateAll(context)
+        call.resolve()
+    }
+
+    /** O aparelho aceita papel de parede vivo? APK anterior não tem o método (rejeita) e a web esconde a linha. */
+    @PluginMethod
+    fun wallpaperInfo(call: PluginCall) {
+        call.resolve(JSObject().put("supported", context.packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_WALLPAPER)))
+    }
+
+    /** Abre a tela nativa do papel de parede vivo (prévia do Android, altura). */
+    @PluginMethod
+    fun openWallpaperSetup(call: PluginCall) {
+        activity.startActivity(Intent(context, WallpaperSetupActivity::class.java))
+        call.resolve()
+    }
+
+    /** Os ids das voltas de exploração ainda não entregues ao servidor. Não apaga: a web só confirma depois da resposta. */
+    @PluginMethod
+    fun peekWallpaperReturns(call: PluginCall) {
+        call.resolve(JSObject().put("ids", JSArray(WallpaperStore(context).returns())))
+    }
+
+    @PluginMethod
+    fun ackWallpaperReturns(call: PluginCall) {
+        val arr = call.getArray("ids") ?: JSArray()
+        WallpaperStore(context).ackReturns((0 until arr.length()).mapNotNull { arr.opt(it) as? String })
         call.resolve()
     }
 }

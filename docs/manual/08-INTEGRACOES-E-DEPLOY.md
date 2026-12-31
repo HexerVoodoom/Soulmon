@@ -76,6 +76,7 @@ São **27** rotas de `functions/api/` (`grep -lE "export (async function|const|f
 | `/api/fcm-subscribe` | `OPTIONS`, `POST`, `DELETE` | `fcm-subscribe.js` |
 | `/api/feedback` (NOVA, 04/11/2026) | `OPTIONS`, `POST` (anônimo: mensagem de feedback/sugestão/bug do modal da Home; limite `FEEDBACK_RL`), `GET ?day=AAAA-MM-DD` (dono, `X-Metrics-Key` = `METRICS_ADMIN_KEY`) | `feedback.js` |
 | `/api/focus-journey` (NOVA, 05/11/2026, §247) | `GET ?id=` (registro ativo + razão do dia), `POST ?id=` `{ action: start\|pause\|resume\|claim\|end, … }` — o servidor é o relógio e o caixa da jornada do foco | `focus-journey.js` |
+| `/api/wallpaper-return` (NOVA, 31/12/2026, §PAPEL-DE-PAREDE) | `POST ?id=` `{ ids }`: as voltas da exploração do papel de parede vivo; o servidor aplica o teto do dia e paga por carta | `wallpaper-return.js` |
 | `/api/free-rookie` (NOVA, 01/11/2026) | `POST` `{ id, formId, prompt, promptFallback? }` — o rookie GRÁTIS por e-mail ([§2.3-A](#23-a-rookie-grátis-e-o-velado-0111-2026)) | `free-rookie.js` |
 | `/api/generate-sprite` | `OPTIONS`, `POST` | `generate-sprite.js` |
 | `/api/gm-carta-teste` (NOVA, 06/11/2026, §244) | `POST` (só GM: ID token de e-mail em `ADMIN_EMAILS`; destino = a PRÓPRIA conta do token; sem prêmio; 1 por dia) | `gm-carta-teste.js` |

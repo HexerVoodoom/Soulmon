@@ -24,6 +24,7 @@ import { TopStatusBar, TopStatusBarContext, type TopStatusBarData } from './comp
 import { MissionsLink } from './components/nav/MissionsLink';
 import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
+import { deliverWallpaperReturns } from './utils/wallpaperReturns';
 import { visibleBackground } from './utils/backgrounds';
 import { needsWelcomeTour, needsMapTutorial } from './utils/welcomeTourGate';
 import { buildingsUnlockedBetween } from './utils/buildingIntro';
@@ -122,7 +123,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
-import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
+import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetListaList, widgetVoiceJson, wallpaperDecor, WIDGET_PLAN_DAY_URL, WIDGET_LIST_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, achievementProgress, acertarConquistas, pontosDaConta, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
@@ -3302,6 +3303,7 @@ export default function App() {
       vpetBg: widgetBgId(gameState.equippedBackground),
       // Dono, 08/12/2026: o widget segue a personalidade. As listas do arquétipo vigente; o Kotlin valida e sorteia.
       voiceJson: widgetVoiceJson(soulmonCharacter.archetype),
+      decor: wallpaperDecor(gameState.equippedDecor),
     }).catch(() => {});
   }, [gameState.evolutionStage, gameState.currentBranch, gameState.eggType,
       gameState.healthPoints, gameState.maxHealthPoints, gameState.energyPoints,
@@ -3309,7 +3311,7 @@ export default function App() {
       gameState.habitRhythms, gameState.totalXP, gameState.soulmonMeta, grove,
       gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.lista, gameState.playerDayTz,
       gameState.widgetFrame, gameState.widgetFramesOwned, paidWidgetFrames,
-      soulmonCharacter.archetype, gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
+      soulmonCharacter.archetype, gameState.demoCharacterId, gameState.equippedDecor, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
 
   // Moldura do widget V-Pet LIBERADA NA EVOLUÇÃO (dono, 04/11/2026): quando o Soulmon já evoluiu e o elemento base dele ainda não
   // tem moldura na posse, ela entra. Idempotente (`grantFrameOnEvolution` devolve a mesma referência sem novidade); cobre também quem
@@ -4239,6 +4241,19 @@ export default function App() {
     document.addEventListener('visibilitychange', aoVoltar);
     return () => { window.clearTimeout(t); window.clearTimeout(tv); document.removeEventListener('visibilitychange', aoVoltar); };
   }, [drenarWidget]);
+  const refreshMail = mailbox.refresh;
+  // Papel de parede vivo: as voltas da exploração vão para o servidor ao abrir e ao voltar ao app; os Bits chegam por carta.
+  useEffect(() => {
+    if (demo || !hasCompletedOnboarding) return;
+    const entregar = () => {
+      if (document.visibilityState !== 'visible') return;
+      // Depois da leitura da caixa: as duas podem gravar a mesma chave do correio, e em paralelo uma apagaria a outra.
+      void refreshMail().then(() => deliverWallpaperReturns(saveId)).then(pagos => { if (pagos > 0) void refreshMail(); });
+    };
+    entregar();
+    document.addEventListener('visibilitychange', entregar);
+    return () => document.removeEventListener('visibilitychange', entregar);
+  }, [demo, hasCompletedOnboarding, saveId, refreshMail]);
 
   const handleDeleteTask = useCallback((taskId: string) => {
     setGameState(prev => ({

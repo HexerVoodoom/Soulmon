@@ -327,6 +327,8 @@ async function collectRankingKeys(env, saveId, leve = false) {
   // Jornada do foco (§247): o registro ativo e os razões dos dias (TTL de 3 dias), por prefixo do próprio titular.
   if ((await store.get(`fj:${saveId}`)) !== null) keys.push(`fj:${saveId}`);
   for (const k of await listPrefix(env, `fjd:${saveId}:`)) keys.push(k);
+  // Voltas da exploração do papel de parede (TTL de 30 dias).
+  if ((await store.get(`wallret:${saveId}`)) !== null) keys.push(`wallret:${saveId}`);
   // Apelido: `nickof:<saveId>` aponta a chave `nick:`; ela só é apagada se AINDA for deste titular.
   const nickKey = await store.get(`nickof:${saveId}`);
   if (nickKey) {

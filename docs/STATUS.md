@@ -1,5 +1,11 @@
 # Status do Soulmon — registro vivo
 
+> ## 31/12/2026 — papel de parede vivo no Android, três níveis (`feat/papel-de-parede-vivo`, PR em rascunho)
+> - **Feito (pedido do dono, `§PAPEL-DE-PAREDE`):** cenário vivo com dia e noite; reage a tarefa, fome e toque; casa com a decoração equipada e exploração de 2 h com achado; Bits por carta em `/api/wallpaper-return` (5 por volta, 10 por dia).
+> - **Verificado:** emulador Android 15 e testes. O build `papel` (`:app:assemblePapel`) instala ao lado do Soulmon, com um Soulmon de exemplo.
+> - **Não verificado:** celular de verdade (bateria, tela de bloqueio por marca, toque em One UI e MIUI) e o endpoint em produção. Nada publicado.
+> - **Falta:** a entrada na tela do app só aparece em APK novo; publicar servidor e web antes do APK.
+
 > ## 29/12/2026 — documentação sincronizada com `8aba8c290`
 > - **Feito (pedido do dono):** manual inteiro no delta `c8c639d0..8aba8c290`, ficha da Play que está no ar (`PLAY-FICHA.md` §0a), estado de produção (`PLAY-LANCAMENTO.md`, `CLAUDE.md`), `CHANGELOG.md` e o novo [`DIVULGACAO.md`](DIVULGACAO.md) (vídeos publicados, só links).
 > - **Efeito no app:** o índice de conhecimento do chat (`functions/api/_chatKnowledge.data.js`) foi regenerado (`npm run gen:chat-kb`): o chat passa a responder com as regras novas.

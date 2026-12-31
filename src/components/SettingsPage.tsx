@@ -39,6 +39,7 @@ import { requestOpenFrameShop } from '../utils/frameShopNav';
 import type { MealRhythmSettings } from '../utils/mealRhythm';
 import type { SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { WallpaperRow } from './WallpaperRow';
 
 
 /**
@@ -635,6 +636,7 @@ export function SettingsPage({
           />
         )}
         <FocoVibrateRow language={language} />
+        <WallpaperRow />
 
         {/* A MARCA DA VOLTA (WP4.19): só para quem TEM a volta, e vem desligada — o app não conta por
             ninguém. Nada aqui é marca de QUEDA, e desligar não apaga nada do save. */}

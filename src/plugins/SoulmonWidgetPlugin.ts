@@ -83,6 +83,11 @@ export function widgetBgId(equipped: string | null | undefined): string {
   return visibleBackground(equipped) ?? '';
 }
 
+/** `decor` do widget: a decoração equipada como `espaço=id;espaço=id` (o Kotlin filtra: `WallpaperHome.equipped`). Vazio = casa vazia. */
+export function wallpaperDecor(equipped: Partial<Record<string, string>> | undefined): string {
+  return Object.entries(equipped ?? {}).filter(([, id]) => id).map(([slot, id]) => `${slot}=${id}`).join(';');
+}
+
 /** Origem do app (a mesma de `capacitor.config` › `server.url`); o Kotlin só baixa dela o caminho `/api/sprite-image`. */
 export const WIDGET_APP_ORIGIN = 'https://soulmon.mateus-sprnd.workers.dev';
 
@@ -307,6 +312,8 @@ export interface DigiWidgetData {
   listaJson?: string;
   /** Falas do widget pela personalidade: `widgetVoiceJson(...)`. Chave NOVA; APK antigo ignora; ausente = strings.xml. */
   voiceJson?: string;
+  /** Decoração equipada, para a casa do papel de parede vivo (`wallpaperDecor`). */
+  decor?: string;
 }
 
 export interface SoulmonWidgetPlugin {
@@ -324,6 +331,13 @@ export interface SoulmonWidgetPlugin {
   peekWidgetEvents(): Promise<{ events: unknown }>;
   /** Apaga da fila os eventos já aplicados (por `eid`). Idempotente: `eid` que não está lá é ignorado. */
   ackWidgetEvents(options: { eids: string[] }): Promise<void>;
+  /** O aparelho aceita papel de parede vivo? APK anterior não tem o método (rejeita): quem chama esconde a entrada. */
+  wallpaperInfo(): Promise<{ supported: boolean }>;
+  /** Abre a tela nativa do papel de parede vivo. */
+  openWallpaperSetup(): Promise<void>;
+  /** Ids das voltas de exploração do papel de parede que o servidor ainda não respondeu. */
+  peekWallpaperReturns(): Promise<{ ids: unknown }>;
+  ackWallpaperReturns(options: { ids: string[] }): Promise<void>;
 }
 
 const SoulmonWidget = registerPlugin<SoulmonWidgetPlugin>('SoulmonWidget', {
@@ -333,6 +347,10 @@ const SoulmonWidget = registerPlugin<SoulmonWidgetPlugin>('SoulmonWidget', {
     async syncWidgetFrames() {},
     async peekWidgetEvents() { return { events: [] }; },
     async ackWidgetEvents() {},
+    async wallpaperInfo() { return { supported: false }; },
+    async openWallpaperSetup() {},
+    async peekWallpaperReturns() { return { ids: [] }; },
+    async ackWallpaperReturns() {},
   },
 });
 
