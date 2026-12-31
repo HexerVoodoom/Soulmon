@@ -329,3 +329,18 @@ export const PARALELOS_DATA: ReadonlyArray<readonly [string, string, readonly st
   ['parbrinquedo', 'brinquedo', ['industrial', 'fada'], 'industrial', 'Clockolisk', 'Springvorn'],
   ['parraizprofunda', 'raiz_profunda', ['planta', 'terra'], 'planta', 'Rootolisk', 'Rhizovorn'],
 ];
+
+/**
+ * LINHAS COMPLETAS DE UM ROOKIE COMBINADO (dono, 31/12/2026): a do Embaha, a primeira. 3 ramos × champion/ultimate/mega, cada forma com o PRÓPRIO
+ * elemento (todos contêm os componentes do rookie) + o nome do Ultra, que só existe como chefe da Arena (`arena.ts`). Arte em
+ * `novos-arquivo/combinados-formas/<NNN-slug>-<ramo>-<estágio>.png` e `<NNN-slug>-ultra.png`.
+ * [NNN-slug do rookie, id da linha (só letras: a forma é `<id><ramo>`, o Ultra é `<id>`), {ramo: [[nome, elemento] champion, ultimate, mega]}, [nome, elemento] do Ultra].
+ */
+type FormaDeLinha = readonly [string, string];
+export const LINHAS_COMBINADOS_DATA: ReadonlyArray<readonly [string, string, Readonly<Record<'poder' | 'harmonia' | 'benevolencia', readonly [FormaDeLinha, FormaDeLinha, FormaDeLinha]>>, FormaDeLinha]> = [
+  ['009-chama_azul', 'embaha', {
+    poder: [['Embarok', 'chama_demoniaca'], ['Cranivorn', 'ragnarok'], ['Mortagnar', 'ragnarok']],
+    harmonia: [['Pyrelith', 'chama_azul'], ['Pyrelune', 'chama_demoniaca'], ['Sepulume', 'ragnarok']],
+    benevolencia: [['Embaward', 'chama_azul'], ['Vigilantern', 'chama_azul'], ['Ossanctor', 'ragnarok']],
+  }, ['Trinosseth', 'ragnarok']],
+];

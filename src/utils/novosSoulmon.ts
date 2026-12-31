@@ -13,6 +13,7 @@ import {
 } from './novosSoulmonData';
 import { pickEnemy, pickEnemyDoConjunto, maxEnemyStageForLevel, type EnemyStage, type RosterEntry } from './enemyRoster';
 import { estagioPorProfundidade } from './dificuldadeEstagio';
+import { LINHAS_COMBINADOS_DATA } from './enemyRosterData';
 import { COMBINADOS_ART, INIMIGOS_API_ART, FORMAS_ART, PARALELOS_ART, RAMOS_ART } from './enemyRosterArt';
 export type { NovoData, NovoStage, NovoHighStage, NovoAnyStage, NovoAttack, NovoLine };
 export { FORMAS_ALTAS, novoDataOfStage, novoHasForm };
@@ -189,6 +190,12 @@ export function rosterSpriteOf(e: RosterEntry): string | undefined {
   if (e.kind === 'paralelo') return PARALELOS_ART[e.artFile ?? ''];
   if (e.kind === 'forma') return FORMAS_ART[e.artFile ?? ''];
   return e.kind === 'base' ? BY_ID[e.id]?.sprite(e.stage) : e.kind === 'api' ? INIMIGOS_API_ART[e.artFile ?? ''] : COMBINADOS_ART[e.artFile ?? ''];
+}
+
+/** Arte do chefe Ultra de uma linha de rookie combinado (`embaha` → `009-chama_azul-ultra`). */
+export function rosterSpriteOfUltra(id: string): string | undefined {
+  const linha = LINHAS_COMBINADOS_DATA.find(d => d[1] === id);
+  return linha ? FORMAS_ART[`${linha[0]}-ultra`] : undefined;
 }
 
 export interface DungeonEncounter {

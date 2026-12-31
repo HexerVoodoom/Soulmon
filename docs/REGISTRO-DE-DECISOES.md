@@ -7895,3 +7895,8 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Teste (P8, português):** sem pensar, 28 de 28 casos certos, crise incluída. Granite 4.0 micro reprovado (falhou em crise); Qwen3 30B aposentado.
 - **Pontos fracos:** 2 de 28 passaram de 40 s (o servidor desiste em 14 s); "meu cachorro morreu" recebeu a resposta de crise.
 - **Régua:** `functions/api/_llm.fallback.test.js`. **Rollback:** reverter o PR (a `GEMINI_API_KEY` continua no painel).
+
+## §LINHA-EMBAHA — Primeira linha completa de um rookie combinado (31/12/2026, dono)
+- **Pedido:** linha evolutiva do Embaha (rookie 009, Chama Azul) com três ramos e Ultra; arte aprovada pelo dono.
+- **Decisão:** 9 formas (`LINHAS_COMBINADOS_DATA`), ids `embaha<ramo>`, kind `forma` (fora do sorteio comum, como as outras formas de combinado), cada forma com o próprio elemento, componentes fogo + morte, no fim do roster. Trinosseth entra como 8º chefe Ultra da Arena (escada, chance e multiplicadores intocados). Cyanolisk/Azurvorn seguem à parte. O BB desenhado (Embi) ficou fora do código: o pool de BB já tem `bb-chama_azul-01`.
+- **Régua:** `utils/enemyRoster.pacoteA.test.ts` (linha do Embaha) e `utils/arena.escada.test.ts`. **Rollback:** reverter o PR (chaves de bestiário novas ficam ignoradas).
