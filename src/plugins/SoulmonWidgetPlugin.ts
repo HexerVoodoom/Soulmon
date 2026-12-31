@@ -324,6 +324,10 @@ export interface SoulmonWidgetPlugin {
   peekWidgetEvents(): Promise<{ events: unknown }>;
   /** Apaga da fila os eventos já aplicados (por `eid`). Idempotente: `eid` que não está lá é ignorado. */
   ackWidgetEvents(options: { eids: string[] }): Promise<void>;
+  /** O aparelho aceita papel de parede vivo? APK anterior não tem o método (rejeita): quem chama esconde a entrada. */
+  wallpaperInfo(): Promise<{ supported: boolean }>;
+  /** Abre a tela nativa do papel de parede vivo. */
+  openWallpaperSetup(): Promise<void>;
 }
 
 const SoulmonWidget = registerPlugin<SoulmonWidgetPlugin>('SoulmonWidget', {
@@ -333,6 +337,8 @@ const SoulmonWidget = registerPlugin<SoulmonWidgetPlugin>('SoulmonWidget', {
     async syncWidgetFrames() {},
     async peekWidgetEvents() { return { events: [] }; },
     async ackWidgetEvents() {},
+    async wallpaperInfo() { return { supported: false }; },
+    async openWallpaperSetup() {},
   },
 });
 

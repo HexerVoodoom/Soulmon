@@ -67,6 +67,13 @@ android {
                 signingConfig signingConfigs.release
             }
         }
+        // APK de teste do papel de parede vivo (`:app:assemblePapel`): instala AO LADO do Soulmon, com outro nome e identificador.
+        // Sem Firebase (o cadastro só conhece `com.soulmon`): `src/papel/` tira o push e o login com Google e traz um Soulmon de exemplo.
+        papel {
+            initWith debug
+            matchingFallbacks = ['debug']
+            applicationIdSuffix '.papel'
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

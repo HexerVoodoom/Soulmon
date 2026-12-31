@@ -106,4 +106,12 @@ Tap to add items in the game</string>
     <string name="widget_screen_label">Soulmon Screen</string>
     <string name="alarm_channel_name">Soulmon Alarms</string>
     <string name="alarm_channel_description">Alarm notifications for Soulmon tasks</string>
+    <!-- Live wallpaper -->
+    <string name="wallpaper_label">Soulmon Live Wallpaper</string>
+    <string name="wallpaper_description">Your Soulmon lives behind your icons.</string>
+    <string name="wallpaper_intro">Your Soulmon walks around behind your icons, follows the time of day and sleeps at night.</string>
+    <string name="wallpaper_height">Height on the screen</string>
+    <string name="wallpaper_height_help">Move it up if your icons cover your Soulmon.</string>
+    <string name="wallpaper_activate">See and set wallpaper</string>
+    <string name="wallpaper_unsupported">This phone does not support live wallpapers.</string>
 </resources>

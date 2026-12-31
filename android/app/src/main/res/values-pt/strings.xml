@@ -102,4 +102,11 @@ Toque para adicionar itens no jogo</string>
     <string name="widget_screen_label">Soulmon Tela</string>
     <string name="alarm_channel_name">Alarmes do Soulmon</string>
     <string name="alarm_channel_description">Alarmes das tarefas do Soulmon</string>
+    <string name="wallpaper_label">Papel de parede vivo do Soulmon</string>
+    <string name="wallpaper_description">Seu Soulmon mora atrás dos seus ícones.</string>
+    <string name="wallpaper_intro">Seu Soulmon passeia atrás dos ícones, segue a hora do dia e dorme à noite.</string>
+    <string name="wallpaper_height">Altura na tela</string>
+    <string name="wallpaper_height_help">Suba se os ícones cobrirem o seu Soulmon.</string>
+    <string name="wallpaper_activate">Ver e usar o papel de parede</string>
+    <string name="wallpaper_unsupported">Este celular não aceita papel de parede vivo.</string>
 </resources>

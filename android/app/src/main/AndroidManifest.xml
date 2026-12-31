@@ -211,6 +211,26 @@
                 android:resource="@xml/soulmon_widget_screen_info" />
         </receiver>
 
+        <!-- Papel de parede vivo: o Soulmon atrás dos ícones. Só o sistema pode ligar nele. A tela de ajustes é aberta pelo app e pela prévia do Android. -->
+        <service
+            android:name=".wallpaper.SoulmonWallpaperService"
+            android:label="@string/wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/soulmon_wallpaper" />
+        </service>
+        <activity
+            android:name=".wallpaper.WallpaperSetupActivity"
+            android:label="@string/wallpaper_label"
+            android:theme="@style/WallpaperSetup"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+
         <receiver
             android:name=".notifications.AlarmReceiver"
             android:exported="false" />
@@ -240,6 +260,9 @@
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
+
+    <!-- Papel de parede vivo: opcional; aparelho sem suporte continua instalando o app. -->
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />

@@ -1,6 +1,9 @@
 package com.soulmon.plugins
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import com.soulmon.wallpaper.WallpaperSetupActivity
 import com.soulmon.widget.WidgetEventQueue
 import com.soulmon.widget.WidgetFrameStore
 import com.soulmon.widget.WidgetHomeTasks
@@ -205,6 +208,19 @@ class SoulmonWidgetPlugin : Plugin() {
         val eids = (0 until arr.length()).mapNotNull { arr.optString(it, null) }.filter { it.isNotEmpty() }
         WidgetEventQueue.Store.ack(context, eids)
         WidgetRenderer.updateAll(context)
+        call.resolve()
+    }
+
+    /** O aparelho aceita papel de parede vivo? APK anterior não tem o método (rejeita) e a web esconde a linha. */
+    @PluginMethod
+    fun wallpaperInfo(call: PluginCall) {
+        call.resolve(JSObject().put("supported", context.packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_WALLPAPER)))
+    }
+
+    /** Abre a tela nativa do papel de parede vivo (prévia do Android, altura). */
+    @PluginMethod
+    fun openWallpaperSetup(call: PluginCall) {
+        activity.startActivity(Intent(context, WallpaperSetupActivity::class.java))
         call.resolve()
     }
 }
