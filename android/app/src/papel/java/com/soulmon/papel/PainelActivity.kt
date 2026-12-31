@@ -97,6 +97,7 @@ class PainelActivity : AppCompatActivity() {
             "rug=furn-rug;floor-left=furn-sofa;floor-right=furn-lamp;wall=furn-window",
             "rug=furn-grass;floor-left=furn-campfire;floor-right=furn-tent",
             "rug=conq-tapete;floor-left=furn-arcade-cab;floor-right=conq-trono;trophy=furn-crystal;wall=furn-garland",
+            "",
         )
         val CENARIOS = listOf("bg-cozy-loft", "bg-campina", "bg-lakeside", "bg-forest", "bg-room", "bg-cavernas", "bg-snow")
     }
