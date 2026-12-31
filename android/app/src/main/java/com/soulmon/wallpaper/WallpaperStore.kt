@@ -31,8 +31,19 @@ class WallpaperStore(context: Context) {
     /** Chamado de volta antes da hora: volta sem achado e sem recibo. */
     fun callBack() = prefs.edit().remove("trip_id").remove("trip_at").apply()
 
-    /** A viagem acabou: guarda o achado e o recibo que o app troca por Bits no servidor. O aparelho nunca credita nada. */
-    fun finish(trip: Expedition.Trip, find: String) = synchronized(LOCK) {
+    /** A viagem que segue em [now]. A que já acabou vira achado aqui, seja o papel de parede ou a tela de ajustes quem olhou primeiro. */
+    fun settle(now: Long, finds: List<WallpaperArt.Find>): Expedition.Trip? {
+        val t = trip ?: return null
+        when {
+            Expedition.isLost(t, now) -> callBack()
+            Expedition.isBack(t, now) -> finish(t, finds[Expedition.findIndex(t, finds.map { it.rarity })].id)
+            else -> return t
+        }
+        return null
+    }
+
+    /** Guarda o achado e o recibo que o app troca por Bits no servidor. O aparelho nunca credita nada. */
+    private fun finish(trip: Expedition.Trip, find: String) = synchronized(LOCK) {
         prefs.edit().remove("trip_id").remove("trip_at")
             .putString("find_new", find).putString("find_last", find)
             .putStringSet("finds", finds + find)

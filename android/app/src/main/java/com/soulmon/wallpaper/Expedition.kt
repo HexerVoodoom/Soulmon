@@ -12,6 +12,9 @@ import kotlin.math.sin
 object Expedition {
     data class Trip(val id: String, val startedAt: Long) {
         val seed = id.hashCode().toLong()
+
+        /** Relógio recuado um pouco depois da partida conta como zero, nunca negativo. */
+        fun elapsed(now: Long) = (now - startedAt).coerceAtLeast(0)
     }
 
     const val DURATION_MS = 2 * 3_600_000L
@@ -23,10 +26,12 @@ object Expedition {
     val FOES = listOf("blightmite-rookie", "glitchloc-rookie", "starmite-rookie", "voidwisp-rookie", "rotwing-rookie",
         "cometail-rookie", "nebuleech-champion", "tailhorn-rookie")
 
-    /** Relógio que andou para trás também encerra: a viagem nunca fica presa. */
-    fun isBack(trip: Trip, now: Long) = now - trip.startedAt !in 0 until DURATION_MS
+    fun isBack(trip: Trip, now: Long) = trip.elapsed(now) >= DURATION_MS
 
-    fun remainingMs(trip: Trip, now: Long) = if (isBack(trip, now)) 0 else DURATION_MS - (now - trip.startedAt)
+    /** Relógio recuado muito além da partida: a viagem ficaria presa, então ele volta sem achado. */
+    fun isLost(trip: Trip, now: Long) = trip.startedAt - now > DURATION_MS
+
+    fun remainingMs(trip: Trip, now: Long) = (DURATION_MS - trip.elapsed(now)).coerceAtLeast(0)
 
     /** "1 h 20 min", igual nos dois idiomas; nunca "0 min". */
     fun durationText(ms: Long): String {
@@ -38,13 +43,13 @@ object Expedition {
 
     /** Passa por todos, num sentido ou no outro, a partir de um sorteado. */
     fun scene(trip: Trip, now: Long): String {
-        val step = (now - trip.startedAt) / SCENE_MS
+        val step = trip.elapsed(now) / SCENE_MS
         val first = pick(SCENES.size, trip.seed)
         val jump = if (pick(2, trip.seed + 1) == 0) 1 else SCENES.size - 1
         return SCENES[((first + step * jump) % SCENES.size).toInt()]
     }
 
-    fun foeAt(trip: Trip, now: Long): String = FOES[pick(FOES.size, trip.seed + (now - trip.startedAt) / CYCLE_MS * 13 + 5)]
+    fun foeAt(trip: Trip, now: Long): String = FOES[pick(FOES.size, trip.seed + trip.elapsed(now) / CYCLE_MS * 13 + 5)]
 
     /** `hit` em 0..1 = centelha do golpe (`hitFoe` diz em quem); `foe` = `null` quando não há adversária em cena. */
     data class Shot(val pet: Pose, val foe: Pose?, val foeAlpha: Float, val hit: Float?, val hitFoe: Boolean, val won: Boolean)
@@ -54,7 +59,7 @@ object Expedition {
 
     /** Um ciclo: chega andando, a criatura aparece, quatro trocas de golpe, vitória, segue viagem. */
     fun shot(trip: Trip, now: Long): Shot {
-        val t = (now - trip.startedAt) % CYCLE_MS
+        val t = trip.elapsed(now) % CYCLE_MS
         fun part(from: Long, to: Long) = ((t - from).toFloat() / (to - from)).coerceIn(0f, 1f)
         fun lerp(a: Float, b: Float, k: Float) = a + (b - a) * k
         val stand = WallpaperScene.resting(now, PET_X, false)

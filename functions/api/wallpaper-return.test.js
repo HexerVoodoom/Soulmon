@@ -44,8 +44,13 @@ describe('/api/wallpaper-return', () => {
 
   it('dez pedidos ao mesmo tempo não passam do teto', async () => {
     const env = envFake();
+    // O KV falso fica só com a última gravação; o que importa são as cartas que TENTARAM sair: `mid` repetido o correio recusa.
+    const mids = new Set();
+    const put = env.DIGIAPP_SAVES.put;
+    env.DIGIAPP_SAVES.put = async (k, v) => { if (k.startsWith('mail:')) JSON.parse(v).q.forEach(m => mids.add(m.mid)); return put(k, v); };
     await Promise.all(Array.from({ length: 10 }, (_, i) => call(env, { ids: [uuid(i), uuid(100 + i), uuid(200 + i)] })));
-    expect(bitsNaCaixa(env)).toBeLessThanOrEqual(TETO);
+    expect(mids.size).toBeGreaterThan(0);
+    expect(mids.size).toBeLessThanOrEqual(RETURNS_PER_DAY);
   });
 
   it('o valor nunca vem do pedido', async () => {

@@ -4247,7 +4247,7 @@ export default function App() {
     if (demo || !hasCompletedOnboarding) return;
     const entregar = () => {
       if (document.visibilityState !== 'visible') return;
-      // Depois da leitura da caixa, nunca junto: as duas gravam a mesma chave do correio.
+      // Depois da leitura da caixa: as duas podem gravar a mesma chave do correio, e em paralelo uma apagaria a outra.
       void refreshMail().then(() => deliverWallpaperReturns(saveId)).then(pagos => { if (pagos > 0) void refreshMail(); });
     };
     entregar();

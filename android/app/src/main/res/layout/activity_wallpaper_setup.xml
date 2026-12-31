@@ -31,7 +31,8 @@
         <Button
             android:id="@+id/wallpaper_activate"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="16dp"
             android:backgroundTint="@color/wallpaper_accent"
             android:text="@string/wallpaper_activate"
@@ -92,7 +93,8 @@
         <Button
             android:id="@+id/wallpaper_trip_button"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/wallpaper_accent"
             android:textAllCaps="false"

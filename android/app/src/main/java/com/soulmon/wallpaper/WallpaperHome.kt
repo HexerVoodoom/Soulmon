@@ -22,6 +22,17 @@ object WallpaperHome {
     /** Tamanho do pet no palco (`PET_RENDER`), a régua das caixas acima. */
     private const val STAGE_PET = 128f
 
+    /** As peças com caixa própria no jogo (`slotParaItem`, petStage.ts), já na escala do palco. */
+    private val OWN_BOX = mapOf(
+        "furn-natal-pisca" to Slot("", 0.50f, 320f, 105f, hang = 2.7f),
+        "furn-natal-caixa" to Slot("", 0.84f, 60f, 65f),
+        "furn-ruinas-fiacao-com-musgo" to Slot("", 0.18f, 140f, 100f),
+        "conq-vitrine" to Slot("", 0.47f, 66f, 115f),
+        "conq-lampada" to Slot("", 0.84f, 75f, 175f),
+        "conq-tapete" to Slot("", 0.50f, 260f, 48f),
+        "conq-portal" to Slot("", 0.18f, 135f, 118f),
+    )
+
     /** Peças em que ele senta: altura do assento em fração da altura da arte. */
     private val SEATS = mapOf("furn-sofa" to 0.42f, "furn-chair" to 0.36f, "conq-trono" to 0.34f)
 
@@ -44,13 +55,16 @@ object WallpaperHome {
         return SLOTS.mapNotNull { s ->
             val id = equipped[s.id] ?: return@mapNotNull null
             val (aw, ah) = size(id) ?: return@mapNotNull null
-            val k = minOf(s.w / aw, s.h / ah) * pet / STAGE_PET
+            // Peça em pé posta no tapete (árvore, cristal, caixa): caixa de móvel, centrada, e não a caixa deitada.
+            val flat = s.id == "rug" && aw > ah * 3
+            val own = OWN_BOX[id] ?: if (s.id == "rug" && !flat) SLOTS.last() else s
+            val k = minOf(own.w / aw, own.h / ah) * pet / STAGE_PET
             val bw = aw * k
             val bh = ah * k
-            val cx = (s.x * w).coerceIn(bw / 2, maxOf(bw / 2, w - bw / 2))
+            val cx = ((if (own.hang != null) own.x else s.x) * w).coerceIn(bw / 2, maxOf(bw / 2, w - bw / 2))
             val bottom = when {
-                s.hang != null -> floor - s.hang * pet + bh
-                s.id == "rug" -> floor + bh * 0.6f
+                own.hang != null -> floor - own.hang * pet + bh
+                flat -> floor + bh * 0.6f
                 else -> floor + pet * 0.02f
             }
             Placed(s.id, id, Rect(cx - bw / 2, bottom - bh, cx + bw / 2, bottom))

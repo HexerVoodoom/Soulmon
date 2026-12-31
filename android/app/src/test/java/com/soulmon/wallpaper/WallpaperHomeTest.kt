@@ -20,6 +20,8 @@ class WallpaperHomeTest {
             for (p in placed) assertTrue("${p.id} ${p.box}", p.box.l >= -1 && p.box.r <= w + 1)
             assertEquals(h * 0.72f, placed.first { it.slot == "floor-left" }.box.b, h * 0.02f)
         }
+        val tree = WallpaperHome.place(mapOf("rug" to "furn-tree"), 1080, 2400, 0.72f) { 200 to 220 }.single().box
+        assertTrue("peça em pé no tapete não achata nem afunda", tree.h > WallpaperScene.petSize(1080, 2400) * 0.8f && tree.b < 2400 * 0.73f)
         assertTrue("sem arte = sem peça", WallpaperHome.place(house, 1080, 2400, 0.72f) { null }.isEmpty())
     }
 

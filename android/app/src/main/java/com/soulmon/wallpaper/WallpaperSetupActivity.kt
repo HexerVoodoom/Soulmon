@@ -50,20 +50,19 @@ class WallpaperSetupActivity : AppCompatActivity() {
         showTrip()
     }
 
-    /** A viagem e o último achado. O papel de parede é quem encerra a viagem; aqui só se lê, manda ou chama de volta. */
+    /** A viagem e o último achado. */
     private fun showTrip() {
         val now = SoulmonWallpaperService.clock()
-        val trip = store.trip
-        findViewById<TextView>(R.id.wallpaper_trip_status).text = when {
-            trip == null -> getString(R.string.wallpaper_trip_home)
-            Expedition.isBack(trip, now) -> getString(R.string.wallpaper_trip_back)
-            else -> getString(R.string.wallpaper_trip_away, Expedition.durationText(Expedition.remainingMs(trip, now)))
-        }
+        val trip = store.settle(now, art.finds)
+        findViewById<TextView>(R.id.wallpaper_trip_status).text =
+            if (trip == null) getString(if (store.newFind == null) R.string.wallpaper_trip_home else R.string.wallpaper_trip_back)
+            else getString(R.string.wallpaper_trip_away, Expedition.durationText(Expedition.remainingMs(trip, now)))
         findViewById<Button>(R.id.wallpaper_trip_button).apply {
-            visibility = if (trip != null && Expedition.isBack(trip, now)) View.GONE else View.VISIBLE
             setText(if (trip == null) R.string.wallpaper_trip_send else R.string.wallpaper_trip_recall)
             setOnClickListener {
-                if (store.trip == null) store.sendOut(SoulmonWallpaperService.clock()) else store.callBack()
+                // Se ela acabou com a tela aberta, o toque em "chamar de volta" entrega o achado em vez de perdê-lo.
+                val tapAt = SoulmonWallpaperService.clock()
+                if (trip == null) store.sendOut(tapAt) else if (store.settle(tapAt, art.finds) != null) store.callBack()
                 showTrip()
             }
         }

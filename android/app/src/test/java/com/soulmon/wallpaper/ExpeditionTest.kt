@@ -15,7 +15,11 @@ class ExpeditionTest {
         assertFalse(Expedition.isBack(t, t.startedAt))
         assertFalse(Expedition.isBack(t, t.startedAt + Expedition.DURATION_MS - 1))
         assertTrue(Expedition.isBack(t, t.startedAt + Expedition.DURATION_MS))
-        assertTrue(Expedition.isBack(t, t.startedAt - 1))
+        // Relógio recuado: um pouco não rende achado na hora; muito, a viagem se perde em vez de ficar presa.
+        assertFalse(Expedition.isBack(t, t.startedAt - 1))
+        assertEquals(Expedition.scene(t, t.startedAt), Expedition.scene(t, t.startedAt - 3_600_000))
+        assertFalse(Expedition.isLost(t, t.startedAt - 3_600_000))
+        assertTrue(Expedition.isLost(t, t.startedAt - 3 * 3_600_000L))
         assertEquals("2 h", Expedition.durationText(Expedition.remainingMs(t, t.startedAt)))
         assertEquals("1 h 20 min", Expedition.durationText(80 * 60_000L))
         assertEquals("1 min", Expedition.durationText(5))

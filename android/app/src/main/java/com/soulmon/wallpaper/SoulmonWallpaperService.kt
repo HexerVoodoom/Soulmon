@@ -184,6 +184,7 @@ class SoulmonWallpaperService : WallpaperService() {
         }
 
         private fun tapped(x: Float, y: Float) {
+            if (pet == null) return
             val now = clock()
             marksUntil = now + WallpaperReactions.MARK_SHOW_MS
             markY = y.coerceIn(painter.h * 0.12f, painter.h * 0.9f)
@@ -200,7 +201,7 @@ class SoulmonWallpaperService : WallpaperService() {
             val near = abs(x - petX * painter.w) < painter.size * 0.6f &&
                 y in painter.floorY - painter.size * 1.6f..painter.floorY + painter.size * 0.2f
             when {
-                near && !asleep -> {
+                near && (!asleep || store.newFind != null) -> {
                     mapUntil = now + MAP_SHOW_MS
                     mapX = (petX + (if (petX > 0.5f) -0.3f else 0.3f)) * painter.w
                     react(Kind.PET, now, say = art.finds.firstOrNull { it.id == store.newFind }?.let { getString(R.string.wallpaper_found, it.title) }
@@ -246,6 +247,9 @@ class SoulmonWallpaperService : WallpaperService() {
             val asleep = isAsleep(now)
             val trip = tripNow(now)
             loadIfNeeded(WallpaperScene.isDay(hourOf(now)), trip?.let { Expedition.scene(it, now) })
+            // Relógio atrasado pela pessoa não pode deixar marcas e mapa na tela por horas.
+            if (marksUntil - now > WallpaperReactions.MARK_SHOW_MS) marksUntil = 0
+            if (mapUntil - now > MAP_SHOW_MS) mapUntil = 0
             if (!still) cheerIfNew(now)
             val moving = when {
                 still -> composeStill(asleep)
@@ -256,13 +260,7 @@ class SoulmonWallpaperService : WallpaperService() {
             main.postDelayed(frame, WallpaperScene.frameDelayMs(asleep && !moving, moving, still) ?: STILL_RECHECK_MS)
         }
 
-        /** A viagem em andamento; a que acabou vira achado aqui, na primeira vez que a tela aparece depois da hora. */
-        private fun tripNow(now: Long): Expedition.Trip? {
-            val trip = store.trip ?: return null
-            if (!Expedition.isBack(trip, now)) return trip
-            if (!isPreview) store.finish(trip, art.finds[Expedition.findIndex(trip, art.finds.map { it.rarity })].id)
-            return null
-        }
+        private fun tripNow(now: Long) = if (isPreview) store.trip?.takeUnless { Expedition.isBack(it, now) } else store.settle(now, art.finds)
 
         /** Troca de cenário, turno, altura ou sprite: prepara os bitmaps fora do desenho e redesenha quando ficam prontos. */
         private fun loadIfNeeded(day: Boolean, away: String?) {
@@ -282,7 +280,8 @@ class SoulmonWallpaperService : WallpaperService() {
                     val bg = art.background(art.scene(scene, day), w, h, ground, placed.map { p -> pieces.first { it.second == p.id }.third to p.box })
                     val rivals = if (away == null) emptyMap() else foes.ifEmpty { Expedition.FOES.associateWith { id -> art.bitmap("foe/$id")?.let(art::trimmed) } }
                     val brought = carried?.let { it to art.bitmap("find/$it") }
-                    val sprite = WidgetRenderer.petBitmap(app, SPRITE_PX)?.let(art::trimmed)
+                    // Sem jogo começado não há Soulmon da pessoa: só o cenário.
+                    val sprite = if (widget.contains("current_stage")) WidgetRenderer.petBitmap(app, SPRITE_PX)?.let(art::trimmed) else null
                     val sheets = fx.ifEmpty { FX.associateWith { art.bitmap("fx/$it") } }
                     val mapArt = map ?: art.bitmap("find/adv-mapa-rasgado")
                     val icons = listOf(R.drawable.vpet_fome_medio, R.drawable.vpet_fome_faminto).map { BitmapFactory.decodeResource(app.resources, it) }
@@ -306,8 +305,8 @@ class SoulmonWallpaperService : WallpaperService() {
                         starvingIcon = icons[1]
                         wake()
                     }
-                } catch (e: Exception) {
-                    // Arte ilegível não pode derrubar o processo do app: fica o fundo anterior e tenta de novo na próxima vez que aparecer.
+                } catch (e: Throwable) {
+                    // Arte ilegível ou falta de memória (`OutOfMemoryError` não é `Exception`) não pode derrubar o processo do app: fica o fundo anterior e tenta de novo na próxima vez que aparecer.
                     Log.w("SoulmonWallpaper", "arte", e)
                     main.post { failed = true }
                 }
@@ -368,8 +367,8 @@ class SoulmonWallpaperService : WallpaperService() {
                     }
                     line?.let { if (now >= r.at + r.goMs && now < r.holdUntil) p.say(it, pose.x, head - s * 0.32f) }
                 }
-                asleep -> sleepZ(now, pose)
                 find != null -> find?.second?.let { p.badge(it, x, head - s * 0.3f, s * 0.42f) }
+                asleep -> sleepZ(now, pose)
                 // Um lembrete de tempos em tempos, nunca o tempo todo.
                 tier != FoodTier.FED && now % 20_000 < 7_000 -> (if (tier == FoodTier.STARVING) starvingIcon else hungryIcon)
                     ?.let { p.cell(it, 0f, x + s * 0.4f, head - s * 0.02f, s * 0.36f) }
