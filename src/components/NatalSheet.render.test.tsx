@@ -9,7 +9,7 @@ import { MissionsSheet } from './nav/MissionsSheet';
 import { CROSSINGS_EMPTY } from '../types/travessias';
 import { waitFor } from '@testing-library/react';
 import { setTxLanguage } from '../utils/i18n';
-import { aplicarNatal, natalPendentes, marcarNatalAvisados, NATAL_PREMIOS } from '../utils/natal';
+import { aplicarNatal, natalPendentes, marcarNatalAvisados, NATAL_PREMIOS, ARCO_ID } from '../utils/natal';
 
 installDomGlobals();
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -43,7 +43,14 @@ describe('Natal', () => {
     expect(await screen.findByText('Pilha de presentes')).toBeTruthy();
     expect(document.querySelector('[data-natal-porta]')).toBeNull();
   });
-  it.each(NATAL_PREMIOS)('aviso de %s: título Winterveil; equipar só fundos e moldura', id => {
+  it('aviso da moldura de janeiro: mesma máquina, título de Além dos Portões', () => {
+    render(<EarlyAccessAvisoModal language="pt-BR" premio={ARCO_ID} onClose={() => {}} onEquip={() => {}} />);
+    expect(document.body.textContent).toContain('Além dos Portões');
+    expect(document.body.textContent).toContain('Arco do Portão');
+    expect(document.body.textContent).not.toContain('Winterveil');
+    expect(document.querySelector('[data-ea-equip]')).not.toBeNull();
+  });
+  it.each(NATAL_PREMIOS.filter(id => id !== ARCO_ID))('aviso de %s: título Winterveil; equipar só fundos e moldura', id => {
     render(<EarlyAccessAvisoModal language="pt-BR" premio={id} onClose={() => {}} onEquip={() => {}} />);
     expect(document.body.textContent).toContain('Prêmio Winterveil');
     expect(!!document.querySelector('[data-ea-equip]')).toBe(['natal-fundo', 'natal-moldura', 'natal-fundo-neve'].includes(id));

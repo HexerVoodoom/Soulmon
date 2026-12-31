@@ -7895,3 +7895,17 @@ O que vale agora: os 97 `combate/elemento/<id>.png` (360×640, pixelados) virara
 - **Teste (P8, português):** sem pensar, 28 de 28 casos certos, crise incluída. Granite 4.0 micro reprovado (falhou em crise); Qwen3 30B aposentado.
 - **Pontos fracos:** 2 de 28 passaram de 40 s (o servidor desiste em 14 s); "meu cachorro morreu" recebeu a resposta de crise.
 - **Régua:** `functions/api/_llm.fallback.test.js`. **Rollback:** reverter o PR (a `GEMINI_API_KEY` continua no painel).
+
+## §ALEM-DOS-PORTOES — Janeiro de 2027: abertura, quatro lugares para visitar e o conjunto do assinante (31/12/2026, dono em modal)
+- **Decisão:** o tema de janeiro é "Beyond the Gates / Além dos Portões": quatro lugares que ninguém tinha visto, visitados em tela cheia por todo mundo, assinante ou não. O assinante ganha enfeites a mais, nunca história a mais.
+- **Lugares:** abrem por DATA, igual para todos. Mar Suspenso em 01/01 e Campina de Vidro em 15/01 (00:00 de Brasília); Floresta que Anda e Céu Lento ficam SEM data até o dono decidir. Lugar aberto não fecha e a visita não expira nem depende da carta.
+- **De onde vem a data:** `functions/api/_lugares.js`, publicada em `/api/config` (campo `lugares`): mudar é um deploy, sem APK. O app tem a mesma tabela embutida (`utils/lugares.ts`) para o offline; `null` explícito fecha, resposta torta cai no embutido.
+- **Achado:** cada lugar dá uma decoração, uma vez, nunca à venda. Visitado = o achado já é da pessoa (`ownedFurniture`), sem campo novo no save: toque duplo, recarga e fusão da nuvem não duplicam. Se a fusão perder o achado, a visita o entrega de novo.
+- **Portas:** convite na fila de modais (`visitaLugar`, um por abertura, uma vez cada) e, para sempre, a seção "Além dos Portões" na aba Evento das Missões.
+- **Cartas:** uma por lugar, presa à data dele; as duas sem data estão prontas e desligadas. Entrega até 28/02/2027.
+- **Assinante:** fundo Margem do Mar Suspenso e Lanternas da Maré entram em `SUBSCRIPTION_ITEMS`, sem prazo e permanentes; o conjunto 2026-Q4 continua.
+- **Moldura Arco do Portão:** só para quem teve assinatura vigente em algum instante de 01 a 31/01/2027 (Brasília), beta tester vitalício incluído. Decide o SERVIDOR (`arcoDeJaneiro`, `_natal.js`), que confere até 07/02 quem ainda não a tem. Cancelar ou vencer não tira; reembolso de um período que cruza janeiro tira, igual ao Natal premium (§P5-NATAL-PREMIUM).
+- **Abertura:** a arte do mês vale de 01/01 a 31/01/2027 (virada UTC, como o Prelúdio); em fevereiro volta a abertura de sempre.
+- **Alternativas que perderam:** abrir por progresso de cada um (o dono quis igual para todos); prazo de resgate no conjunto; campo novo no save para "visitado".
+- **Régua:** `utils/lugares.test.ts`, `components/VisitaLugar.render.test.tsx`, `functions/api/{lugares.parity,natal}.test.js`, `utils/aberturaTemporada.test.ts`. **Rollback:** reverter o PR; achados e enfeites já ganhos viram ids sem catálogo, ignorados pelo palco.
+- **Gatilho de revisão:** o dono dar data aos dois últimos lugares, ou decidir o tema de fevereiro.

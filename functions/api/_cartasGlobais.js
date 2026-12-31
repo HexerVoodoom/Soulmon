@@ -7,6 +7,8 @@
 // `betaTester: true` (pré-lançamento): só vai para conta usada antes do corte (`_betaTester.js`) e leva os cosméticos de beta. O vitalício citado no texto é concedido no login (`garantirVitalicio`), sem resgate.
 
 // `ativa: false` = pronta, mas NÃO publicada. A carta da Hexsmith foi ligada depois que o PR dos botões de lápis e chama (#808) entrou na main.
+import { janelaDaCarta } from './_lugares.js';
+
 export const CARTAS_GLOBAIS = [
   {
     id: 'widget-area-de-trabalho-2026-11',
@@ -77,6 +79,52 @@ export const CARTAS_GLOBAIS = [
       titleEn: 'Reset tomorrow',
       bodyPt: 'Amanhã o jogo passa por um reset: seu Soulmon volta ao ovo; Vínculo, talentos e conquistas recomeçam. Formas desbloqueadas, itens, Bits e poções continuam seus. Ajustamos o balanceamento para uma experiência mais completa. Obrigado por ajudar a construir o universo de Soulmon; contamos com você. Começa o pré-lançamento, com itens exclusivos, e não haverá outro soft reset. Em breve chega uma atualização pela Play Store e o jogo ficará aberto a todos.',
       bodyEn: 'Tomorrow the game goes through a reset: your Soulmon returns to the egg; Bond, talents and achievements start over. Unlocked forms, items, Bits and potions remain yours. We adjusted the balance for a fuller experience. Thank you for helping build the Soulmon universe; we are counting on you. Pre-launch begins, with exclusive items, and there will be no other soft reset. An update through the Play Store is coming soon and the game will be open to everyone.',
+      npc: 'mensageiro',
+    },
+  },
+  // ALÉM DOS PORTÕES (§ALEM-DOS-PORTOES): uma carta por lugar, presa à data de abertura (`_lugares.js`). As duas últimas estão
+  // prontas e desligadas até o lugar ganhar data. A visita não depende da carta.
+  {
+    id: 'lugar-mar-suspenso-2027-01',
+    ...janelaDaCarta('mar-suspenso'),
+    carta: {
+      titlePt: 'Os portões cederam',
+      titleEn: 'The gates gave way',
+      bodyPt: 'A maré subiu e os portões cederam. Lá, o mar fica no lugar do céu. O que nada ali ainda não tem nome. Vem ver.',
+      bodyEn: 'The tide rose and the gates gave way. Past them, the sea is where the sky should be. Nobody has a name for the things that swim there. Come and see.',
+      npc: 'mensageiro',
+    },
+  },
+  {
+    id: 'lugar-campina-de-vidro-2027-01',
+    ...janelaDaCarta('campina-de-vidro'),
+    carta: {
+      titlePt: 'A grama está tocando',
+      titleEn: 'The grass is playing',
+      bodyPt: 'Tem uma campina feita de vidro. Quando o vento passa, cada folha segura uma nota. Deixei a bolsa aberta e ela voltou cantarolando.',
+      bodyEn: 'There is a meadow made of glass. When the wind crosses it, every blade holds a note. I left my bag open and it came back humming.',
+      npc: 'mensageiro',
+    },
+  },
+  {
+    id: 'lugar-floresta-que-anda-2027',
+    ...janelaDaCarta('floresta-que-anda'),
+    carta: {
+      titlePt: 'Ontem ela estava aqui',
+      titleEn: 'It was here yesterday',
+      bodyPt: 'Desenhei um mapa até a floresta. A floresta andou. Desenhei outro.',
+      bodyEn: 'I drew a map to the forest. The forest walked. I drew another one.',
+      npc: 'mensageiro',
+    },
+  },
+  {
+    id: 'lugar-ceu-lento-2027',
+    ...janelaDaCarta('ceu-lento'),
+    carta: {
+      titlePt: 'As luzes caem para cima',
+      titleEn: 'The lights fall up',
+      bodyPt: 'Neste lugar as luzes soltam o chão e sobem sem pressa. Sentei para ver uma ir embora.',
+      bodyEn: 'In this place the lights let go of the ground and take their time. I sat down to watch one leave.',
       npc: 'mensageiro',
     },
   },

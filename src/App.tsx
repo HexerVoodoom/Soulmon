@@ -186,6 +186,8 @@ const avisarGanhoDoItem = (...args: Parameters<typeof import('./components/avisa
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
 import { shouldShowGroveColheitaConvite, lerGroveColheitaConvite, marcarGroveColheitaConvite } from './utils/groveColheitaConvite';
+import { conviteDoLugar, entregarAchado, lugarAConvidar, lugarVisitado, lugaresAbertos, LUGARES, type LugarId } from './utils/lugares';
+import { fetchServerConfig } from './utils/serverConfig';
 import { WEEKEND_DAYS, WEEKEND_INVITE_GRANT, shouldShowWeekendInvite } from './utils/weekendInvite';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
 import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeInvite } from './utils/refugio/convite';
@@ -688,6 +690,8 @@ const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ def
 const DreamInvite = lazy(() => import('./components/DreamInvite').then(m => ({ default: m.DreamInvite })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const GroveColheitaConviteModal = lazy(() => import('./components/GroveColheitaConviteModal').then(m => ({ default: m.GroveColheitaConviteModal })));
+const VisitaLugar = lazy(() => import('./components/VisitaLugar').then(m => ({ default: m.VisitaLugar })));
+const ConviteLugar = lazy(() => import('./components/VisitaLugar').then(m => ({ default: m.ConviteLugar })));
 const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const ListaSheet = lazy(() => import('./components/ListaSheet').then(m => ({ default: m.ListaSheet })));
@@ -2847,6 +2851,31 @@ export default function App() {
   const groveColheitaEligible = shouldShowGroveColheitaConvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, colhivel: bosqueColhivel, visto: lerGroveColheitaConvite(), saveId, dia: diaColheita })
     && currentView === 'home' && !showIntro;
   useEffect(() => { if (groveColheitaEligible) setGroveColheitaOpen(true); }, [groveColheitaEligible]);
+  /* ALÉM DOS PORTÕES (`utils/lugares.ts`): o convite de um lugar aberto entra pela fila (um por abertura; 'visto' em `grants` ao MOSTRAR); a porta
+     permanente é a aba Evento das Missões. O achado só entra no save ao fim da visita. */
+  const [lugaresDatas, setLugaresDatas] = useState<unknown>(undefined);
+  useEffect(() => { void fetchServerConfig().then(c => setLugaresDatas(c.lugares)); }, []);
+  const [lugarConvite, setLugarConvite] = useState<LugarId | null>(null);
+  const [lugarVisita, setLugarVisita] = useState<LugarId | null>(null);
+  /** Aberta pela aba Evento: a fila espera, para nada entrar por cima da cena. */
+  const visitaPorGesto = lugarVisita !== null && lugarConvite === null;
+  const lugarOferecidoRef = useRef(false);
+  const lugarElegivel = hasCompletedOnboarding && hasCompletedTutorial && !demo && currentView === 'home' && !showIntro ? lugarAConvidar(gameState, lugaresDatas) : null;
+  useEffect(() => {
+    if (!lugarElegivel || lugarOferecidoRef.current) return;
+    lugarOferecidoRef.current = true;
+    setLugarConvite(lugarElegivel);
+  }, [lugarElegivel]);
+  const fecharLugar = useCallback(() => {
+    if (lugarVisita) setGameState(prev => entregarAchado(prev, lugarVisita));
+    setLugarVisita(null); setLugarConvite(null);
+  }, [lugarVisita, setGameState]);
+  const equiparAchado = () => {
+    const achado = LUGARES.find(l => l.id === lugarVisita)?.achado;
+    if (!lugarVisita || !achado) return;
+    setGameState(prev => entregarAchado(prev, lugarVisita));
+    handleEquipFurniture(achado.id, achado.slot);
+  };
   /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
   const [weekendOpen, setWeekendOpen] = useState(false);
   const [weekendPreset, setWeekendPreset] = useState(false);
@@ -2880,7 +2909,7 @@ export default function App() {
     holdDayStart: dayWakePending,
     live: presentationLive,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
-    ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela, {
+    ready: readyFor(demo || !hasCompletedOnboarding || vescaNaTela || visitaPorGesto, {
       welcomeTour: welcomeTourOpen,
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       skinCoach: skinCoachAberto || skinCoachElegivel,
@@ -2916,6 +2945,7 @@ export default function App() {
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
+      visitaLugar: lugarConvite !== null,
       weekendInvite: weekendOpen,
       groveColheita: groveColheitaOpen,
     }),
@@ -2942,6 +2972,8 @@ export default function App() {
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
       } else if (id === 'groveColheita') {
         marcarGroveColheitaConvite(saveId, diaColheita);
+      } else if (id === 'visitaLugar' && lugarConvite) {
+        setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [conviteDoLugar(lugarConvite)]: true as const } }));
       } else if (id === 'weekendInvite') {
         setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [WEEKEND_INVITE_GRANT]: true as const } }));
       } else if (id === 'vescaSurvey') {
@@ -3034,6 +3066,7 @@ export default function App() {
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
         case 'groveColheita': setGroveColheitaOpen(false); break; // voltar do Android = "Agora não"
+        case 'visitaLugar': fecharLugar(); break; // voltar no convite = "Agora não"; dentro da visita, encerra e entrega o achado
         case 'weekendInvite': setWeekendOpen(false); setWeekendMore(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
@@ -10672,6 +10705,7 @@ export default function App() {
         marks={marcasDeMissao}
         firstDay={primeiroDiaAtivo ? gameState.firstDay : null}
         natal={demo ? undefined : gameState}
+        lugares={demo ? undefined : { abertos: lugaresAbertos(gameState, lugaresDatas), visitado: l => lugarVisitado(gameState, l), onVisitar: id => { setLugarConvite(null); setLugarVisita(id); } }}
         saveId={saveId}
         buildings={{
           state: gameState.buildingQuests,
@@ -11525,6 +11559,18 @@ export default function App() {
         </PresentationSlot>
       )}
 
+      {/* ALÉM DOS PORTÕES: o convite e a visita que nasce dele ocupam a mesma vaga da fila; pela aba Evento, a visita abre direto (gesto). */}
+      {interstitial === 'visitaLugar' && lugarConvite && !lugarVisita && (
+        <PresentationSlot id="visitaLugar" onFail={() => presentation.fail('visitaLugar')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <ConviteLugar id={lugarConvite} onVisitar={() => setLugarVisita(lugarConvite)} onDepois={fecharLugar} />
+        </PresentationSlot>
+      )}
+      {lugarVisita && (
+        <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <VisitaLugar key={lugarVisita} id={lugarVisita} posse={gameState} petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)} language={language} onEquipar={equiparAchado} onFim={fecharLugar} />
+        </Suspense>
+      )}
+
       {/* O CONVITE DO FIM DE SEMANA: sim abre o criar-tarefa com sábado e domingo marcados; "Agora não" fecha sem custo. */}
       {interstitial === 'weekendInvite' && (
         <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
@@ -11838,7 +11884,7 @@ export default function App() {
           <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
             onEquip={(id) => {
               if (id === 'ea-fundo' || id === 'natal-fundo' || id === 'natal-fundo-neve') handleEquipBackground(id);
-              else if (id === 'ea-moldura' || id === 'natal-moldura') handleEquipFrame(id);
+              else if (id === 'ea-moldura' || id === 'natal-moldura' || id === 'moldura-arco-do-portao') handleEquipFrame(id);
               else handleSelectWidgetFrame(id);
               fecharEaAviso(id);
             }} />

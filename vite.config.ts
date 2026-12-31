@@ -111,6 +111,7 @@ export default defineConfig({
             './src/utils/forge.ts',
             './src/utils/restaurantMenu.ts',
             './src/utils/natal.ts',
+            './src/utils/lugares.ts',
             './src/utils/mente/revisao.ts',
             // 27/12/2026: arte dos 280 rookies selvagens (glob eager), catálogo dos sonhos e substantivos dos especiais. Mesmo critério.
             './src/utils/dreamCatalog.data.ts',

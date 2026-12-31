@@ -1830,6 +1830,10 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 - `diaBrasilia(ms)` (const) — dia ISO em Brasília (UTC−3).
 - `enforceEarlyAccess(state, gravado, agora)` (function) — muta o `state` a gravar: soma dias ativos válidos aos gravados, ignora `eaDias`/`eaPremios` do cliente, concede/retira prêmios e devolve `info` (`null` antes do evento sem nada gravado).
 
+### `functions/api/_lugares.js` (31/12/2026 — REGISTRO §ALEM-DOS-PORTOES)
+**Dono de:** a data de abertura de cada lugar de "Além dos Portões" (`LUGARES_ABERTURA`; `null` = fechado), publicada em `/api/config` no campo `lugares`, e a janela da carta de cada um (`janelaDaCarta`).
+**Chamado por:** `config.js`, `_cartasGlobais.js`. **Régua:** `functions/api/lugares.parity.test.js`.
+
 ### `functions/api/_natal.js`
 
 **Dono de:** a regra autoritativa do evento de Natal (15/12/2026 a 05/01/2027, Brasília, relógio do servidor): janela, 4 prêmios, descarte de posse forjada no POST do save. Roda depois de `enforceEarlyAccess` (une `eaDias` a `natalDias`). Presentes vêm do contador `natal` em `gsent:<saveId>` (`_amigos.js` › `marcarPresenteDeHoje`/`presentesDeNatal`).

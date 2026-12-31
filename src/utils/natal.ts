@@ -10,6 +10,8 @@ export const NATAL_GUIRLANDA_ID = 'furn-natal-guirlanda';
 export const NATAL_ARVORE_ID = 'furn-natal-arvore';
 export const NATAL_PISCA_ID = 'furn-natal-pisca';
 export const NATAL_NEVE_ID = 'natal-fundo-neve';
+/** Moldura do assinante de janeiro de 2027 (§ALEM-DOS-PORTOES): anda pela mesma máquina de prêmio do servidor. */
+export const ARCO_ID = 'moldura-arco-do-portao';
 
 const POSSE = {
   [NATAL_FUNDO_ID]: 'ownedBackgrounds',
@@ -20,6 +22,7 @@ const POSSE = {
   [NATAL_ARVORE_ID]: 'ownedFurniture',
   [NATAL_PISCA_ID]: 'ownedFurniture',
   [NATAL_NEVE_ID]: 'ownedBackgrounds',
+  [ARCO_ID]: 'ownedFrames',
 } as const;
 export const NATAL_PREMIOS: readonly string[] = Object.keys(POSSE);
 
@@ -36,6 +39,7 @@ export interface NatalEstado {
   ownedFrames?: string[];
   ownedFurniture?: string[];
   equippedBackground?: string | null;
+  equippedFrame?: string | null;
   equippedDecor?: Partial<Record<string, string>>;
 }
 export interface NatalInfo { dias: string[]; premios: string[]; presentes: number; convidados?: number; /** Premium retirado por reembolso. */ estornados?: string[] }
@@ -58,13 +62,14 @@ export function curarPosseNatal<S extends NatalEstado>(estado: S): S {
 
 /** Reembolso: tira posse e o que estiver equipado. Mesmo objeto se não há o que tirar. */
 function retirarNatal<S extends NatalEstado>(s: S, ids: readonly string[]): S {
-  if (!ids.some(id => s.natalPremios?.includes(id) || s.ownedBackgrounds?.includes(id) || s.ownedFurniture?.includes(id))) return s;
+  if (!ids.some(id => s.natalPremios?.includes(id) || s.ownedBackgrounds?.includes(id) || s.ownedFurniture?.includes(id) || s.ownedFrames?.includes(id))) return s;
   const fica = (v?: string[]) => v?.filter(x => !ids.includes(x));
   return {
     ...s,
     natalPremios: fica(s.natalPremios), natalAvisados: fica(s.natalAvisados),
-    ownedBackgrounds: fica(s.ownedBackgrounds), ownedFurniture: fica(s.ownedFurniture),
+    ownedBackgrounds: fica(s.ownedBackgrounds), ownedFurniture: fica(s.ownedFurniture), ownedFrames: fica(s.ownedFrames),
     equippedBackground: s.equippedBackground && ids.includes(s.equippedBackground) ? null : s.equippedBackground,
+    equippedFrame: s.equippedFrame && ids.includes(s.equippedFrame) ? null : s.equippedFrame,
     equippedDecor: s.equippedDecor && Object.fromEntries(Object.entries(s.equippedDecor).filter(([, id]) => !ids.includes(id as string))),
   };
 }

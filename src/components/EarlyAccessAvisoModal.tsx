@@ -13,6 +13,8 @@ import arvore from '../assets/decor/furn-natal-arvore.png';
 import pisca from '../assets/decor-fx/furn-natal-pisca-aceso.png';
 import natalNeve from '../assets/backgrounds/natal-fundo-neve.webp';
 import natalMoldura from '../assets/soulmon/molduras/natal-moldura.png';
+import arcoMoldura from '../assets/soulmon/molduras/moldura-arco-do-portao.png';
+import { ARCO_MOLDURA } from '../utils/janeiroCatalogo';
 import { NATAL_ARVORE, NATAL_NEVE, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_GUIRLANDA, NATAL_FUNDO, NATAL_MOLDURA } from '../utils/natalCatalogo';
 import { tx } from '../utils/i18n';
 
@@ -28,10 +30,10 @@ const PREMIOS: Record<string, { pt: string; en: string; arte: string }> = {
 };
 /** Natal (§P3-NATAL): mesmo popup. */
 const NATAL: Record<string, { pt: string; en: string; arte: string }> = Object.fromEntries(
-  ([[NATAL_FUNDO, natalFundo], [NATAL_MOLDURA, natalMoldura], [NATAL_CAIXA, caixa], [NATAL_CAIXAS, caixas], [NATAL_GUIRLANDA, guirlanda], [NATAL_ARVORE, arvore], [NATAL_PISCA, pisca], [NATAL_NEVE, natalNeve]] as const)
+  ([[NATAL_FUNDO, natalFundo], [NATAL_MOLDURA, natalMoldura], [NATAL_CAIXA, caixa], [NATAL_CAIXAS, caixas], [NATAL_GUIRLANDA, guirlanda], [NATAL_ARVORE, arvore], [NATAL_PISCA, pisca], [NATAL_NEVE, natalNeve], [ARCO_MOLDURA, arcoMoldura]] as const)
     .map(([c, arte]) => [c.id, { pt: c.namePt, en: c.nameEn, arte }]),
 );
-const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID, NATAL_FUNDO.id, NATAL_MOLDURA.id, NATAL_NEVE.id];
+const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID, NATAL_FUNDO.id, NATAL_MOLDURA.id, NATAL_NEVE.id, ARCO_MOLDURA.id];
 
 export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   language: Language;
@@ -44,12 +46,15 @@ export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   const p = natal ? NATAL[premio] : PREMIOS[premio];
   const nome = (pt ? p?.pt : p?.en) ?? premio;
   const dias = EA_MARCOS.find(m => m.premio === premio)?.dias ?? 0;
-  const frase = natal
+  const arco = premio === ARCO_MOLDURA.id; // moldura do assinante de janeiro: mesma máquina, outro tema
+  const frase = arco
+    ? tx('Da assinatura de janeiro. Fica com você.', 'From the January membership. It stays with you.')
+    : natal
     ? tx('Evento Winterveil: é seu para sempre.', 'Winterveil event: it is yours to keep.')
     : pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
   const fundoLargo = premio === EA_FUNDO_ID || premio === NATAL_FUNDO.id || premio === NATAL_NEVE.id;
   const largo = fundoLargo || premio === EA_WIDGET_ID;
-  const titulo = natal ? tx('Prêmio Winterveil', 'Winterveil reward') : tx('Prêmio do acesso antecipado', 'Early access reward');
+  const titulo = arco ? tx('Além dos Portões', 'Beyond the Gates') : natal ? tx('Prêmio Winterveil', 'Winterveil reward') : tx('Prêmio do acesso antecipado', 'Early access reward');
   return (
     <ModalSheet open placement="center" titulo="inline" title={titulo} onClose={onClose} language={language} maxWidth={328}
       footer={EQUIPAVEIS.includes(premio) ? (

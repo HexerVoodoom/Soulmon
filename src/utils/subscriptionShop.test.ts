@@ -28,6 +28,12 @@ describe('o catálogo do trimestre', () => {
     }
   });
 
+  it('janeiro de 2027 soma ao conjunto do trimestre, sem tirar nada dele e sem prazo', () => {
+    const ids = SUBSCRIPTION_ITEMS.map(i => i.id);
+    expect(ids.filter(id => id.includes('2026q4'))).toHaveLength(5);
+    expect(ids).toEqual(expect.arrayContaining(['bg-sub-2027jan-margem', 'furn-sub-2027jan-lanternas']));
+  });
+
   it('anti double-dip: NENHUM item da assinatura está em SHOP_ITEMS nem TOURNAMENT_ITEMS (nem com preço)', () => {
     const vendidos = new Set([...SHOP_ITEMS, ...TOURNAMENT_ITEMS].map(i => i.id));
     for (const i of SUBSCRIPTION_ITEMS) expect(vendidos.has(i.id), i.id).toBe(false);

@@ -173,6 +173,8 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
   it('o convite do fim de semana entra depois do início de dia e o Soulmon dormindo o segura', () => {
     expect(sessao(all(['weekendInvite', 'dailyReport']))).toEqual(['dailyReport', 'weekendInvite']);
     expect(sessao(all(['weekendInvite']), { holdDayStart: true })).toEqual([]);
+    expect(sessao(all(['visitaLugar', 'dailyReport']))).toEqual(['dailyReport', 'visitaLugar']);
+    expect(sessao(all(['visitaLugar']), { holdDayStart: true })).toEqual([]);
   });
 
   it('o convite dos passos aparece na primeira entrada mesmo com início de dia, DEPOIS dele (spec 29/11/2026)', () => {

@@ -727,6 +727,16 @@ export const SUBSCRIPTION_ITEMS: ShopItem[] = [
     namePt: 'Sino de Vento da Estação', nameEn: 'Season Wind Chime',
     descPt: 'Da assinatura — pendurado acima do pet, em qualquer cenário', descEn: 'Subscription — hangs above the pet, in any scene',
     price: 0, unlock: SUB_UNLOCK },
+  // Janeiro de 2027 (§ALEM-DOS-PORTOES): soma ao conjunto, sem prazo. A arte entra pelo chunk lazy (`janeiroCatalogo.ts`).
+  { id: 'bg-sub-2027jan-margem', kind: 'bg', icon: '🌊',
+    namePt: 'Margem do Mar Suspenso', nameEn: 'Hanging Sea Shore',
+    descPt: 'Da assinatura — uma margem de pedra sob um mar no lugar do céu', descEn: 'Subscription — a stone shore under a sea in place of the sky',
+    price: 0, unlock: SUB_UNLOCK },
+  { id: 'furn-sub-2027jan-lanternas', kind: 'furniture', icon: '🏮',
+    slot: 'floor-left', fits: 'any',
+    namePt: 'Lanternas da Maré', nameEn: 'Tide Lanterns',
+    descPt: 'Da assinatura — ocupa o canto esquerdo, combina com qualquer cenário', descEn: 'Subscription — takes the left corner, fits any scene',
+    price: 0, unlock: SUB_UNLOCK },
 ];
 
 /** É item da assinatura? Nunca comprável com moeda, venha de onde vier. */

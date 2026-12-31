@@ -17,6 +17,7 @@ import { FUNDADOR_FUNDO, FUNDADOR_FUNDO_CENARIO, FUNDADOR_MOLDURA } from './fund
 import { BETA_TESTER_MOLDURA } from './betaTesterCatalogo';
 import { ARTE_EA_DECOR, CHAMA_EA_DECOR, EA_DECOR, EA_FUNDO, EA_FUNDO_CENARIO, EA_MOLDURA } from './earlyAccessCatalogo';
 import { PISCA_NATAL, ARTE_NATAL_ACESA, ARTE_NATAL_DECOR, NATAL_ARVORE, NATAL_NEVE, NATAL_NEVE_CENARIO, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_GUIRLANDA, NATAL_FUNDO, NATAL_FUNDO_CENARIO, NATAL_MOLDURA } from './natalCatalogo';
+import { ARCO_MOLDURA, ARTE_JANEIRO_DECOR, JANEIRO_ACHADOS, MARGEM_CENARIO } from './janeiroCatalogo';
 
 export function aplicarCatalogosNovos(): void {
   injetarCatalogosNovos(
@@ -55,4 +56,9 @@ export function aplicarCatalogosNovos(): void {
   injetarConcessoes([NATAL_CAIXA, NATAL_CAIXAS, NATAL_GUIRLANDA, NATAL_FUNDO, NATAL_ARVORE, NATAL_PISCA, NATAL_NEVE]);
   injetarCenariosNovos([NATAL_FUNDO_CENARIO, NATAL_NEVE_CENARIO]);
   injetarMolduras([NATAL_MOLDURA]);
+  // Além dos Portões, janeiro de 2027 (`janeiroCatalogo.ts`)
+  injetarArteDeDecor(ARTE_JANEIRO_DECOR);
+  injetarConcessoes(JANEIRO_ACHADOS);
+  injetarCenariosNovos([MARGEM_CENARIO]);
+  injetarMolduras([ARCO_MOLDURA]);
 }

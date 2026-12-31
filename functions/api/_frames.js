@@ -45,6 +45,8 @@ export const FRAME_IDS = new Set([
   'ea-moldura',
   // Prêmio do Natal (§P3-NATAL). Espelho de `natalCatalogo.ts`.
   'natal-moldura',
+  // Assinante de janeiro de 2027 (§ALEM-DOS-PORTOES). Espelho de `janeiroCatalogo.ts`.
+  'moldura-arco-do-portao',
 ]);
 
 /** Id de moldura do catalogo ou `null`. */

@@ -187,7 +187,7 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
   const ordem = PRESENTATION_ORDER as readonly string[];
 
   it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → passos → ocioso (o sono virou passo do onboarding, 25/11/2026)', () => {
-    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'habitLevelUp', 'bbDemora', 'nightmare', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'pocaoCoach', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', 'welcome']);
+    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'skinCoach', 'triage', 'valorFeito', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'habitLevelUp', 'bbDemora', 'nightmare', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'earlyAccess', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'formaCoach', 'pocaoCoach', 'vescaSurvey', 'diaAtipico', 'catalogLevelInvite', 'stepsInvite', 'visitaLugar', 'weekendInvite', 'groveColheita', 'unlockToast', 'noticeToast', 'welcome']);
   });
 
   it('o marco vem DEPOIS do relatório e do check-in (celebração depois do início de dia) e ANTES dos convites (posições, não só presença)', () => {
@@ -204,6 +204,10 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
     expect(app).toContain("{interstitial === 'groveMilestone' && grovePendente && grove?.pending && (");
   });
 
+  it('visita aberta pela aba Evento segura a fila (nada entra por cima da cena)', () => {
+    expect(app).toContain('const visitaPorGesto = lugarVisita !== null && lugarConvite === null;');
+    expect(app).toContain('|| visitaPorGesto, {');
+  });
   it('a cadeia ternária antiga NÃO existe mais (uma fila só, sem sistema paralelo)', () => {
     expect(app).not.toContain('const interstitial:');
     expect(app).not.toMatch(/\? 'groveMilestone'/);

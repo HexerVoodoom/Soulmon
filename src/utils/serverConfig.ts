@@ -37,6 +37,8 @@ export interface ServerConfig {
   onboardingVelado: boolean;
   /** Variável `MEMBERSHIP_SALE_OPEN` do Worker: abre a VENDA da assinatura. Fechada por padrão e na falha de rede. */
   membershipSaleOpen: boolean;
+  /** Datas dos lugares de Além dos Portões, como vieram; quem valida é `utils/lugares.ts`. Ausente na falha: vale o embutido. */
+  lugares?: unknown;
 }
 
 const DESLIGADO: ServerConfig = { authRequired: false, transcribeAvailable: false, billingDisabled: false, chatDisabled: false, onboardingVelado: false, membershipSaleOpen: false };
@@ -57,6 +59,7 @@ export function fetchServerConfig(): Promise<ServerConfig> {
         chatDisabled: d?.chatDisabled === true,
         onboardingVelado: d?.onboardingVelado === true,
         membershipSaleOpen: d?.membershipSaleOpen === true,
+        lugares: d?.lugares,
       }))
       .catch(() => DESLIGADO)
       .then(c => { resolvido = c; setOnboardingVelado(c.onboardingVelado); return c; });
