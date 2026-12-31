@@ -413,13 +413,13 @@ creditaria a compra de outro jogador.
 
 ## 8. Assinatura (Membership) — passo a passo do Console e do Worker
 
-Três produtos, **sem free trial**, sem Créditos nem tier. O pacote mensal (1 Golden Glitchtama, 2 Coraçõezinhos, 2 Faíscas de Alma por 30 dias ativos) e a
+Quatro produtos, **sem free trial**, sem Créditos nem tier. O pacote mensal (1 Golden Glitchtama, 2 Coraçõezinhos, 2 Faíscas de Alma por 30 dias ativos) e a
 tela em "Sua conta" existem; a VENDA está **fechada por padrão**: a seção só aparece para quem nunca assinou quando a variável `MEMBERSHIP_SALE_OPEN` do Worker vale `true`
 (§8.6). Quem já assina vê o estado e o "Gerenciar assinatura" sempre.
 
 ```
 app → Play (assina) → purchaseToken
-   → POST /api/billing?action=verify { productId: soulmon_member_{1m,6m,12m} }
+   → POST /api/billing?action=verify { productId: soulmon_member_{1m,3m,6m,12m} }
       → servidor: GET purchases.subscriptionsv2 (a verdade é da Google)
       → vínculo obfuscatedExternalAccountId == saveId (SEMPRE exigido)
       → claim da RAIZ da cadeia linkedPurchaseToken em order_claims (409 se de outra conta)

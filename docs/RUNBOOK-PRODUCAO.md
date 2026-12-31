@@ -56,7 +56,7 @@ Não aparecem como segredo (podem ser variáveis do painel; **não conferido**):
 
 Código e migração `0003` (D1) prontos e aplicados. **Faltam, e só o dono faz** (passo a passo em `docs/BILLING-SETUP.md` §8 e `docs/ASSINATURA-SPEC.md` § Estado):
 
-- criar os produtos de assinatura na Play Console (mensal, 6 e 12 meses, sem teste grátis; preços na descrição do PR da P5);
+- criar os produtos de assinatura na Play Console (mensal, 3, 6 e 12 meses, sem teste grátis; preços na descrição do PR da P5);
 - criar a assinatura Pub/Sub push das notificações em tempo real (`play-rtdn-push`) e definir `RTDN_AUDIENCE` e `RTDN_PUSH_SA_EMAIL`;
 - aprovar os textos jurídicos antes de mergear o PR de assinatura.
 
