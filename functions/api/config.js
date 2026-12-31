@@ -9,6 +9,7 @@
 
 import { isBillingDisabled, isChatDisabled, flagOn } from './_killSwitch.js';
 import { isOnboardingVelado } from './_velado.js';
+import { LUGARES_ABERTURA } from './_lugares.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -37,6 +38,8 @@ export async function onRequestGet({ env }) {
     onboardingVelado: isOnboardingVelado(env),
     // Venda da assinatura (Membership): FECHADA por padrão. A tela some para quem nunca assinou; quem já assina continua vendo e gerenciando.
     membershipSaleOpen: flagOn(env?.MEMBERSHIP_SALE_OPEN),
+    // Quando cada lugar de Além dos Portões abre (`null` = sem data).
+    lugares: LUGARES_ABERTURA,
   }, {
     headers: { ...CORS, 'Cache-Control': 'public, max-age=300' },
   });
