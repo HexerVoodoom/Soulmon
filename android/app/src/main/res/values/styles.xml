@@ -42,7 +42,7 @@
         <item name="colorAccent">@color/wallpaper_accent</item>
     </style>
     <color name="wallpaper_bg">#0B2A2E</color>
-    <color name="wallpaper_card">#12393E</color>
+    <color name="wallpaper_bubble">#CC0B2A2E</color>
     <color name="wallpaper_accent">#3FD0C0</color>
     <color name="wallpaper_text">#E9F7F4</color>
     <color name="wallpaper_text_soft">#A9CBC8</color>

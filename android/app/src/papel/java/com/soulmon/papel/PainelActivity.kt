@@ -40,6 +40,10 @@ class PainelActivity : AppCompatActivity() {
         botao("Voltar à hora certa") { relogio.edit().remove(RelogioProvider.OFFSET).apply(); redesenhar() }
         botao("Trocar o cenário") { gira("vpet_bg", CENARIOS) }
         botao("Trocar o Soulmon") { gira("pet_line", WidgetRenderer.STARTER_SPRITES.keys.toList()) }
+        botao("Concluir uma tarefa") { widget.edit().putInt("completed_tasks", widget.getInt("completed_tasks", 0) + 1).apply() }
+        botao("Deixar com fome") { widget.edit().putLong("hungry_at", 1).remove("starving_at").apply() }
+        botao("Deixar faminto") { widget.edit().putLong("hungry_at", 1).putLong("starving_at", 1).apply() }
+        botao("Dar comida") { widget.edit().remove("hungry_at").remove("starving_at").apply() }
         texto("Opcional", 18f)
         botao("Abrir o jogo e entrar com e-mail e senha") { startActivity(Intent(this, MainActivity::class.java)) }
         botao("Voltar ao Soulmon de exemplo") { exemplo() }

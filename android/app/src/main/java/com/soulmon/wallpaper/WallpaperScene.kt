@@ -35,7 +35,6 @@ object WallpaperScene {
     data class Rect(val l: Float, val t: Float, val r: Float, val b: Float) {
         val w get() = r - l
         val h get() = b - t
-        fun contains(x: Float, y: Float) = x in l..r && y in t..b
     }
 
     /** Onde a arte (`artW` x `artH`) entra na tela: cobre a largura inteira, com o chão dela em [ground]. */
@@ -50,7 +49,7 @@ object WallpaperScene {
     fun petSize(w: Int, h: Int): Float = minOf(w * 0.34f, h * 0.22f)
 
     /** `x` = centro em fração da largura; `lift` = quanto sai do chão, em fração do tamanho dela. */
-    data class Pose(val x: Float, val lift: Float, val scaleX: Float, val scaleY: Float, val tilt: Float, val facingLeft: Boolean, val walking: Boolean)
+    data class Pose(val x: Float, val lift: Float, val scaleX: Float, val scaleY: Float, val tilt: Float, val facingLeft: Boolean, val moving: Boolean)
 
     private const val LEG_MS = 14_000L
     private const val X_MIN = 0.2f
@@ -83,6 +82,9 @@ object WallpaperScene {
         return if (t < walkMs) walking(nowMs, from + (to - from) * smooth(t.toFloat() / walkMs), to < from)
         else resting(nowMs, to, to < from)
     }
+
+    /** Muito tempo sem comer: murcho e devagar para respirar. Nunca é bronca, só aparência. */
+    fun droopy(p: Pose) = if (p.moving) p else p.copy(scaleX = p.scaleX * 1.03f, scaleY = p.scaleY * 0.93f)
 
     fun walking(nowMs: Long, x: Float, left: Boolean): Pose {
         val step = sin(2 * PI * (nowMs % 560) / 560).toFloat()

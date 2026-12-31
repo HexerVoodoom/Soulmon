@@ -322,7 +322,7 @@ object WidgetRenderer {
     }
 
     /** One line from the game's own pool for this situation (owner, 08/12/2026: widget and game speak alike). */
-    private fun say(context: Context, arrayId: Int): String {
+    fun say(context: Context, arrayId: Int): String {
         // Personalidade (dono, 08/12/2026): as listas que o app mandou (`voice_json`); sem elas, o padrão do strings.xml.
         val key = when (arrayId) {
             R.array.widget_say_hungry -> "hungry"

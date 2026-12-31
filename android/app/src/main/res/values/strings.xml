@@ -114,4 +114,11 @@ Tap to add items in the game</string>
     <string name="wallpaper_height_help">Move it up if your icons cover your Soulmon.</string>
     <string name="wallpaper_activate">See and set wallpaper</string>
     <string name="wallpaper_unsupported">This phone does not support live wallpapers.</string>
+    <string-array name="wallpaper_say_cheer">
+        <item>One more done. Nice!</item>
+        <item>You did it!</item>
+        <item>That one is off the list.</item>
+        <item>I saw that. Well done!</item>
+    </string-array>
+    <string name="wallpaper_open_help">To open the app from the wallpaper: tap an empty spot and hold one finger on each of the two circles.</string>
 </resources>

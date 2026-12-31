@@ -32,7 +32,7 @@ class WallpaperSceneTest {
     @Test fun petActuallyWalksAndFacesWhereItGoes() {
         val poses = (0L..600_000L step 66).map { WallpaperScene.wandering(it) }
         assertTrue(poses.maxOf { it.x } - poses.minOf { it.x } > 0.3f)
-        for ((a, b) in poses.zipWithNext()) if (a.walking && b.walking && abs(b.x - a.x) > 0.001f && a.facingLeft == b.facingLeft)
+        for ((a, b) in poses.zipWithNext()) if (a.moving && b.moving && abs(b.x - a.x) > 0.001f && a.facingLeft == b.facingLeft)
             assertEquals(b.x < a.x, b.facingLeft)
     }
 
@@ -41,7 +41,7 @@ class WallpaperSceneTest {
         assertFalse(WallpaperScene.isDay(5) || WallpaperScene.isDay(18))
         assertTrue(WallpaperScene.isSleeping(22) && WallpaperScene.isSleeping(0) && WallpaperScene.isSleeping(5))
         assertFalse(WallpaperScene.isSleeping(6) || WallpaperScene.isSleeping(21))
-        assertFalse(WallpaperScene.sleeping(1234).walking)
+        assertFalse(WallpaperScene.sleeping(1234).moving)
     }
 
     @Test fun powerSavingStopsTheLoopAndHeightIsClamped() {

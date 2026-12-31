@@ -165,6 +165,8 @@ try {
     }
     if (hasMatchingClient) {
         apply plugin: 'com.google.gms.google-services'
+        // O APK de teste do papel de parede tem outro identificador, que o Firebase não conhece.
+        tasks.matching { it.name.startsWith('processPapel') && it.name.endsWith('GoogleServices') }.configureEach { enabled = false }
     } else {
         logger.warn("google-services.json não tem client pra '${android.defaultConfig.applicationId}' — plugin não aplicado, FCM push não funciona até alguém registrar o app no Firebase Console.")
     }
