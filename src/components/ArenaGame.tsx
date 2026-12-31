@@ -67,7 +67,7 @@ import { preloadImages } from '../utils/preloadImage';
 import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
-import { novoSoulmonById, rosterSpriteOf } from '../utils/novosSoulmon';
+import { novoSoulmonById, rosterSpriteOf, rosterSpriteOfUltra } from '../utils/novosSoulmon';
 import { combineAdvantage, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
 import { RAVEN_ENTRY, rosterEntryOfKey, tipoDoInimigo } from '../utils/enemyRoster';
 import { COMBINADOS_ART, INIMIGOS_API_ART } from '../utils/enemyRosterArt';
@@ -152,7 +152,7 @@ const tiposDos = (es: readonly ArenaEnemy[]) => es.map(e => tipoDoInimigo(arenaF
 
 /** A cadeia de arte de um inimigo: a mesma para pintar a rodada e para pré-carregar a próxima. */
 const spriteDoInimigo = (e: ArenaEnemy): string =>
-  (arenaFoeKey(e) === RAVEN_ENTRY.key ? rosterSpriteOf(RAVEN_ENTRY) : undefined) ?? (e.ramoKey || e.paraleloKey || e.formaKey ? rosterSpriteOf(rosterEntryOfKey((e.ramoKey || e.paraleloKey || e.formaKey)!)!) : undefined) ?? (e.chefeUltra ? (INIMIGOS_API_ART[`${e.chefeUltra}-ultra`] ?? novoSoulmonById(e.chefeUltra)?.sprite('ultra')) : undefined) ?? (e.artFile ? COMBINADOS_ART[e.artFile] : undefined) ?? novoSoulmonById(e.creature)?.sprite(e.form ?? 'champion') ?? getDungeonEnemySprite(e.tier).sprite;
+  (arenaFoeKey(e) === RAVEN_ENTRY.key ? rosterSpriteOf(RAVEN_ENTRY) : undefined) ?? (e.ramoKey || e.paraleloKey || e.formaKey ? rosterSpriteOf(rosterEntryOfKey((e.ramoKey || e.paraleloKey || e.formaKey)!)!) : undefined) ?? (e.chefeUltra ? (INIMIGOS_API_ART[`${e.chefeUltra}-ultra`] ?? novoSoulmonById(e.chefeUltra)?.sprite('ultra') ?? rosterSpriteOfUltra(e.chefeUltra)) : undefined) ?? (e.artFile ? COMBINADOS_ART[e.artFile] : undefined) ?? novoSoulmonById(e.creature)?.sprite(e.form ?? 'champion') ?? getDungeonEnemySprite(e.tier).sprite;
 
 /** A arte da rodada `n` (cenário da run + inimigos), com o MESMO sorteio de `montarRodada`: entrada e pré-carga do round N+1. */
 export const artesDaRodada = (seed: number, n: number, ladder: number, level: number): string[] =>

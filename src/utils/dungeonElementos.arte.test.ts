@@ -61,7 +61,8 @@ describe('Chama Azul nunca mais mostra o urso marrom (09/11/2026)', () => {
   });
   it('toda entrada do roster de Chama Azul, em qualquer estágio, tem arte e não é o antigo; champion/ultimate são as formas novas', () => {
     const doEl = ENEMY_ROSTER.filter(e => e.element === 'chama_azul');
-    expect(doEl.map(e => e.stage).sort()).toEqual(['champion', 'rookie', 'ultimate']);
+    expect(doEl.map(e => e.stage).sort()).toEqual(['champion', 'champion', 'champion', 'rookie', 'ultimate', 'ultimate']);
+    expect(doEl.filter(e => e.kind === 'forma').map(e => e.name).sort()).toEqual(['Embaward', 'Pyrelith', 'Vigilantern']); // a linha do Embaha (31/12/2026)
     for (const e of doEl) {
       const s = rosterSpriteOf(e);
       expect(s, e.key).toBeTruthy();
@@ -71,7 +72,7 @@ describe('Chama Azul nunca mais mostra o urso marrom (09/11/2026)', () => {
       const e = pickEnemy(30, () => 0.1, { element: 'chama_azul', stage });
       expect(e.element).toBe('chama_azul');
       expect(e.stage).toBe(stage);
-      if (stage !== 'rookie') expect(e.kind).toBe('paralelo');
+      if (stage !== 'rookie') expect(['paralelo', 'forma']).toContain(e.kind); // paralelos (Cyanolisk/Azurvorn) + a linha do Embaha
     }
   });
   it('as 10 formas paralelas têm arte própria e cada uma é única (nenhum PNG repetido)', () => {
@@ -120,7 +121,7 @@ describe('rookie de Chama Azul é o de verdade, não o champion (09/11/2026)', (
 
 describe('formas do pacote A (16/11/2026): PNG próprio', () => {
   it('205 PNG distintos entre si e do rookie', () => {
-    const pacote = ENEMY_ROSTER.slice(-205 - 75, -75); // os 15 ramos legados (§445), os 4 rookies e as 8 formas do lote 5 (P5, 23/11/2026) vão depois do pacote A
+    const pacote = ENEMY_ROSTER.slice(-205 - 84, -84); // os 15 ramos legados (§445), os 4 rookies e as 8 formas do lote 5 (P5, 23/11/2026) vão depois do pacote A
     const hashes = new Set(pacote.map(e => sha(path.join(ART, 'combinados-formas', e.artFile + '.png'))));
     expect(hashes.size).toBe(205);
     for (const e of pacote) expect(hashes.has(sha(path.join(ART, 'combinados', e.artFile!.replace(/-(champion|ultimate|mega)$/, '') + '.png'))), e.key).toBe(false);

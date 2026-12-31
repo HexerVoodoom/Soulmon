@@ -20,7 +20,7 @@ import { DERIVED_ELEMENT_PAIRS } from './soulProfile/derivedElements';
 import { curatedComponents } from './elementosCurados';
 import { COMBINADOS_LOTE4_DATA } from './elementosLote4.data';
 import { COMBINADOS_LOTE5_DATA, FORMAS_LOTE5_DATA } from './elementosLote5.data';
-import { COMBINADOS_DATA, INIMIGOS_API_DATA, ELENCO_ORACULO_DATA, INIMIGOS_DUO_DATA, PARALELOS_DATA, RAMOS_INIMIGOS_DATA } from './enemyRosterData';
+import { COMBINADOS_DATA, INIMIGOS_API_DATA, ELENCO_ORACULO_DATA, INIMIGOS_DUO_DATA, PARALELOS_DATA, RAMOS_INIMIGOS_DATA, LINHAS_COMBINADOS_DATA } from './enemyRosterData';
 import { ULTIMATES_2COMP_DATA } from './enemyRosterUltimates';
 import { COMBINADOS_LOTE1_DATA } from './elementosLote1.data';
 import { COMBINADOS_LOTE2_DATA } from './elementosLote2.data';
@@ -361,10 +361,25 @@ function comElementoDoDono(e: RosterEntry): RosterEntry {
   return comps ? { ...e, element: el, elements: [...comps] } : e;
 }
 const ROOKIES_COMBINADOS = build();
+/**
+ * LINHAS COMPLETAS DE ROOKIE COMBINADO (dono, 31/12/2026, `LINHAS_COMBINADOS_DATA`): kind `forma` (fora do sorteio comum, como as outras formas de
+ * combinado), id `<linha><ramo>`, elemento por forma, componentes e golpes do rookie. Entram no FIM de TUDO (o `#N` do Bestiário não muda).
+ */
+function buildLinhasCombinados(rookies: readonly RosterEntry[]): RosterEntry[] {
+  return LINHAS_COMBINADOS_DATA.flatMap(([artFile, linha, ramos]) => {
+    const r = rookies.find(x => x.artFile === artFile)!;
+    return Object.entries(ramos).flatMap(([ramo, formas]) => (['champion', 'ultimate', 'mega'] as const).map((stage, i): RosterEntry => {
+      const [name, element] = formas[i];
+      const id = `${linha}${ramo}`;
+      return { key: chaveBestiario(id, stage), id, stage, kind: 'forma', element, elements: r.elements, name, basico: r.basico, especial: r.especial, artFile: `${artFile}-${ramo}-${stage}` };
+    }));
+  });
+}
+
 const ANTES_DO_PACOTE_A = [...ROOKIES_COMBINADOS, RAVEN_ENTRY, ...buildRamos(), ...buildParalelos(), ...buildFormasCombinados(), ...buildDuo(), ...buildElencoOraculo(), ...buildUltimates2Comp()];
 const ROOKIES_LOTE5 = buildLote5();
 const ANTES_DOS_16: readonly RosterEntry[] = [...ANTES_DO_PACOTE_A, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DO_PACOTE_A.map(e => e.name))), ...buildLegado(), ...ROOKIES_LOTE5, ...buildFormasLote5(ROOKIES_LOTE5)];
-export const ENEMY_ROSTER: readonly RosterEntry[] = [...ANTES_DOS_16, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DOS_16.map(e => e.name)), FORMAS_ELEMENTOS16_DATA)].map(comElementoDoDono);
+export const ENEMY_ROSTER: readonly RosterEntry[] = [...ANTES_DOS_16, ...buildFormasPacoteA(ROOKIES_COMBINADOS, new Set(ANTES_DOS_16.map(e => e.name)), FORMAS_ELEMENTOS16_DATA), ...buildLinhasCombinados(ROOKIES_COMBINADOS)].map(comElementoDoDono);
 export const ENEMY_ROSTER_KEYS: ReadonlySet<string> = new Set(ENEMY_ROSTER.map(e => e.key));
 const BY_KEY: ReadonlyMap<string, RosterEntry> = new Map(ENEMY_ROSTER.map(e => [e.key, e]));
 export const rosterEntryOfKey = (key: string | undefined | null): RosterEntry | undefined => (key ? BY_KEY.get(key) : undefined);
@@ -521,6 +536,7 @@ const TIPO_POR_ID: ReadonlyMap<string, BranchType> = new Map<string, BranchType>
   ...NOVOS_DATA.map(n => [n.id, BRANCH_DE_LINHA[n.line]] as const),
   ...RAMOS_INIMIGOS_DATA.map(([creature, , ramo]) => [`${creature}${ramo}`, BRANCH_DE_LINHA[ramo]] as const),
   ...ELENCO_ORACULO_DATA.flatMap(([id, , , , , ramos]) => Object.keys(ramos).map(r => [`${id}${r}`, BRANCH_DE_LINHA[r]] as const)),
+  ...LINHAS_COMBINADOS_DATA.flatMap(([, linha, ramos]) => Object.keys(ramos).map(r => [`${linha}${r}`, BRANCH_DE_LINHA[r]] as const)),
 ]);
 /**
  * Regra de origem (dono, 12/12/2026) para quem não tem tipo direto: (1) ramo legado `lg<criatura>` = a linha da criatura de origem; (2) combinado/forma/paralelo =
